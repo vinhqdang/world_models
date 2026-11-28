@@ -1,0 +1,192 @@
+{
+ "channel_syn2": [
+  {
+   "oracle": 80.35,
+   "rr": 42.79,
+   "r_true": 3,
+   "hh_sym": 80.33,
+   "hh_lift_R3": 80.33,
+   "hh_lift_R3_fit": 3.065487260853265e-05,
+   "hh_lift_R4": 80.32,
+   "hh_lift_R4_fit": 1.6005802073570755e-05,
+   "hh_lift_R5": 80.32,
+   "hh_lift_R5_fit": 1.60063914660606e-05
+  },
+  {
+   "oracle": 80.43,
+   "rr": 43.32,
+   "r_true": 3,
+   "hh_sym": 80.37,
+   "hh_lift_R3": 80.42,
+   "hh_lift_R3_fit": 0.00012508629659193455,
+   "hh_lift_R4": 80.35,
+   "hh_lift_R4_fit": 4.323132570036369e-11,
+   "hh_lift_R5": 80.36,
+   "hh_lift_R5_fit": 1.526556654214778e-11
+  },
+  {
+   "oracle": 80.39,
+   "rr": 43.43,
+   "r_true": 3,
+   "hh_sym": 80.38,
+   "hh_lift_R3": 80.38,
+   "hh_lift_R3_fit": 8.31152536679711e-06,
+   "hh_lift_R4": 80.38,
+   "hh_lift_R4_fit": 6.965363030168758e-11,
+   "hh_lift_R5": 80.37,
+   "hh_lift_R5_fit": 1.00889581449838e-10
+  }
+ ],
+ "rotation_plusJ": [
+  {
+   "oracle": 99.8,
+   "rr": 49.35,
+   "r_true": 2,
+   "hh_sym": 63.91,
+   "hh_lift_R2": -43.95,
+   "hh_lift_R2_fit": 0.0010835572531125155,
+   "hh_lift_R3": 99.78,
+   "hh_lift_R3_fit": 0.0003205182139852101,
+   "hh_lift_R4": 99.77,
+   "hh_lift_R4_fit": 4.743278818157445e-10
+  },
+  {
+   "oracle": 99.8,
+   "rr": 49.37,
+   "r_true": 2,
+   "hh_sym": 63.91,
+   "hh_lift_R2": 99.8,
+   "hh_lift_R2_fit": 0.0005122701028129049,
+   "hh_lift_R3": 99.79,
+   "hh_lift_R3_fit": 8.295457086786029e-05,
+   "hh_lift_R4": 99.79,
+   "hh_lift_R4_fit": 9.094335825670535e-06
+  },
+  {
+   "oracle": 99.8,
+   "rr": 50.09,
+   "r_true": 2,
+   "hh_sym": 64.26,
+   "hh_lift_R2": -42.6,
+   "hh_lift_R2_fit": 0.0009153105088335558,
+   "hh_lift_R3": -42.1,
+   "hh_lift_R3_fit": 0.0003418877013197297,
+   "hh_lift_R4": -41.28,
+   "hh_lift_R4_fit": 0.0002525373605108063
+  }
+ ],
+ "rotation_minusJ": [
+  {
+   "oracle": 99.8,
+   "rr": 49.33,
+   "r_true": 2,
+   "hh_sym": 63.92,
+   "hh_lift_R2": 99.8,
+   "hh_lift_R2_fit": 0.0010482636693995876,
+   "hh_lift_R3": 99.79,
+   "hh_lift_R3_fit": 0.00024798346057267994,
+   "hh_lift_R4": -38.83,
+   "hh_lift_R4_fit": 2.3619376044277224e-10
+  },
+  {
+   "oracle": 99.8,
+   "rr": 49.43,
+   "r_true": 2,
+   "hh_sym": 63.95,
+   "hh_lift_R2": -43.72,
+   "hh_lift_R2_fit": 0.0006138057633266887,
+   "hh_lift_R3": -42.45,
+   "hh_lift_R3_fit": 0.0002042471720553918,
+   "hh_lift_R4": -41.48,
+   "hh_lift_R4_fit": 6.949597068992591e-05
+  },
+  {
+   "oracle": 99.8,
+   "rr": 50.13,
+   "r_true": 2,
+   "hh_sym": 64.27,
+   "hh_lift_R2": -42.59,
+   "hh_lift_R2_fit": 0.0004691785785433478,
+   "hh_lift_R3": 99.79,
+   "hh_lift_R3_fit": 4.838509759715188e-05,
+   "hh_lift_R4": 99.79,
+   "hh_lift_R4_fit": 2.84115357398907e-05
+  }
+ ],
+ "misalign_only": [
+  {
+   "oracle": 98.84,
+   "rr": -100.29,
+   "r_true": 1,
+   "hh_sym": -991.94,
+   "hh_lift_R1": 98.84,
+   "hh_lift_R1_fit": 9.628873860398015e-05,
+   "hh_lift_R2": 98.52,
+   "hh_lift_R2_fit": 6.726059205304087e-05,
+   "hh_lift_R3": 98.51,
+   "hh_lift_R3_fit": 4.814090728323122e-05
+  },
+  {
+   "oracle": 98.74,
+   "rr": -101.02,
+   "r_true": 1,
+   "hh_sym": -969.84,
+   "hh_lift_R1": 98.74,
+   "hh_lift_R1_fit": 2.1068410389411584e-05,
+   "hh_lift_R2": 98.58,
+   "hh_lift_R2_fit": 7.008431055651508e-06,
+   "hh_lift_R3": 98.59,
+   "hh_lift_R3_fit": 3.1468245032515515e-07
+  },
+  {
+   "oracle": 98.8,
+   "rr": -100.93,
+   "r_true": 1,
+   "hh_sym": -919.16,
+   "hh_lift_R1": 98.8,
+   "hh_lift_R1_fit": 4.462186565721593e-05,
+   "hh_lift_R2": 98.56,
+   "hh_lift_R2_fit": 1.8778749484510955e-05,
+   "hh_lift_R3": 98.54,
+   "hh_lift_R3_fit": 7.884130528242884e-06
+  }
+ ],
+ "misalign_offset": [
+  {
+   "oracle": 65.74,
+   "rr": -14.68,
+   "r_true": 3,
+   "hh_sym": 43.31,
+   "hh_lift_R3": 65.55,
+   "hh_lift_R3_fit": 2.1561946866457514e-05,
+   "hh_lift_R4": 65.73,
+   "hh_lift_R4_fit": 5.806209613480131e-07,
+   "hh_lift_R5": 65.73,
+   "hh_lift_R5_fit": 5.934069858463334e-07
+  },
+  {
+   "oracle": 65.59,
+   "rr": -14.98,
+   "r_true": 3,
+   "hh_sym": 42.27,
+   "hh_lift_R3": 65.44,
+   "hh_lift_R3_fit": 6.790405600269167e-05,
+   "hh_lift_R4": 65.59,
+   "hh_lift_R4_fit": 2.9005902131415716e-06,
+   "hh_lift_R5": 65.59,
+   "hh_lift_R5_fit": 2.9006230994633904e-06
+  },
+  {
+   "oracle": 65.81,
+   "rr": -14.36,
+   "r_true": 3,
+   "hh_sym": 42.65,
+   "hh_lift_R3": 65.51,
+   "hh_lift_R3_fit": 0.00047457635400787156,
+   "hh_lift_R4": 65.78,
+   "hh_lift_R4_fit": 0.0002553056913341154,
+   "hh_lift_R5": 65.78,
+   "hh_lift_R5_fit": 0.00025530580147166784
+  }
+ ]
+}
