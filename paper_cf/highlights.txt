@@ -1,0 +1,7 @@
+Highlights
+
+- Residual reuse is the identity member of a nested family of predictors
+- Closed-form excess risks and identification limits for random-coefficient transport
+- Zero-command sign ambiguity needs both s and |s| in the model class
+- Of six registered predictions, two held; the four failures are analysed
+- Empirical Bayes gains on sparse-driver cells but fails on a few parents

@@ -1,414 +1,325 @@
-\begin{thebibliography}{47}
-\expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
-\providecommand{\url}[1]{\texttt{#1}}
-\providecommand{\href}[2]{#2}
-\providecommand{\path}[1]{#1}
-\providecommand{\DOIprefix}{doi:}
-\providecommand{\ArXivprefix}{arXiv:}
-\providecommand{\URLprefix}{URL: }
-\providecommand{\Pubmedprefix}{pmid:}
-\providecommand{\doi}[1]{\href{http://dx.doi.org/#1}{\path{#1}}}
-\providecommand{\Pubmed}[1]{\href{pmid:#1}{\path{#1}}}
-\providecommand{\bibinfo}[2]{#2}
-\ifx\xfnm\relax \def\xfnm[#1]{\unskip,\space#1}\fi
-%Type = Inproceedings
-\bibitem[{Anderson and Rubin(1956)}]{anderson1956}
-\bibinfo{author}{Anderson, T.W.}, \bibinfo{author}{Rubin, H.},
-  \bibinfo{year}{1956}.
-\newblock \bibinfo{title}{Statistical inference in factor analysis}, in:
-  \bibinfo{booktitle}{Proceedings of the Third {B}erkeley Symposium on
-  Mathematical Statistics and Probability, Volume 5}, pp.
-  \bibinfo{pages}{111--150}.
-%Type = Article
-\bibitem[{Attias(1999)}]{attias1999}
-\bibinfo{author}{Attias, H.}, \bibinfo{year}{1999}.
-\newblock \bibinfo{title}{Independent factor analysis}.
-\newblock \bibinfo{journal}{Neural Computation} \bibinfo{volume}{11},
-  \bibinfo{pages}{803--851}.
-\newblock \DOIprefix\doi{10.1162/089976699300016458}.
-%Type = Misc
-\bibitem[{Balestriero et~al.(2026)Balestriero, LeCun and
-  Varaku}]{balestriero2026cwm}
-\bibinfo{author}{Balestriero, R.}, \bibinfo{author}{LeCun, Y.},
-  \bibinfo{author}{Varaku, K.}, \bibinfo{year}{2026}.
-\newblock \bibinfo{title}{{Counterfactual World Models: JEPAs That Reason About
-  ``What If''}}.
-\newblock \bibinfo{howpublished}{arXiv preprint arXiv:2611.24778}.
-\newblock \href{http://arxiv.org/abs/2611.24778}{{\tt arXiv:2611.24778}}.
-%Type = Article
-\bibitem[{Balke and Pearl(1997)}]{balke1997bounds}
-\bibinfo{author}{Balke, A.}, \bibinfo{author}{Pearl, J.}, \bibinfo{year}{1997}.
-\newblock \bibinfo{title}{Bounds on treatment effects from studies with
-  imperfect compliance}.
-\newblock \bibinfo{journal}{Journal of the American Statistical Association}
-  \bibinfo{volume}{92}, \bibinfo{pages}{1171--1176}.
-\newblock \DOIprefix\doi{10.1080/01621459.1997.10474074}.
-%Type = Article
-\bibitem[{Beran et~al.(1996)Beran, Feuerverger and Hall}]{beran1996}
-\bibinfo{author}{Beran, R.}, \bibinfo{author}{Feuerverger, A.},
-  \bibinfo{author}{Hall, P.}, \bibinfo{year}{1996}.
-\newblock \bibinfo{title}{On nonparametric estimation of intercept and slope
-  distributions in random coefficient regression}.
-\newblock \bibinfo{journal}{The Annals of Statistics} \bibinfo{volume}{24},
-  \bibinfo{pages}{2569--2592}.
-\newblock \DOIprefix\doi{10.1214/aos/1032181170}.
-%Type = Article
-\bibitem[{Beran and Hall(1992)}]{beran1992}
-\bibinfo{author}{Beran, R.}, \bibinfo{author}{Hall, P.}, \bibinfo{year}{1992}.
-\newblock \bibinfo{title}{Estimating coefficient distributions in random
-  coefficient regressions}.
-\newblock \bibinfo{journal}{The Annals of Statistics} \bibinfo{volume}{20},
-  \bibinfo{pages}{1970--1984}.
-\newblock \DOIprefix\doi{10.1214/aos/1176348898}.
-%Type = Book
-\bibitem[{Blanke et~al.(2016)Blanke, Kinnaert, Lunze and
-  Staroswiecki}]{blanke2016}
-\bibinfo{author}{Blanke, M.}, \bibinfo{author}{Kinnaert, M.},
-  \bibinfo{author}{Lunze, J.}, \bibinfo{author}{Staroswiecki, M.},
-  \bibinfo{year}{2016}.
-\newblock \bibinfo{title}{Diagnosis and Fault-Tolerant Control}.
-\newblock \bibinfo{edition}{3} ed., \bibinfo{publisher}{Springer}.
-\newblock \DOIprefix\doi{10.1007/978-3-662-47943-8}.
-%Type = Misc
-\bibitem[{Bodik(2026)}]{bodik2026retrospective}
-\bibinfo{author}{Bodik, J.}, \bibinfo{year}{2026}.
-\newblock \bibinfo{title}{{Retrospective Counterfactual Prediction by
-  Conditioning on the Factual Outcome: A Cross-World Approach}}.
-\newblock \bibinfo{howpublished}{arXiv preprint arXiv:2603.27320}.
-\newblock \href{http://arxiv.org/abs/2603.27320}{{\tt arXiv:2603.27320}}.
-%Type = Misc
-\bibitem[{Bodik et~al.(2025)Bodik, Huang and Yu}]{bodik2025crossworld}
-\bibinfo{author}{Bodik, J.}, \bibinfo{author}{Huang, Y.}, \bibinfo{author}{Yu,
-  B.}, \bibinfo{year}{2025}.
-\newblock \bibinfo{title}{{Cross-World Assumption and Refining Prediction
-  Intervals for Individual Treatment Effects}}.
-\newblock \bibinfo{howpublished}{arXiv preprint arXiv:2507.12581}.
-\newblock \href{http://arxiv.org/abs/2507.12581}{{\tt arXiv:2507.12581}}.
-%Type = Inproceedings
-\bibitem[{Buesing et~al.(2019)Buesing, Weber, Zwols, Racaniere, Guez, Lespiau
-  and Heess}]{buesing2019cfgps}
-\bibinfo{author}{Buesing, L.}, \bibinfo{author}{Weber, T.},
-  \bibinfo{author}{Zwols, Y.}, \bibinfo{author}{Racaniere, S.},
-  \bibinfo{author}{Guez, A.}, \bibinfo{author}{Lespiau, J.B.},
-  \bibinfo{author}{Heess, N.}, \bibinfo{year}{2019}.
-\newblock \bibinfo{title}{{Woulda, Coulda, Shoulda: Counterfactually-Guided
-  Policy Search}}, in: \bibinfo{booktitle}{International Conference on Learning
-  Representations}.
-\newblock \bibinfo{note}{ArXiv:1811.06272}.
-%Type = Article
-\bibitem[{Burer and Monteiro(2003)}]{burer2003}
-\bibinfo{author}{Burer, S.}, \bibinfo{author}{Monteiro, R.D.C.},
-  \bibinfo{year}{2003}.
-\newblock \bibinfo{title}{A nonlinear programming algorithm for solving
-  semidefinite programs via low-rank factorization}.
-\newblock \bibinfo{journal}{Mathematical Programming} \bibinfo{volume}{95},
-  \bibinfo{pages}{329--357}.
-\newblock \DOIprefix\doi{10.1007/s10107-002-0352-8}.
-%Type = Article
-\bibitem[{Comon(1994)}]{comon1994}
-\bibinfo{author}{Comon, P.}, \bibinfo{year}{1994}.
-\newblock \bibinfo{title}{Independent component analysis, a new concept?}
-\newblock \bibinfo{journal}{Signal Processing} \bibinfo{volume}{36},
-  \bibinfo{pages}{287--314}.
-\newblock \DOIprefix\doi{10.1016/0165-1684(94)90029-9}.
-%Type = Article
-\bibitem[{Cram{\'e}r(1936)}]{cramer1936}
-\bibinfo{author}{Cram{\'e}r, H.}, \bibinfo{year}{1936}.
-\newblock \bibinfo{title}{{\"U}ber eine eigenschaft der normalen
-  verteilungsfunktion}.
-\newblock \bibinfo{journal}{Mathematische Zeitschrift} \bibinfo{volume}{41},
-  \bibinfo{pages}{405--414}.
-\newblock \DOIprefix\doi{10.1007/BF01180430}.
-%Type = Article
-\bibitem[{Efron(2011)}]{efron2011}
-\bibinfo{author}{Efron, B.}, \bibinfo{year}{2011}.
-\newblock \bibinfo{title}{Tweedie's formula and selection bias}.
-\newblock \bibinfo{journal}{Journal of the American Statistical Association}
-  \bibinfo{volume}{106}, \bibinfo{pages}{1602--1614}.
-\newblock \DOIprefix\doi{10.1198/jasa.2011.tm11181}.
-%Type = Article
-\bibitem[{Gaillac and Gautier(2022)}]{gaillac2022adaptive}
-\bibinfo{author}{Gaillac, C.}, \bibinfo{author}{Gautier, E.},
-  \bibinfo{year}{2022}.
-\newblock \bibinfo{title}{Adaptive estimation in the linear random coefficients
-  model when regressors have limited variation}.
-\newblock \bibinfo{journal}{Bernoulli} \bibinfo{volume}{28},
-  \bibinfo{pages}{504--524}.
-\newblock \DOIprefix\doi{10.3150/21-BEJ1354}.
-%Type = Article
-\bibitem[{Goldberger(1962)}]{goldberger1962}
-\bibinfo{author}{Goldberger, A.S.}, \bibinfo{year}{1962}.
-\newblock \bibinfo{title}{Best linear unbiased prediction in the generalized
-  linear regression model}.
-\newblock \bibinfo{journal}{Journal of the American Statistical Association}
-  \bibinfo{volume}{57}, \bibinfo{pages}{369--375}.
-\newblock \DOIprefix\doi{10.1080/01621459.1962.10480665}.
-%Type = Article
-\bibitem[{Hildreth and Houck(1968)}]{hildreth1968}
-\bibinfo{author}{Hildreth, C.}, \bibinfo{author}{Houck, J.P.},
-  \bibinfo{year}{1968}.
-\newblock \bibinfo{title}{Some estimators for a linear model with random
-  coefficients}.
-\newblock \bibinfo{journal}{Journal of the American Statistical Association}
-  \bibinfo{volume}{63}, \bibinfo{pages}{584--595}.
-\newblock \DOIprefix\doi{10.1080/01621459.1968.11009277}.
-%Type = Article
-\bibitem[{Hoderlein et~al.(2010)Hoderlein, Klemel{\"a} and
-  Mammen}]{hoderlein2010}
-\bibinfo{author}{Hoderlein, S.}, \bibinfo{author}{Klemel{\"a}, J.},
-  \bibinfo{author}{Mammen, E.}, \bibinfo{year}{2010}.
-\newblock \bibinfo{title}{Analyzing the random coefficient model
-  nonparametrically}.
-\newblock \bibinfo{journal}{Econometric Theory} \bibinfo{volume}{26},
-  \bibinfo{pages}{804--837}.
-\newblock \DOIprefix\doi{10.1017/S0266466609990119}.
-%Type = Book
-\bibitem[{Isermann(2006)}]{isermann2006}
-\bibinfo{author}{Isermann, R.}, \bibinfo{year}{2006}.
-\newblock \bibinfo{title}{Fault-Diagnosis Systems: An Introduction from Fault
-  Detection to Fault Tolerance}.
-\newblock \bibinfo{publisher}{Springer}.
-%Type = Misc
-\bibitem[{Jiang and Guntuboyina(2021)}]{jiang2021npmle}
-\bibinfo{author}{Jiang, H.}, \bibinfo{author}{Guntuboyina, A.},
-  \bibinfo{year}{2021}.
-\newblock \bibinfo{title}{{A Nonparametric Maximum Likelihood Approach to
-  Mixture of Regression}}.
-\newblock \bibinfo{howpublished}{arXiv preprint arXiv:2108.09816}.
-\newblock \href{http://arxiv.org/abs/2108.09816}{{\tt arXiv:2108.09816}}.
-%Type = Article
-\bibitem[{Kiefer and Wolfowitz(1956)}]{kiefer1956}
-\bibinfo{author}{Kiefer, J.}, \bibinfo{author}{Wolfowitz, J.},
-  \bibinfo{year}{1956}.
-\newblock \bibinfo{title}{Consistency of the maximum likelihood estimator in
-  the presence of infinitely many incidental parameters}.
-\newblock \bibinfo{journal}{The Annals of Mathematical Statistics}
-  \bibinfo{volume}{27}, \bibinfo{pages}{887--906}.
-\newblock \DOIprefix\doi{10.1214/aoms/1177728066}.
-%Type = Misc
-\bibitem[{Kim et~al.(2026)Kim, Abbasov, Bynum, Puli, Milani, Ryu, Hong, Cho and
-  Ranganath}]{kim2026lookback}
-\bibinfo{author}{Kim, J.}, \bibinfo{author}{Abbasov, T.},
-  \bibinfo{author}{Bynum, L.E.J.}, \bibinfo{author}{Puli, A.},
-  \bibinfo{author}{Milani, S.}, \bibinfo{author}{Ryu, H.},
-  \bibinfo{author}{Hong, S.}, \bibinfo{author}{Cho, K.},
-  \bibinfo{author}{Ranganath, R.}, \bibinfo{year}{2026}.
-\newblock \bibinfo{title}{{Look Back: Reinforcement Learning with
-  Counterfactual World Models}}.
-\newblock \bibinfo{howpublished}{arXiv preprint arXiv:2611.29259}.
-\newblock \href{http://arxiv.org/abs/2611.29259}{{\tt arXiv:2611.29259}}.
-%Type = Misc
-\bibitem[{Lee(2025)}]{lee2025dynamicrc}
-\bibinfo{author}{Lee, W.}, \bibinfo{year}{2025}.
-\newblock \bibinfo{title}{{Identification and estimation of dynamic random
-  coefficient models}}.
-\newblock \bibinfo{howpublished}{arXiv preprint arXiv:2505.01600}.
-\newblock \href{http://arxiv.org/abs/2505.01600}{{\tt arXiv:2505.01600}}.
-%Type = Misc
-\bibitem[{Lim et~al.(2025)Lim, Ye and Han}]{lim2025sliced}
-\bibinfo{author}{Lim, K.}, \bibinfo{author}{Ye, T.}, \bibinfo{author}{Han, F.},
-  \bibinfo{year}{2025}.
-\newblock \bibinfo{title}{{A sliced Wasserstein and diffusion approach to
-  random coefficient models}}.
-\newblock \bibinfo{howpublished}{arXiv preprint arXiv:2502.04654}.
-\newblock \href{http://arxiv.org/abs/2502.04654}{{\tt arXiv:2502.04654}}.
-%Type = Article
-\bibitem[{Liu et~al.(2020)Liu, Moon and Schorfheide}]{liu2020forecasting}
-\bibinfo{author}{Liu, L.}, \bibinfo{author}{Moon, H.R.},
-  \bibinfo{author}{Schorfheide, F.}, \bibinfo{year}{2020}.
-\newblock \bibinfo{title}{Forecasting with dynamic panel data models}.
-\newblock \bibinfo{journal}{Econometrica} \bibinfo{volume}{88},
-  \bibinfo{pages}{171--201}.
-\newblock \DOIprefix\doi{10.3982/ECTA14952}.
-%Type = Misc
-\bibitem[{Lu et~al.(2020)Lu, Huang, Wang, Hernández-Lobato, Zhang and
-  Schölkopf}]{lu2020cfaugment}
-\bibinfo{author}{Lu, C.}, \bibinfo{author}{Huang, B.}, \bibinfo{author}{Wang,
-  K.}, \bibinfo{author}{Hernández-Lobato, J.M.}, \bibinfo{author}{Zhang, K.},
-  \bibinfo{author}{Schölkopf, B.}, \bibinfo{year}{2020}.
-\newblock \bibinfo{title}{{Sample-Efficient Reinforcement Learning via
-  Counterfactual-Based Data Augmentation}}.
-\newblock \bibinfo{howpublished}{arXiv preprint arXiv:2012.09092}.
-\newblock \href{http://arxiv.org/abs/2012.09092}{{\tt arXiv:2012.09092}}.
-%Type = Misc
-\bibitem[{Nasr-Esfahany et~al.(2023)Nasr-Esfahany, Alizadeh and
-  Shah}]{nasresfahany2023bijective}
-\bibinfo{author}{Nasr-Esfahany, A.}, \bibinfo{author}{Alizadeh, M.},
-  \bibinfo{author}{Shah, D.}, \bibinfo{year}{2023}.
-\newblock \bibinfo{title}{{Counterfactual Identifiability of Bijective Causal
-  Models}}.
-\newblock \bibinfo{howpublished}{arXiv preprint arXiv:2302.02228}.
-\newblock \href{http://arxiv.org/abs/2302.02228}{{\tt arXiv:2302.02228}}.
-%Type = Misc
-\bibitem[{Nasr-Esfahany and Kiciman(2023)}]{nasresfahany2023nonid}
-\bibinfo{author}{Nasr-Esfahany, A.}, \bibinfo{author}{Kiciman, E.},
-  \bibinfo{year}{2023}.
-\newblock \bibinfo{title}{{Counterfactual (Non-)identifiability of Learned
-  Structural Causal Models}}.
-\newblock \bibinfo{howpublished}{arXiv preprint arXiv:2301.09031}.
-\newblock \href{http://arxiv.org/abs/2301.09031}{{\tt arXiv:2301.09031}}.
-%Type = Inproceedings
-\bibitem[{Neklyudov et~al.(2023)Neklyudov, Brekelmans, Severo and
-  Makhzani}]{neklyudov2023actionmatching}
-\bibinfo{author}{Neklyudov, K.}, \bibinfo{author}{Brekelmans, R.},
-  \bibinfo{author}{Severo, D.}, \bibinfo{author}{Makhzani, A.},
-  \bibinfo{year}{2023}.
-\newblock \bibinfo{title}{{Action Matching: Learning Stochastic Dynamics from
-  Samples}}, in: \bibinfo{booktitle}{Proceedings of the 40th International
-  Conference on Machine Learning}, pp. \bibinfo{pages}{25858--25889}.
-\newblock \bibinfo{note}{ArXiv:2210.06662}.
-%Type = Article
-\bibitem[{Nosek et~al.(2018)Nosek, Ebersole, DeHaven and Mellor}]{nosek2018}
-\bibinfo{author}{Nosek, B.A.}, \bibinfo{author}{Ebersole, C.R.},
-  \bibinfo{author}{DeHaven, A.C.}, \bibinfo{author}{Mellor, D.T.},
-  \bibinfo{year}{2018}.
-\newblock \bibinfo{title}{The preregistration revolution}.
-\newblock \bibinfo{journal}{Proceedings of the National Academy of Sciences}
-  \bibinfo{volume}{115}, \bibinfo{pages}{2600--2606}.
-\newblock \DOIprefix\doi{10.1073/pnas.1708274114}.
-%Type = Inproceedings
-\bibitem[{Oberst and Sontag(2019)}]{oberst2019gumbel}
-\bibinfo{author}{Oberst, M.}, \bibinfo{author}{Sontag, D.},
-  \bibinfo{year}{2019}.
-\newblock \bibinfo{title}{{Counterfactual Off-Policy Evaluation with Gumbel-Max
-  Structural Causal Models}}, in: \bibinfo{booktitle}{Proceedings of the 36th
-  International Conference on Machine Learning}, pp.
-  \bibinfo{pages}{4881--4890}.
-\newblock \bibinfo{note}{ArXiv:1905.05824}.
-%Type = Book
-\bibitem[{Pearl(2009)}]{pearl2009}
-\bibinfo{author}{Pearl, J.}, \bibinfo{year}{2009}.
-\newblock \bibinfo{title}{Causality: Models, Reasoning, and Inference}.
-\newblock \bibinfo{edition}{2} ed., \bibinfo{publisher}{Cambridge University
-  Press}.
-\newblock \DOIprefix\doi{10.1017/CBO9780511803161}.
-%Type = Misc
-\bibitem[{Qiu et~al.(2026)Qiu, Chen, Cao, Shi, Huo and Gao}]{qiu2026adwm}
-\bibinfo{author}{Qiu, J.}, \bibinfo{author}{Chen, Z.}, \bibinfo{author}{Cao,
-  H.}, \bibinfo{author}{Shi, J.}, \bibinfo{author}{Huo, J.},
-  \bibinfo{author}{Gao, Y.}, \bibinfo{year}{2026}.
-\newblock \bibinfo{title}{{AD-WM: Action-Discriminative World Models for
-  Counterfactual Model Predictive Control}}.
-\newblock \bibinfo{howpublished}{arXiv preprint arXiv:2609.30264}.
-\newblock \href{http://arxiv.org/abs/2609.30264}{{\tt arXiv:2609.30264}}.
-%Type = Misc
-\bibitem[{Ribeiro et~al.(2025)Ribeiro, Santhirasekaram and
-  Glocker}]{desousaribeiro2025dot}
-\bibinfo{author}{Ribeiro, F.D.S.}, \bibinfo{author}{Santhirasekaram, A.},
-  \bibinfo{author}{Glocker, B.}, \bibinfo{year}{2025}.
-\newblock \bibinfo{title}{{Counterfactual Identifiability via Dynamic Optimal
-  Transport}}.
-\newblock \bibinfo{howpublished}{arXiv preprint arXiv:2510.08294}.
-\newblock \href{http://arxiv.org/abs/2510.08294}{{\tt arXiv:2510.08294}}.
-%Type = Inproceedings
-\bibitem[{Robbins(1956)}]{robbins1956}
-\bibinfo{author}{Robbins, H.}, \bibinfo{year}{1956}.
-\newblock \bibinfo{title}{An empirical {B}ayes approach to statistics}, in:
-  \bibinfo{booktitle}{Proceedings of the Third {B}erkeley Symposium on
-  Mathematical Statistics and Probability, Volume 1}, pp.
-  \bibinfo{pages}{157--163}.
-%Type = Article
-\bibitem[{Robinson(1991)}]{robinson1991}
-\bibinfo{author}{Robinson, G.K.}, \bibinfo{year}{1991}.
-\newblock \bibinfo{title}{That {BLUP} is a good thing: the estimation of random
-  effects}.
-\newblock \bibinfo{journal}{Statistical Science} \bibinfo{volume}{6},
-  \bibinfo{pages}{15--32}.
-\newblock \DOIprefix\doi{10.1214/ss/1177011926}.
-%Type = Misc
-\bibitem[{Soloff et~al.(2021)Soloff, Guntuboyina and Sen}]{soloff2021npmle}
-\bibinfo{author}{Soloff, J.A.}, \bibinfo{author}{Guntuboyina, A.},
-  \bibinfo{author}{Sen, B.}, \bibinfo{year}{2021}.
-\newblock \bibinfo{title}{{Multivariate, Heteroscedastic Empirical Bayes via
-  Nonparametric Maximum Likelihood}}.
-\newblock \bibinfo{howpublished}{arXiv preprint arXiv:2109.03466}.
-\newblock \href{http://arxiv.org/abs/2109.03466}{{\tt arXiv:2109.03466}}.
-%Type = Article
-\bibitem[{Swamy(1970)}]{swamy1970}
-\bibinfo{author}{Swamy, P.A.V.B.}, \bibinfo{year}{1970}.
-\newblock \bibinfo{title}{Efficient inference in a random coefficient
-  regression model}.
-\newblock \bibinfo{journal}{Econometrica} \bibinfo{volume}{38}.
-\newblock \DOIprefix\doi{10.2307/1913012}.
-%Type = Misc
-\bibitem[{Tan et~al.(2026)Tan, Chen and Du}]{tan2026nmtm}
-\bibinfo{author}{Tan, P.}, \bibinfo{author}{Chen, J.}, \bibinfo{author}{Du,
-  D.}, \bibinfo{year}{2026}.
-\newblock \bibinfo{title}{{Counterfactual identifiability beyond global
-  monotonicity: non-monotone triangular structural causal models}}.
-\newblock \bibinfo{howpublished}{arXiv preprint arXiv:2605.04413}.
-\newblock \href{http://arxiv.org/abs/2605.04413}{{\tt arXiv:2605.04413}}.
-%Type = Article
-\bibitem[{Tian and Pearl(2000)}]{tian2000probabilities}
-\bibinfo{author}{Tian, J.}, \bibinfo{author}{Pearl, J.}, \bibinfo{year}{2000}.
-\newblock \bibinfo{title}{Probabilities of causation: Bounds and
-  identification}.
-\newblock \bibinfo{journal}{Annals of Mathematics and Artificial Intelligence}
-  \bibinfo{volume}{28}, \bibinfo{pages}{287--313}.
-\newblock \DOIprefix\doi{10.1023/A:1018912507879}.
-%Type = Inproceedings
-\bibitem[{Todorov et~al.(2012)Todorov, Erez and Tassa}]{todorov2012}
-\bibinfo{author}{Todorov, E.}, \bibinfo{author}{Erez, T.},
-  \bibinfo{author}{Tassa, Y.}, \bibinfo{year}{2012}.
-\newblock \bibinfo{title}{{MuJoCo}: a physics engine for model-based control},
-  in: \bibinfo{booktitle}{2012 IEEE/RSJ International Conference on Intelligent
-  Robots and Systems}, pp. \bibinfo{pages}{5026--5033}.
-\newblock \DOIprefix\doi{10.1109/IROS.2012.6386109}.
-%Type = Article
-\bibitem[{Willsky and Jones(1976)}]{willsky1976}
-\bibinfo{author}{Willsky, A.S.}, \bibinfo{author}{Jones, H.L.},
-  \bibinfo{year}{1976}.
-\newblock \bibinfo{title}{A generalized likelihood ratio approach to the
-  detection and estimation of jumps in linear systems}.
-\newblock \bibinfo{journal}{IEEE Transactions on Automatic Control}
-  \bibinfo{volume}{21}, \bibinfo{pages}{108--112}.
-\newblock \DOIprefix\doi{10.1109/TAC.1976.1101146}.
-%Type = Misc
-\bibitem[{Wu et~al.(2026)Wu, Zeng, Wang, Huang, Fang, Wang, Heng and
-  Liu}]{wu2026fork}
-\bibinfo{author}{Wu, Y.}, \bibinfo{author}{Zeng, R.}, \bibinfo{author}{Wang,
-  T.}, \bibinfo{author}{Huang, R.}, \bibinfo{author}{Fang, C.},
-  \bibinfo{author}{Wang, Q.}, \bibinfo{author}{Heng, F.}, \bibinfo{author}{Liu,
-  D.}, \bibinfo{year}{2026}.
-\newblock \bibinfo{title}{{Two Actions from One State: Fork Futures Teach JEPA
-  World Models to Compare}}.
-\newblock \bibinfo{howpublished}{arXiv preprint arXiv:2611.28350}.
-\newblock \href{http://arxiv.org/abs/2611.28350}{{\tt arXiv:2611.28350}}.
-%Type = Misc
-\bibitem[{Yang et~al.(2026)Yang, Sun and Zhao}]{yang2026whatif}
-\bibinfo{author}{Yang, X.}, \bibinfo{author}{Sun, K.}, \bibinfo{author}{Zhao,
-  Q.}, \bibinfo{year}{2026}.
-\newblock \bibinfo{title}{{WhatIf: Counterfactual World Models over
-  Action-Grounded Causal Graphs for Robotic Manipulation}}.
-\newblock \bibinfo{howpublished}{arXiv preprint arXiv:2611.33745}.
-\newblock \href{http://arxiv.org/abs/2611.33745}{{\tt arXiv:2611.33745}}.
-%Type = Article
-\bibitem[{Zaffalon et~al.(2024)Zaffalon, Antonucci, Caba{\~n}as, Huber and
-  Azzimonti}]{zaffalon2024counterfactual}
-\bibinfo{author}{Zaffalon, M.}, \bibinfo{author}{Antonucci, A.},
-  \bibinfo{author}{Caba{\~n}as, R.}, \bibinfo{author}{Huber, D.},
-  \bibinfo{author}{Azzimonti, D.}, \bibinfo{year}{2024}.
-\newblock \bibinfo{title}{Efficient computation of counterfactual bounds}.
-\newblock \bibinfo{journal}{International Journal of Approximate Reasoning}
-  \bibinfo{volume}{171}, \bibinfo{pages}{109111}.
-\newblock \DOIprefix\doi{10.1016/j.ijar.2023.109111}.
-%Type = Misc
-\bibitem[{Zhang et~al.(2026)Zhang, Guan, Zhang, Li, Zhang and
-  Li}]{zhang2026identifiability}
-\bibinfo{author}{Zhang, X.}, \bibinfo{author}{Guan, Y.},
-  \bibinfo{author}{Zhang, B.}, \bibinfo{author}{Li, H.},
-  \bibinfo{author}{Zhang, Y.Q.}, \bibinfo{author}{Li, S.E.},
-  \bibinfo{year}{2026}.
-\newblock \bibinfo{title}{{On the Identifiability of Controlled World Models}}.
-\newblock \bibinfo{howpublished}{arXiv preprint arXiv:2607.22430}.
-\newblock \href{http://arxiv.org/abs/2607.22430}{{\tt arXiv:2607.22430}}.
-%Type = Misc
-\bibitem[{Zhou and Zhang(2026)}]{zhou2026clwm}
-\bibinfo{author}{Zhou, T.Y.}, \bibinfo{author}{Zhang, D.},
-  \bibinfo{year}{2026}.
-\newblock \bibinfo{title}{{Learning Counterfactual World Models for Embodied
-  Reasoning under Partial Observability}}.
-\newblock \bibinfo{howpublished}{arXiv preprint arXiv:2609.05834}.
-\newblock \href{http://arxiv.org/abs/2609.05834}{{\tt arXiv:2609.05834}}.
+\begin{thebibliography}{10}
+\expandafter\ifx\csname url\endcsname\relax
+  \def\url#1{\texttt{#1}}\fi
+\expandafter\ifx\csname urlprefix\endcsname\relax\def\urlprefix{URL }\fi
+\expandafter\ifx\csname href\endcsname\relax
+  \def\href#1#2{#2} \def\path#1{#1}\fi
+
+\bibitem{pearl2009}
+J.~Pearl, Causality: Models, Reasoning, and Inference, 2nd Edition, Cambridge
+  University Press, 2009.
+\newblock \href {https://doi.org/10.1017/CBO9780511803161}
+  {\path{doi:10.1017/CBO9780511803161}}.
+
+\bibitem{nasresfahany2023nonid}
+A.~Nasr-Esfahany, E.~Kiciman, {Counterfactual (Non-)identifiability of Learned
+  Structural Causal Models}, arXiv preprint arXiv:2301.09031 (2023).
+\newblock \href {http://arxiv.org/abs/2301.09031} {\path{arXiv:2301.09031}},
+  \href {https://doi.org/10.48550/arXiv.2301.09031}
+  {\path{doi:10.48550/arXiv.2301.09031}}.
+
+\bibitem{balestriero2026cwm}
+R.~Balestriero, Y.~LeCun, K.~Varaku, {Counterfactual World Models: JEPAs That
+  Reason About ``What If''}, arXiv preprint arXiv:2611.24778 (2026).
+\newblock \href {http://arxiv.org/abs/2611.24778} {\path{arXiv:2611.24778}},
+  \href {https://doi.org/10.48550/arXiv.2611.24778}
+  {\path{doi:10.48550/arXiv.2611.24778}}.
+
+\bibitem{goldberger1962}
+A.~S. Goldberger, Best linear unbiased prediction in the generalized linear
+  regression model, Journal of the American Statistical Association 57~(298)
+  (1962) 369--375.
+\newblock \href {https://doi.org/10.1080/01621459.1962.10480665}
+  {\path{doi:10.1080/01621459.1962.10480665}}.
+
+\bibitem{hildreth1968}
+C.~Hildreth, J.~P. Houck, Some estimators for a linear model with random
+  coefficients, Journal of the American Statistical Association 63~(322) (1968)
+  584--595.
+\newblock \href {https://doi.org/10.1080/01621459.1968.11009277}
+  {\path{doi:10.1080/01621459.1968.11009277}}.
+
+\bibitem{swamy1970}
+P.~A. V.~B. Swamy, Efficient inference in a random coefficient regression
+  model, Econometrica 38~(2) (1970).
+\newblock \href {https://doi.org/10.2307/1913012} {\path{doi:10.2307/1913012}}.
+
+\bibitem{robinson1991}
+G.~K. Robinson, That {BLUP} is a good thing: the estimation of random effects,
+  Statistical Science 6~(1) (1991) 15--32.
+\newblock \href {https://doi.org/10.1214/ss/1177011926}
+  {\path{doi:10.1214/ss/1177011926}}.
+
+\bibitem{robbins1956}
+H.~Robbins, An empirical {B}ayes approach to statistics, in: Proceedings of the
+  Third {B}erkeley Symposium on Mathematical Statistics and Probability, Volume
+  1, 1956, pp. 157--163.
+
+\bibitem{efron2011}
+B.~Efron, Tweedie's formula and selection bias, Journal of the American
+  Statistical Association 106~(496) (2011) 1602--1614.
+\newblock \href {https://doi.org/10.1198/jasa.2011.tm11181}
+  {\path{doi:10.1198/jasa.2011.tm11181}}.
+
+\bibitem{beran1992}
+R.~Beran, P.~Hall, Estimating coefficient distributions in random coefficient
+  regressions, The Annals of Statistics 20~(4) (1992) 1970--1984.
+\newblock \href {https://doi.org/10.1214/aos/1176348898}
+  {\path{doi:10.1214/aos/1176348898}}.
+
+\bibitem{hoderlein2010}
+S.~Hoderlein, J.~Klemel{\"a}, E.~Mammen, Analyzing the random coefficient model
+  nonparametrically, Econometric Theory 26~(3) (2010) 804--837.
+\newblock \href {https://doi.org/10.1017/S0266466609990119}
+  {\path{doi:10.1017/S0266466609990119}}.
+
+\bibitem{bodik2025crossworld}
+J.~Bodik, Y.~Huang, B.~Yu, {Cross-World Assumption and Refining Prediction
+  Intervals for Individual Treatment Effects}, arXiv preprint arXiv:2507.12581
+  (2025).
+\newblock \href {http://arxiv.org/abs/2507.12581} {\path{arXiv:2507.12581}},
+  \href {https://doi.org/10.48550/arXiv.2507.12581}
+  {\path{doi:10.48550/arXiv.2507.12581}}.
+
+\bibitem{bodik2026retrospective}
+J.~Bodik, {Retrospective Counterfactual Prediction by Conditioning on the
+  Factual Outcome: A Cross-World Approach}, arXiv preprint arXiv:2603.27320
+  (2026).
+\newblock \href {http://arxiv.org/abs/2603.27320} {\path{arXiv:2603.27320}},
+  \href {https://doi.org/10.48550/arXiv.2603.27320}
+  {\path{doi:10.48550/arXiv.2603.27320}}.
+
+\bibitem{wu2026fork}
+Y.~Wu, R.~Zeng, T.~Wang, R.~Huang, C.~Fang, Q.~Wang, F.~Heng, D.~Liu, {Two
+  Actions from One State: Fork Futures Teach JEPA World Models to Compare},
+  arXiv preprint arXiv:2611.28350 (2026).
+\newblock \href {http://arxiv.org/abs/2611.28350} {\path{arXiv:2611.28350}},
+  \href {https://doi.org/10.48550/arXiv.2611.28350}
+  {\path{doi:10.48550/arXiv.2611.28350}}.
+
+\bibitem{kim2026lookback}
+J.~Kim, T.~Abbasov, L.~E.~J. Bynum, A.~Puli, S.~Milani, H.~Ryu, S.~Hong,
+  K.~Cho, R.~Ranganath, {Look Back: Reinforcement Learning with Counterfactual
+  World Models}, arXiv preprint arXiv:2611.29259 (2026).
+\newblock \href {http://arxiv.org/abs/2611.29259} {\path{arXiv:2611.29259}},
+  \href {https://doi.org/10.48550/arXiv.2611.29259}
+  {\path{doi:10.48550/arXiv.2611.29259}}.
+
+\bibitem{yang2026whatif}
+X.~Yang, K.~Sun, Q.~Zhao, {WhatIf: Counterfactual World Models over
+  Action-Grounded Causal Graphs for Robotic Manipulation}, arXiv preprint
+  arXiv:2611.33745 (2026).
+\newblock \href {http://arxiv.org/abs/2611.33745} {\path{arXiv:2611.33745}},
+  \href {https://doi.org/10.48550/arXiv.2611.33745}
+  {\path{doi:10.48550/arXiv.2611.33745}}.
+
+\bibitem{zhou2026clwm}
+T.~Y. Zhou, D.~Zhang, {Learning Counterfactual World Models for Embodied
+  Reasoning under Partial Observability}, arXiv preprint arXiv:2609.05834
+  (2026).
+\newblock \href {http://arxiv.org/abs/2609.05834} {\path{arXiv:2609.05834}},
+  \href {https://doi.org/10.48550/arXiv.2609.05834}
+  {\path{doi:10.48550/arXiv.2609.05834}}.
+
+\bibitem{qiu2026adwm}
+J.~Qiu, Z.~Chen, H.~Cao, J.~Shi, J.~Huo, Y.~Gao, {AD-WM: Action-Discriminative
+  World Models for Counterfactual Model Predictive Control}, arXiv preprint
+  arXiv:2609.30264 (2026).
+\newblock \href {http://arxiv.org/abs/2609.30264} {\path{arXiv:2609.30264}},
+  \href {https://doi.org/10.48550/arXiv.2609.30264}
+  {\path{doi:10.48550/arXiv.2609.30264}}.
+
+\bibitem{zhang2026identifiability}
+X.~Zhang, Y.~Guan, B.~Zhang, H.~Li, Y.-Q. Zhang, S.~E. Li, {On the
+  Identifiability of Controlled World Models}, arXiv preprint arXiv:2607.22430
+  (2026).
+\newblock \href {http://arxiv.org/abs/2607.22430} {\path{arXiv:2607.22430}},
+  \href {https://doi.org/10.48550/arXiv.2607.22430}
+  {\path{doi:10.48550/arXiv.2607.22430}}.
+
+\bibitem{nasresfahany2023bijective}
+A.~Nasr-Esfahany, M.~Alizadeh, D.~Shah, {Counterfactual Identifiability of
+  Bijective Causal Models}, arXiv preprint arXiv:2302.02228 (2023).
+\newblock \href {http://arxiv.org/abs/2302.02228} {\path{arXiv:2302.02228}},
+  \href {https://doi.org/10.48550/arXiv.2302.02228}
+  {\path{doi:10.48550/arXiv.2302.02228}}.
+
+\bibitem{tan2026nmtm}
+P.~Tan, J.~Chen, D.~Du, {Counterfactual identifiability beyond global
+  monotonicity: non-monotone triangular structural causal models}, arXiv
+  preprint arXiv:2605.04413 (2026).
+\newblock \href {http://arxiv.org/abs/2605.04413} {\path{arXiv:2605.04413}},
+  \href {https://doi.org/10.48550/arXiv.2605.04413}
+  {\path{doi:10.48550/arXiv.2605.04413}}.
+
+\bibitem{desousaribeiro2025dot}
+F.~D.~S. Ribeiro, A.~Santhirasekaram, B.~Glocker, {Counterfactual
+  Identifiability via Dynamic Optimal Transport}, arXiv preprint
+  arXiv:2510.08294 (2025).
+\newblock \href {http://arxiv.org/abs/2510.08294} {\path{arXiv:2510.08294}},
+  \href {https://doi.org/10.48550/arXiv.2510.08294}
+  {\path{doi:10.48550/arXiv.2510.08294}}.
+
+\bibitem{neklyudov2023actionmatching}
+K.~Neklyudov, R.~Brekelmans, D.~Severo, A.~Makhzani, {Action Matching: Learning
+  Stochastic Dynamics from Samples}, in: Proceedings of the 40th International
+  Conference on Machine Learning, Vol. 202 of Proceedings of Machine Learning
+  Research, 2023, pp. 25858--25889, arXiv:2210.06662.
+
+\bibitem{anderson1956}
+T.~W. Anderson, H.~Rubin, Statistical inference in factor analysis, in:
+  Proceedings of the Third {B}erkeley Symposium on Mathematical Statistics and
+  Probability, Volume 5, 1956, pp. 111--150.
+
+\bibitem{buesing2019cfgps}
+L.~Buesing, T.~Weber, Y.~Zwols, S.~Racaniere, A.~Guez, J.-B. Lespiau, N.~Heess,
+  {Woulda, Coulda, Shoulda: Counterfactually-Guided Policy Search}, in:
+  International Conference on Learning Representations, 2019, arXiv:1811.06272.
+
+\bibitem{oberst2019gumbel}
+M.~Oberst, D.~Sontag, {Counterfactual Off-Policy Evaluation with Gumbel-Max
+  Structural Causal Models}, in: Proceedings of the 36th International
+  Conference on Machine Learning, Vol.~97 of Proceedings of Machine Learning
+  Research, 2019, pp. 4881--4890, arXiv:1905.05824.
+
+\bibitem{lu2020cfaugment}
+C.~Lu, B.~Huang, K.~Wang, J.~M. Hernández-Lobato, K.~Zhang, B.~Schölkopf,
+  {Sample-Efficient Reinforcement Learning via Counterfactual-Based Data
+  Augmentation}, arXiv preprint arXiv:2012.09092 (2020).
+\newblock \href {http://arxiv.org/abs/2012.09092} {\path{arXiv:2012.09092}},
+  \href {https://doi.org/10.48550/arXiv.2012.09092}
+  {\path{doi:10.48550/arXiv.2012.09092}}.
+
+\bibitem{balke1997bounds}
+A.~Balke, J.~Pearl, Bounds on treatment effects from studies with imperfect
+  compliance, Journal of the American Statistical Association 92~(439) (1997)
+  1171--1176.
+\newblock \href {https://doi.org/10.1080/01621459.1997.10474074}
+  {\path{doi:10.1080/01621459.1997.10474074}}.
+
+\bibitem{tian2000probabilities}
+J.~Tian, J.~Pearl, Probabilities of causation: Bounds and identification,
+  Annals of Mathematics and Artificial Intelligence 28~(1--4) (2000) 287--313.
+\newblock \href {https://doi.org/10.1023/A:1018912507879}
+  {\path{doi:10.1023/A:1018912507879}}.
+
+\bibitem{zaffalon2024counterfactual}
+M.~Zaffalon, A.~Antonucci, R.~Caba{\~n}as, D.~Huber, D.~Azzimonti, Efficient
+  computation of counterfactual bounds, International Journal of Approximate
+  Reasoning 171 (2024) 109111.
+\newblock \href {https://doi.org/10.1016/j.ijar.2023.109111}
+  {\path{doi:10.1016/j.ijar.2023.109111}}.
+
+\bibitem{beran1996}
+R.~Beran, A.~Feuerverger, P.~Hall, On nonparametric estimation of intercept and
+  slope distributions in random coefficient regression, The Annals of
+  Statistics 24~(6) (1996) 2569--2592.
+\newblock \href {https://doi.org/10.1214/aos/1032181170}
+  {\path{doi:10.1214/aos/1032181170}}.
+
+\bibitem{gaillac2022adaptive}
+C.~Gaillac, E.~Gautier, Adaptive estimation in the linear random coefficients
+  model when regressors have limited variation, Bernoulli 28~(1) (2022)
+  504--524.
+\newblock \href {https://doi.org/10.3150/21-BEJ1354}
+  {\path{doi:10.3150/21-BEJ1354}}.
+
+\bibitem{lee2025dynamicrc}
+W.~Lee, {Identification and estimation of dynamic random coefficient models},
+  arXiv preprint arXiv:2505.01600 (2025).
+\newblock \href {http://arxiv.org/abs/2505.01600} {\path{arXiv:2505.01600}},
+  \href {https://doi.org/10.48550/arXiv.2505.01600}
+  {\path{doi:10.48550/arXiv.2505.01600}}.
+
+\bibitem{lim2025sliced}
+K.~Lim, T.~Ye, F.~Han, {A sliced Wasserstein and diffusion approach to random
+  coefficient models}, arXiv preprint arXiv:2502.04654 (2025).
+\newblock \href {http://arxiv.org/abs/2502.04654} {\path{arXiv:2502.04654}},
+  \href {https://doi.org/10.48550/arXiv.2502.04654}
+  {\path{doi:10.48550/arXiv.2502.04654}}.
+
+\bibitem{kiefer1956}
+J.~Kiefer, J.~Wolfowitz, Consistency of the maximum likelihood estimator in the
+  presence of infinitely many incidental parameters, The Annals of Mathematical
+  Statistics 27~(4) (1956) 887--906.
+\newblock \href {https://doi.org/10.1214/aoms/1177728066}
+  {\path{doi:10.1214/aoms/1177728066}}.
+
+\bibitem{jiang2021npmle}
+H.~Jiang, A.~Guntuboyina, {A Nonparametric Maximum Likelihood Approach to
+  Mixture of Regression}, arXiv preprint arXiv:2108.09816 (2021).
+\newblock \href {http://arxiv.org/abs/2108.09816} {\path{arXiv:2108.09816}},
+  \href {https://doi.org/10.48550/arXiv.2108.09816}
+  {\path{doi:10.48550/arXiv.2108.09816}}.
+
+\bibitem{soloff2021npmle}
+J.~A. Soloff, A.~Guntuboyina, B.~Sen, {Multivariate, Heteroscedastic Empirical
+  Bayes via Nonparametric Maximum Likelihood}, arXiv preprint arXiv:2109.03466
+  (2021).
+\newblock \href {http://arxiv.org/abs/2109.03466} {\path{arXiv:2109.03466}},
+  \href {https://doi.org/10.48550/arXiv.2109.03466}
+  {\path{doi:10.48550/arXiv.2109.03466}}.
+
+\bibitem{liu2020forecasting}
+L.~Liu, H.~R. Moon, F.~Schorfheide, Forecasting with dynamic panel data models,
+  Econometrica 88~(1) (2020) 171--201.
+\newblock \href {https://doi.org/10.3982/ECTA14952}
+  {\path{doi:10.3982/ECTA14952}}.
+
+\bibitem{cramer1936}
+H.~Cram{\'e}r, {\"U}ber eine eigenschaft der normalen verteilungsfunktion,
+  Mathematische Zeitschrift 41~(1) (1936) 405--414.
+\newblock \href {https://doi.org/10.1007/BF01180430}
+  {\path{doi:10.1007/BF01180430}}.
+
+\bibitem{attias1999}
+H.~Attias, Independent factor analysis, Neural Computation 11~(4) (1999)
+  803--851.
+\newblock \href {https://doi.org/10.1162/089976699300016458}
+  {\path{doi:10.1162/089976699300016458}}.
+
+\bibitem{willsky1976}
+A.~S. Willsky, H.~L. Jones, A generalized likelihood ratio approach to the
+  detection and estimation of jumps in linear systems, IEEE Transactions on
+  Automatic Control 21~(1) (1976) 108--112.
+\newblock \href {https://doi.org/10.1109/TAC.1976.1101146}
+  {\path{doi:10.1109/TAC.1976.1101146}}.
+
+\bibitem{isermann2006}
+R.~Isermann, Fault-Diagnosis Systems: An Introduction from Fault Detection to
+  Fault Tolerance, Springer, 2006.
+
+\bibitem{blanke2016}
+M.~Blanke, M.~Kinnaert, J.~Lunze, M.~Staroswiecki, Diagnosis and Fault-Tolerant
+  Control, 3rd Edition, Springer, 2016.
+\newblock \href {https://doi.org/10.1007/978-3-662-47943-8}
+  {\path{doi:10.1007/978-3-662-47943-8}}.
+
+\bibitem{comon1994}
+P.~Comon, Independent component analysis, a new concept?, Signal Processing
+  36~(3) (1994) 287--314.
+\newblock \href {https://doi.org/10.1016/0165-1684(94)90029-9}
+  {\path{doi:10.1016/0165-1684(94)90029-9}}.
+
+\bibitem{burer2003}
+S.~Burer, R.~D.~C. Monteiro, A nonlinear programming algorithm for solving
+  semidefinite programs via low-rank factorization, Mathematical Programming
+  95~(2) (2003) 329--357.
+\newblock \href {https://doi.org/10.1007/s10107-002-0352-8}
+  {\path{doi:10.1007/s10107-002-0352-8}}.
+
+\bibitem{nosek2018}
+B.~A. Nosek, C.~R. Ebersole, A.~C. DeHaven, D.~T. Mellor, The preregistration
+  revolution, Proceedings of the National Academy of Sciences 115~(11) (2018)
+  2600--2606.
+\newblock \href {https://doi.org/10.1073/pnas.1708274114}
+  {\path{doi:10.1073/pnas.1708274114}}.
+
+\bibitem{todorov2012}
+E.~Todorov, T.~Erez, Y.~Tassa, {MuJoCo}: a physics engine for model-based
+  control, in: 2012 IEEE/RSJ International Conference on Intelligent Robots and
+  Systems, 2012, pp. 5026--5033.
+\newblock \href {https://doi.org/10.1109/IROS.2012.6386109}
+  {\path{doi:10.1109/IROS.2012.6386109}}.
 
 \end{thebibliography}
