@@ -1,12 +1,12 @@
-\begin{table*}[t]
+\begin{table*}[htbp]
 \centering
 \scriptsize
-\caption{Upstream cells ($R^2$ in \%, five fit seeds). The first six rows have additive or nearly additive structure ($\rho\le 0.05$), hand\_load is an additive body force, and the two affine cells carry gain faults.}
+\caption{Upstream cells ($R^2$ in \%, five fit seeds). The first seven rows are additive or nearly additive ($\rho\le 0.05$; hand\_load is an additive body force) and the two affine cells carry gain faults.}
 \label{tab:upstream}
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{llrrrrrrrr}
 \toprule
-cell & $\rho$ & rr\_learned & hh\_global & hh\_binned\_nug & rc\_eb\_gmm & rc\_npmle & rc\_flow & pck\_pol & oracle\_kernel\_lm$^{*}$ \\
+cell & $\rho$ & RR & HH$_{\mathrm{g}}$ & HH & EB & EB$_{\mathrm{NP}}$ & EB$_{\mathrm{flow}}$ & PCK & K$^{*}_{\mathrm{lm}}$ \\
 \midrule
 hand\_l0 & 0.03 & 97.6 & 98.2 & 98.1 & 98.1 & 98.1 & 98.2 & 96.1 & 99.1 \\
 cup & 0.00 & 99.7 & 99.6 & 99.5 & 99.5 & 99.6 & 99.6 & 98.5 & 99.7 \\

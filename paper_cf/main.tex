@@ -1,12 +1,11 @@
 \documentclass[preprint,12pt,authoryear]{elsarticle}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs,graphicx,multirow,xcolor,enumitem,microtype,adjustbox,array}
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,calc,fit}
+\usepackage{placeins}
 \usepackage[hidelinks]{hyperref}
 \usepackage{url}
 \biboptions{authoryear}
-\journal{Neural Networks}
+\journal{International Journal of Approximate Reasoning}
 
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}
@@ -23,7 +22,7 @@
 
 \begin{frontmatter}
 
-\title{When Can Counterfactual World Models Beat Residual Reuse? Saturation, Gauge, and Empirical-Bayes Limits of Same-Disturbance Transport}
+\title{Counterfactual prediction under shared disturbances: when does structured transport beat residual reuse?}
 
 \author[buv]{Quang-Vinh Dang\corref{cor1}}
 \ead{vinh.dq4@buv.edu.vn}
@@ -31,19 +30,19 @@
 \address[buv]{British University Vietnam, Hung Yen, Vietnam}
 
 \begin{abstract}
-A world model trained on factual transitions cannot by itself say what would have happened under another action had the same hidden disturbance acted. Residual reuse adds the observed residual to the predicted outcome under the new action. It is exact for additive disturbances and fails when the action scales the disturbance. We ask when transport that uses more structure beats it. If the action enters the disturbance through a known basis, same-disturbance transport is prediction in a linear random-coefficient model, and residual reuse, the best linear unbiased predictor and the empirical-Bayes posterior mean form a nested family with closed-form excess risks. Second moments identify the symmetric parts of the coefficient blocks but not the antisymmetric parts. Without a basis, the minimax rule for a scalar outcome ignores the factual outcome. Gain actuators carry a sign ambiguity at zero command with a closed-form cost. The headroom of the posterior mean over the linear predictor vanishes under Gaussianity and saturation but not in general, and the risk of any linear transport splits into four terms. Six predictions were registered before the experiments, which use the authors' simulators. Two held (a Gaussian control, and a rotation and misalignment prediction); four did not hold in the registered form, and we report why. On cells with more intermittent drivers than outcome coordinates, empirical Bayes with a mixture prior beats the Hildreth--Houck predictor by 4.8 to 6.5 points at gate probability 0.2, and by 3.2 points (98.8 against 95.6 per cent) on a cell fixed before data generation. No new algorithm is claimed.
+Individual counterfactual questions ask what would have happened under another action had the same hidden disturbance acted. They arise in structural causal models and in learned world models, where the factual laws under each action do not determine the answer. Residual reuse adds the observed residual to the predicted outcome under the new action. It is exact for additive disturbances and fails when the action scales the disturbance. We study when prediction that uses more structure improves on it. If the action enters the disturbance through a known basis, same-disturbance prediction is prediction in a linear random-coefficient model, and residual reuse, the best linear predictor and the Bayes posterior mean form a nested family with closed-form excess risks. Second moments identify the symmetric parts of the coefficient blocks. In general they leave the antisymmetric parts and the split between shared and fresh noise unidentified. Without a basis, the minimax rule for a scalar outcome ignores the factual outcome. A sign ambiguity at zero command arises when the model class contains both a signature and its absolute value. Six predictions were registered before the experiments, which use the state-level simulators of Balestriero et al. Two held and four did not in the registered form. The Hildreth--Houck linear predictor beats reuse by 19 and 94 points on the two upstream gain cells. On constructed cells with more intermittent drivers than outcome coordinates, empirical Bayes with a Gaussian-mixture prior beats it by 4.8 to 6.5 points at gate probability 0.2, and by 3.2 points (98.8 against 95.6 per cent) on a cell fixed before data generation. Empirical Bayes also has a practical weakness. On three of the cells examined its loss is carried by a few parents, and it is worse than the linear predictor in every seed, by up to a factor of 18.7 in mean loss on one upstream cell, although its median per-parent loss is lower. No new algorithm is claimed.
 \end{abstract}
 
 \begin{highlights}
-\item Residual reuse is the zero-shrinkage member of a nested family of predictors
-\item Closed-form excess risks show when same-disturbance transport beats reuse
-\item Gain actuators have a sign ambiguity at zero command, priced in closed form
+\item Residual reuse is the identity member of a nested family of same-disturbance predictors
+\item Closed-form excess risks and identification limits for random-coefficient transport
+\item A sign ambiguity at zero command arises when the model class contains a signature and its absolute value
 \item Of six registered predictions, two held; the four failures are analysed
-\item Empirical Bayes beats the linear predictor when intermittent drivers exceed outputs
+\item Empirical Bayes gains several points on sparse-driver cells but has heavy-tailed per-parent failures
 \end{highlights}
 
 \begin{keyword}
-counterfactual world models \sep same-disturbance transport \sep random-coefficient models \sep empirical Bayes \sep identifiability \sep pre-registration
+counterfactual prediction \sep structural causal models \sep random-coefficient models \sep empirical Bayes \sep identifiability \sep world models
 \end{keyword}
 
 \end{frontmatter}
@@ -62,21 +61,21 @@ counterfactual world models \sep same-disturbance transport \sep random-coeffici
 Quang-Vinh Dang: Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Writing (original draft), Writing (review and editing), Visualization.
 
 \subsection*{Data and code availability}
-The code, the pre-registered protocol (commit bd5b3d1), the sealed-cell configuration, the raw per-seed results and the reports are in the repository at \url{https://github.com/vinhqdang/world_models} (directories \texttt{cwk}, \texttt{experiments}, \texttt{results}, \texttt{paper\_cf}). Every table and figure is generated by \texttt{paper\_cf/make\_artifacts.py} from the result files. The simulators are the authors' public code at commit 5c84bba (MIT licence).
+The code, the pre-registered protocol (commit bd5b3d1), the sealed-cell configuration, the raw per-seed results and the reports are in the repository at \url{https://github.com/vinhqdang/world_models} (directories \texttt{cwk}, \texttt{experiments}, \texttt{results}, \texttt{paper\_cf}). Every table and figure is generated by \texttt{paper\_cf/make\_artifacts.py} from the result files. The simulators are the public code of Balestriero et al. at commit 5c84bba (MIT licence).
 
 \subsection*{Declaration of competing interest}
 The author declares that there are no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
 
 \subsection*{Funding}
-No funding information is declared for this work.
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{refs}
 
 \appendix
 \makeatletter\@addtoreset{table}{section}\makeatother
 \setcounter{table}{0}
 \input{sections/appendix_proofs}
 \input{sections/appendix_rest}
-
-\bibliographystyle{elsarticle-harv}
-\bibliography{refs}
 
 \end{document}

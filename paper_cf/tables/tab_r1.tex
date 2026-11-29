@@ -1,15 +1,15 @@
-\begin{table*}[t]
+\begin{table*}[htbp]
 \centering
 \scriptsize
-\caption{Stage-2 cells, five fit seeds ($R^2$ in \%; $^{*}$ privileged). oracle\_quad$^{*}$ refits the intercept and therefore behaves like an exact-mean oracle (Section~\ref{sec:p1}). Intervals are in Table~\ref{tab:p1}.}
+\caption{Stage-2 cells, five fit seeds ($R^2$ in \%; $^{*}$ privileged). Q$^{*}$ refits the intercept and therefore behaves like an exact-mean oracle (Section~\ref{sec:p1}). Intervals are in Table~\ref{tab:p1} (Appendix).}
 \label{tab:r1}
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{llrrrrrrr}
 \toprule
-cell & $\rho$ & rr\_learned & hh\_global & hh\_binned\_nug & rc\_eb\_gmm & oracle\_kernel\_lm$^{*}$ & oracle\_quad$^{*}$ & oracle\_kernel$^{*}$ \\
+cell & $\rho$ & RR & HH$_{\mathrm{g}}$ & HH & EB & K$^{*}_{\mathrm{lm}}$ & Q$^{*}$ & K$^{*}$ \\
 \midrule
 E1 gain, iid 0.5 & 0.51 & 69.5 & 94.2 & 94.0 & 94.7 & 94.2 & 98.5 & 98.3 \\
-E1 gain nu 0.8, iid 0.5 & 1.71 & $-$9.2 & 91.7 & 91.3 & 91.7 & 85.2 & 98.5 & 98.3 \\
+E1 gain, amp. 0.8, iid 0.5 & 1.71 & $-$9.2 & 91.7 & 91.3 & 91.7 & 85.2 & 98.5 & 98.3 \\
 E2 cup, iid 0.5 & 0.65 & 58.7 & 88.0 & 88.3 & 87.0 & 88.2 & 94.4 & 93.7 \\
 E3 fetch, iid 0.5 & 1.47 & 27.7 & 98.2 & 97.5 & 98.6 & 98.5 & 100.0 & 100.0 \\
 E1 saturating gain & 0.83 & 50.3 & 78.9 & 79.1 & 85.1 & 84.4 & 95.4 & 95.2 \\

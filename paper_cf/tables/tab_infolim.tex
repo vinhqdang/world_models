@@ -1,28 +1,32 @@
-\begin{table*}[t]
+\begin{table*}[htbp]
 \centering
 \scriptsize
-\caption{Information-limited cells with intermittent drivers (gate probability about 0.2): counterfactual $R^2$ in \% with 95\% intervals. The SEALED cell was drawn after the protocol commit and fixed before any data were generated.}
+\caption{Information-limited cells with intermittent drivers (gate probability about 0.2): counterfactual $R^2$ in \% with 95\% intervals. The SEALED cell was drawn after the protocol commit and fixed before any data were generated. The last three rows report $100(R^2-R^2_{\mathrm{O}})/(100-R^2_{\mathrm{O}})$, the share of the within-parent variance that a rule explains beyond the outcome-blind oracle.}
 \label{tab:infolim}
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{lcccc}
 \toprule
 arm & E1o\_P ($d{=}2$, $r{=}3$) & E2o\_P ($d{=}2$, $r{=}3$) & E3o\_P ($d{=}3$, $r{=}4$) & SEALED ($d{=}3$, $r{=}4$) \\
 \midrule
-rr\_learned & 71.7 [70.0, 73.2] & 76.7 [75.3, 77.9] & 78.0 [76.8, 79.1] & 83.3 [82.4, 84.1] \\
-ls\_signed\_nug & 70.2 [64.6, 73.9] & 75.9 [71.8, 78.7] & 76.3 [72.7, 79.6] & 78.0 [72.8, 81.9] \\
-hh\_binned\_nug & 88.7 [88.1, 89.3] & 90.2 [89.7, 90.7] & 93.7 [93.1, 94.2] & 95.6 [95.3, 95.8] \\
-glr\_iso & 90.8 [87.8, 92.6] & 90.0 [86.7, 93.3] & 96.1 [93.5, 98.5] & 98.1 [97.4, 98.7] \\
-rc\_npmle & 90.3 [89.4, 91.2] & 91.1 [90.1, 92.0] & 86.1 [81.5, 90.1] & 90.7 [88.6, 92.5] \\
-rc\_flow & 88.2 [86.5, 89.9] & 91.1 [90.5, 91.7] & 94.7 [94.4, 95.0] & 95.9 [95.7, 96.1] \\
-idt & 94.5 [92.7, 95.6] & 92.2 [88.8, 95.6] & 96.9 [94.9, 98.8] & 98.4 [97.8, 98.9] \\
-rc\_eb\_gmm & 95.2 [94.8, 95.6] & 95.5 [95.1, 95.9] & 98.5 [98.4, 98.7] & 98.8 [98.7, 98.9] \\
-cvae & 78.0 [77.1, 78.8] & 81.9 [80.9, 82.8] & 81.8 [80.7, 82.7] & 88.7 [87.9, 89.4] \\
-oracle\_kernel$^{*}$ & 87.0 [86.0, 88.0] & 88.2 [86.5, 89.5] & 92.7 [92.0, 93.3] & 94.6 [94.1, 95.0] \\
-oracle\_kernel\_lm$^{*}$ & 86.5 [85.5, 87.5] & 87.7 [86.0, 89.0] & 92.7 [92.0, 93.3] & 94.5 [94.0, 95.0] \\
-oracle\_struct\_bayes$^{*}$ & 97.7 [97.5, 98.0] & 97.9 [97.7, 98.1] & 99.7 [99.6, 99.7] & 99.7 [99.7, 99.8] \\
+RR & 71.7 [70.0, 73.2] & 76.7 [75.3, 77.9] & 78.0 [76.8, 79.1] & 83.3 [82.4, 84.1] \\
+LS$_{\pm}$ & 70.2 [64.6, 73.9] & 75.9 [71.8, 78.7] & 76.3 [72.7, 79.6] & 78.0 [72.8, 81.9] \\
+HH & 88.7 [88.1, 89.3] & 90.2 [89.7, 90.7] & 93.7 [93.1, 94.2] & 95.6 [95.3, 95.8] \\
+GLR & 90.8 [87.8, 92.6] & 90.0 [86.7, 93.3] & 96.1 [93.5, 98.5] & 98.1 [97.4, 98.7] \\
+EB$_{\mathrm{NP}}$ & 90.3 [89.4, 91.2] & 91.1 [90.1, 92.0] & 86.1 [81.5, 90.1] & 90.7 [88.6, 92.5] \\
+EB$_{\mathrm{flow}}$ & 88.2 [86.5, 89.9] & 91.1 [90.5, 91.7] & 94.7 [94.4, 95.0] & 95.9 [95.7, 96.1] \\
+IFA & 94.5 [92.7, 95.6] & 92.2 [88.8, 95.6] & 96.9 [94.9, 98.8] & 98.4 [97.8, 98.9] \\
+EB & 95.2 [94.8, 95.6] & 95.5 [95.1, 95.9] & 98.5 [98.4, 98.7] & 98.8 [98.7, 98.9] \\
+CVAE & 78.0 [77.1, 78.8] & 81.9 [80.9, 82.8] & 81.8 [80.7, 82.7] & 88.7 [87.9, 89.4] \\
+K$^{*}$ & 87.0 [86.0, 88.0] & 88.2 [86.5, 89.5] & 92.7 [92.0, 93.3] & 94.6 [94.1, 95.0] \\
+K$^{*}_{\mathrm{lm}}$ & 86.5 [85.5, 87.5] & 87.7 [86.0, 89.0] & 92.7 [92.0, 93.3] & 94.5 [94.0, 95.0] \\
+SB$^{*}$ & 97.7 [97.5, 98.0] & 97.9 [97.7, 98.1] & 99.7 [99.6, 99.7] & 99.7 [99.7, 99.8] \\
 \midrule
 oracle$^{*}$ (outcome-blind) & 45.5 & 53.2 & 57.7 & 66.6 \\
 interaction ratio $\rho$ & 0.51 & 0.49 & 0.52 & 0.50 \\
+\midrule
+within-parent variance explained, RR (\%) & 48 & 50 & 48 & 50 \\
+within-parent variance explained, HH (\%) & 79 & 79 & 85 & 87 \\
+within-parent variance explained, EB (\%) & 91 & 90 & 97 & 96 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}

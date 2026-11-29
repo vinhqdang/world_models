@@ -1,19 +1,19 @@
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \small
-\caption{Synthetic random-coefficient generator (earlier kill test): counterfactual $R^2$ in \%, mean (standard deviation) over 5 seeds, 20{,}000 test points. $^{*}$ privileged.}
+\caption{Synthetic random-coefficient generator (earlier kill test): counterfactual $R^2$ in \%, mean (sample standard deviation) over 5 seeds, 20{,}000 test points. $^{*}$ privileged.}
 \label{tab:k0}
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{lccc}
 \toprule
 arm & gated $\pi=0.15$ & gated $\pi=0.30$ & tanh \\
 \midrule
-hh\_blup & 80.3 (1.0) & 80.2 (0.7) & 80.1 (0.2) \\
-oracle\_blup$^{*}$ & 80.5 (0.9) & 80.2 (0.7) & 80.2 (0.2) \\
-glr\_iso & 85.1 (8.4) & 86.1 (0.7) & 78.3 (0.4) \\
-idt & 89.7 (10.0) & 90.5 (0.4) & 89.4 (0.2) \\
-rc\_eb\_gmm & 93.7 (0.4) & 90.4 (0.5) & 89.2 (0.1) \\
-exact Bayes$^{*}$ & 95.3 (0.3) & 91.6 (0.3) & 89.7 (0.1) \\
+HH & 80.34 (0.96) & 80.15 (0.71) & 80.12 (0.18) \\
+BLP$^{*}$ & 80.46 (0.90) & 80.23 (0.68) & 80.15 (0.19) \\
+GLR & 85.12 (8.41) & 86.12 (0.67) & 78.26 (0.40) \\
+IFA & 89.70 (10.02) & 90.52 (0.40) & 89.41 (0.16) \\
+EB & 93.74 (0.44) & 90.43 (0.52) & 89.25 (0.15) \\
+exact Bayes$^{*}$ & 95.35 (0.32) & 91.56 (0.32) & 89.69 (0.11) \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}

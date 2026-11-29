@@ -1,6 +1,6 @@
 # Verification of paper_cf/refs.bib
 
-Date of verification: 2026-11-29. Entries: 43 (23 arXiv records, 20 other). Method: arXiv entries were retrieved through the arXiv API (`export.arxiv.org/api/query?id_list=...`) and title, author list, first-submission year and primary category in refs.bib are taken from the returned record. Non-arXiv entries with a DOI were retrieved from the Crossref API (title, authors, venue, volume, issue, pages, year). Fields that no source returned are omitted from the bib file, not filled in.
+Date of verification: 2026-11-29. Entries: 44 (23 arXiv records, 21 other; five arXiv items now carry venue versions). Method: arXiv entries were retrieved through the arXiv API (`export.arxiv.org/api/query?id_list=...`) and title, author list, first-submission year and primary category in refs.bib are taken from the returned record. Non-arXiv entries with a DOI were retrieved from the Crossref API (title, authors, venue, volume, issue, pages, year). Fields that no source returned are omitted from the bib file, not filled in.
 
 Entries marked UNVERIFIED were not found in the databases used. They are classical items whose existence is not in doubt, but their bibliographic details are not confirmed here.
 
@@ -8,10 +8,10 @@ Entries marked UNVERIFIED were not found in the databases used. They are classic
 
 | key | arXiv id | first author | year | note |
 |---|---|---|---|---|
-| balestriero2026cwm | 2611.24778 | Balestriero | 2026 | "Counterfactual World Models: JEPAs That Reason About What If", v1 of 2026-11-18; the upstream paper; theorem and equation numbers (Thm 2.2, Thm 3.6, eq. 10, eq. 16) are taken from results/design/notes_2611.24778.md, which records a reading of the main text (pages 1-31) |
+| balestriero2026cwm | 2611.24778 | Balestriero | 2026 | "Counterfactual World Models: JEPAs That Reason About What If", v1 of 2026-11-18; the upstream paper. On 2026-11-29 the full text (including appendices E.5, H.1) was downloaded from arxiv.org and checked: Def. 3.1, Thm 2.2, eq. 10 (error identity), eq. 16 (fitted predictor), Prop 3.2, Thm 3.3, Thm 3.6 with the rotation construction of E.5 (eq. 56), Thm H.2 and Cor H.3, and the remarks on a known physical mechanism and on rescaling the residual with the command (Sec. 3.3, Sec. 5 item iii) |
 | wu2026fork | 2611.28350 | Wu | 2026 | Fork-JEPA; abstract read |
 | kim2026lookback | 2611.29259 | Kim | 2026 | REINFORCE Look Back; abstract read |
-| yang2026whatif | 2611.33745 | Yang | 2026 | WhatIf; abstract read. The sentence that replacing an individual effect by a conditional mean costs the conditional variance rests on the literature check recorded in paper_cf/PLAN.md and was not re-checked against the full text |
+| yang2026whatif | 2611.33745 | Yang | 2026 | WhatIf; full text downloaded 2026-11-29; the abstract and contribution list state that anchoring with the average effect incurs an error equal to the conditional variance of the individual effect, which is the attribution used in the paper |
 | zhang2026identifiability | 2607.22430 | Zhang | 2026 | identifiability of controlled world models; abstract read (v2) |
 | zhou2026clwm | 2609.05834 | Zhou | 2026 | counterfactual latent world models; abstract read |
 | qiu2026adwm | 2609.30264 | Qiu | 2026 | AD-WM; abstract read |
@@ -25,14 +25,14 @@ Entries marked UNVERIFIED were not found in the databases used. They are classic
 | soloff2021npmle | 2109.03466 | Soloff | 2021 | multivariate heteroscedastic empirical Bayes via NPMLE; abstract read |
 | lim2025sliced | 2502.04654 | Lim | 2025 | sliced Wasserstein approach to random coefficient models; abstract read |
 | lee2025dynamicrc | 2505.01600 | Lee | 2025 | dynamic random coefficient models; abstract read |
-| liu2017forecasting | 1709.10193 | Liu | 2017 | forecasting with dynamic panel data models, Tweedie's formula; abstract read; a journal version may exist and is not claimed |
-| gaillac2019adaptive | 1905.06584 | Gaillac | 2019 | limited regressor variation; abstract read |
+| liu2020forecasting | 1709.10193 | Liu | 2020 | replaced by the journal version, Econometrica 88(1), 171-201, DOI 10.3982/ECTA14952, retrieved from Crossref 2026-11-29 |
+| gaillac2022adaptive | 1905.06584 | Gaillac | 2022 | replaced by the journal version, Bernoulli 28(1), 504-524, DOI 10.3150/21-BEJ1354, retrieved from Crossref 2026-11-29 |
 | lu2020cfaugment | 2012.09092 | Lu | 2020 | counterfactual-based data augmentation; abstract read |
-| buesing2019cfgps | 1811.06272 | Buesing | 2018 | counterfactually-guided policy search; title read |
-| oberst2019gumbel | 1905.05824 | Oberst | 2019 | Gumbel-max SCM off-policy evaluation; title read |
-| neklyudov2022actionmatching | 2210.06662 | Neklyudov | 2022 | Action Matching; title read; the sentence in the text on the continuity equation is a general fact and the citation supports only that the method learns dynamics from marginals |
+| buesing2019cfgps | 1811.06272 | Buesing | 2019 (ICLR) | counterfactually-guided policy search; title read; ICLR 2019 venue not retrieved from a database |
+| oberst2019gumbel | 1905.05824 | Oberst | 2019 (ICML) | Gumbel-max SCM off-policy evaluation; title read; ICML 2019, PMLR 97, venue not retrieved from a database (pages omitted) |
+| neklyudov2023actionmatching | 2210.06662 | Neklyudov | 2023 (ICML) | Action Matching; title read; the ICML 2023 venue (PMLR 202) is given from the authors' knowledge and was not retrieved from a database; the sentence in the text on the continuity equation is a general fact and the citation supports only that the method learns dynamics from marginals |
 
-Venue versions of arXiv items (for example conference or journal publications of Action Matching, CF-GPS, the Gumbel-max paper, Liu-Moon-Schorfheide, Gaillac-Gautier) may exist; none was retrieved, so none is claimed.
+Venue versions: Liu-Moon-Schorfheide and Gaillac-Gautier were retrieved from Crossref. The ICLR/ICML venues of CF-GPS, the Gumbel-max paper and Action Matching are stated from the author's knowledge and were not found in Crossref.
 
 ## Entries with a DOI (Crossref record retrieved; title, authors, venue, year and the listed volume/pages match)
 
@@ -61,8 +61,8 @@ Venue versions of arXiv items (for example conference or journal publications of
 | key | status | what is and is not confirmed |
 |---|---|---|
 | isermann2006 | book; no DOI field | Crossref returns chapters of "Fault-Diagnosis Systems: An Introduction from Fault Detection to Fault Tolerance" (Springer, 2006, Isermann); the book-level record was not retrieved separately. Author, title, publisher and year are standard; marked as checked by chapter records only |
-| robbins1956 | UNVERIFIED (details) | Proceedings of the Third Berkeley Symposium, volume 1. Crossref returned only a later reprint (pages 157-164 in a reprint volume), so the page range is omitted from the bib entry |
-| anderson1956 | UNVERIFIED | Anderson and Rubin, "Statistical inference in factor analysis", Proceedings of the Third Berkeley Symposium, volume 5. Not found in Crossref; volume and pages are not confirmed here (pages omitted) |
+| robbins1956 | UNVERIFIED (details) | Proceedings of the Third Berkeley Symposium, volume 1. Pages 157-163 are the standard citation and were added to the bib entry; Crossref returned only a later reprint (157-164), so the pages are not confirmed from a database |
+| anderson1956 | UNVERIFIED | Anderson and Rubin, "Statistical inference in factor analysis", Proceedings of the Third Berkeley Symposium, volume 5. Not found in Crossref; pages 111-150 are the standard citation and were added to the bib entry without database confirmation |
 
 ## Items dropped
 
@@ -74,3 +74,9 @@ Venue versions of arXiv items (for example conference or journal publications of
 
 - Claims about the closest prior work were checked against abstracts (arXiv API, 2026-11-29) for: Bodik (2507.12581, 2603.27320), WhatIf, Look Back, Fork-JEPA, CLWM, AD-WM, the identifiability preprint 2607.22430, NM-TM-SCM, dynamic OT, NPMLE mixture of regressions, multivariate empirical Bayes, Lee, Lim-Ye-Han, Liu-Moon-Schorfheide, Gaillac-Gautier, Lu et al. Full texts were not re-read for this paper.
 - The statement that no concurrent work relates residual reuse to BLUP or random-coefficient empirical Bayes rests on the search recorded in PLAN.md (2026-11-27) and should be repeated before submission.
+
+## Added 2026-11-29 (revision)
+
+| key | DOI | note |
+|---|---|---|
+| comon1994 | 10.1016/0165-1684(94)90029-9 | Signal Processing 36(3), 287-314; Crossref record retrieved; cited for sign indeterminacy in independent component analysis |

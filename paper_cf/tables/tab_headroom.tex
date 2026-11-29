@@ -1,7 +1,7 @@
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \scriptsize
-\caption{Headroom of random-coefficient empirical Bayes over the nugget BLUP (rc\_eb\_gmm $-$ hh\_binned\_nug, $R^2$ points, paired bootstrap 95\% intervals). The $r-d=1$ rows come from the five-seed cells at the stated gate probability; the $r-d=0,2$ rows from three-seed cells.}
+\caption{Headroom of empirical Bayes over the nugget predictor (EB $-$ HH, $R^2$ points, paired bootstrap 95\% intervals). The $r-d=1$ rows come from the five-seed cells at the stated gate probability; the $r-d=0,2$ rows from three-seed cells. The Ball-in-Cup entry at $r-d=0$ is dominated by a heavy-tailed EB failure (Section~\ref{sec:tail}). The last two rows are the smooth-driver controls at $r-d=1$ (the registered Gaussian control P2 and the tanh cells).}
 \label{tab:headroom}
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{lccc}
@@ -16,6 +16,9 @@ $\pi=1$, $r-d=1$ & 1.0 [0.8, 1.1] & 0.8 [0.7, 0.9] & 1.0 [0.9, 1.1] \\
 \midrule
 $\pi=0.2$, $r-d=0$ & 3.7 [3.0, 4.6] & $-$29.0 [$-$89.2, 4.8] & 3.5 [2.6, 4.2] \\
 $\pi=0.2$, $r-d=2$ & 3.5 [3.3, 3.8] & 3.3 [2.8, 3.9] & 6.0 [5.2, 6.8] \\
+\midrule
+Gaussian drivers (G) & $+$0.04 [$-$0.01, $+$0.10] & $+$0.02 [$-$0.03, $+$0.07] & $+$0.22 [$+$0.15, $+$0.28] \\
+tanh drivers (T), point estimate & $+$1.53 & $+$1.47 & $+$1.49 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}

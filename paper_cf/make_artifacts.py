@@ -6,6 +6,7 @@ json files do not store), results/cwk/STAGE0.md, STAGE1.md and results/k0/K0.md 
 Point estimates read from the json files are cross-checked against the markdown reports (to one decimal) before use.
 No number is typed in by hand. Run:  python3 paper_cf/make_artifacts.py
 """
+import glob
 import json
 import os
 import re
@@ -89,13 +90,13 @@ def esc(s):
 
 
 def arm_label(a):
-    names = {"rr_learned": "rr\\_learned", "hh_global": "hh\\_global", "hh_binned_nug": "hh\\_binned\\_nug", "rc_eb_gmm": "rc\\_eb\\_gmm",
-             "rc_npmle": "rc\\_npmle", "rc_flow": "rc\\_flow", "idt": "idt", "cvae": "cvae", "glr_iso": "glr\\_iso",
-             "ls_signed_nug": "ls\\_signed\\_nug", "pck_pol": "pck\\_pol", "oracle_kernel_lm": "oracle\\_kernel\\_lm$^{*}$",
-             "oracle_kernel": "oracle\\_kernel$^{*}$", "oracle_quad": "oracle\\_quad$^{*}$", "oracle_struct_bayes": "oracle\\_struct\\_bayes$^{*}$",
-             "oracle": "oracle$^{*}$", "rr_exact": "rr\\_exact$^{*}$", "trained": "trained", "hh_binned": "hh\\_binned", "copy": "copy$^{*}$",
-             "hh_basis_x": "hh\\_basis\\_x", "hh_basis_abs": "hh\\_basis\\_abs", "oracle_quad_ex": "oracle\\_quad\\_ex$^{*}$",
-             "hh_nug_ref": "hh\\_nug\\_ref$^{*}$", "glr_iso_lamo": "glr\\_iso\\_lamo$^{*}$"}
+    names = {"rr_learned": "RR", "hh_global": "HH$_{\\mathrm{g}}$", "hh_binned_nug": "HH", "rc_eb_gmm": "EB",
+             "rc_npmle": "EB$_{\\mathrm{NP}}$", "rc_flow": "EB$_{\\mathrm{flow}}$", "idt": "IFA", "cvae": "CVAE", "glr_iso": "GLR",
+             "ls_signed_nug": "LS$_{\\pm}$", "ls_unsigned": "LS$_{|\\cdot|}$", "pck_pol": "PCK", "pck_rank1": "PCK$_{1}$",
+             "oracle_kernel_lm": "K$^{*}_{\\mathrm{lm}}$", "oracle_kernel": "K$^{*}$", "oracle_quad": "Q$^{*}$",
+             "oracle_struct_bayes": "SB$^{*}$", "oracle": "O$^{*}$", "rr_exact": "RR$^{*}$", "trained": "pred.", "hh_binned": "HH$_{\\mathrm{b}}$",
+             "copy": "copy$^{*}$", "hh_basis_x": "HH$[1,x]$", "hh_basis_abs": "HH$[1,|x|]$", "oracle_quad_ex": "Q$^{*}_{\\mathrm{ex}}$",
+             "hh_nug_ref": "HH$^{*}_{\\mathrm{ref}}$", "glr_iso_lamo": "GLR$^{*}_{\\lambda}$"}
     return names.get(a, esc(a))
 
 
@@ -103,7 +104,7 @@ def booktab(colspec, header, rows, caption=None, label=None, size="\\small", sta
     env = "table*" if star else "table"
     t = []
     if caption is not None:
-        t.append(f"\\begin{{{env}}}[t]\n\\centering\n{size}\n\\caption{{{caption}}}\n\\label{{{label}}}")
+        t.append(f"\\begin{{{env}}}[htbp]\n\\centering\n{size}\n\\caption{{{caption}}}\n\\label{{{label}}}")
     else:
         t.append(f"{size}")
     t.append(f"\\begin{{adjustbox}}{{max width=\\textwidth}}\n\\begin{{tabular}}{{{colspec}}}\n\\toprule")
@@ -140,6 +141,13 @@ R2CELLS = [k for k in R2 if re.match(r"E\dO?o?_|SEALED", k) or k == "SEALED"]
 R2CELLS = [k for k in R2 if k.startswith("E") or k == "SEALED"]
 
 
+def within(c, a):
+    """share of the within-parent variance explained beyond the outcome-blind oracle, in per cent."""
+    o = R2[c]["oracle_r2"]
+    return 100 * (R2[c]["r2"][a] - o) / (100 - o)
+
+
+
 def est(js_cells, md_cells_, cell, arm, js_key="r2"):
     """(est, lo, hi) of an arm; point estimate from json cross-checked with the markdown."""
     js = js_cells[cell][js_key][arm]
@@ -165,7 +173,7 @@ for k in R6:
         if a in M6[k]["arms"]:
             check(v, M6[k]["arms"][a][0], f"R6 {k}/{a}")
 
-SHORT = {"E1_nu50_gain_iid50": "E1 gain, iid 0.5", "E1_nu80_gain_iid50": "E1 gain nu 0.8, iid 0.5", "E2_cup_iid50": "E2 cup, iid 0.5",
+SHORT = {"E1_nu50_gain_iid50": "E1 gain, iid 0.5", "E1_nu80_gain_iid50": "E1 gain, amp. 0.8, iid 0.5", "E2_cup_iid50": "E2 cup, iid 0.5",
          "E3_fetch_iid50": "E3 fetch, iid 0.5", "E1_nu50_sat_iid50": "E1 saturating gain", "E1_nu50_deadzone_iid50": "E1 deadzone gain",
          "E1_nu50_gain_iid100": "E1 gain, iid 1", "E2_cup_iid100": "E2 cup, iid 1", "E3_fetch_iid100": "E3 fetch, iid 1"}
 
@@ -200,22 +208,30 @@ viol_low = [(c, a, d) for c, a, d in pairs if d[0] < -1.5]
 viol_high = [(c, a, d) for c, a, d in pairs if d[0] > 1.5]
 harm_ci = [(c, a, d) for c, a, d in pairs if d[2] < 0]
 harm_any = [(c, a, d) for c, a, d in pairs if d[0] < 0]
+# P5 under the verbatim registered prediction ("upstream additive cells, every HH/EB arm within 1.5 of rr_learned"): additive cells are
+# those with interaction ratio <= 0.05 (seven cells), HH/EB arms exclude pck_pol
+arms_hh_eb = ["hh_global", "hh_binned", "hh_binned_nug", "rc_eb_gmm", "rc_npmle", "rc_flow"]
+additive_cells = [c for c in DIFF if M3[c]["rho"] <= 0.05]
+p5_verbatim = [(c, a, DIFF[c][a][0]) for c in additive_cells for a in arms_hh_eb if abs(DIFF[c][a][0]) > 1.5]
+p5_rule_cells = [c for c in DIFF if any(abs(DIFF[c][a][0]) > 1.5 for a in arms_p5)]
 stats = dict(
+    p5_verbatim=p5_verbatim, p5_additive_cells=additive_cells, p5_verbatim_n_pairs=len(additive_cells) * len(arms_hh_eb),
+    p5_rule_cells=p5_rule_cells,
     n_pairs=len(pairs), n_viol_low=len(viol_low), n_viol_high=len(viol_high), n_harm_ci=len(harm_ci), n_harm_any=len(harm_any),
     viol_low=[(c, a, d[0]) for c, a, d in viol_low], harm_ci=[(c, a, d[0], d[2]) for c, a, d in harm_ci],
     p1=dict(n_all=n_all, n_hh=n_hh, n_eb=n_eb, n_quad=n_q, n_two=n_two),
 )
 
 rows = [
-    ["P1", "Saturation: three arms within 1.0 of oracle\\_kernel\\_lm$^{*}$", f"{n_all}/9 cells", "Not confirmed"],
-    ["P2", "Gaussian control: $|$rc\\_eb\\_gmm $-$ hh\\_binned\\_nug$|\\le 1.0$",
+    ["P1", "Saturation: three arms within 1.0 of K$^{*}_{\\mathrm{lm}}$", f"{n_all}/9 cells", "Not confirmed"],
+    ["P2", "Gaussian control: $|$EB $-$ HH$|\\le 1.0$",
      ", ".join(sgn(R2['E%do_G' % i]['r2']['rc_eb_gmm'] - R2['E%do_G' % i]['r2']['hh_binned_nug']) for i in (1, 2, 3)) + " (G cells)", "Confirmed"],
     ["P3", "Headroom monotone in $\\pi$ and in $r-d$, nonnegative at $\\pi=1$",
      "monotone in $\\pi$ in " + str(sum(p3[e]["monotone_in_pi"] for e in p3)) + "/3 environments; in $r-d$ in " + str(sum(p3[e]["monotone_in_r"] for e in p3)) + "/3", "Not confirmed"],
     ["P4", "Basis $(1,|x|)$ ties $(1,x)$ in held-out NLL ($\\le 0.01$), loses $\\ge 10$ cross-zero points",
      f"NLL gap {p4['nll_diff']:.3f} nats; cross-zero loss {p4['cross_zero_loss_points']:.1f} points", "Not confirmed"],
-    ["P5", "$|$arm $-$ rr\\_learned$|\\le 1.5$ on upstream cells",
-     f"{sum(p5flags)}/9 cells; {len(viol_low)} harmful and {len(viol_high)} beneficial violations of {len(pairs)} arm--cell pairs", "Not confirmed"],
+    ["P5", "$|$arm $-$ RR$|\\le 1.5$ (registered rule: all nine upstream cells, seven arms; registered prediction: seven additive cells, six HH and EB arms)",
+     f"rule: {sum(p5flags)}/9 cells within tolerance; {len(viol_low)} harmful and {len(viol_high)} beneficial violations of {len(pairs)} arm--cell pairs. Prediction: {len(p5_verbatim)} violation of {len(additive_cells) * len(arms_hh_eb)} pairs", "Not confirmed under both readings"],
     ["P6", "Rotation: HH lift below RR; misalignment: within 1 of oracle",
      f"{p6['rotation_hh_lift']:.1f} vs {p6['rotation_rr']:.1f}; {p6['misalign_hh_lift']:.1f} vs {p6['misalign_oracle']:.1f}", "Confirmed"],
 ]
@@ -244,7 +260,7 @@ for key, lab in (("oracle", "outcome-blind oracle$^{*}$"), ("copy", "factual cop
     rows.append([lab] + [c[2][key][0].replace("-", "$-$") for c in cols_rep])
 rows.append(["reuse, learned, upstream (feature; readout)"] + [c[3] for c in cols_rep])
 write("tab_replication.tex", booktab("lccc", ["quantity", "$\\lambda=0$ (offset)", "$\\lambda=0.5$", "$\\lambda=1$ (pure gain)"], rows,
-      caption="Replication at state level on the authors' HandReach dial (512 parents, wrist coordinates; $R^2$ in \\% with 95\\% intervals; $^{*}$ privileged). The last row lists the values reported upstream for the learned residual-reuse rule with the feature head and with the readout head (two encoders each).",
+      caption="State-level replication on the HandReach dial of Balestriero et al. (512 parents, wrist coordinates; $R^2$ in \\% with 95\\% intervals; $^{*}$ privileged). The last row lists the values reported upstream for the learned residual-reuse rule with the feature head and with the readout head (two encoders each). The outcome-blind oracle and exact-mean reuse reproduce the upstream values at the default population size at all three dial settings; factual copy and the interaction ratio match only at $\\lambda=0$ (see the text).",
       label="tab:replication", size="\\scriptsize"))
 s0_matched = re.findall(r"\| (hand_affine100) \| 512 \| ([\d.]+) \| (-?[\d.]+) \| (-?[\d.]+) \|", s0)
 stats["stage0_matched"] = s0_matched
@@ -261,8 +277,8 @@ rows = []
 for c in ("dial_d1_l0", "dial_d1_l50", "dial_d1_l100", "dial_d2_l0", "dial_d2_l50", "dial_d2_l100", "hand_l0", "hand_affine50", "hand_affine100"):
     a = S1[c]["arms"]
     rows.append([esc(c), S1[c]["rho"]] + [(f1(a[k]) if k in a else "n/a") for k in ("rr_learned", "ls_unsigned", "ls_signed_nug", "pck_rank1", "pck_pol", "hh_global")])
-write("tab_rank1.tex", booktab("llrrrrrr", ["cell", "$\\rho$", "rr\\_learned", "ls\\_unsigned", "ls\\_signed\\_nug", "pck\\_rank1", "pck\\_pol", "hh\\_global"], rows,
-      caption="Rank-one family (earlier stage of the project; 5 fit seeds; $R^2$ in \\%). Analytic dial cells have $d=1,2$; hand cells are the authors' HandReach configurations at state level. ls\\_signed\\_nug is the signed location-scale rule with a fitted nugget; pck\\_rank1 and pck\\_pol are the polarization-kernel heads of the earlier project.",
+write("tab_rank1.tex", booktab("llrrrrrr", ["cell", "$\\rho$", "RR", "LS$_{|\\cdot|}$", "LS$_{\\pm}$", "PCK$_{1}$", "PCK", "HH$_{\\mathrm{g}}$"], rows,
+      caption="Rank-one family (earlier experiments on the same simulators; 5 fit seeds; $R^2$ in \\%). Analytic dial cells have $d=1,2$; hand cells are the authors' HandReach configurations at state level. LS$_{\\pm}$ is the signed location-scale rule with a fitted nugget; PCK$_{1}$ and PCK are polarization-kernel heads from the earlier experiments (Appendix~\\ref{app:negative}).",
       label="tab:rank1", size="\\scriptsize", star=True))
 
 # ================================================================================================ Table: Stage-2 cells (R1)
@@ -271,7 +287,7 @@ rows = []
 for k in R1CELLS:
     rows.append([SHORT[k], f"{M1[k]['rho']:.2f}"] + [f1(est(R1, M1, k, a)[0]) for a in arms1])
 write("tab_r1.tex", booktab("llrrrrrrr", ["cell", "$\\rho$"] + [arm_label(a) for a in arms1], rows,
-      caption="Stage-2 cells, five fit seeds ($R^2$ in \\%; $^{*}$ privileged). oracle\\_quad$^{*}$ refits the intercept and therefore behaves like an exact-mean oracle (Section~\\ref{sec:p1}). Intervals are in Table~\\ref{tab:p1}.",
+      caption="Stage-2 cells, five fit seeds ($R^2$ in \\%; $^{*}$ privileged). Q$^{*}$ refits the intercept and therefore behaves like an exact-mean oracle (Section~\\ref{sec:p1}). Intervals are in Table~\\ref{tab:p1} (Appendix).",
       label="tab:r1", size="\\scriptsize", star=True))
 
 # P1 differences table with intervals (parsed from R1.md)
@@ -281,8 +297,8 @@ rows = []
 for line in p1tab[2:]:
     c = [x.strip() for x in line.strip("|").split("|")]
     rows.append([SHORT[c[0]]] + [x.replace("-", "$-$").replace("+", "$+$") for x in c[1:4]] + [c[4]])
-write("tab_p1.tex", booktab("lllll", ["cell", "hh\\_binned\\_nug", "rc\\_eb\\_gmm", "oracle\\_quad$^{*}$", "all within 1.0"], rows,
-      caption="P1: difference to oracle\\_kernel\\_lm$^{*}$ in $R^2$ points, with whole-parent paired bootstrap intervals.", label="tab:p1", size="\\scriptsize"))
+write("tab_p1.tex", booktab("lllll", ["cell", "HH", "EB", "Q$^{*}$", "all within 1.0"], rows,
+      caption="P1: difference to K$^{*}_{\\mathrm{lm}}$ in $R^2$ points, with whole-parent paired bootstrap intervals.", label="tab:p1", size="\\scriptsize"))
 
 # ceiling decomposition
 cm = re.search(r"## Ceiling decomposition.*?\n\n(.*?)\n\nP1 verdict", r1md, re.S).group(1).strip().split("\n")
@@ -290,8 +306,8 @@ rows = []
 for line in cm[2:]:
     c = [x.strip() for x in line.strip("|").split("|")]
     rows.append([SHORT[c[0]]] + [x.replace("-", "$-$") for x in c[1:3] + c[3:4] + c[6:8]])
-write("tab_ceiling.tex", booktab("lrrrrr", ["cell", "oracle\\_kernel$^{*}$", "oracle\\_kernel\\_lm$^{*}$", "hh\\_binned\\_nug", "mean effect", "kernel effect"], rows,
-      caption="Ceiling decomposition on the Stage-2 cells ($R^2$ in \\%). Mean effect = oracle\\_kernel$^{*}$ $-$ oracle\\_kernel\\_lm$^{*}$; kernel effect = oracle\\_kernel\\_lm$^{*}$ $-$ hh\\_binned\\_nug.",
+write("tab_ceiling.tex", booktab("lrrrrr", ["cell", "K$^{*}$", "K$^{*}_{\\mathrm{lm}}$", "HH", "K$^{*}-$K$^{*}_{\\mathrm{lm}}$", "K$^{*}_{\\mathrm{lm}}-$HH"], rows,
+      caption="Arm differences on the Stage-2 cells ($R^2$ in \\%). The two difference columns compare arms that use different transport matrices, so they are differences of arms and not estimates of the individual terms of Proposition~\\ref{prop:ceiling}.",
       label="tab:ceiling", size="\\scriptsize"))
 ceil = {k: R1[k]["ceiling"] for k in R1CELLS}
 stats["ceiling"] = ceil
@@ -309,8 +325,11 @@ for a in ladder:
 rows.append("MIDRULE")
 rows.append(["oracle$^{*}$ (outcome-blind)"] + [f1(est(R2, M2, c, "oracle")[0]) for c in cols])
 rows.append(["interaction ratio $\\rho$"] + [f"{M2[c]['rho']:.2f}" for c in cols])
+rows.append("MIDRULE")
+for a, lab in (("rr_learned", "RR"), ("hh_binned_nug", "HH"), ("rc_eb_gmm", "EB")):
+    rows.append([f"within-parent variance explained, {lab} (\\%)"] + [f"{within(c, a):.0f}" for c in cols])
 write("tab_infolim.tex", booktab("lcccc", ["arm", "E1o\\_P ($d{=}2$, $r{=}3$)", "E2o\\_P ($d{=}2$, $r{=}3$)", "E3o\\_P ($d{=}3$, $r{=}4$)", "SEALED ($d{=}3$, $r{=}4$)"], rows,
-      caption="Information-limited cells with intermittent drivers (gate probability about 0.2): counterfactual $R^2$ in \\% with 95\\% intervals. The SEALED cell was drawn after the protocol commit and fixed before any data were generated.",
+      caption="Information-limited cells with intermittent drivers (gate probability about 0.2): counterfactual $R^2$ in \\% with 95\\% intervals. The SEALED cell was drawn after the protocol commit and fixed before any data were generated. The last three rows report $100(R^2-R^2_{\\mathrm{O}})/(100-R^2_{\\mathrm{O}})$, the share of the within-parent variance that a rule explains beyond the outcome-blind oracle.",
       label="tab:infolim", size="\\scriptsize", star=True))
 
 # controls T and G
@@ -335,8 +354,18 @@ for lab, key in (("$\\pi=0.05$", ("pi=0.05", "r-d=1")), ("$\\pi=0.1$", ("pi=0.1"
 rows.append("MIDRULE")
 for rd in (0, 2):
     rows.append([f"$\\pi=0.2$, $r-d={rd}$"] + [fci(HEAD[(e, "pi=0.2", f"r-d={rd}")]) for e in ("E1o", "E2o", "E3o")])
+rows.append("MIDRULE")
+p2md = re.search(r"## P2 \(Gaussian control\).*?\n\n(.*?)\n\n## P3", r2md, re.S).group(1).strip().split("\n")
+P2CI = {}
+for line in p2md[2:]:
+    c = [x.strip() for x in line.strip("|").split("|")]
+    mm = re.match(r"([+-]?[\d.]+) \[([+-]?[\d.]+), ([+-]?[\d.]+)\]", c[1])
+    P2CI[c[0]] = tuple(float(x) for x in mm.groups())
+rows.append(["Gaussian drivers (G)"] + [f"{sgn(P2CI[f'E{i}o_G'][0])} [{sgn(P2CI[f'E{i}o_G'][1])}, {sgn(P2CI[f'E{i}o_G'][2])}]" for i in (1, 2, 3)])
+rows.append(["tanh drivers (T), point estimate"] + [sgn(R2[f"E{i}o_T"]["r2"]["rc_eb_gmm"] - R2[f"E{i}o_T"]["r2"]["hh_binned_nug"], 2) for i in (1, 2, 3)])
+stats["P2CI"] = P2CI
 write("tab_headroom.tex", booktab("lccc", ["setting", "E1o", "E2o", "E3o"], rows,
-      caption="Headroom of random-coefficient empirical Bayes over the nugget BLUP (rc\\_eb\\_gmm $-$ hh\\_binned\\_nug, $R^2$ points, paired bootstrap 95\\% intervals). The $r-d=1$ rows come from the five-seed cells at the stated gate probability; the $r-d=0,2$ rows from three-seed cells.",
+      caption="Headroom of empirical Bayes over the nugget predictor (EB $-$ HH, $R^2$ points, paired bootstrap 95\\% intervals). The $r-d=1$ rows come from the five-seed cells at the stated gate probability; the $r-d=0,2$ rows from three-seed cells. The Ball-in-Cup entry at $r-d=0$ is dominated by a heavy-tailed EB failure (Section~\\ref{sec:tail}). The last two rows are the smooth-driver controls at $r-d=1$ (the registered Gaussian control P2 and the tanh cells).",
       label="tab:headroom", size="\\scriptsize"))
 stats["headroom"] = {f"{k[0]}|{k[1]}|{k[2]}": v for k, v in HEAD.items()}
 
@@ -407,10 +436,10 @@ for m in re.finditer(r"## (gated pi=0\.15|gated pi=0\.30|tanh)\n\n\| arm \| mean
     K0S[m.group(1)] = arms
 rows = []
 for a in ("hh_blup", "oracle_blup*", "glr_iso", "idt", "rc_eb_gmm", "exact_bayes*"):
-    lab = {"hh_blup": "hh\\_blup", "oracle_blup*": "oracle\\_blup$^{*}$", "glr_iso": "glr\\_iso", "idt": "idt", "rc_eb_gmm": "rc\\_eb\\_gmm", "exact_bayes*": "exact Bayes$^{*}$"}[a]
-    rows.append([lab] + [f"{K0S[s][a][0]:.1f} ({K0S[s][a][1]:.1f})" for s in ("gated pi=0.15", "gated pi=0.30", "tanh")])
+    lab = {"hh_blup": "HH", "oracle_blup*": "BLP$^{*}$", "glr_iso": "GLR", "idt": "IFA", "rc_eb_gmm": "EB", "exact_bayes*": "exact Bayes$^{*}$"}[a]
+    rows.append([lab] + [f"{K0S[s][a][0]:.2f} ({K0S[s][a][1]:.2f})" for s in ("gated pi=0.15", "gated pi=0.30", "tanh")])
 write("tab_k0.tex", booktab("lccc", ["arm", "gated $\\pi=0.15$", "gated $\\pi=0.30$", "tanh"], rows,
-      caption="Synthetic random-coefficient generator (earlier kill test): counterfactual $R^2$ in \\%, mean (standard deviation) over 5 seeds, 20{,}000 test points. $^{*}$ privileged.",
+      caption="Synthetic random-coefficient generator (earlier kill test): counterfactual $R^2$ in \\%, mean (sample standard deviation) over 5 seeds, 20{,}000 test points. $^{*}$ privileged.",
       label="tab:k0", size="\\small"))
 stats["k0"] = {s: {a: v for a, v in K0S[s].items()} for s in K0S}
 
@@ -424,8 +453,8 @@ for w, runs in R5S.items():
         v = np.array([x[key] for x in runs])
         return f"{v.mean():.1f} ({v.std(ddof=1):.1f})"
     rows.append([names[w], str(rt), ms("oracle"), ms("rr"), ms("hh_sym")] + [ms(f"hh_lift_R{rt + j}") for j in range(3)])
-write("tab_gauge.tex", booktab("llccccccc", ["world", "$r$", "oracle", "RR", "hh\\_sym", "lift $R{=}r$", "lift $R{=}r{+}1$", "lift $R{=}r{+}2$"], rows,
-      caption="Synthetic gauge study ($d=2$; counterfactual $R^2$ in \\%, mean (standard deviation) over 3 seeds; 200{,}000 training points, noise sd 0.05). hh\\_sym is the closed-form symmetric completion; lift denotes the Burer--Monteiro lift of rank $R$ with 8 restarts.",
+write("tab_gauge.tex", booktab("llccccccc", ["world", "$r$", "oracle", "RR", "HH$_{\\mathrm{sym}}$", "lift $R{=}r$", "lift $R{=}r{+}1$", "lift $R{=}r{+}2$"], rows,
+      caption="Synthetic gauge study ($d=2$; counterfactual $R^2$ in \\%, mean (sample standard deviation, $n-1$) over 3 seeds; 200{,}000 training points, noise sd 0.05). HH$_{\\mathrm{sym}}$ is the closed-form symmetric completion; lift denotes the Burer--Monteiro lift of rank $R$ with 8 restarts.",
       label="tab:gauge", size="\\scriptsize", star=True))
 rot = []
 for w in ("rotation_plusJ", "rotation_minusJ"):
@@ -438,7 +467,7 @@ stats["rot_rr"] = [x["rr"] for w in ("rotation_plusJ", "rotation_minusJ") for x 
 rows = []
 for n, lab in (("MIS_E2o", "MIS\\_E2o (rotate + offset, $r=2$)"), ("MIS_E2o_nooff", "MIS\\_E2o\\_nooff (rotate only, $r=1$)")):
     rows.append([lab] + [fci(est({n: dict(r2=R5[n]["r2"])}, M5, n, a)) for a in ("rr_learned", "hh_global", "hh_binned_nug", "rc_eb_gmm", "oracle_kernel_lm")])
-write("tab_mis.tex", booktab("llllll", ["cell", "rr\\_learned", "hh\\_global", "hh\\_binned\\_nug", "rc\\_eb\\_gmm", "oracle\\_kernel\\_lm$^{*}$"], rows,
+write("tab_mis.tex", booktab("llllll", ["cell", "RR", "HH$_{\\mathrm{g}}$", "HH", "EB", "K$^{*}_{\\mathrm{lm}}$"], rows,
       caption="Ball-in-Cup misalignment cells ($R^2$ in \\% with 95\\% intervals).", label="tab:mis", size="\\scriptsize", star=True))
 
 # ================================================================================================ Table: upstream (R3)
@@ -447,13 +476,13 @@ rows = []
 for c in R3CELLS:
     rows.append([esc(c), f"{M3[c]['rho']:.2f}"] + [f1(est(R3, M3, c, a)[0]) for a in arms3])
 write("tab_upstream.tex", booktab("llrrrrrrrr", ["cell", "$\\rho$"] + [arm_label(a) for a in arms3], rows,
-      caption="Upstream cells ($R^2$ in \\%, five fit seeds). The first six rows have additive or nearly additive structure ($\\rho\\le 0.05$), hand\\_load is an additive body force, and the two affine cells carry gain faults.",
+      caption="Upstream cells ($R^2$ in \\%, five fit seeds). The first seven rows are additive or nearly additive ($\\rho\\le 0.05$; hand\\_load is an additive body force) and the two affine cells carry gain faults.",
       label="tab:upstream", size="\\scriptsize", star=True))
 rows = []
 for c in DIFF:
     rows.append([esc(c)] + [sgn(DIFF[c][a][0], 2) for a in arms_p5])
 write("tab_harm.tex", booktab("lrrrrrrr", ["cell"] + [arm_label(a) for a in arms_p5], rows,
-      caption="Difference to rr\\_learned in $R^2$ points (point estimates; intervals are in the text and in the repository report). The pre-registered tolerance is 1.5 in absolute value.",
+      caption="Difference to RR in $R^2$ points on the upstream cells (point estimates; intervals are in the repository report). The registered tolerance is 1.5 in absolute value. The first seven rows are the additive cells.",
       label="tab:harm", size="\\scriptsize", star=True))
 stats["diff"] = {c: {a: DIFF[c][a] for a in arms_p5} for c in DIFF}
 
@@ -504,6 +533,85 @@ write("tab_r6.tex", booktab("llccr", ["cell", "arm", "512-episode predictor", "f
       label="tab:r6", size="\\scriptsize"))
 stats["r6"] = {c: {a: (R6[c]["r2"][a], R6[c]["r2_full_predictor"][a]) for a in ("trained", "rr_learned", "hh_binned_nug", "rc_eb_gmm", "oracle_kernel_lm")} for c in R6}
 
+# ================================================================================================ Tail analysis of EB versus HH (per-parent losses)
+# The raw files hold, for every fit seed, the mean squared error of every arm for each of the 512 evaluation parents (averaged over the 64
+# disturbance draws and three query actions). Statistics below compare EB (rc_eb_gmm) with HH (hh_binned_nug) on the same parents.
+RAW = os.path.join(RES, "raw")
+TOP = 5            # 1 per cent of 512 parents, rounded down
+
+
+def raw_losses(prefix):
+    out = []
+    for f in sorted(glob.glob(f"{RAW}/{prefix}_s[0-9].json")):
+        L = jload(f)["losses"]
+        g = list(L["rc_eb_gmm"])[0]
+        out.append((np.asarray(L["rc_eb_gmm"][g], float), np.asarray(L["hh_binned_nug"][g], float)))
+    return out
+
+
+def tail_stats(prefix):
+    seeds = raw_losses(prefix)
+    ratio = [e.mean() / h.mean() for e, h in seeds]
+    med = [np.median(e) / np.median(h) for e, h in seeds]
+    top_e = [np.sort(e)[-TOP:].sum() / e.sum() for e, h in seeds]
+    top_h = [np.sort(h)[-TOP:].sum() / h.sum() for e, h in seeds]
+    trim = [np.sort(e)[:-TOP].mean() / np.sort(h)[:-TOP].mean() for e, h in seeds]
+    # parents that are among the five worst EB parents in at least half of the seeds
+    cnt = {}
+    for e, h in seeds:
+        for i in np.argsort(e)[-TOP:]:
+            cnt[int(i)] = cnt.get(int(i), 0) + 1
+    recur = sorted(i for i, c in cnt.items() if c * 2 >= len(seeds))
+    return dict(n=len(seeds), ratio=ratio, med=med, top_e=top_e, top_h=top_h, trim=trim, recurring=recur)
+
+
+TAIL_CELLS = [("r2_E1o_P", "E1o P", R2, "E1o_P"), ("r2_E2o_P", "E2o P", R2, "E2o_P"), ("r2_E3o_P", "E3o P", R2, "E3o_P"),
+              ("r2_SEALED", "SEALED", R2, "SEALED"), ("r2_E1o_pi5", "E1o $\\pi{=}0.05$", R2, "E1o_pi5"),
+              ("r2_E3o_pi5", "E3o $\\pi{=}0.05$", R2, "E3o_pi5"), ("r2_E1o_rd", "E1o $r{=}d$", R2, "E1o_rd"),
+              ("r2_E2o_rd", "E2o $r{=}d$", R2, "E2o_rd"), ("r2_E3o_rd", "E3o $r{=}d$", R2, "E3o_rd"),
+              ("r3_fetch_iid50", "fetch\\_iid50", R3, "fetch_iid50"), ("r3_hand_affine100", "hand\\_affine100", R3, "hand_affine100"),
+              ("r3_cup_iid50", "cup\\_iid50", R3, "cup_iid50"), ("r3_fetch", "fetch", R3, "fetch"), ("r3_hand_load", "hand\\_load", R3, "hand_load")]
+TAIL = {}
+rows = []
+for prefix, lab, SRC, key in TAIL_CELLS:
+    t = tail_stats(prefix)
+    TAIL[prefix] = t
+    r = SRC[key]["r2"]
+    rows.append([lab, str(t["n"]), f"{min(t['ratio']):.2f}--{max(t['ratio']):.2f}", f"{sum(x > 1 for x in t['ratio'])}/{t['n']}",
+                 f"{np.mean(t['med']):.2f}", f"{100 * np.mean(t['top_e']):.0f}", f"{100 * np.mean(t['top_h']):.0f}", f"{np.mean(t['trim']):.2f}",
+                 f"{f1(r['hh_binned_nug'])} / {f1(r['rc_eb_gmm'])}"])
+    if prefix == "r2_SEALED" or prefix == "r2_E3o_rd":
+        rows.append("MIDRULE")
+rows.insert(len(rows) - 6, "MIDRULE") if False else None
+write("tab_tail.tex", booktab("lcccccccc", ["cell", "seeds", "EB/HH loss ratio", "seeds $>1$", "median ratio", "top-1\\% share EB (\\%)", "top-1\\% share HH (\\%)",
+      "trimmed ratio", "$R^2$ HH / EB"], rows,
+      caption="Per-parent loss statistics of EB against HH on the same 512 evaluation parents. EB/HH loss ratio: mean per-parent loss of EB divided by that of HH, range over fit seeds; seeds $>1$: number of seeds in which EB is worse than HH; median ratio: median per-parent loss of EB over that of HH, averaged over seeds; top-1\\% share: share of the arm's total loss carried by its five worst parents, averaged over seeds; trimmed ratio: ratio of mean losses after dropping the five worst parents of each arm. The last column gives the pooled $R^2$ (\\%) of HH and EB.",
+      label="tab:tail", size="\\scriptsize", star=True))
+stats["tail"] = {k: {kk: (vv if not isinstance(vv, list) or kk == "recurring" else [round(float(x), 3) for x in vv]) for kk, vv in v.items()} for k, v in TAIL.items()}
+
+stats["within_share"] = {c: {a: within(c, a) for a in ("rr_learned", "hh_binned_nug", "rc_eb_gmm")} for c in ("E1o_P", "E2o_P", "E3o_P", "SEALED")}
+
+# rotation world: predicted ratio of the wrong-orientation loss to the reuse loss for a, a' independent uniform on [-1, 1]
+# E[8 (a'-a)^2/(1+a^2)] / E[2 (a'-a)^2] = (8 - 4 pi / 3) / (4 / 3) = 6 - pi; observed ratio of (100 - R2) over the wrong fits
+obs = []
+for w in ("rotation_plusJ", "rotation_minusJ"):
+    for x in R5S[w]:
+        for j in range(3):
+            v = x[f"hh_lift_R{x['r_true'] + j}"]
+            if v < 0:
+                obs.append((100 - v) / (100 - x["rr"]))
+stats["rotation_loss_ratio"] = dict(theory=6 - np.pi, observed_mean=float(np.mean(obs)), n=len(obs), observed_min=float(min(obs)), observed_max=float(max(obs)))
+
+# per-seed standard deviation convention in the gauge table: sample (ddof 1); R5.md prints the population value (ddof 0)
+stats["gauge_sd_rot_R2"] = dict(sample=float(np.std([x["hh_lift_R2"] for x in R5S["rotation_plusJ"]], ddof=1)),
+                                population=float(np.std([x["hh_lift_R2"] for x in R5S["rotation_plusJ"]], ddof=0)))
+
+# the 64-parent validation of the structural reference (R2c) uses the first 64 evaluation parents of E1o_P: EB/HH loss ratio on them
+f64 = [(e[:64].mean() / h[:64].mean(), e.mean() / h.mean()) for e, h in raw_losses("r2_E1o_P")]
+stats["E1oP_first64_ratio"] = dict(first64=float(np.mean([x[0] for x in f64])), all512=float(np.mean([x[1] for x in f64])))
+stats["unstable_idt_glr"] = {c: {a: R2[c]["r2"][a] for a in ("idt", "glr_iso", "rc_eb_gmm")} for c in R2CELLS if R2[c]["r2"].get("idt") is not None and R2[c]["r2"]["idt"] < 85}
+
+# Tab: arm symbols
 # ================================================================================================ FIGURES
 def save(fig, name):
     fig.savefig(os.path.join(FIG, name), bbox_inches="tight")
@@ -513,8 +621,8 @@ def save(fig, name):
 # Fig: ceiling / Stage-2 cells (dot plot)
 fig, ax = plt.subplots(figsize=(6.2, 3.1))
 ys = np.arange(len(R1CELLS))[::-1]
-spec = [("rr_learned", "rr_learned", C["grey"], "s"), ("hh_binned_nug", "hh_binned_nug", C["blue"], "o"), ("rc_eb_gmm", "rc_eb_gmm", C["green"], "D"),
-        ("oracle_kernel_lm", "oracle_kernel_lm*", C["orange"], "^"), ("oracle_kernel", "oracle_kernel*", C["verm"], "v")]
+spec = [("rr_learned", "RR", C["grey"], "s"), ("hh_binned_nug", "HH", C["blue"], "o"), ("rc_eb_gmm", "EB", C["green"], "D"),
+        ("oracle_kernel_lm", "K$^*_{lm}$", C["orange"], "^"), ("oracle_kernel", "K$^*$", C["verm"], "v")]
 for key, lab, col, mk in spec:
     x = [est(R1, M1, c, key)[0] for c in R1CELLS]
     lo = [est(R1, M1, c, key)[1] for c in R1CELLS]
@@ -547,7 +655,7 @@ for j, (e, lab) in enumerate(envs):
     ax.set_title(lab)
     ax.set_xlabel("gate probability $\\pi$")
     if j == 0:
-        ax.set_ylabel("rc_eb_gmm $-$ hh_binned_nug\n($R^2$ points, $r-d=1$)")
+        ax.set_ylabel("EB $-$ HH\n($R^2$ points, $r-d=1$)")
     ax.set_ylim(-1, 13)
     ax = axes[1, j]
     xs = [0, 1, 2]
@@ -567,7 +675,7 @@ for j, (e, lab) in enumerate(envs):
     ax.set_xlabel("$r-d$ ($\\pi=0.2$)")
     ax.set_ylim(*ylim)
     if j == 0:
-        ax.set_ylabel("rc_eb_gmm $-$ hh_binned_nug\n($R^2$ points)")
+        ax.set_ylabel("EB $-$ HH\n($R^2$ points)")
 fig.tight_layout()
 save(fig, "fig_headroom.pdf")
 
@@ -577,7 +685,7 @@ ax = axes[0]
 w_order = ["channel_syn2", "rotation_plusJ", "rotation_minusJ", "misalign_only", "misalign_offset"]
 wl = ["channel", "rotation\n+J", "rotation\n$-$J", "misalign\nonly", "misalign\n+offset"]
 xx = np.arange(len(w_order))
-for key, lab, col, mk, off in (("oracle", "oracle", C["black"], "_", -0.2), ("rr", "RR", C["grey"], "s", -0.07), ("hh_sym", "hh_sym", C["purple"], "v", 0.07)):
+for key, lab, col, mk, off in (("oracle", "oracle", C["black"], "_", -0.2), ("rr", "RR", C["grey"], "s", -0.07), ("hh_sym", "HH$_{sym}$", C["purple"], "v", 0.07)):
     vals = [np.mean([x[key] for x in R5S[w]]) for w in w_order]
     ax.plot(xx + off, vals, mk, color=col, ms=5 if mk != "_" else 9, label=lab, ls="none")
 rts = {w: R5S[w][0]["r_true"] for w in w_order}
@@ -590,7 +698,7 @@ ax.set_ylim(-110, 105)
 ax.axhline(0, color="#bbbbbb", lw=0.5)
 ax.set_ylabel("counterfactual $R^2$ (%)")
 ax.legend(frameon=False, fontsize=6.5, loc="lower left", ncol=2)
-ax.set_title("(a) synthetic worlds (misalign only: hh_sym $\\approx -960$, off scale)", fontsize=7)
+ax.set_title("(a) synthetic worlds (misalign only: HH$_{sym}$ $\\approx -960$, off scale)", fontsize=7)
 ax = axes[1]
 rk = ["rotation_plusJ", "rotation_minusJ"]
 for i, w in enumerate(rk):
@@ -607,7 +715,7 @@ ax.set_xticklabels(["rotation $+J$", "rotation $-J$"])
 ax.set_ylim(-60, 110)
 ax.set_xlim(-0.8, 6.0)
 ax.legend(frameon=False, fontsize=6.5, loc="center left", bbox_to_anchor=(0.0, 0.32))
-ax.set_title("(b) HH lift per seed: orientation is a coin flip", fontsize=7)
+ax.set_title("(b) HH lift per seed: two orientations", fontsize=7)
 fig.tight_layout()
 save(fig, "fig_gauge.pdf")
 
@@ -636,7 +744,7 @@ save(fig, "fig_sign.pdf")
 # Fig: predictor sensitivity
 fig, axes = plt.subplots(1, 3, figsize=(6.4, 2.5), sharey=True)
 cells6 = list(R6)
-armsp = [("rr_learned", "rr_learned", C["grey"]), ("hh_binned_nug", "hh_binned_nug", C["blue"]), ("rc_eb_gmm", "rc_eb_gmm", C["green"]), ("oracle_kernel_lm", "oracle_kernel_lm*", C["orange"])]
+armsp = [("rr_learned", "RR", C["grey"]), ("hh_binned_nug", "HH", C["blue"]), ("rc_eb_gmm", "EB", C["green"]), ("oracle_kernel_lm", "K*lm", C["orange"])]
 for ax, c in zip(axes, cells6):
     xs = np.arange(len(armsp))
     lo512 = [R6[c]["r2"][a] for a, _, _ in armsp]

@@ -1,15 +1,15 @@
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \scriptsize
-\caption{Ceiling decomposition on the Stage-2 cells ($R^2$ in \%). Mean effect = oracle\_kernel$^{*}$ $-$ oracle\_kernel\_lm$^{*}$; kernel effect = oracle\_kernel\_lm$^{*}$ $-$ hh\_binned\_nug.}
+\caption{Arm differences on the Stage-2 cells ($R^2$ in \%). The two difference columns compare arms that use different transport matrices, so they are differences of arms and not estimates of the individual terms of Proposition~\ref{prop:ceiling}.}
 \label{tab:ceiling}
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{lrrrrr}
 \toprule
-cell & oracle\_kernel$^{*}$ & oracle\_kernel\_lm$^{*}$ & hh\_binned\_nug & mean effect & kernel effect \\
+cell & K$^{*}$ & K$^{*}_{\mathrm{lm}}$ & HH & K$^{*}-$K$^{*}_{\mathrm{lm}}$ & K$^{*}_{\mathrm{lm}}-$HH \\
 \midrule
 E1 gain, iid 0.5 & 98.3 & 94.2 & 94.0 & 4.1 & 0.2 \\
-E1 gain nu 0.8, iid 0.5 & 98.3 & 85.2 & 91.3 & 13.1 & $-$6.1 \\
+E1 gain, amp. 0.8, iid 0.5 & 98.3 & 85.2 & 91.3 & 13.1 & $-$6.1 \\
 E2 cup, iid 0.5 & 93.7 & 88.2 & 88.3 & 5.5 & $-$0.1 \\
 E3 fetch, iid 0.5 & 100.0 & 98.5 & 97.5 & 1.5 & 1.0 \\
 E1 saturating gain & 95.2 & 84.4 & 79.1 & 10.8 & 5.3 \\

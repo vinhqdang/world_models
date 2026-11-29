@@ -2,51 +2,38 @@
 
 \subsection{Model}
 
-Fix a context $H$ (the history before the transition), an executed action $a$ and a query action $a'$. Let $Y(a)\in\mathbb R^d$ be the scored coordinates of the next state under action $a$. We study the model
+Fix a context $H$ (the history before the transition), an executed action $a$ and a query action $a'$. Let $Y(a)\in\mathbb R^d$ be the scored coordinates of the next state under action $a$. We study
 \begin{equation}\label{eq:model}
 Y(a)=\mu(a)+G(a)\,\xi+\nu,\qquad \mathbb E[\xi\mid H]=0,\quad \mathrm{Cov}(\xi\mid H)=I_r,
 \end{equation}
-where $\mu(a)=\mu(H,a)$ is the conditional mean, $G(a)=G(H,a)\in\mathbb R^{d\times r}$ is a loading matrix, $\xi\in\mathbb R^r$ is the hidden disturbance, shared by all actions, and $\nu$ is fresh noise with mean zero and covariance $N$, independent of $\xi$. The action is independent of $(\xi,\nu)$ given $H$, as for randomised or causally logged actions. Shared noise that does not depend on the action is a column of $G$ that is constant in $a$, so $\nu$ carries only the part that is redrawn under each action; in the simulators it stands for linearisation misfit and any unmodelled variation. Everything below is conditional on $(H,a,a')$, and we suppress the conditioning.
-
-The same-disturbance counterfactual target is the disturbance-dependent outcome under the query action,
+where $\mu(a)=\mu(H,a)$ is the conditional mean, $G(a)\in\mathbb R^{d\times r}$ is a loading matrix, $\xi\in\mathbb R^r$ is the hidden disturbance shared by all actions, and $\nu$ is fresh noise with mean zero and covariance $N$, independent of $\xi$. The action is independent of $(\xi,\nu)$ given $H$, as for randomised or causally logged actions. Action-free shared noise is a column of $G$ that is constant in $a$, so $\nu$ carries only the part redrawn under each action. Everything below is conditional on $(H,a,a')$, and we suppress the conditioning. The target is $S^*(a')=\mu(a')+G(a')\xi$; if the counterfactual outcome carries its own fresh noise every rule pays the same constant $\operatorname{tr}N$, which we omit. The factual residual is $\varrho=Y(a)-\mu(a)=G(a)\xi+\nu$, and
 \[
-S^*(a')=\mu(a')+G(a')\xi .
+C(a)=G(a)G(a)^\top,\qquad K(a',a)=G(a')G(a)^\top,\qquad M(a)=C(a)+N
 \]
-If the counterfactual outcome carries its own fresh noise, every rule below pays the same additional constant $\operatorname{tr}N$, which we omit. The factual residual is $\varrho=Y(a)-\mu(a)=G(a)\xi+\nu$. We write
-\[
-C(a)=G(a)G(a)^\top,\qquad K(a',a)=G(a')G(a)^\top,\qquad M(a)=C(a)+N,
-\]
-so that $M(a)$ is the covariance of the residual and $K(a',a)$ is the covariance between the target and the residual. The model is the second-order content of a random-coefficient regression, and in the Gaussian case it is exact.
-
-\subsection{Action basis}
-
-Section~\ref{sec:theory} distinguishes two situations. In the first, nothing is known about how $G$ depends on $a$. In the second, the following assumption holds.
+are the covariance of the signal, the covariance between target and residual, and the covariance of the residual. The model is the second-order content of a random-coefficient regression and is exact in the Gaussian case. Section~\ref{sec:theory} distinguishes two situations. In the first nothing is known about how $G$ depends on $a$. In the second the following assumption holds.
 
 \begin{assumption}[known action basis]\label{ass:psi}
 There is a known vector of functions $\psi(a)=(\psi_0(a),\dots,\psi_p(a))$ with $\psi_0\equiv 1$ and matrices $B_q=B_q(H)\in\mathbb R^{d\times r}$ such that $G(a)=\sum_{q=0}^{p}\psi_q(a)B_q$.
 \end{assumption}
 
-Write $b_q=B_q\xi\in\mathbb R^d$ and $\Gamma_{jk}=\mathbb E[b_jb_k^\top]=B_jB_k^\top$, so that $\Gamma=(\Gamma_{jk})$ is the positive semidefinite block matrix $BB^\top$ with $B=[B_0;\dots;B_p]$. In the experiments $\psi(a)=(1,a_{\mathrm{axes}}/a_{\lim})$ collects a constant and the declared actuated action coordinates. A constant column represents an additive offset, and a column proportional to an action coordinate represents a gain error on that actuator. Assumption~\ref{ass:psi} is privileged structural knowledge, and Section~\ref{sec:limits} returns to it.
+Write $\Gamma_{jk}=B_jB_k^\top$, so that $\Gamma=(\Gamma_{jk})=BB^\top$ with $B=[B_0;\dots;B_p]$ is positive semidefinite. In the experiments $\psi(a)=(1,a_{\mathrm{axes}}/a_{\lim})$ collects a constant (an additive offset) and the declared actuated action coordinates (gain errors). Assumption~\ref{ass:psi} is privileged structural knowledge (Section~\ref{sec:limits}).
 
 \subsection{Transport rules}
 
-All rules have the form
+All rules except the Bayes rule have the form
 \begin{equation}\label{eq:rule}
-T_L(a')=\mu(a')+L\,\varrho,\qquad L\in\mathbb R^{d\times d},
+T_L(a')=\mu(a')+L\,\varrho,\qquad L\in\mathbb R^{d\times d}.
 \end{equation}
-for a transport matrix $L$ that may depend on $(H,a,a')$, and one nonlinear rule.
-\begin{itemize}[leftmargin=1.6em, itemsep=1pt]
-\item Residual reuse, $L=I$.
-\item The outcome-blind rule, $L=0$, which predicts $\mu(a')$ and ignores the factual outcome.
-\item The BLUP, $L^*=K(a',a)M(a)^{+}$, with $^{+}$ the Moore--Penrose inverse; $L^*$ is the minimiser of the risk over all $L$ (Theorem~\ref{thm:nested}).
-\item The EB posterior mean, $T_{\mathrm{EB}}(a')=\mu(a')+G(a')\,\mathbb E[\xi\mid\varrho]$, which is the minimiser over all measurable functions of $\varrho$.
-\end{itemize}
-The HH estimator fits the second moments $\mathbb E[\varrho\varrho^\top\mid a]$ as a linear function of the products $\psi_j\psi_k$ and lifts the fitted block matrix to a low-rank factorisation \citep{hildreth1968,burer2003}; transport with the lifted $G$ is the HH BLUP. Mean-predictor errors, estimation of $G$ and estimation of the prior are discussed in Section~\ref{sec:ceiling}.
+Residual reuse is $L=I$, and the outcome-blind rule is $L=0$. The best linear predictor (BLP) is $L^*=K(a',a)M(a)^{+}$ with $^{+}$ the Moore--Penrose inverse, the minimiser of the risk over all $L$ (Theorem~\ref{thm:nested}); with known means it is the best linear unbiased predictor of the random-coefficient literature. The Bayes rule, $\mu(a')+G(a')\,\mathbb E[\xi\mid\varrho]$, minimises the risk over all measurable functions of $\varrho$ under the true law and is an oracle. Fitted rules are named by their estimators: HH is the plug-in BLP with moment-estimated blocks, and EB is the plug-in Bayes rule with an estimated prior. The name EB is reserved for fitted rules, whose risk can exceed that of the BLP.
 
-\subsection{Estimation}
+\subsection{Estimation}\label{sec:estimation}
 
-In the experiments $G$ is not known and the rules are fitted from factual data. The mean predictor $\hat\mu$ is a neural network with cross-fitted residuals. The HH estimator regresses the products $\varrho\varrho^\top$ on the products $\psi_j\psi_k$ and lifts the fitted block matrix to a rank-$R$ factorisation by a Burer--Monteiro iteration with several restarts, giving an estimate $\hat G(a)$ that is defined only up to the gauge of Section~\ref{sec:gauge}. The nugget is chosen by held-out factual Gaussian likelihood. For the EB rules the lift is combined with a prior on $\xi$ fitted by maximising the marginal likelihood of the factual residuals under $\varrho\mid\xi\sim\mathcal N(\hat G\xi,\hat N)$, and the posterior mean is computed in closed form for a Gaussian-mixture prior and by quadrature or sampling for the other priors. None of these steps uses counterfactual data. The privileged arms of Section~\ref{sec:protocol} are the only places where simulator information enters.
+In the experiments every rule is fitted from factual data. The mean predictor $\hat\mu$ is a neural network with two-fold cross-fitted residuals, and residuals of the scored coordinates are standardised. The estimators below are those implemented in the code that produced the results.
+
+The HH moment estimator regresses $\varrho\varrho^\top$ on the products $\psi_j\psi_k$ by ridge least squares with ridge $10^{-6}$ and lifts the fitted blocks to factors by a Burer--Monteiro iteration (L-BFGS, 200 iterations) \citep{hildreth1968,burer2003}. HH$_{\mathrm g}$ uses one context bin, rank 4 and eight restarts. HH$_{\mathrm b}$ and HH use eight context bins ($k$-means on the first eight principal components of the context), a separate lift in each bin, rank 4 and four restarts per bin. The EB arms and independent-factor baselines use one bin, rank $R$ equal to the number of drivers of the cell (at least two) and eight restarts, so only the EB family receives the number of drivers. The estimated loading is defined up to the gauge of Section~\ref{sec:gauge}. For HH the transport is $\hat G(a')(\hat G(a)^\top\hat G(a)+nI_R)^{-1}\hat G(a)^\top\varrho$ with the scalar nugget $n=\max(c,10^{-6})\operatorname{tr}(\hat G\hat G^\top)/d$, where $c\in\{0,10^{-3},3\cdot10^{-3},10^{-2},3\cdot10^{-2},10^{-1}\}$ maximises the held-out factual likelihood of $\varrho\sim\mathcal N(0,\hat G\hat G^\top+nI_d)$ on 10 per cent of the episodes.
+
+EB places a full-covariance Gaussian-mixture prior on $\xi$ (16 or 32 components, two restarts each, the best of four chosen by held-out likelihood), fitted jointly with an isotropic noise level by maximising the marginal likelihood of the factual residuals under $\varrho\mid\xi\sim\mathcal N(\hat G\xi,nI_d)$. The posterior mean is available in closed form and the prediction is $\mu(a')+\hat G(a')\,\mathbb E[\xi\mid\varrho]$. EB$_{\mathrm{NP}}$ and EB$_{\mathrm{flow}}$ use the same lift with a grid-atom and a normalising-flow prior (Appendix~\ref{app:arms}). No step uses counterfactual data; privileged arms (Section~\ref{sec:protocol}) are the only places where simulator information enters.
 
 \subsection{Metrics}
 
-The risk of a rule is $R(T)=\mathbb E\|T-S^*(a')\|^2$. The counterfactual $R^2$ reported in the experiments is $1-\text{mean loss}/\text{target variance}$, with the target variance taken over parents, draws and query actions, so that an outcome-blind oracle with exact means already scores well when the between-parent variance is large. In the experiments the oracle $R^2$ is calibrated to about 50 per cent. With $N=0$ the risk of residual reuse is $\operatorname{tr}\mathrm{Var}(\Delta)$ with $\Delta=(G(a')-G(a))\xi$, and \citet{balestriero2026cwm} call the ratio of this quantity to $\operatorname{tr}\mathrm{Var}\,Y(a')$ the interaction ratio $\rho$. With $N=0$ and the within-parent variance, $\rho=R(\text{reuse})/R(\text{blind})$ in our notation, so reuse beats the blind rule exactly when $\rho<1$.
+The risk of a rule is $R(T)=\mathbb E\|T-S^*(a')\|^2$. The counterfactual $R^2$ is $1-\text{mean loss}/\text{target variance}$, with the variance taken over parents, draws and query actions, so that the outcome-blind oracle with exact means already scores well when between-parent variance is large (45 to 67 per cent on the new cells, 43 to 57 on the Stage-2 iid 0.5 cells, 23 to 33 on the Stage-2 iid 1 cells and 70 to 83 on the upstream iid 0.5 cells). To isolate the transport gain we also report $100(R^2-R^2_{\mathrm O})/(100-R^2_{\mathrm O})$, the share of within-parent variance explained beyond the oracle. With $N=0$ the risk of reuse is $\operatorname{tr}\mathrm{Var}(\Delta)$ with $\Delta=(G(a')-G(a))\xi$, and \citet{balestriero2026cwm} call the ratio of this quantity to $\operatorname{tr}\mathrm{Var}\,Y(a')$ the interaction ratio $\rho$. With the within-parent variance $\rho=R(\text{reuse})/R(\text{blind})$, so reuse beats the blind rule exactly when $\rho<1$. The dial $\lambda\in[0,1]$ of the replication (Appendix~\ref{app:replication}) interpolates between a pure actuator offset ($\lambda=0$) and a pure gain ($\lambda=1$).

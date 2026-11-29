@@ -1,4 +1,4 @@
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \scriptsize
 \caption{Real cells with action basis $(1,x)$ versus $(1,|x|)$ ($R^2$ in \%; cross-zero queries change the sign of an actuated axis). The cross-zero fraction in hand\_affine100 is 0.77.}
@@ -8,14 +8,14 @@
 \toprule
 cell & arm & all queries & cross-zero & same-side & held-out NLL \\
 \midrule
-hand\_affine100 & hh\_basis\_x & 96.7 & 96.3 & 98.1 & 1.293 \\
- & hh\_basis\_abs & 17.2 & $-$4.1 & 89.2 & 2.549 \\
- & rr\_learned & 2.6 & $-$19.3 & 76.8 & -- \\
- & oracle\_kernel\_lm$^{*}$ & 97.4 & 97.1 & 98.3 & -- \\
-E1\_nu50\_gain\_iid100 & hh\_basis\_x & 93.7 & 92.3 & 98.2 & 2.144 \\
- & hh\_basis\_abs & 63.4 & 54.1 & 92.9 & 2.433 \\
- & rr\_learned & 60.2 & 50.8 & 90.2 & -- \\
- & oracle\_kernel\_lm$^{*}$ & 94.6 & 93.4 & 98.4 & -- \\
+hand\_affine100 & HH$[1,x]$ & 96.7 & 96.3 & 98.1 & 1.293 \\
+ & HH$[1,|x|]$ & 17.2 & $-$4.1 & 89.2 & 2.549 \\
+ & RR & 2.6 & $-$19.3 & 76.8 & -- \\
+ & K$^{*}_{\mathrm{lm}}$ & 97.4 & 97.1 & 98.3 & -- \\
+E1\_nu50\_gain\_iid100 & HH$[1,x]$ & 93.7 & 92.3 & 98.2 & 2.144 \\
+ & HH$[1,|x|]$ & 63.4 & 54.1 & 92.9 & 2.433 \\
+ & RR & 60.2 & 50.8 & 90.2 & -- \\
+ & K$^{*}_{\mathrm{lm}}$ & 94.6 & 93.4 & 98.4 & -- \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}

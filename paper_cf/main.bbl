@@ -1,4 +1,4 @@
-\begin{thebibliography}{43}
+\begin{thebibliography}{44}
 \expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
 \providecommand{\url}[1]{\texttt{#1}}
 \providecommand{\href}[2]{#2}
@@ -17,7 +17,8 @@
   \bibinfo{year}{1956}.
 \newblock \bibinfo{title}{Statistical inference in factor analysis}, in:
   \bibinfo{booktitle}{Proceedings of the Third {B}erkeley Symposium on
-  Mathematical Statistics and Probability, Volume 5}.
+  Mathematical Statistics and Probability, Volume 5}, pp.
+  \bibinfo{pages}{111--150}.
 %Type = Article
 \bibitem[{Attias(1999)}]{attias1999}
 \bibinfo{author}{Attias, H.}, \bibinfo{year}{1999}.
@@ -75,17 +76,17 @@
   Intervals for Individual Treatment Effects}}.
 \newblock \bibinfo{howpublished}{arXiv preprint arXiv:2507.12581}.
 \newblock \href{http://arxiv.org/abs/2507.12581}{{\tt arXiv:2507.12581}}.
-%Type = Misc
-\bibitem[{Buesing et~al.(2018)Buesing, Weber, Zwols, Racaniere, Guez, Lespiau
+%Type = Inproceedings
+\bibitem[{Buesing et~al.(2019)Buesing, Weber, Zwols, Racaniere, Guez, Lespiau
   and Heess}]{buesing2019cfgps}
 \bibinfo{author}{Buesing, L.}, \bibinfo{author}{Weber, T.},
   \bibinfo{author}{Zwols, Y.}, \bibinfo{author}{Racaniere, S.},
   \bibinfo{author}{Guez, A.}, \bibinfo{author}{Lespiau, J.B.},
-  \bibinfo{author}{Heess, N.}, \bibinfo{year}{2018}.
+  \bibinfo{author}{Heess, N.}, \bibinfo{year}{2019}.
 \newblock \bibinfo{title}{{Woulda, Coulda, Shoulda: Counterfactually-Guided
-  Policy Search}}.
-\newblock \bibinfo{howpublished}{arXiv preprint arXiv:1811.06272}.
-\newblock \href{http://arxiv.org/abs/1811.06272}{{\tt arXiv:1811.06272}}.
+  Policy Search}}, in: \bibinfo{booktitle}{International Conference on Learning
+  Representations}.
+\newblock \bibinfo{note}{ArXiv:1811.06272}.
 %Type = Article
 \bibitem[{Burer and Monteiro(2003)}]{burer2003}
 \bibinfo{author}{Burer, S.}, \bibinfo{author}{Monteiro, R.D.C.},
@@ -95,6 +96,13 @@
 \newblock \bibinfo{journal}{Mathematical Programming} \bibinfo{volume}{95},
   \bibinfo{pages}{329--357}.
 \newblock \DOIprefix\doi{10.1007/s10107-002-0352-8}.
+%Type = Article
+\bibitem[{Comon(1994)}]{comon1994}
+\bibinfo{author}{Comon, P.}, \bibinfo{year}{1994}.
+\newblock \bibinfo{title}{Independent component analysis, a new concept?}
+\newblock \bibinfo{journal}{Signal Processing} \bibinfo{volume}{36},
+  \bibinfo{pages}{287--314}.
+\newblock \DOIprefix\doi{10.1016/0165-1684(94)90029-9}.
 %Type = Article
 \bibitem[{Cram{\'e}r(1936)}]{cramer1936}
 \bibinfo{author}{Cram{\'e}r, H.}, \bibinfo{year}{1936}.
@@ -110,14 +118,15 @@
 \newblock \bibinfo{journal}{Journal of the American Statistical Association}
   \bibinfo{volume}{106}, \bibinfo{pages}{1602--1614}.
 \newblock \DOIprefix\doi{10.1198/jasa.2011.tm11181}.
-%Type = Misc
-\bibitem[{Gaillac and Gautier(2019)}]{gaillac2019adaptive}
+%Type = Article
+\bibitem[{Gaillac and Gautier(2022)}]{gaillac2022adaptive}
 \bibinfo{author}{Gaillac, C.}, \bibinfo{author}{Gautier, E.},
-  \bibinfo{year}{2019}.
-\newblock \bibinfo{title}{{Adaptive estimation in the linear random
-  coefficients model when regressors have limited variation}}.
-\newblock \bibinfo{howpublished}{arXiv preprint arXiv:1905.06584}.
-\newblock \href{http://arxiv.org/abs/1905.06584}{{\tt arXiv:1905.06584}}.
+  \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{Adaptive estimation in the linear random coefficients
+  model when regressors have limited variation}.
+\newblock \bibinfo{journal}{Bernoulli} \bibinfo{volume}{28},
+  \bibinfo{pages}{504--524}.
+\newblock \DOIprefix\doi{10.3150/21-BEJ1354}.
 %Type = Article
 \bibitem[{Goldberger(1962)}]{goldberger1962}
 \bibinfo{author}{Goldberger, A.S.}, \bibinfo{year}{1962}.
@@ -195,13 +204,14 @@
   random coefficient models}}.
 \newblock \bibinfo{howpublished}{arXiv preprint arXiv:2502.04654}.
 \newblock \href{http://arxiv.org/abs/2502.04654}{{\tt arXiv:2502.04654}}.
-%Type = Misc
-\bibitem[{Liu et~al.(2017)Liu, Moon and Schorfheide}]{liu2017forecasting}
+%Type = Article
+\bibitem[{Liu et~al.(2020)Liu, Moon and Schorfheide}]{liu2020forecasting}
 \bibinfo{author}{Liu, L.}, \bibinfo{author}{Moon, H.R.},
-  \bibinfo{author}{Schorfheide, F.}, \bibinfo{year}{2017}.
-\newblock \bibinfo{title}{{Forecasting with Dynamic Panel Data Models}}.
-\newblock \bibinfo{howpublished}{arXiv preprint arXiv:1709.10193}.
-\newblock \href{http://arxiv.org/abs/1709.10193}{{\tt arXiv:1709.10193}}.
+  \bibinfo{author}{Schorfheide, F.}, \bibinfo{year}{2020}.
+\newblock \bibinfo{title}{Forecasting with dynamic panel data models}.
+\newblock \bibinfo{journal}{Econometrica} \bibinfo{volume}{88},
+  \bibinfo{pages}{171--201}.
+\newblock \DOIprefix\doi{10.3982/ECTA14952}.
 %Type = Misc
 \bibitem[{Lu et~al.(2020)Lu, Huang, Wang, Hernández-Lobato, Zhang and
   Schölkopf}]{lu2020cfaugment}
@@ -229,16 +239,16 @@
   Structural Causal Models}}.
 \newblock \bibinfo{howpublished}{arXiv preprint arXiv:2301.09031}.
 \newblock \href{http://arxiv.org/abs/2301.09031}{{\tt arXiv:2301.09031}}.
-%Type = Misc
-\bibitem[{Neklyudov et~al.(2022)Neklyudov, Brekelmans, Severo and
-  Makhzani}]{neklyudov2022actionmatching}
+%Type = Inproceedings
+\bibitem[{Neklyudov et~al.(2023)Neklyudov, Brekelmans, Severo and
+  Makhzani}]{neklyudov2023actionmatching}
 \bibinfo{author}{Neklyudov, K.}, \bibinfo{author}{Brekelmans, R.},
   \bibinfo{author}{Severo, D.}, \bibinfo{author}{Makhzani, A.},
-  \bibinfo{year}{2022}.
+  \bibinfo{year}{2023}.
 \newblock \bibinfo{title}{{Action Matching: Learning Stochastic Dynamics from
-  Samples}}.
-\newblock \bibinfo{howpublished}{arXiv preprint arXiv:2210.06662}.
-\newblock \href{http://arxiv.org/abs/2210.06662}{{\tt arXiv:2210.06662}}.
+  Samples}}, in: \bibinfo{booktitle}{Proceedings of the 40th International
+  Conference on Machine Learning}.
+\newblock \bibinfo{note}{ArXiv:2210.06662}.
 %Type = Article
 \bibitem[{Nosek et~al.(2018)Nosek, Ebersole, DeHaven and Mellor}]{nosek2018}
 \bibinfo{author}{Nosek, B.A.}, \bibinfo{author}{Ebersole, C.R.},
@@ -248,14 +258,14 @@
 \newblock \bibinfo{journal}{Proceedings of the National Academy of Sciences}
   \bibinfo{volume}{115}, \bibinfo{pages}{2600--2606}.
 \newblock \DOIprefix\doi{10.1073/pnas.1708274114}.
-%Type = Misc
+%Type = Inproceedings
 \bibitem[{Oberst and Sontag(2019)}]{oberst2019gumbel}
 \bibinfo{author}{Oberst, M.}, \bibinfo{author}{Sontag, D.},
   \bibinfo{year}{2019}.
 \newblock \bibinfo{title}{{Counterfactual Off-Policy Evaluation with Gumbel-Max
-  Structural Causal Models}}.
-\newblock \bibinfo{howpublished}{arXiv preprint arXiv:1905.05824}.
-\newblock \href{http://arxiv.org/abs/1905.05824}{{\tt arXiv:1905.05824}}.
+  Structural Causal Models}}, in: \bibinfo{booktitle}{Proceedings of the 36th
+  International Conference on Machine Learning}.
+\newblock \bibinfo{note}{ArXiv:1905.05824}.
 %Type = Book
 \bibitem[{Pearl(2009)}]{pearl2009}
 \bibinfo{author}{Pearl, J.}, \bibinfo{year}{2009}.
@@ -286,7 +296,8 @@
 \bibinfo{author}{Robbins, H.}, \bibinfo{year}{1956}.
 \newblock \bibinfo{title}{An empirical {B}ayes approach to statistics}, in:
   \bibinfo{booktitle}{Proceedings of the Third {B}erkeley Symposium on
-  Mathematical Statistics and Probability, Volume 1}.
+  Mathematical Statistics and Probability, Volume 1}, pp.
+  \bibinfo{pages}{157--163}.
 %Type = Article
 \bibitem[{Robinson(1991)}]{robinson1991}
 \bibinfo{author}{Robinson, G.K.}, \bibinfo{year}{1991}.
