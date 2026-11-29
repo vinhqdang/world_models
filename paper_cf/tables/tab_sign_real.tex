@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\scriptsize
+\caption{Real cells with action basis $(1,x)$ versus $(1,|x|)$ ($R^2$ in \%; cross-zero queries change the sign of an actuated axis). The cross-zero fraction in hand\_affine100 is 0.77.}
+\label{tab:sign_real}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llrrrr}
+\toprule
+cell & arm & all queries & cross-zero & same-side & held-out NLL \\
+\midrule
+hand\_affine100 & hh\_basis\_x & 96.7 & 96.3 & 98.1 & 1.293 \\
+ & hh\_basis\_abs & 17.2 & $-$4.1 & 89.2 & 2.549 \\
+ & rr\_learned & 2.6 & $-$19.3 & 76.8 & -- \\
+ & oracle\_kernel\_lm$^{*}$ & 97.4 & 97.1 & 98.3 & -- \\
+E1\_nu50\_gain\_iid100 & hh\_basis\_x & 93.7 & 92.3 & 98.2 & 2.144 \\
+ & hh\_basis\_abs & 63.4 & 54.1 & 92.9 & 2.433 \\
+ & rr\_learned & 60.2 & 50.8 & 90.2 & -- \\
+ & oracle\_kernel\_lm$^{*}$ & 94.6 & 93.4 & 98.4 & -- \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

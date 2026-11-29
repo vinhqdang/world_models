@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Synthetic random-coefficient generator (earlier kill test): counterfactual $R^2$ in \%, mean (standard deviation) over 5 seeds, 20{,}000 test points. $^{*}$ privileged.}
+\label{tab:k0}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lccc}
+\toprule
+arm & gated $\pi=0.15$ & gated $\pi=0.30$ & tanh \\
+\midrule
+hh\_blup & 80.3 (1.0) & 80.2 (0.7) & 80.1 (0.2) \\
+oracle\_blup$^{*}$ & 80.5 (0.9) & 80.2 (0.7) & 80.2 (0.2) \\
+glr\_iso & 85.1 (8.4) & 86.1 (0.7) & 78.3 (0.4) \\
+idt & 89.7 (10.0) & 90.5 (0.4) & 89.4 (0.2) \\
+rc\_eb\_gmm & 93.7 (0.4) & 90.4 (0.5) & 89.2 (0.1) \\
+exact Bayes$^{*}$ & 95.3 (0.3) & 91.6 (0.3) & 89.7 (0.1) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

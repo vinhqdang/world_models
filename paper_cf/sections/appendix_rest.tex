@@ -1,0 +1,63 @@
+\section{Cells and calibration}\label{app:cells}
+
+The information-limited cells are listed in Table~\ref{tab:cells} with the driver law, the number of drivers, the command gain and the seed offset of the simulator populations; cells that differ only in the seed offset (P, Pdata1, Pdata2) share an amplitude. Per-axis command budgets $\sigma$ were calibrated by a secant search on simulator-only development cohorts (40 parents with 24 draws, disjoint reset seeds) to an outcome-blind oracle $R^2$ of $50\pm8$ per cent and verified on a second disjoint cohort (48 parents with 32 draws); command gain $g=0.98(1-\sigma)/a_{\lim}$ keeps the disturbed command within the native range. Six calibration keys fell outside the window on the first verification (HandReach $\pi=0.05$; Ball-in-Cup $\pi=0.05$, $\pi=0.1$ and $r=d$; FetchReach $\pi=0.05$ and $\pi=0.1$) and were re-searched once and re-verified on a third cohort; all ended inside the window. Because development cohorts are small, the realised oracle $R^2$ of the evaluation populations differs from the calibration target: it lies between 45.4 and 57.7 per cent on all cells except the sealed cell, whose realised value is 66.6 per cent and which was not recalibrated, as the protocol requires (Table~\ref{tab:allcells} lists every cell).
+
+\begin{table}[t]
+\centering
+\caption{Information-limited and misalignment cells. Gate probability $\pi$ is in the law column; $r$ is the number of drivers; the force driver of the $r=d+2$ cells acts on the palm (HandReach), the ball (Ball-in-Cup) or the gripper link (FetchReach).}
+\label{tab:cells}
+\input{tables/tab_cells}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Configuration of the sealed cell, drawn from a generator seeded with the first 16 hexadecimal digits of the protocol commit hash and committed before any data were generated.}
+\label{tab:sealed}
+\input{tables/tab_sealed}
+\end{table}
+
+\section{Arms and hyperparameters}\label{app:arms}
+
+\subsection{Mean predictor and Hildreth--Houck arms}
+An MLP with three layers of width 384 and SiLU activations on the last three states and the action, 20 epochs, batch size 512, two-fold cross-fitting by episode for the residuals, and one model on all data for queries.
+
+\noindent The HH arms use a moment estimator of $\mathbb E[\varrho\varrho^\top\mid\psi]$ on the products $\psi_j\psi_k$ with ridge $10^{-6}$, lifted to rank-$R$ factors by a Burer--Monteiro factorisation with eight restarts \citep{burer2003}. hh\_global uses one context bin, hh\_binned eight $k$-means bins of the context. hh\_binned\_nug adds a nugget $N_i=c\operatorname{tr}(C_i)/d\cdot I$ with $c\in\{0,10^{-3},3\cdot10^{-3},10^{-2},3\cdot10^{-2},10^{-1}\}$ chosen by held-out factual Gaussian likelihood, and transports with $G'(G^\top G+N_iI)^{-1}G^\top\varrho$. hh\_nug\_ref$^{*}$ chooses $c$ on development counterfactuals. The basis variants use $\psi=(1,x)$, $(1,|x|)$, $(1,x,x^3)$ and $(1,x,x^2,x^3)$ per actuated axis.
+
+\subsection{Empirical-Bayes and independent-factor arms}
+The arm rc\_eb\_gmm uses an HH lift with one bin and rank equal to the number of drivers (at least two); a full-covariance Gaussian mixture on $\xi$ with $K\in\{16,32\}$ components fitted by marginal likelihood (3000 Adam steps, learning rate $10^{-2}$ with cosine decay, batch 1024, two restarts per $K$, the best of the four chosen by held-out NLL); the posterior mean is available in closed form. The arm rc\_npmle uses the same lift, a grid of 2000 atoms (regular grid for $R\le3$, scrambled Sobol otherwise) on $[-b,b]^R$, EM with 150 iterations on 20{,}000 factual points, noise variance selected by held-out NLL over $c\operatorname{tr}(C)/d$ with $c\in\{10^{-3},\dots,10^{-1}\}$. The arm rc\_flow uses the same lift, a RealNVP prior with six affine coupling layers trained on the importance-sampled marginal likelihood (1024 shared prior samples per step, 1500 steps); the posterior mean by self-normalised importance sampling with 4096 prior samples.
+
+The arm idt is an independent-factor model with four location-mixture sources per driver, columns initialised at the HH lift, 3000 steps, four restarts for $R\le3$ and one for $R\ge4$, chosen by held-out NLL \citep{attias1999}. glr\_iso selects the best subset of active drivers with penalty $\lambda\in\{2,4,6,8,12\}$ chosen by the held-out NLL of the implied subset mixture; the privileged variant glr\_iso\_lamo$^{*}$ chooses $\lambda$ on counterfactuals. The arms cvae, ls\_signed\_nug and pck\_pol are as in the earlier stage (\ref{app:negative}).
+
+\subsection{Privileged references and deviations}
+The reference oracle\_kernel$^{*}$ uses the exact mean and the parent's own conditional covariance estimated from the draws (two folds over draws); oracle\_kernel\_lm$^{*}$ uses the learned mean with the same parent map; oracle\_quad$^{*}$ is a per-parent quadratic regression on the executed outcome with the learned mean (oracle\_quad\_ex$^{*}$ with the exact mean and all pairwise products); oracle\_struct\_bayes$^{*}$ enumerates gate patterns on the per-parent finite-difference Jacobian of the simulator with step 0.5, computes the exact Bayes posterior mean over the world's driver laws by quadrature, and reports the linearisation $R^2$.
+
+The following deviations from the plan were disclosed before any run. (1) rc\_eb\_gmm uses two restarts per $K$, not four, to halve the cost. (2) oracle\_quad$^{*}$ is defined with the learned mean. (3) The Gaussian control is a clipped Gaussian with $c=3$ (clipping probability 0.27 per cent per driver). (4) glr\_iso and idt need the independent-factor columns and share one fit. (5) idt restarts are reduced for $R\ge4$ because of the $4^R$ enumeration. (6) Calibration keys were refined once (\ref{app:cells}). (7) rc\_npmle is run only on the P, T, G, Piid50 and SEALED cells. (8) Development cohorts are small, so realised oracle $R^2$ differs from the target. (9) The number of drivers is passed to the EB and independent-factor lift.
+
+\section{Negative results of the earlier stages}\label{app:negative}
+
+\subsection{Polarization-kernel head}
+The earlier project proposed a neural head with a polarization-structured likelihood of single residuals (pck\_pol) and a rank-one variant. Against the binned HH estimator on the four main Stage-2 cells the difference was $-2.4$ [$-3.4$, $-1.5$], $-2.0$ [$-3.1$, $-0.9$], $-0.7$ [$-1.5$, $0.0$] and $+0.3$ [$-0.1$, 0.6] points for the joint variant, and polarization-only was $-1.2$ [$-2.0$, $-0.3$], $+0.8$ [0.3, 1.2] and $+0.3$ [0.2, 0.4] on the iid 1 cells. The pre-specified gate required a positive margin over the best baseline, with the paired interval above zero, on every main cell of an environment, and it failed in all three environments (Holm-adjusted two-sided $p$ of 0.0059 for HandReach, where the head is significantly below HH, and 0.1016 and 0.1719 for the other two). With the HH estimator removed from the baseline set the head led the best remaining baseline (rank-one rules, flows, input-disturbance abduction, conditional VAE) by 9.3 to 19.8 points; the sensitivity analysis, which the protocol did not accept as the verdict, would have passed the gate in two of three environments. We read this as a tie with a classical estimator of the same class.
+
+\subsection{Persistence route}
+A variant that fitted lagged residual products on consecutive transitions did not help: the joint variant was 0.3 to 1.2 points below polarization-only on the main cells and echo-only was 0.4 to 7.6 points below it, with an estimated persistence parameter of 0.21 to 0.30 against a true lag-one correlation of the driver of 0.464. A plausible cause that we did not test is that the mean predictor sees previous states, which reveal the previous disturbance, so that residuals formed after it have an attenuated persistent component. An overidentification statistic comparing the two implied cross-kernels was large (absolute $z$ of 4.0 to 7.1) on five of six cells and reacts to the estimation problem of the echo route more than to misspecification of the bi-affine class.
+
+\subsection{Independent-factor transport versus empirical Bayes}
+A pre-registered kill test on a synthetic generator compared idt with rc\_eb\_gmm (Table~\ref{tab:k0}). The difference idt minus rc\_eb\_gmm was $-4.04$ (bootstrap interval $[-4.31,-3.78]$), $+0.09$ ($[-0.00,+0.20]$) and $+0.17$ ($[+0.11,+0.22]$) at gate probabilities 0.15 and 0.30 and with tanh drivers. The first setting is dominated by one seed in which all four idt restarts converged to a poor optimum (71.8 per cent; without it the mean difference is $+0.49$). The test failed in all three settings under its rule (mean difference at least 1.5 with an interval excluding zero). The generator has two outcome coordinates and three drivers, and in the first setting the exact Bayes rule reaches 95.35 per cent against 80.46 for the oracle BLUP; this is the strict-headroom example of Section~\ref{sec:headroom}.
+
+\input{tables/tab_k0}
+
+\section{Additional tables}\label{app:tables}
+
+\begin{table}[t]
+\centering
+\caption{Results on every information-limited cell. Columns: the realised outcome-blind oracle $R^2$ (\%), the interaction ratio $\rho$, and counterfactual $R^2$ (\%) of selected arms ($^{*}$ privileged). \emph{iid} is the iid fraction of the driver.}
+\label{tab:allcells}
+\input{tables/tab_allcells}
+\end{table}
+
+\input{tables/tab_p1}
+\input{tables/tab_sign_synth}
+
+\section{Reproducibility}\label{app:repro}
+
+All runs used a 4-core machine with 15 GB of memory and no GPU (Python 3.11.18, numpy 2.4.6, scipy 1.17.1, torch 2.15.0 on CPU, mujoco 3.11.0, dm\_control 1.0.44, gymnasium 1.2.3, gymnasium-robotics 1.4.2, stable-baselines3 2.9.2). The upstream code is the authors' repository at commit 5c84bba92b2ff19d41175070a61238fa1396d10d (MIT licence), used unmodified; our code imports it and subclasses its native simulator. The Ball-in-Cup behaviour policy is the pinned checkpoint \texttt{qgallouedec/ddpg-BallInCupDMC-v0} at revision d4cab42. The protocol estimated about 89 heavy job-hours and 13 simulator-hours for the new runs. Every table and figure in this paper is produced by \texttt{paper\_cf/make\_artifacts.py} from the files under \texttt{results/paper}, \texttt{results/cwk} and \texttt{results/k0}.

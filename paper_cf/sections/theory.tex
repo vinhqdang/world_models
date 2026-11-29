@@ -1,0 +1,151 @@
+\section{Theory}\label{sec:theory}
+
+This section states the results. Each proof is short and is given in full in \ref{app:proofs}. Table~\ref{tab:theory} at the end of the section records which parts are known and which, to our knowledge, are new.
+
+\subsection{A nested family of transport rules}\label{sec:nested}
+
+\begin{theorem}[nested family]\label{thm:nested}
+Under model~\eqref{eq:model}, for every $L\in\mathbb R^{d\times d}$ the rule $T_L$ of~\eqref{eq:rule} has risk
+\begin{equation}\label{eq:risk}
+R(T_L)=\operatorname{tr}\bigl[C(a')-2L\,K(a,a')+L\,M(a)\,L^\top\bigr],
+\end{equation}
+and, with $L^*=K(a',a)M(a)^{+}$,
+\begin{equation}\label{eq:excess}
+R(T_L)-R(T_{L^*})=\operatorname{tr}\bigl[(L-L^*)\,M(a)\,(L-L^*)^\top\bigr]\;\ge 0 .
+\end{equation}
+Moreover:
+\begin{enumerate}[label=(\roman*), leftmargin=2em, itemsep=1pt]
+\item $R(\mathrm{EB})\le R(\mathrm{BLUP})\le\min\{R(\mathrm{reuse}),R(\mathrm{blind})\}$, where $R(\mathrm{blind})=\operatorname{tr}C(a')$.
+\item $R(\mathrm{reuse})=\operatorname{tr}\bigl[(G(a')-G(a))(G(a')-G(a))^\top\bigr]+\operatorname{tr}N$. Reuse coincides with the BLUP if and only if $K(a',a)=M(a)$, which requires $M(a)\succ0$. With $N=0$ reuse is exact if and only if $G(a')=G(a)$.
+\item $R(\mathrm{BLUP})=R(\mathrm{EB})$ if and only if $\mathbb E[G(a')\xi\mid\varrho]$ is a linear function of $\varrho$ almost surely (Theorem~\ref{thm:headroom}).
+\item If $r=1$, $G(a)=g(a)\in\mathbb R^{d}$ and $N=0$, the BLUP is exact and equals $\mu(a')+g(a')\,g(a)^\top\varrho/\|g(a)\|^2$; for $d=1$ it is the signed location-scale rule $\mu(a')+\frac{g(a')}{g(a)}\varrho$. For $d=1$ and $N=0$ the BLUP slope is $\rho_{\mathrm{cw}}\,\sigma(a')/\sigma(a)$, where $\sigma(a)^2=C(a)$ and $\rho_{\mathrm{cw}}$ is the cross-world correlation $K(a',a)/(\sigma(a')\sigma(a))$.
+\end{enumerate}
+\end{theorem}
+
+The proof expands the square for~\eqref{eq:risk} and completes the square for~\eqref{eq:excess}; part~(i) follows because $T_L$ and the blind rule are both members of the family and the posterior mean minimises the risk over all functions of $\varrho$. The new content is in~(ii) and (iv). It says exactly when the simplest rule loses nothing against the best linear one, and it exhibits the signed location-scale rule and the cross-world correlation rule for a binary action \citep{bodik2025crossworld} as special cases of $L^*$. Equation~\eqref{eq:excess} is the closed form that Sections~\ref{sec:gauge} and~\ref{sec:sign} use to price wrong kernels.
+
+In practice $L^*$ is replaced by an estimate built from an estimated loading matrix, and the nugget $N$ acts as a ridge. With $N\to0$ and a full-column-rank $G$ the transport $G'(G^\top G+N)^{-1}G^\top\varrho$ used by the nugget BLUP tends to $G'G^{+}\varrho$, and with a rank-deficient $G$ it returns the minimum-norm solution, which spreads the residual over the drivers in proportion to their loadings and ignores the prior. The posterior mean differs from this exactly when the prior carries information beyond its covariance, which is the subject of Section~\ref{sec:headroom}. The error terms that estimation adds are priced in Section~\ref{sec:ceiling}.
+
+\begin{example}[gain fault]\label{ex:gain}
+Let $r=1$, $N=0$ and $G(a)=a\,g$ for a scalar command $a$ and a fixed direction $g\in\mathbb R^d$. Then $L^*=(a'/a)\,gg^\top/\|g\|^2$ and the BLUP is exact. Reuse has risk $(a'-a)^2\|g\|^2$ and the blind rule has risk $a'^2\|g\|^2$. Reuse beats the blind rule if and only if $a(a-2a')<0$, that is, if and only if $a'$ lies on the same side of zero as $a$ and farther from zero than $a/2$. Queries that cross zero are always better served by the blind rule than by reuse, and the loss of reuse grows with $(a'-a)^2$.
+\end{example}
+
+\subsection{Identification and gauge with a known basis}\label{sec:gauge}
+
+Under Assumption~\ref{ass:psi} the second moments of the residual are linear in the products $\psi_j\psi_k$,
+\begin{equation}\label{eq:moments}
+\mathbb E[\varrho\varrho^\top\mid a]=\sum_{j}\psi_j(a)^2\Gamma_{jj}+\sum_{j<k}\psi_j(a)\psi_k(a)\bigl(\Gamma_{jk}+\Gamma_{jk}^\top\bigr)+N .
+\end{equation}
+Only the symmetric part $S_{jk}=\tfrac12(\Gamma_{jk}+\Gamma_{jk}^\top)$ of each cross block appears. Let $A_{jk}=\tfrac12(\Gamma_{jk}-\Gamma_{jk}^\top)$ be the antisymmetric part, which is zero when $d=1$.
+
+\begin{proposition}[identification and gauge]\label{prop:hh}
+Under Assumption~\ref{ass:psi}:
+\begin{enumerate}[label=(\alph*), leftmargin=2em, itemsep=1pt]
+\item The matrices $\Gamma_{jj}$ ($j\ge1$), $S_{jk}$ ($j<k$) and $\Gamma_{00}+N$ are identified from the second-moment function on a set of actions if and only if the functions $\{\psi_j\psi_k\}_{0\le j\le k\le p}$ are linearly independent on that set. If they are dependent, only the corresponding linear combinations are identified.
+\item The split of $\Gamma_{00}+N$ into a shared and a fresh part is not identified. For $d\ge2$ the antisymmetric parts $A_{jk}$ are not identified.
+\item With $N$ fixed ($N=0$ by default), the identified set for $A=(A_{jk})$ is $\{A:\Gamma_S+\mathcal A(A)\succeq0,\ \operatorname{rank}\le r\}$, where $\Gamma_S$ collects the identified blocks and $\mathcal A(A)$ is the symmetric block matrix with blocks $A_{jk}$ above the diagonal and $-A_{jk}$ below. For every member the cross-kernel is
+\begin{equation}\label{eq:kernel}
+K(a',a)=K_{\mathrm{sym}}(a',a)+\sum_{j<k}\bigl(\psi_j(a')\psi_k(a)-\psi_k(a')\psi_j(a)\bigr)A_{jk},
+\end{equation}
+where $K_{\mathrm{sym}}$ depends on the identified blocks only.
+\item If $\Gamma_S\succ0$ and the rank constraint is dropped, the identified set has a nonempty interior, so $K(a',a)$ is not identified at any pair of actions for which some antisymmetric coefficient in~\eqref{eq:kernel} is nonzero (for $d\ge2$).
+\item Two sufficient conditions pin $A$. If every block $\Gamma_{jk}$ is symmetric, as for channels in which each driver acts along one fixed direction, then $A=0$. If $\Gamma_{jj}$ and $\Gamma_{kk}$ have rank at most one, then $A_{jk}$ is determined by $S_{jk}$ and the positive semidefiniteness of the $2\times2$ block matrix.
+\end{enumerate}
+\end{proposition}
+
+Part (a) restates the usual moment identification of random-coefficient models for a vector outcome \citep{hildreth1968,swamy1970}, and its failure when the functions $\psi_j\psi_k$ are dependent explains two results in Section~\ref{sec:results}. For the bases $(1,x,|x|)$ and $(1,x,x^2,x^3)$ the products of different pairs coincide ($|x|^2=x^2$, and $x\cdot x^2=1\cdot x^3$), whereas for $(1,x,x^3)$ the six products $1,x,x^2,x^3,x^4,x^6$ are distinct. Parts (b)--(e) are, to our knowledge, new. They isolate the unidentified object, an antisymmetric part of the coefficient blocks, from the identified one.
+
+A practical consequence concerns the rank of a fitted lift. If the true number of drivers $r$ is known and used as the rank, the rank constraint in~(c) shrinks the identified set, and in the rotation example it leaves two points. If the lift has rank larger than $r$ the set is a continuum. Neither case identifies the antisymmetric part by itself, and repeated restarts of a lift can land on different members of the set while attaining the same factual likelihood.
+
+\begin{example}[rotation]\label{ex:rotation}
+Let $d=r=2$, $\psi(a)=(1,a)$, $G(a)=I+aJ$ with $J=\bigl(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\bigr)$, and $N\to0$. Then $\Gamma_{00}=\Gamma_{11}=I$, $\Gamma_{01}=-J$ is antisymmetric, $S_{01}=0$, and $M(a)=(1+a^2)I$. Every symmetric second moment is isotropic. With rank two the identified set is $\{\pm J\}$: the worlds $I+aJ$ and $I-aJ$ have the same moments for every $a$. Their cross-kernels differ by $-2(a'-a)J$, and Theorem~\ref{thm:nested} gives the excess risk of using the wrong orientation as $8(a'-a)^2/(1+a^2)$. Reuse has risk $2(a'-a)^2$ and the symmetric completion $A=0$ has excess risk $2(a'-a)^2/(1+a^2)$. For $|a|\le1$ the wrong orientation therefore costs between two and four times as much as reuse. A lift of rank larger than $r$ does not remove the ambiguity: its identified set is the segment $\{\alpha J:|\alpha|\le1\}$.
+\end{example}
+
+The second sufficient condition in~(e) predicts when a misaligned actuator is harmless. If a single driver acts through a command-dependent direction, so that each coefficient block has rank one, the antisymmetric part is pinned. If two coordinates of the disturbance are rotated into each other by the command, as in Example~\ref{ex:rotation}, it is not.
+
+\subsection{No basis: second-order impossibility}\label{sec:nobasis}
+
+\begin{proposition}[gauge without a basis]\label{prop:gauge}
+Let $\xi$ and $\nu$ be Gaussian and let the action set be a metric space. For a continuous map $\mathsf R:\mathcal A\to SO(r)$, $r\ge2$, the loading field $\tilde G(a)=G(a)\mathsf R(a)$ gives the same factual law of $Y(a)$ for every $a$, and
+\[
+\{K(a',a)\}\ \text{ranges over}\ \{G(a')\,Q\,G(a)^\top:\ Q\in SO(r)\}.
+\]
+In particular, if $d=1$ and $r\ge2$, the cross-kernel can be any value in $[-\|G(a')\|\,\|G(a)\|,\ +\|G(a')\|\,\|G(a)\|]$. For $d=1$ the minimax rule over this set, among all measurable functions of the factual outcome, is the outcome-blind rule $\mu(a')$, with risk $\operatorname{tr}C(a')$. Reuse and every BLUP built from an estimated kernel $\hat K\ne0$ have strictly larger worst-case risk.
+\end{proposition}
+
+The statement is the second-order version of the gauge non-identification of \citet{balestriero2026cwm}. It shows that without a structural basis, a factual-likelihood fit can at best provide the two second moments $C(a)$ and $C(a')$, and for a scalar outcome nothing better than ignoring the outcome is safe. It does not contradict the minimax optimality of residual reuse over their separate-channel family $\mathcal F_C$: gain faults, for which $G$ depends on $a$ with a sign that changes, lie outside $\mathcal F_C$, and the lower bound in their Theorem 3.6 is built from a rotation whose sign cannot be recovered from factual data. A remark on continuous-time models is in the same spirit: factual marginals constrain only the divergence of density times velocity, and rank-preserving transport is one choice among many.
+
+\subsection{Sign non-identifiability at zero command}\label{sec:sign}
+
+\begin{proposition}[column-zero sign ambiguity]\label{prop:sign}
+Let $Y(a)=\mu(a)+\sum_{k=1}^r s_k(a)v_k\xi_k+\nu$ with independent coefficients $\xi_k$, fixed directions $v_k$, and $\xi_1$ symmetric about zero. Let $\mathcal Z=\{a:s_1(a)=0\}$ split the action set into the two parts $\mathcal A_\pm=\{\pm s_1>0\}$ (a partition by sign, so that $\mathcal A_\pm$ are separated by $\mathcal Z$), and let $\tilde s_1=s_1$ on $\mathcal A_+\cup\mathcal Z$, $\tilde s_1=-s_1$ on $\mathcal A_-$, $\tilde s_k=s_k$ for $k\ge2$. Then:
+\begin{enumerate}[label=(\alph*), leftmargin=2em, itemsep=1pt]
+\item The two models have the same factual law of $Y(a)$ for every $a$.
+\item For $a'\in\mathcal A_+$ and $a\in\mathcal A_-$, $\tilde K(a',a)-K(a',a)=-2\,s_1(a')s_1(a)\,v_1v_1^\top$. The wrong-world BLUP has excess risk $\operatorname{tr}[\Delta L\,M\,\Delta L^\top]$ with $\Delta L=-2s_1(a')s_1(a)\,v_1v_1^\top M^{-1}$. For $a,a'$ on the same side the kernels coincide.
+\item The ambiguity is removed by any one of: a basis with $s_1\in\operatorname{span}\psi$ and $|s_1|\notin\operatorname{span}\psi$; the requirement that the $s_k$ be $C^1$ with transversal zeros ($\nabla s_1\ne0$ on $\mathcal Z$); skewness, $\mathbb E[\xi_1^3]\ne0$ together with the use of third moments; or analyticity of the signatures. Flat zeros, as in a deadzone or $s_1(a)=\operatorname{sgn}(a)e^{-1/a^2}$, are not resolved by $C^1$ or even $C^\infty$ regularity.
+\end{enumerate}
+\end{proposition}
+
+This is the mechanism behind the failure of transport on gain actuators when the basis is wrong. For a gain error the signature is $s_1(a)=a$ on an actuated axis, it vanishes at zero command, and the sign on the two sides of zero is a free choice for the factual law. The risk in (b) is the price of that choice. A flat zero is the worst case because no smoothness class separates the signs. The second resolution depends on the model class. A basis $(1,x)$ contains the signature $a$ and excludes $|a|$, which is why the first resolution is the one used in the experiments; the third resolution needs third moments, and none of the estimators studied here uses them.
+
+\begin{remark}[several axes]\label{rem:axes}
+Suppose one driver $\epsilon$ acts through $G(a)=\sum_{j}a_jv_j$ with several actuated coordinates $a_j$ and directions $v_j$, so that $\varrho=\epsilon\sum_ja_jv_j$. A sign flip that acts on coordinate $j$ alone replaces $a_j$ by $|a_j|$. It changes the residual covariance from $(\sum_ja_jv_j)(\sum_ka_kv_k)^\top$ to $(\sum_j|a_j|v_j)(\sum_k|a_k|v_k)^\top$, and these two matrices differ whenever two coordinates have opposite signs and their directions are not parallel. The flip is then visible in the factual second moments, through the cross products $a_ja_k$, and the factual likelihood can reject it. Proposition~\ref{prop:sign} concerns a flip of the whole column, $\sigma(a)G(a)$ with $\sigma(a)\in\{\pm1\}$, which leaves the covariance unchanged and stays invisible. With several axes the ambiguity is therefore partial: flips that act on single coordinates can be detected from factual data, and flips of the whole column cannot.
+\end{remark}
+
+\subsection{Nonlinear headroom}\label{sec:headroom}
+
+Let $m(\varrho)=\mathbb E[G(a')\xi\mid\varrho,H,a]$ be the posterior mean of the target disturbance.
+
+\begin{theorem}[nonlinear headroom]\label{thm:headroom}
+$R(\mathrm{BLUP})-R(\mathrm{EB})=\mathbb E\|m(\varrho)-L^*\varrho\|^2\ge0$, with equality if and only if $m$ is almost surely linear in $\varrho$. Further:
+\begin{enumerate}[label=(\alph*), leftmargin=2em, itemsep=1pt]
+\item If $\xi$ and $\nu$ are Gaussian, the headroom is zero.
+\item (Saturation.) If $N=0$ and $G(a)$ has full column rank $r\le d$, then $\xi=G(a)^{+}\varrho$ is recovered exactly, $m(\varrho)=G(a')G(a)^{+}\varrho=L^*\varrho$, the BLUP, the EB posterior mean and any rule that recovers $\xi$ coincide, and the common risk is zero.
+\item (Row-space case.) Let $G(a')=\mathsf M\,G(a)$ with $\mathsf M$ invertible, let $\nu\sim\mathcal N(0,N)$ with $N\succ0$, and let $p$ be the density of $G(a)\xi+\nu$. Then $m(\varrho)=\mathsf M[\varrho+N\nabla\log p(\varrho)]$, and the headroom is zero if and only if $G(a)\xi$ is Gaussian.
+\end{enumerate}
+\end{theorem}
+
+Non-Gaussianity of $\xi$ does not by itself create headroom. Let $\xi_1,\xi_2$ be independent and identically distributed with mean zero and unit variance, $d=1$, $N=0$ and $G(a)=(1,1)$, so that $\varrho=\xi_1+\xi_2$. For $G(a')=(1,0)$ exchangeability gives $m(\varrho)=\varrho/2$, which equals $L^*\varrho$ for every law of the $\xi_j$. For $G(a')=(1,-1)$ it gives $m(\varrho)=0=L^*\varrho$. In both cases the BLUP is the posterior mean although the coefficients are far from Gaussian. In our experiments headroom appears when there are more drivers than outcome coordinates and the drivers are intermittent. The exchangeable examples show that the first condition alone is not enough. In the synthetic generator of an earlier stage, with three drivers gated with probability 0.15 and two outcome coordinates, the exact Bayes rule reaches 95.35 per cent against 80.46 per cent for the oracle BLUP (\ref{app:negative}). We do not claim that the headroom is generic.
+
+Theorem~\ref{thm:headroom}(b) is the reason that the Stage-2 cells of the experiments, in which $r=2\le d$, saturate: all transport rules that identify the driver coincide, and what separates them in the data is the mean predictor and the estimation of $G$ (Proposition~\ref{prop:ceiling}).
+
+\subsection{Ceiling decomposition}\label{sec:ceiling}
+
+Let the mean predictor have error $e=\hat\mu-\mu$, a function of $(H,\cdot)$ that is independent of $(\xi,\nu)$ given $H$ (cross-fitting arranges this), and let $L$ be any transport matrix that is a function of $(H,a,a')$ and of data independent of the evaluation episode.
+
+\begin{proposition}[ceiling decomposition]\label{prop:ceiling}
+\begin{enumerate}[label=(\alph*), leftmargin=2em, itemsep=1pt]
+\item With the learned mean, $R(T_L;\hat\mu)=R(T_L;\mu)+\mathbb E\|e(a')-L\,e(a)\|^2$. For $L=I$ the second term is $\mathbb E\|e(a')-e(a)\|^2$.
+\item Consequently
+\begin{multline*}
+R(T_L;\hat\mu)=\underbrace{R(\mathrm{EB})}_{\text{irreducible}}+\underbrace{\mathbb E\|m(\varrho)-L^*\varrho\|^2}_{\text{nonlinear headroom}}\\
++\underbrace{\mathbb E\operatorname{tr}[(L-L^*)M(L-L^*)^\top]}_{\text{kernel estimation}}+\underbrace{\mathbb E\|e(a')-L\,e(a)\|^2}_{\text{mean predictor}} .
+\end{multline*}
+The irreducible term is the Bayes risk given the information $(H,a,\varrho)$. Extra information, such as a persistent hidden field that earlier residuals reveal, can lower it.
+\end{enumerate}
+\end{proposition}
+
+Part (a) with $L=I$ is the error identity with a fitted predictor in \citet{balestriero2026cwm}; the generalisation to every linear $L$ is immediate and shows that no transport matrix removes a mean error unless $e(a')=L\,e(a)$. Part (b) assigns the empirical arms of Section~\ref{sec:results} to terms: an exact-mean kernel oracle has the first two terms, the same oracle with the learned mean adds the mean-predictor term, and an estimated kernel adds the kernel-estimation term. Estimating $G$ from residuals of a learned mean inflates the apparent residual covariance by the mean error, which is one way to read the benefit of a fitted nugget (Section~\ref{sec:results}); we state this as an interpretation, not a theorem.
+
+\subsection{What the theory predicts for the experiments}\label{sec:predicts}
+
+The six registered predictions of Section~\ref{sec:protocol} come from these results, with different degrees of rigour. P1 follows from Theorem~\ref{thm:headroom}(b) and Proposition~\ref{prop:ceiling}: with $r\le d$ and little noise the three rules should agree, and a kernel oracle with the learned mean should bound all of them. The first part is a consequence of the theory. The second part treats an empirical oracle as an exact object, which Section~\ref{sec:results} shows to be wrong. P2 is Theorem~\ref{thm:headroom}(a). P3 expresses that the headroom comes from the non-Gaussian shape of an intermittent prior, so it should shrink as the gate probability approaches one; the dependence on $r-d$ was a heuristic expectation without a theorem behind it. P4 follows from Proposition~\ref{prop:sign} if one assumes that the real cell behaves like the single-column case; Remark~\ref{rem:axes} shows that it does not. P5 is Theorem~\ref{thm:nested}(i)--(ii): on additive cells all linear rules should be close to reuse, and the registered rule did not distinguish gains from losses. P6 combines Example~\ref{ex:rotation} and Proposition~\ref{prop:hh}(e).
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Status of the theoretical results. ``Known'' means that the cited source contains the statement or its algebra; ``new'' means that we have not found it in the literature we checked. Anchors point to the experiments that exercise each result.}
+\label{tab:theory}
+\begin{tabular}{p{2.0cm}p{4.3cm}p{2.9cm}p{2.7cm}}
+\toprule
+Result & Known part & New part & Anchor \\
+\midrule
+Theorem~\ref{thm:nested} & expansion of the risk, BLUP as projection \citep{goldberger1962}; cross-world correlation rule for a binary treatment \citep{bodik2025crossworld} & exact equality conditions, nesting of reuse, BLUP and EB, gain-fault example & Table~\ref{tab:rank1}, Table~\ref{tab:upstream} \\
+Proposition~\ref{prop:hh} & (a): moment identification \citep{hildreth1968,swamy1970} & (b)--(e): antisymmetric gauge, rotation example, pinning conditions & Table~\ref{tab:gauge}, Table~\ref{tab:mis} \\
+Proposition~\ref{prop:gauge} & gauge non-identification \citep{balestriero2026cwm}; rotational indeterminacy of factor models \citep{anderson1956} & minimax outcome-blind rule for scalar outcomes & discussion of Thm 3.6 (Section~\ref{sec:discussion}) \\
+Proposition~\ref{prop:sign} & none found & statement, closed-form wrong-sign risk, four resolutions & Figure~\ref{fig:sign}, Table~\ref{tab:sign_real} \\
+Theorem~\ref{thm:headroom} & Pythagoras, Tweedie's formula \citep{robbins1956,efron2011}, Cram\'er's theorem \citep{cramer1936} & exchangeable counterexamples, saturation corollary & Tables~\ref{tab:r1},~\ref{tab:infolim},~\ref{tab:headroom} \\
+Proposition~\ref{prop:ceiling} & error identity for $L=I$ \citep{balestriero2026cwm}; conditional variance of an individual effect \citep{yang2026whatif} & decomposition for every linear $L$ & Table~\ref{tab:ceiling}, Table~\ref{tab:r6} \\
+\bottomrule
+\end{tabular}
+\end{table}

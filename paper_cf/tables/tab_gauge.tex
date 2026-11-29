@@ -1,0 +1,19 @@
+\begin{table*}[t]
+\centering
+\scriptsize
+\caption{Synthetic gauge study ($d=2$; counterfactual $R^2$ in \%, mean (standard deviation) over 3 seeds; 200{,}000 training points, noise sd 0.05). hh\_sym is the closed-form symmetric completion; lift denotes the Burer--Monteiro lift of rank $R$ with 8 restarts.}
+\label{tab:gauge}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llccccccc}
+\toprule
+world & $r$ & oracle & RR & hh\_sym & lift $R{=}r$ & lift $R{=}r{+}1$ & lift $R{=}r{+}2$ \\
+\midrule
+channel world (3 drivers) & 3 & 80.4 (0.0) & 43.2 (0.3) & 80.4 (0.0) & 80.4 (0.0) & 80.3 (0.0) & 80.4 (0.0) \\
+rotation $(I+x_1J)\xi$ & 2 & 99.8 (0.0) & 49.6 (0.4) & 64.0 (0.2) & 4.4 (82.6) & 52.5 (81.9) & 52.8 (81.4) \\
+rotation $(I-x_1J)\xi$ & 2 & 99.8 (0.0) & 49.6 (0.4) & 64.0 (0.2) & 4.5 (82.5) & 52.4 (82.1) & 6.5 (80.8) \\
+misalignment only & 1 & 98.8 (0.1) & -100.7 (0.4) & -960.3 (37.3) & 98.8 (0.1) & 98.6 (0.0) & 98.5 (0.0) \\
+misalignment + offset & 3 & 65.7 (0.1) & -14.7 (0.3) & 42.7 (0.5) & 65.5 (0.1) & 65.7 (0.1) & 65.7 (0.1) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}

@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\scriptsize
+\caption{Replication at state level on the authors' HandReach dial (512 parents, wrist coordinates; $R^2$ in \% with 95\% intervals; $^{*}$ privileged). The last row lists the values reported upstream for the learned residual-reuse rule with the feature head and with the readout head (two encoders each).}
+\label{tab:replication}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lccc}
+\toprule
+quantity & $\lambda=0$ (offset) & $\lambda=0.5$ & $\lambda=1$ (pure gain) \\
+\midrule
+interaction ratio $\rho$ & 0.032 & 0.459 & 2.062 \\
+outcome-blind oracle$^{*}$ & 51.9 [50.8, 52.8] & 52.2 [50.8, 53.4] & 53.5 [52.6, 54.2] \\
+factual copy$^{*}$ & 5.4 [0.3, 11.1] & $-$18.3 [$-$24.2, $-$12.2] & $-$95.1 [$-$105.3, $-$84.7] \\
+reuse, exact means$^{*}$ & 98.5 [98.2, 98.7] & 78.1 [77.0, 79.2] & 4.0 [$-$1.1, 9.0] \\
+trained predictor & 47.8 [46.3, 49.0] & 47.9 [46.5, 49.5] & 49.0 [48.0, 50.1] \\
+reuse, learned & 94.9 [94.1, 95.7] & 74.0 [72.7, 75.5] & $-$0.8 [$-$6.2, 4.1] \\
+reuse, learned, upstream (feature; readout) & 82.4/82.3; 85.6/86.1 & 70.5/70.6; 67.4/66.3 & 6.4/11.0; $-$11.8/$-$12.8 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
