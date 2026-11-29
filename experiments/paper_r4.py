@@ -102,7 +102,13 @@ def run_synth(seeds, **kw):
     res = {}
     for shape in SHAPES:
         for skew in (0, 1):
-            res[f"{shape}|{'skew' if skew else 'sym'}"] = [synth_one(shape, skew, s, **kw) for s in range(seeds)]
+            key = f"{shape}|{'skew' if skew else 'sym'}"
+            cache = f"{PAPER}/raw/r4synth_{shape}_{skew}_n{seeds}.json"
+            if os.path.exists(cache):
+                res[key] = json.load(open(cache))
+            else:
+                res[key] = [synth_one(shape, skew, s, **kw) for s in range(seeds)]
+                json.dump(res[key], open(cache, "w"))
             print(shape, skew, "done", flush=True)
     json.dump(res, open(f"{PAPER}/R4_synth.json", "w"))
     return res
