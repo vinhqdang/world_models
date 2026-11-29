@@ -233,3 +233,7 @@ suite_fixed/
 results/cwk/data/
 results/paper/logs/claims/
 results/paper/logs/ready_*
+paper_cf/*.aux
+paper_cf/*.blg
+paper_cf/*.out
+paper_cf/*.spl
