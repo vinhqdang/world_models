@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Post-hoc (not pre-registered). Quadrature convergence on the first 64 parents of E1o\_P: $R^2$ (\%) of the grid quadrature of the exact posterior mean on the linearised map (quad\_lin), by grid size and kernel factor $f$ (kernel width $h=f\,(2/\text{grid})\,\overline{\sum_j|J_{ij}|}$; $f=0.5$ is the setting of the registered check). The structural Bayes reference SB$^{*}$ scores 97.56 on the same parents. The last row is the quadrature through the full simulator (quad\_sim) at grid 21.}
+\label{tab:x1}
+\begin{tabular}{rrrrr}
+\toprule
+grid & points per parent & $f=0.5$ & $f=0.25$ & $f=0.125$ \\
+\midrule
+11 & 1728 & 91.98 & 94.60 & 94.95 \\
+21 & 10648 & 94.59 & 95.76 & 95.82 \\
+31 & 32768 & 95.35 & 96.48 & 96.42 \\
+41 & 74088 & 95.81 & 96.77 & 96.67 \\
+61 & 238328 & 96.44 & 97.03 & 96.61 \\
+81 & 551368 & 96.80 & 97.29 & 97.09 \\
+\midrule
+21 (quad\_sim) & 10648 & 94.59 & 95.76 & 95.85 \\
+\bottomrule
+\end{tabular}
+\end{table}
