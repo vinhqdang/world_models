@@ -82,9 +82,9 @@ def boot_weights(N, seed=2026, B=BOOT):
     return np.random.default_rng(seed).multinomial(N, np.full(N, 1 / N), size=B)
 
 
-def result_for(name, tag, n_seeds=5, raw=RAWP, extras=True, boots=BOOT):
+def result_for(name, tag, n_seeds=5, raw=RAWP, extras=True, boots=BOOT, file_name=None):
     """CellResult of a cell from the cached per-seed files (None if incomplete); 2000 whole-parent x seed bootstrap resamples."""
-    raws = [json.load(open(p)) for p in sorted(glob.glob(f"{raw}/{tag}_{name}_s*.json"))]
+    raws = [json.load(open(p)) for p in sorted(glob.glob(f"{raw}/{tag}_{file_name or name}_s*.json"))]
     if len(raws) < n_seeds:
         return None, None
     raws = raws[:n_seeds]

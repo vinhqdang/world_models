@@ -202,7 +202,7 @@ def subset_r2(pk, truth, coords, mask):
     m = y.mean((0, 1, 2))
     v = ((y - m) ** 2).sum(-1).mean(1)
     pk = np.asarray(pk)
-    return 100 * (1 - pk[:, mask].mean() / v[mask].mean()) if pk.ndim == 2 else float("nan")
+    return 100 * (1 - pk[mask].mean() / v[mask].mean()) if pk.shape == mask.shape else float("nan")
 
 
 def report_r4():
@@ -276,7 +276,7 @@ def report_r5():
         md.append(f"\nP6: rotation world HH lift {rot:.1f} vs RR {rr:.1f}; misalignment (+offset) HH lift {mis:.1f} vs oracle {orc:.1f}: "
                   f"{'confirmed' if js['P6']['confirmed'] else 'not confirmed'}\n")
     for n in ("MIS_E2o", "MIS_E2o_nooff"):
-        cell, res = result_for(n, "r5")
+        cell, res = result_for(n, "r5", file_name=load_cell(n, need_dev=False)[1].name)
         if res is None:
             md.append(f"\n_{n}: incomplete_\n")
             continue

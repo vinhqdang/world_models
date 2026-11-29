@@ -1,0 +1,41 @@
+{
+ "P6": {
+  "rotation_hh_lift": 4.416666666666664,
+  "rotation_rr": 49.60333333333333,
+  "misalign_hh_lift": 65.5,
+  "misalign_oracle": 65.71333333333332,
+  "confirmed": true
+ },
+ "MIS_E2o": {
+  "r2": {
+   "trained": 47.44392611608802,
+   "rr_learned": 74.25130526440756,
+   "hh_global": 95.33804975517273,
+   "hh_binned_nug": 95.00942481384631,
+   "rc_eb_gmm": 96.19394878727492,
+   "oracle_kernel_lm": 95.95242651892177,
+   "oracle": 47.82977688334592,
+   "rr_exact": 74.44494342962746,
+   "copy": -12.481100530544209,
+   "oracle_kernel": 98.56916036138094,
+   "oracle_quad_ex": 98.68084281611887,
+   "oracle_struct_bayes": 95.63822993268522
+  }
+ },
+ "MIS_E2o_nooff": {
+  "r2": {
+   "trained": 49.581345538802054,
+   "rr_learned": 1.843948715090793,
+   "hh_global": 97.84221935290908,
+   "hh_binned_nug": 98.23705541498995,
+   "rc_eb_gmm": 98.96979747690156,
+   "oracle_kernel_lm": 99.05045691588444,
+   "oracle": 50.002525209782625,
+   "rr_exact": 2.1903605644301827,
+   "copy": -88.56906499161647,
+   "oracle_kernel": 99.95149922705211,
+   "oracle_quad_ex": 99.9732902218513,
+   "oracle_struct_bayes": 99.23195423067325
+  }
+ }
+}
