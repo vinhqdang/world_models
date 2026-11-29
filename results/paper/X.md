@@ -185,7 +185,7 @@ EB tail statistics (as in paper_cf/make_artifacts.py: per-seed EB/HH mean-loss r
 | rc_eb_gmm (original, rank R) | 5 | 97.7 [93.5, 99.8] |
 | hh_binned_nug_rR (post-hoc) | 5 | 99.8 [99.7, 99.8] |
 | rc_eb_gmm_r4 (post-hoc) | 5 | 95.4 [89.4, 98.9] |
-| rc_eb_gmm_b4 (post-hoc) | 3 | 98.5 [96.6, 99.8] |
+| rc_eb_gmm_b4 (post-hoc) | 5 | 98.9 [97.5, 99.8] |
 
 Paired differences (R^2 points, [95% CI]):
 
@@ -193,12 +193,12 @@ Paired differences (R^2 points, [95% CI]):
 |---|---|
 | hh_binned_nug_rR - hh_binned_nug (rank R vs 4 for HH) | -0.03 [-0.11, +0.01] |
 | rc_eb_gmm_r4 - rc_eb_gmm (EB rank 4 vs R) | -2.28 [-8.09, +1.88] |
-| rc_eb_gmm_b4 - rc_eb_gmm (binned vs global EB) | +0.74 [-1.02, +5.03] |
+| rc_eb_gmm_b4 - rc_eb_gmm (binned vs global EB) | +1.20 [-0.42, +5.01] |
 | ORIGINAL: EB(rank R) - HH(rank 4) | -2.17 [-6.28, -0.08] |
 | EB(rank R) - HH(rank R)  [matched rank R] | -2.14 [-6.16, -0.08] |
 | EB(rank 4) - HH(rank 4)  [matched rank 4] | -4.44 [-10.34, -0.91] |
-| EB binned(4 bins) - HH binned(8 bins, rank 4) | -1.36 [-3.21, -0.07] |
-| EB binned(4 bins) - HH(rank R) | -1.32 [-3.18, -0.06] |
+| EB binned(4 bins) - HH binned(8 bins, rank 4) | -0.97 [-2.29, -0.03] |
+| EB binned(4 bins) - HH(rank R) | -0.94 [-2.23, -0.04] |
 
 EB tail statistics (as in paper_cf/make_artifacts.py: per-seed EB/HH mean-loss ratio, number of seeds with ratio > 1, share of the EB arm's loss carried by its 5 worst parents, mean over seeds):
 
@@ -208,8 +208,8 @@ EB tail statistics (as in paper_cf/make_artifacts.py: per-seed EB/HH mean-loss r
 | rc_eb_gmm | hh_binned_nug_rR | 5 | 5.53--16.00 | 5/5 | 82 |
 | rc_eb_gmm_r4 | hh_binned_nug | 5 | 8.12--46.94 | 5/5 | 77 |
 | rc_eb_gmm_r4 | hh_binned_nug_rR | 5 | 6.87--43.81 | 5/5 | 77 |
-| rc_eb_gmm_b4 | hh_binned_nug | 3 | 3.09--17.10 | 3/3 | 61 |
-| rc_eb_gmm_b4 | hh_binned_nug_rR | 3 | 2.38--15.81 | 3/3 | 61 |
+| rc_eb_gmm_b4 | hh_binned_nug | 5 | 1.98--17.10 | 5/5 | 66 |
+| rc_eb_gmm_b4 | hh_binned_nug_rR | 5 | 2.05--15.81 | 5/5 | 66 |
 
 ### hand_affine100 (true R = 2; primary group wrist)
 
@@ -219,7 +219,7 @@ EB tail statistics (as in paper_cf/make_artifacts.py: per-seed EB/HH mean-loss r
 | rc_eb_gmm (original, rank R) | 5 | 90.8 [78.7, 96.2] |
 | hh_binned_nug_rR (post-hoc) | 5 | 96.5 [95.9, 97.0] |
 | rc_eb_gmm_r4 (post-hoc) | 5 | 96.6 [96.2, 97.1] |
-| rc_eb_gmm_b4 (post-hoc) | 4 | 96.0 [94.6, 97.0] |
+| rc_eb_gmm_b4 (post-hoc) | 5 | 96.1 [94.9, 97.0] |
 
 Paired differences (R^2 points, [95% CI]):
 
@@ -227,12 +227,12 @@ Paired differences (R^2 points, [95% CI]):
 |---|---|
 | hh_binned_nug_rR - hh_binned_nug (rank R vs 4 for HH) | -0.11 [-0.56, +0.30] |
 | rc_eb_gmm_r4 - rc_eb_gmm (EB rank 4 vs R) | +5.88 [+0.54, +17.64] |
-| rc_eb_gmm_b4 - rc_eb_gmm (binned vs global EB) | +5.83 [+0.34, +18.49] |
+| rc_eb_gmm_b4 - rc_eb_gmm (binned vs global EB) | +5.37 [+0.41, +16.82] |
 | ORIGINAL: EB(rank R) - HH(rank 4) | -5.86 [-17.82, -0.45] |
 | EB(rank R) - HH(rank R)  [matched rank R] | -5.75 [-17.73, -0.24] |
 | EB(rank 4) - HH(rank 4)  [matched rank 4] | +0.02 [-0.25, +0.30] |
-| EB binned(4 bins) - HH binned(8 bins, rank 4) | -0.64 [-2.07, +0.35] |
-| EB binned(4 bins) - HH(rank R) | -0.61 [-2.01, +0.37] |
+| EB binned(4 bins) - HH binned(8 bins, rank 4) | -0.49 [-1.71, +0.35] |
+| EB binned(4 bins) - HH(rank R) | -0.38 [-1.71, +0.53] |
 
 EB tail statistics (as in paper_cf/make_artifacts.py: per-seed EB/HH mean-loss ratio, number of seeds with ratio > 1, share of the EB arm's loss carried by its 5 worst parents, mean over seeds):
 
@@ -242,8 +242,8 @@ EB tail statistics (as in paper_cf/make_artifacts.py: per-seed EB/HH mean-loss r
 | rc_eb_gmm | hh_binned_nug_rR | 5 | 1.41--6.30 | 5/5 | 60 |
 | rc_eb_gmm_r4 | hh_binned_nug | 5 | 0.90--1.07 | 3/5 | 10 |
 | rc_eb_gmm_r4 | hh_binned_nug_rR | 5 | 0.86--1.09 | 3/5 | 10 |
-| rc_eb_gmm_b4 | hh_binned_nug | 4 | 1.00--1.41 | 3/4 | 32 |
-| rc_eb_gmm_b4 | hh_binned_nug_rR | 4 | 1.03--1.39 | 4/4 | 32 |
+| rc_eb_gmm_b4 | hh_binned_nug | 5 | 0.97--1.41 | 3/5 | 29 |
+| rc_eb_gmm_b4 | hh_binned_nug_rR | 5 | 0.86--1.39 | 4/5 | 29 |
 
 ### cup_iid50 (true R = 2; primary group gripper_position)
 
@@ -253,6 +253,7 @@ EB tail statistics (as in paper_cf/make_artifacts.py: per-seed EB/HH mean-loss r
 | rc_eb_gmm (original, rank R) | 5 | 96.7 [96.0, 97.2] |
 | hh_binned_nug_rR (post-hoc) | 5 | 96.3 [95.2, 97.2] |
 | rc_eb_gmm_r4 (post-hoc) | 5 | 97.3 [96.7, 97.8] |
+| rc_eb_gmm_b4 (post-hoc) | 5 | 81.9 [67.9, 90.7] |
 
 Paired differences (R^2 points, [95% CI]):
 
@@ -260,9 +261,12 @@ Paired differences (R^2 points, [95% CI]):
 |---|---|
 | hh_binned_nug_rR - hh_binned_nug (rank R vs 4 for HH) | -1.49 [-2.34, -0.82] |
 | rc_eb_gmm_r4 - rc_eb_gmm (EB rank 4 vs R) | +0.63 [+0.11, +1.11] |
+| rc_eb_gmm_b4 - rc_eb_gmm (binned vs global EB) | -14.74 [-28.61, -6.21] |
 | ORIGINAL: EB(rank R) - HH(rank 4) | -1.10 [-1.53, -0.71] |
 | EB(rank R) - HH(rank R)  [matched rank R] | +0.39 [-0.25, +1.19] |
 | EB(rank 4) - HH(rank 4)  [matched rank 4] | -0.47 [-0.90, -0.14] |
+| EB binned(4 bins) - HH binned(8 bins, rank 4) | -15.85 [-29.72, -7.26] |
+| EB binned(4 bins) - HH(rank R) | -14.36 [-28.06, -5.88] |
 
 EB tail statistics (as in paper_cf/make_artifacts.py: per-seed EB/HH mean-loss ratio, number of seeds with ratio > 1, share of the EB arm's loss carried by its 5 worst parents, mean over seeds):
 
@@ -272,6 +276,8 @@ EB tail statistics (as in paper_cf/make_artifacts.py: per-seed EB/HH mean-loss r
 | rc_eb_gmm | hh_binned_nug_rR | 5 | 0.77--1.09 | 2/5 | 16 |
 | rc_eb_gmm_r4 | hh_binned_nug | 5 | 1.14--1.33 | 5/5 | 19 |
 | rc_eb_gmm_r4 | hh_binned_nug_rR | 5 | 0.62--0.91 | 0/5 | 19 |
+| rc_eb_gmm_b4 | hh_binned_nug | 5 | 4.68--10.25 | 5/5 | 61 |
+| rc_eb_gmm_b4 | hh_binned_nug_rR | 5 | 2.48--7.52 | 5/5 | 61 |
 
 ### hand_iid50 (true R = 2; primary group wrist)
 
@@ -281,6 +287,7 @@ EB tail statistics (as in paper_cf/make_artifacts.py: per-seed EB/HH mean-loss r
 | rc_eb_gmm (original, rank R) | 5 | 98.6 [98.5, 98.8] |
 | hh_binned_nug_rR (post-hoc) | 5 | 98.9 [98.8, 99.0] |
 | rc_eb_gmm_r4 (post-hoc) | 5 | 98.8 [98.6, 98.9] |
+| rc_eb_gmm_b4 (post-hoc) | 5 | 98.9 [98.7, 99.1] |
 
 Paired differences (R^2 points, [95% CI]):
 
@@ -288,9 +295,12 @@ Paired differences (R^2 points, [95% CI]):
 |---|---|
 | hh_binned_nug_rR - hh_binned_nug (rank R vs 4 for HH) | -0.08 [-0.20, +0.01] |
 | rc_eb_gmm_r4 - rc_eb_gmm (EB rank 4 vs R) | +0.15 [+0.11, +0.20] |
+| rc_eb_gmm_b4 - rc_eb_gmm (binned vs global EB) | +0.29 [+0.15, +0.43] |
 | ORIGINAL: EB(rank R) - HH(rank 4) | -0.37 [-0.49, -0.26] |
 | EB(rank R) - HH(rank R)  [matched rank R] | -0.29 [-0.45, -0.12] |
 | EB(rank 4) - HH(rank 4)  [matched rank 4] | -0.22 [-0.31, -0.14] |
+| EB binned(4 bins) - HH binned(8 bins, rank 4) | -0.08 [-0.23, +0.04] |
+| EB binned(4 bins) - HH(rank R) | +0.00 [-0.19, +0.15] |
 
 EB tail statistics (as in paper_cf/make_artifacts.py: per-seed EB/HH mean-loss ratio, number of seeds with ratio > 1, share of the EB arm's loss carried by its 5 worst parents, mean over seeds):
 
@@ -300,6 +310,8 @@ EB tail statistics (as in paper_cf/make_artifacts.py: per-seed EB/HH mean-loss r
 | rc_eb_gmm | hh_binned_nug_rR | 5 | 1.06--1.47 | 5/5 | 9 |
 | rc_eb_gmm_r4 | hh_binned_nug | 5 | 1.18--1.30 | 5/5 | 8 |
 | rc_eb_gmm_r4 | hh_binned_nug_rR | 5 | 0.93--1.30 | 4/5 | 8 |
+| rc_eb_gmm_b4 | hh_binned_nug | 5 | 0.94--1.33 | 2/5 | 7 |
+| rc_eb_gmm_b4 | hh_binned_nug_rR | 5 | 0.84--1.33 | 2/5 | 7 |
 
 ### E1o_G (true R = 3; primary group wrist)
 
@@ -309,6 +321,7 @@ EB tail statistics (as in paper_cf/make_artifacts.py: per-seed EB/HH mean-loss r
 | rc_eb_gmm (original, rank R) | 5 | 89.6 [89.1, 90.1] |
 | hh_binned_nug_rR (post-hoc) | 5 | 89.5 [89.0, 90.0] |
 | rc_eb_gmm_r4 (post-hoc) | 5 | 89.6 [89.0, 90.1] |
+| rc_eb_gmm_b4 (post-hoc) | 5 | 89.5 [89.0, 90.0] |
 
 Paired differences (R^2 points, [95% CI]):
 
@@ -316,9 +329,12 @@ Paired differences (R^2 points, [95% CI]):
 |---|---|
 | hh_binned_nug_rR - hh_binned_nug (rank R vs 4 for HH) | -0.01 [-0.03, +0.01] |
 | rc_eb_gmm_r4 - rc_eb_gmm (EB rank 4 vs R) | -0.01 [-0.02, +0.00] |
+| rc_eb_gmm_b4 - rc_eb_gmm (binned vs global EB) | -0.06 [-0.11, -0.00] |
 | ORIGINAL: EB(rank R) - HH(rank 4) | +0.04 [-0.01, +0.10] |
 | EB(rank R) - HH(rank R)  [matched rank R] | +0.05 [+0.01, +0.10] |
 | EB(rank 4) - HH(rank 4)  [matched rank 4] | +0.03 [-0.03, +0.10] |
+| EB binned(4 bins) - HH binned(8 bins, rank 4) | -0.01 [-0.08, +0.04] |
+| EB binned(4 bins) - HH(rank R) | -0.01 [-0.07, +0.05] |
 
 EB tail statistics (as in paper_cf/make_artifacts.py: per-seed EB/HH mean-loss ratio, number of seeds with ratio > 1, share of the EB arm's loss carried by its 5 worst parents, mean over seeds):
 
@@ -328,6 +344,8 @@ EB tail statistics (as in paper_cf/make_artifacts.py: per-seed EB/HH mean-loss r
 | rc_eb_gmm | hh_binned_nug_rR | 5 | 0.99--1.00 | 1/5 | 3 |
 | rc_eb_gmm_r4 | hh_binned_nug | 5 | 0.99--1.00 | 2/5 | 3 |
 | rc_eb_gmm_r4 | hh_binned_nug_rR | 5 | 0.99--1.00 | 1/5 | 3 |
+| rc_eb_gmm_b4 | hh_binned_nug | 5 | 1.00--1.01 | 2/5 | 3 |
+| rc_eb_gmm_b4 | hh_binned_nug_rR | 5 | 1.00--1.01 | 2/5 | 3 |
 
 ### E2o_G (true R = 3; primary group cup_position)
 
@@ -337,6 +355,7 @@ EB tail statistics (as in paper_cf/make_artifacts.py: per-seed EB/HH mean-loss r
 | rc_eb_gmm (original, rank R) | 5 | 90.2 [89.7, 90.6] |
 | hh_binned_nug_rR (post-hoc) | 5 | 90.2 [89.7, 90.7] |
 | rc_eb_gmm_r4 (post-hoc) | 5 | 90.2 [89.7, 90.7] |
+| rc_eb_gmm_b4 (post-hoc) | 5 | 90.2 [89.7, 90.6] |
 
 Paired differences (R^2 points, [95% CI]):
 
@@ -344,9 +363,12 @@ Paired differences (R^2 points, [95% CI]):
 |---|---|
 | hh_binned_nug_rR - hh_binned_nug (rank R vs 4 for HH) | +0.05 [+0.01, +0.09] |
 | rc_eb_gmm_r4 - rc_eb_gmm (EB rank 4 vs R) | +0.05 [+0.03, +0.06] |
+| rc_eb_gmm_b4 - rc_eb_gmm (binned vs global EB) | -0.01 [-0.05, +0.02] |
 | ORIGINAL: EB(rank R) - HH(rank 4) | +0.02 [-0.03, +0.07] |
 | EB(rank R) - HH(rank R)  [matched rank R] | -0.03 [-0.07, +0.01] |
 | EB(rank 4) - HH(rank 4)  [matched rank 4] | +0.06 [+0.02, +0.12] |
+| EB binned(4 bins) - HH binned(8 bins, rank 4) | +0.01 [-0.03, +0.05] |
+| EB binned(4 bins) - HH(rank R) | -0.04 [-0.08, -0.00] |
 
 EB tail statistics (as in paper_cf/make_artifacts.py: per-seed EB/HH mean-loss ratio, number of seeds with ratio > 1, share of the EB arm's loss carried by its 5 worst parents, mean over seeds):
 
@@ -356,11 +378,31 @@ EB tail statistics (as in paper_cf/make_artifacts.py: per-seed EB/HH mean-loss r
 | rc_eb_gmm | hh_binned_nug_rR | 5 | 1.00--1.01 | 4/5 | 3 |
 | rc_eb_gmm_r4 | hh_binned_nug | 5 | 0.99--1.00 | 0/5 | 3 |
 | rc_eb_gmm_r4 | hh_binned_nug_rR | 5 | 0.99--1.00 | 2/5 | 3 |
+| rc_eb_gmm_b4 | hh_binned_nug | 5 | 1.00--1.00 | 1/5 | 3 |
+| rc_eb_gmm_b4 | hh_binned_nug_rR | 5 | 1.00--1.01 | 5/5 | 3 |
 
 ### E3o_G (true R = 4; primary group gripper_position)
 
-_no post-hoc arm completed for this cell_
+| arm | seeds | R^2 % [95% CI] |
+|---|---|---|
+| hh_binned_nug (original, rank 4) | 5 | 93.3 [93.0, 93.7] |
+| rc_eb_gmm (original, rank R) | 5 | 93.6 [93.2, 93.9] |
+| rc_eb_gmm_b4 (post-hoc) | 5 | 93.3 [93.0, 93.7] |
 
+Paired differences (R^2 points, [95% CI]):
+
+| comparison | difference |
+|---|---|
+| rc_eb_gmm_b4 - rc_eb_gmm (binned vs global EB) | -0.22 [-0.28, -0.17] |
+| ORIGINAL: EB(rank R) - HH(rank 4) | +0.22 [+0.15, +0.28] |
+| EB binned(4 bins) - HH binned(8 bins, rank 4) | -0.00 [-0.07, +0.08] |
+
+EB tail statistics (as in paper_cf/make_artifacts.py: per-seed EB/HH mean-loss ratio, number of seeds with ratio > 1, share of the EB arm's loss carried by its 5 worst parents, mean over seeds):
+
+| EB arm | HH reference | seeds | EB/HH loss ratio (range) | seeds > 1 | worst-5 share of EB loss (%) |
+|---|---|---|---|---|---|
+| rc_eb_gmm | hh_binned_nug | 5 | 0.95--0.98 | 0/5 | 3 |
+| rc_eb_gmm_b4 | hh_binned_nug | 5 | 0.98--1.01 | 3/5 | 3 |
 
 ### Summary: EB - HH, original and rank-matched (R^2 points [95% CI])
 
@@ -371,12 +413,13 @@ _no post-hoc arm completed for this cell_
 | E3o_P | 4 | +4.84 [+4.33, +5.37] | n/a | n/a | +3.59 [+3.07, +4.16] |
 | SEALED | 4 | +3.23 [+3.01, +3.49] | n/a | n/a | +2.13 [+1.82, +2.47] |
 | E2o_rd | 2 | -29.02 [-89.22, +4.77] | -30.40 [-90.25, +2.77] | +4.44 [+3.02, +5.97] | -46.68 [-179.87, +4.68] |
-| fetch_iid50 | 2 | -2.17 [-6.28, -0.08] | -2.14 [-6.16, -0.08] | -4.44 [-10.34, -0.91] | -1.36 [-3.21, -0.07] |
-| hand_affine100 | 2 | -5.86 [-17.82, -0.45] | -5.75 [-17.73, -0.24] | +0.02 [-0.25, +0.30] | -0.64 [-2.07, +0.35] |
-| cup_iid50 | 2 | -1.10 [-1.53, -0.71] | +0.39 [-0.25, +1.19] | -0.47 [-0.90, -0.14] | n/a |
-| hand_iid50 | 2 | -0.37 [-0.49, -0.26] | -0.29 [-0.45, -0.12] | -0.22 [-0.31, -0.14] | n/a |
-| E1o_G | 3 | +0.04 [-0.01, +0.10] | +0.05 [+0.01, +0.10] | +0.03 [-0.03, +0.10] | n/a |
-| E2o_G | 3 | +0.02 [-0.03, +0.07] | -0.03 [-0.07, +0.01] | +0.06 [+0.02, +0.12] | n/a |
+| fetch_iid50 | 2 | -2.17 [-6.28, -0.08] | -2.14 [-6.16, -0.08] | -4.44 [-10.34, -0.91] | -0.97 [-2.29, -0.03] |
+| hand_affine100 | 2 | -5.86 [-17.82, -0.45] | -5.75 [-17.73, -0.24] | +0.02 [-0.25, +0.30] | -0.49 [-1.71, +0.35] |
+| cup_iid50 | 2 | -1.10 [-1.53, -0.71] | +0.39 [-0.25, +1.19] | -0.47 [-0.90, -0.14] | -15.85 [-29.72, -7.26] |
+| hand_iid50 | 2 | -0.37 [-0.49, -0.26] | -0.29 [-0.45, -0.12] | -0.22 [-0.31, -0.14] | -0.08 [-0.23, +0.04] |
+| E1o_G | 3 | +0.04 [-0.01, +0.10] | +0.05 [+0.01, +0.10] | +0.03 [-0.03, +0.10] | -0.01 [-0.08, +0.04] |
+| E2o_G | 3 | +0.02 [-0.03, +0.07] | -0.03 [-0.07, +0.01] | +0.06 [+0.02, +0.12] | +0.01 [-0.03, +0.05] |
+| E3o_G | 4 | +0.22 [+0.15, +0.28] | n/a | n/a | -0.00 [-0.07, +0.08] |
 
 ## X4. Direct estimate of the ceiling-decomposition terms (finding I7)
 
