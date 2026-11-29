@@ -80,3 +80,24 @@ Venue versions: Liu-Moon-Schorfheide and Gaillac-Gautier were retrieved from Cro
 | key | DOI | note |
 |---|---|---|
 | comon1994 | 10.1016/0165-1684(94)90029-9 | Signal Processing 36(3), 287-314; Crossref record retrieved; cited for sign indeterminacy in independent component analysis |
+
+## Added in the second revision round (2026-11-29)
+
+Three references were added for the partial-identification paragraph in Section 2.2. Each was retrieved from the Crossref API (title, authors, venue, volume, issue, pages, year match the bib entries). Their content is cited only for what the title and venue state: bounds on counterfactual quantities that factual data do not identify. Full texts and, for the third entry, the abstract were not read; the arXiv API returned no record for it.
+
+| key | DOI | Crossref record |
+|---|---|---|
+| balke1997bounds | 10.1080/01621459.1997.10474074 | Balke and Pearl, "Bounds on Treatment Effects from Studies with Imperfect Compliance", JASA 92(439), 1171-1176, September 1997 |
+| tian2000probabilities | 10.1023/A:1018912507879 | Tian and Pearl, "Probabilities of Causation: Bounds and Identification", Annals of Mathematics and Artificial Intelligence 28(1-4), 287-313, October 2000 |
+| zaffalon2024counterfactual | 10.1016/j.ijar.2023.109111 | Zaffalon, Antonucci, Cabanas, Huber, Azzimonti, "Efficient computation of counterfactual bounds", International Journal of Approximate Reasoning 171, article 109111, August 2024 |
+
+Manski's monograph "Partial Identification of Probability Distributions" (Springer, 2003, DOI 10.1007/b97478) was found in Crossref (title, publisher, year) but the record lists no author, so the book is not cited.
+
+Proceedings pages, retrieved from the PMLR proceedings pages (citation metadata) on 2026-11-29 and now in refs.bib:
+
+| key | PMLR record | pages |
+|---|---|---|
+| oberst2019gumbel | PMLR 97, v97/oberst19a | 4881-4890 |
+| neklyudov2023actionmatching | PMLR 202, v202/neklyudov23a | 25858-25889 |
+
+buesing2019cfgps (ICLR 2019) has no page numbers, so bibtex still warns of an empty pages field for it. anderson1956 and robbins1956 pages remain as listed above (standard citations, not database-confirmed).

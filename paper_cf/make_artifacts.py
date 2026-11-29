@@ -278,16 +278,16 @@ for c in ("dial_d1_l0", "dial_d1_l50", "dial_d1_l100", "dial_d2_l0", "dial_d2_l5
     a = S1[c]["arms"]
     rows.append([esc(c), S1[c]["rho"]] + [(f1(a[k]) if k in a else "n/a") for k in ("rr_learned", "ls_unsigned", "ls_signed_nug", "pck_rank1", "pck_pol", "hh_global")])
 write("tab_rank1.tex", booktab("llrrrrrr", ["cell", "$\\rho$", "RR", "LS$_{|\\cdot|}$", "LS$_{\\pm}$", "PCK$_{1}$", "PCK", "HH$_{\\mathrm{g}}$"], rows,
-      caption="Rank-one family (earlier experiments on the same simulators; 5 fit seeds; $R^2$ in \\%). Analytic dial cells have $d=1,2$; hand cells are the authors' HandReach configurations at state level. LS$_{\\pm}$ is the signed location-scale rule with a fitted nugget; PCK$_{1}$ and PCK are polarization-kernel heads from the earlier experiments (Appendix~\\ref{app:negative}).",
+      caption="Rank-one family (preliminary study on the same simulators; 5 fit seeds; $R^2$ in \\%). Analytic dial cells have $d=1,2$; hand cells are HandReach configurations at state level. LS$_{\\pm}$ is the signed location-scale rule with a fitted nugget; PCK$_{1}$ and PCK are polarization-kernel heads from the preliminary study (\\ref{app:negative}).",
       label="tab:rank1", size="\\scriptsize", star=True))
 
-# ================================================================================================ Table: Stage-2 cells (R1)
+# ================================================================================================ Table: D2 cells (R1)
 arms1 = ["rr_learned", "hh_global", "hh_binned_nug", "rc_eb_gmm", "oracle_kernel_lm", "oracle_quad", "oracle_kernel"]
 rows = []
 for k in R1CELLS:
     rows.append([SHORT[k], f"{M1[k]['rho']:.2f}"] + [f1(est(R1, M1, k, a)[0]) for a in arms1])
 write("tab_r1.tex", booktab("llrrrrrrr", ["cell", "$\\rho$"] + [arm_label(a) for a in arms1], rows,
-      caption="Stage-2 cells, five fit seeds ($R^2$ in \\%; $^{*}$ privileged). Q$^{*}$ refits the intercept and therefore behaves like an exact-mean oracle (Section~\\ref{sec:p1}). Intervals are in Table~\\ref{tab:p1} (Appendix).",
+      caption="D2 cells, five fit seeds ($R^2$ in \\%; $^{*}$ privileged). Q$^{*}$ refits the intercept and therefore behaves like an exact-mean oracle (Section~\\ref{sec:p1}). Intervals are in Table~\\ref{tab:p1} (Appendix).",
       label="tab:r1", size="\\scriptsize", star=True))
 
 # P1 differences table with intervals (parsed from R1.md)
@@ -307,7 +307,7 @@ for line in cm[2:]:
     c = [x.strip() for x in line.strip("|").split("|")]
     rows.append([SHORT[c[0]]] + [x.replace("-", "$-$") for x in c[1:3] + c[3:4] + c[6:8]])
 write("tab_ceiling.tex", booktab("lrrrrr", ["cell", "K$^{*}$", "K$^{*}_{\\mathrm{lm}}$", "HH", "K$^{*}-$K$^{*}_{\\mathrm{lm}}$", "K$^{*}_{\\mathrm{lm}}-$HH"], rows,
-      caption="Arm differences on the Stage-2 cells ($R^2$ in \\%). The two difference columns compare arms that use different transport matrices, so they are differences of arms and not estimates of the individual terms of Proposition~\\ref{prop:ceiling}.",
+      caption="Arm differences on the D2 cells ($R^2$ in \\%). The two difference columns compare arms that use different transport matrices, so they are differences of arms and not estimates of the individual terms of Proposition~\\ref{prop:ceiling}.",
       label="tab:ceiling", size="\\scriptsize"))
 ceil = {k: R1[k]["ceiling"] for k in R1CELLS}
 stats["ceiling"] = ceil
@@ -439,7 +439,7 @@ for a in ("hh_blup", "oracle_blup*", "glr_iso", "idt", "rc_eb_gmm", "exact_bayes
     lab = {"hh_blup": "HH", "oracle_blup*": "BLP$^{*}$", "glr_iso": "GLR", "idt": "IFA", "rc_eb_gmm": "EB", "exact_bayes*": "exact Bayes$^{*}$"}[a]
     rows.append([lab] + [f"{K0S[s][a][0]:.2f} ({K0S[s][a][1]:.2f})" for s in ("gated pi=0.15", "gated pi=0.30", "tanh")])
 write("tab_k0.tex", booktab("lccc", ["arm", "gated $\\pi=0.15$", "gated $\\pi=0.30$", "tanh"], rows,
-      caption="Synthetic random-coefficient generator (earlier kill test): counterfactual $R^2$ in \\%, mean (sample standard deviation) over 5 seeds, 20{,}000 test points. $^{*}$ privileged.",
+      caption="Synthetic random-coefficient generator (synthetic test of the preliminary study): counterfactual $R^2$ in \\%, mean (sample standard deviation) over 5 seeds, 20{,}000 test points. $^{*}$ privileged.",
       label="tab:k0", size="\\small"))
 stats["k0"] = {s: {a: v for a, v in K0S[s].items()} for s in K0S}
 
@@ -569,8 +569,10 @@ TAIL_CELLS = [("r2_E1o_P", "E1o P", R2, "E1o_P"), ("r2_E2o_P", "E2o P", R2, "E2o
               ("r2_SEALED", "SEALED", R2, "SEALED"), ("r2_E1o_pi5", "E1o $\\pi{=}0.05$", R2, "E1o_pi5"),
               ("r2_E3o_pi5", "E3o $\\pi{=}0.05$", R2, "E3o_pi5"), ("r2_E1o_rd", "E1o $r{=}d$", R2, "E1o_rd"),
               ("r2_E2o_rd", "E2o $r{=}d$", R2, "E2o_rd"), ("r2_E3o_rd", "E3o $r{=}d$", R2, "E3o_rd"),
-              ("r3_fetch_iid50", "fetch\\_iid50", R3, "fetch_iid50"), ("r3_hand_affine100", "hand\\_affine100", R3, "hand_affine100"),
-              ("r3_cup_iid50", "cup\\_iid50", R3, "cup_iid50"), ("r3_fetch", "fetch", R3, "fetch"), ("r3_hand_load", "hand\\_load", R3, "hand_load")]
+              ("r3_hand_l0", "hand\\_l0", R3, "hand_l0"), ("r3_cup", "cup", R3, "cup"), ("r3_fetch", "fetch", R3, "fetch"),
+              ("r3_hand_iid50", "hand\\_iid50", R3, "hand_iid50"), ("r3_cup_iid50", "cup\\_iid50", R3, "cup_iid50"),
+              ("r3_fetch_iid50", "fetch\\_iid50", R3, "fetch_iid50"), ("r3_hand_load", "hand\\_load", R3, "hand_load"),
+              ("r3_hand_affine50", "hand\\_affine50", R3, "hand_affine50"), ("r3_hand_affine100", "hand\\_affine100", R3, "hand_affine100")]
 TAIL = {}
 rows = []
 for prefix, lab, SRC, key in TAIL_CELLS:
@@ -585,7 +587,7 @@ for prefix, lab, SRC, key in TAIL_CELLS:
 rows.insert(len(rows) - 6, "MIDRULE") if False else None
 write("tab_tail.tex", booktab("lcccccccc", ["cell", "seeds", "EB/HH loss ratio", "seeds $>1$", "median ratio", "top-1\\% share EB (\\%)", "top-1\\% share HH (\\%)",
       "trimmed ratio", "$R^2$ HH / EB"], rows,
-      caption="Per-parent loss statistics of EB against HH on the same 512 evaluation parents. EB/HH loss ratio: mean per-parent loss of EB divided by that of HH, range over fit seeds; seeds $>1$: number of seeds in which EB is worse than HH; median ratio: median per-parent loss of EB over that of HH, averaged over seeds; top-1\\% share: share of the arm's total loss carried by its five worst parents, averaged over seeds; trimmed ratio: ratio of mean losses after dropping the five worst parents of each arm. The last column gives the pooled $R^2$ (\\%) of HH and EB.",
+      caption="Per-parent loss statistics of EB against HH on the same 512 evaluation parents, for the new cells (first three blocks) and for all nine upstream cells (last block). EB/HH loss ratio: mean per-parent loss of EB divided by that of HH, range over fit seeds; seeds $>1$: number of seeds in which EB is worse than HH; median ratio: median per-parent loss of EB over that of HH, averaged over seeds; top-1\\% share: share of the arm's total loss carried by its five worst parents, averaged over seeds; trimmed ratio: ratio of mean losses after dropping the five worst parents of each arm. The last column gives the pooled $R^2$ (\\%) of HH and EB.",
       label="tab:tail", size="\\scriptsize", star=True))
 stats["tail"] = {k: {kk: (vv if not isinstance(vv, list) or kk == "recurring" else [round(float(x), 3) for x in vv]) for kk, vv in v.items()} for k, v in TAIL.items()}
 
@@ -618,7 +620,7 @@ def save(fig, name):
     plt.close(fig)
 
 
-# Fig: ceiling / Stage-2 cells (dot plot)
+# Fig: ceiling / D2 cells (dot plot)
 fig, ax = plt.subplots(figsize=(6.2, 3.1))
 ys = np.arange(len(R1CELLS))[::-1]
 spec = [("rr_learned", "RR", C["grey"], "s"), ("hh_binned_nug", "HH", C["blue"], "o"), ("rc_eb_gmm", "EB", C["green"], "D"),

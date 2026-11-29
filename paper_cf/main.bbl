@@ -1,4 +1,4 @@
-\begin{thebibliography}{44}
+\begin{thebibliography}{47}
 \expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
 \providecommand{\url}[1]{\texttt{#1}}
 \providecommand{\href}[2]{#2}
@@ -35,6 +35,14 @@
   ``What If''}}.
 \newblock \bibinfo{howpublished}{arXiv preprint arXiv:2611.24778}.
 \newblock \href{http://arxiv.org/abs/2611.24778}{{\tt arXiv:2611.24778}}.
+%Type = Article
+\bibitem[{Balke and Pearl(1997)}]{balke1997bounds}
+\bibinfo{author}{Balke, A.}, \bibinfo{author}{Pearl, J.}, \bibinfo{year}{1997}.
+\newblock \bibinfo{title}{Bounds on treatment effects from studies with
+  imperfect compliance}.
+\newblock \bibinfo{journal}{Journal of the American Statistical Association}
+  \bibinfo{volume}{92}, \bibinfo{pages}{1171--1176}.
+\newblock \DOIprefix\doi{10.1080/01621459.1997.10474074}.
 %Type = Article
 \bibitem[{Beran et~al.(1996)Beran, Feuerverger and Hall}]{beran1996}
 \bibinfo{author}{Beran, R.}, \bibinfo{author}{Feuerverger, A.},
@@ -247,7 +255,7 @@
   \bibinfo{year}{2023}.
 \newblock \bibinfo{title}{{Action Matching: Learning Stochastic Dynamics from
   Samples}}, in: \bibinfo{booktitle}{Proceedings of the 40th International
-  Conference on Machine Learning}.
+  Conference on Machine Learning}, pp. \bibinfo{pages}{25858--25889}.
 \newblock \bibinfo{note}{ArXiv:2210.06662}.
 %Type = Article
 \bibitem[{Nosek et~al.(2018)Nosek, Ebersole, DeHaven and Mellor}]{nosek2018}
@@ -264,7 +272,8 @@
   \bibinfo{year}{2019}.
 \newblock \bibinfo{title}{{Counterfactual Off-Policy Evaluation with Gumbel-Max
   Structural Causal Models}}, in: \bibinfo{booktitle}{Proceedings of the 36th
-  International Conference on Machine Learning}.
+  International Conference on Machine Learning}, pp.
+  \bibinfo{pages}{4881--4890}.
 \newblock \bibinfo{note}{ArXiv:1905.05824}.
 %Type = Book
 \bibitem[{Pearl(2009)}]{pearl2009}
@@ -329,6 +338,14 @@
   monotonicity: non-monotone triangular structural causal models}}.
 \newblock \bibinfo{howpublished}{arXiv preprint arXiv:2605.04413}.
 \newblock \href{http://arxiv.org/abs/2605.04413}{{\tt arXiv:2605.04413}}.
+%Type = Article
+\bibitem[{Tian and Pearl(2000)}]{tian2000probabilities}
+\bibinfo{author}{Tian, J.}, \bibinfo{author}{Pearl, J.}, \bibinfo{year}{2000}.
+\newblock \bibinfo{title}{Probabilities of causation: Bounds and
+  identification}.
+\newblock \bibinfo{journal}{Annals of Mathematics and Artificial Intelligence}
+  \bibinfo{volume}{28}, \bibinfo{pages}{287--313}.
+\newblock \DOIprefix\doi{10.1023/A:1018912507879}.
 %Type = Inproceedings
 \bibitem[{Todorov et~al.(2012)Todorov, Erez and Tassa}]{todorov2012}
 \bibinfo{author}{Todorov, E.}, \bibinfo{author}{Erez, T.},
@@ -365,6 +382,16 @@
   Action-Grounded Causal Graphs for Robotic Manipulation}}.
 \newblock \bibinfo{howpublished}{arXiv preprint arXiv:2611.33745}.
 \newblock \href{http://arxiv.org/abs/2611.33745}{{\tt arXiv:2611.33745}}.
+%Type = Article
+\bibitem[{Zaffalon et~al.(2024)Zaffalon, Antonucci, Caba{\~n}as, Huber and
+  Azzimonti}]{zaffalon2024counterfactual}
+\bibinfo{author}{Zaffalon, M.}, \bibinfo{author}{Antonucci, A.},
+  \bibinfo{author}{Caba{\~n}as, R.}, \bibinfo{author}{Huber, D.},
+  \bibinfo{author}{Azzimonti, D.}, \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{Efficient computation of counterfactual bounds}.
+\newblock \bibinfo{journal}{International Journal of Approximate Reasoning}
+  \bibinfo{volume}{171}, \bibinfo{pages}{109111}.
+\newblock \DOIprefix\doi{10.1016/j.ijar.2023.109111}.
 %Type = Misc
 \bibitem[{Zhang et~al.(2026)Zhang, Guan, Zhang, Li, Zhang and
   Li}]{zhang2026identifiability}
