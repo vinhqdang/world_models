@@ -1,4 +1,4 @@
-"""Sealed cell of the information-limited design (PLAN.md section 3, item 7). The cell is drawn AFTER the protocol commit:
+"""Sealed cell of the information-limited design (internal/PLAN.md section 3, item 7). The cell is drawn AFTER the protocol commit:
 
     python3 experiments/paper_sealed.py PROTOCOL_COMMIT_HASH [--out results/paper/sealed_cell.json]
 

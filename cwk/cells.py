@@ -138,7 +138,7 @@ def pipeline_cell(world, col, pop, dev=None):
 
 
 # ----------------------------------------------------------------------------------------------------------------
-# Paper cells (analysis paper, paper_cf/PLAN.md section 3). Amplitudes are calibrated on simulator-only development
+# Paper cells (analysis paper, internal/PLAN.md section 3). Amplitudes are calibrated on simulator-only development
 # cohorts by experiments/paper_calibrate.py (keys "info_*", "misalign_*", "force_unit_*" in CALIBRATION.json; the Stage 2
 # keys are untouched). Physics untouched; mechanisms composed by cwk/sim.py.
 

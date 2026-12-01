@@ -1,6 +1,6 @@
 # X: post-hoc / exploratory supplementary experiments (NOT part of the pre-registered protocol)
 
-**Status: post-hoc, exploratory, not pre-registered.** Added after the referee report (paper_cf/REVIEW_opus.md findings B10, I12, I7). Nothing in the pre-registered arms, cells, raw files or reports R0-R6 was changed; new arms use new raw prefixes (x1_*, x2_*, x4_*) and code in cwk/posthoc.py, experiments/paper_x1.py, paper_x2.py, paper_x4.py, paper_xqueue.py. Same data, fit seeds and evaluation populations as the original runs (paired). Bootstrap: 2000 whole-parent x fit-seed resamples, seed 2026. Reproduction check: re-running hh_binned_nug and rc_eb_gmm for E1o_P seed 0 through the new runner gives per-parent losses identical to the pre-registered raw file (max abs difference 0.0).
+**Status: post-hoc, exploratory, not pre-registered.** Added after the referee report (internal/REVIEW_opus.md findings B10, I12, I7). Nothing in the pre-registered arms, cells, raw files or reports R0-R6 was changed; new arms use new raw prefixes (x1_*, x2_*, x4_*) and code in cwk/posthoc.py, experiments/paper_x1.py, paper_x2.py, paper_x4.py, paper_xqueue.py. Same data, fit seeds and evaluation populations as the original runs (paired). Bootstrap: 2000 whole-parent x fit-seed resamples, seed 2026. Reproduction check: re-running hh_binned_nug and rc_eb_gmm for E1o_P seed 0 through the new runner gives per-parent losses identical to the pre-registered raw file (max abs difference 0.0).
 
 
 ## X1. Quadrature convergence of the R2c validation on E1o_P (finding I12)
