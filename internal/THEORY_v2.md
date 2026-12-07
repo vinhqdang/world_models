@@ -1,800 +1,882 @@
-# THEORY v2: counterfactual prediction under a partially identified cross-kernel
+# THEORY v2 (revision 2): counterfactual prediction under a partially identified cross-kernel
 
 Design document for the rewrite of `paper_cf` (target: Machine Learning, Springer). It replaces Section 3 of the
-current paper as the theoretical core. Statements are given with proofs or detailed proof sketches. Every numbered
-claim carries a tag: **[V]** verified numerically by the scripts listed in Section 10, **[P]** proved here and not
-separately checked, **[C]** classical (cite, do not claim), **[O]** open or only observed numerically.
+current paper as the theoretical core. Tags: **[N]** new here, **[C]** classical (cite, do not claim), **[O]** open
+or only observed numerically. Numerical checks are logged in Section 10 and belong in a reproducibility appendix,
+not in the paper.
 
-Scratch scripts (throwaway, not in the repository):
-`/tmp/claude-0/-home-user-world-models/7a8731cc-5f08-5928-a11b-35b52e0811dc/scratchpad/{pi,v1,v2,v3,v4,v5,v6,v6b,v7,v8,v8c,v9}.py`.
-They should be re-implemented cleanly (Section 9); do not rely on the scratch directory surviving.
+Scratch scripts (throwaway; re-implement cleanly, Section 9):
+`/tmp/claude-0/-home-user-world-models/7a8731cc-5f08-5928-a11b-35b52e0811dc/scratchpad/` (`pi.py`, `v1`..`v9`,
+`w1.py`, `w2.py`, `w3.py`, `g5_smoke.py`, `g5_hand.py`, `g5_pilot.py`; referee scripts in `review_v2/`).
 
 ---
 
-## 0. Summary of what is new, what is classical, and what turned out false
+## Changelog against revision 1 (referee review `internal/REVIEW_theory_v2.md`)
+
+| must-fix | resolution |
+|---|---|
+| 1. "linear growth observed" was wrong | Replaced by **Prop 3(b) (stable point identification)**: `T ∩ V_- = {0}` iff (C1) and (C2'), with the linear bound `S_eta ⊂ Gamma_0 + (eta/c) Ball`. The referee's `sqrt(eta)` world is the case (C1), (C2) true and (C2') false (Prop 3(c)). Verified: slope 1.00 whenever (C2') holds, 0.50 in the counterexample (`w1.py`). **Thm 6** now has three regimes (Slater, stably pinned, general) and a rate for the rule; the stably pinned regime is the one of the real cells and is no longer vacuous. |
+| 2. nugget in Algorithm 1 | Removed. The rule is the exact min-max over the relaxed set, computed by a joint SDP in `(L, Y)` that involves no matrix inverse (Section 7). `M(a)` is identified (`M = U T U^T`), so no lift-dependent regularisation is needed. Fresh noise: the paper's main version assumes `N` known (`N = 0` in the simulators, stated as assumption A2 on a par with the basis); the unknown-`N` set `Theta` (Prop 2, with its dual written out and verified) is implemented as the arm `pi_minimax_N` and reported as sensitivity. |
+| 3. target under binning; scope of "certified" | New Section 1.2: the target is the **bin-averaged risk of the deployed predictor for bin-constant rules**. The theory is applied to residuals about a *fixed fitted mean*; the mean error is then a shared disturbance and, if it lies in the basis span, is covered exactly by every bound (augmented `Gamma~`). The part outside the span enters as a basis misspecification term (Prop 9). Certification uses a three-way split (mean / rule / certificate). The per-context oracle is stated to be a different object. |
+| 4. Prop 6 text and G6 | Paragraph rewritten (the certificate is tight for symmetric rules; the slack reported before was sampling noise; `T^_2` notation fixed). G6 redesigned around rules with a non-identified risk (arbitrary lift, deliberately skew rule) in full-rank, boundary and `sqrt`-growth worlds, with identification and sampling slack reported separately. Pilot run (`w2.py`). |
+| 5. Thm 1(2) | The "end of every interval" sentence and the extremality claim are deleted. |
+| 6. classical results and Aronow-Green-Lee | Section 2 "Preliminaries" now holds the saddle-point lemma, the regret/Chebyshev lemma and conic duality, with named sources. New results come first in each later section. Section 2.3 states the relation to Aronow, Green and Lee (2014) and what differs. |
+| 7. centre for `d >= 3` | The analytic centre is removed. `d = 2`: exact midpoint. `dim D <= 3`: Chebyshev centre by an inner/outer polyhedral sandwich with a certified bracket (verified, `w3.py`). The regret rule is restricted to these cases; all G5 cells have `d = 2`. |
+| 8. basis (editor point 2) | New Section 6: the basis as a falsifiable assumption; **necessity** (Thm 7: with no cross-action restriction the blind rule is minimax for every `d`); identified set and minimax rule over a **union of candidate bases** (Prop 8; the sign ambiguity becomes part of the set); falsification (Prop 10); bounds as a function of misspecification size (Prop 9, with the gauge and factor-2 issues fixed). |
+| 9. G5 decision and specification | G5 **will be run**. Four cells fixed in Section 9.6 (three Ball-in-Cup, one HandReach), expressed with existing channel kinds; simulator smoke tests passed; development-cohort pilot run; criteria with numbers stated before any evaluation run. |
+
+Minor points of the review also addressed: Thm 5(4) phrased as `sup` over lift and world; Prop 2 `p = 0` uses the
+PSD order interval; `M_theta > 0` or `M^+` stated; Table 2 labelled "observed"; the Pataki bound is no longer used
+to argue that the rank cap is irrelevant.
+
+---
+
+## 0. What is new, what is classical, what turned out false
 
 | item | status |
 |---|---|
-| The identified set is the fibre of the partial transpose: `S = {Gamma >= 0 : (Gamma + Gamma^tau)/2 = Gamma_S}` (a spectrahedron), with explicit gauge, a contraction form for `p = 1`, and a checkable certificate of point identification | new (Thm 1, Props 1-3) |
-| The symmetric part of the cross-kernel `K(a',a)` is point-identified and the skew part ranges over a convex set `D(a',a)`; the risk of a linear rule depends on the unidentified part only through `<skew L, D>` | new (Thm 2) |
-| The risk of every symmetric rule (residual reuse, blind rule, the best symmetric rule `L_sym`) is point-identified; sharp identified interval for every other linear rule as an SDP with an exact dual "certificate" form | new (Thm 2, Thm 3) |
-| Minimax rule: BLUP at the kernel `K_s + Proj_D(D*)`; minimax risk `= R(L_sym) - dist_M(D*, D)^2`; dichotomy symmetric rule / boundary BLUP; exact conditions for reuse and for the blind rule | new in this form (Thm 4); the abstract saddle point is classical robust linear estimation [C] |
-| Minimax regret = squared Chebyshev radius of `D(a',a)`; lower bound `diam^2/4` for every measurable rule in Gaussian worlds | new instantiation (Thm 5); abstract form is [C] (Eldar-Merhav type) |
-| Prop. gauge (no basis) extends from `d = 1` to every `d` and becomes a corollary of the abstract theorem | new, small (Cor 1) |
-| Plug-in rule with a finite-sample oracle inequality; split-sample dual certificate giving a valid upper confidence bound on the true risk with no regularity condition | new (Thm 6, Prop 6) |
-| Basis misspecification: explicit inflation of the bounds; falsification statistic | modest (Prop 7, Prop 8) |
-| "The minimax rule is a shrinkage of the BLUP towards a point determined by the symmetric parts" | **true in a precise sense**: `L° = argmin_L { R_+(L) + 2 h_D(-skew L) }`, a support-function penalty on the skew part of `L`; when the set is wide the skew part is thresholded to exactly zero and `L° = L_sym` |
-| "The symmetric completion `A = 0` is a natural default" | **false in general**: `A = 0` is admissible iff `Gamma_S >= 0`, which fails in the misalignment worlds (min eigenvalue of `Gamma_S` is -0.5 in R5 `misalign_*`, about -0.8 and -1.5 (scaled) on `MIS_E2o`, `MIS_E2o_nooff`); this is why `hh_sym` scores -960 % there |
-| "Low rank generically pins the antisymmetric part below a rank threshold" | **no clean threshold**: for random worlds, point identification occurs with probability strictly between 0 and 1 in a middle range of ranks (Table 2); what is provable is a certificate (Prop 3) |
-| "Point identification is fragile (set grows like sqrt of the moment error)" | **not observed**: in all random pinned worlds the growth was linear; only the general Hölder bound is guaranteed |
-| "The minimax rule beats HH on the existing real cells" | **false / not expected**: on every existing real cell examined the identified set is narrow and PI rules tie with HH within about 0.2 to 1.6 points (pilot, Section 9.3). The rule matters in rotation-type worlds; new "gain + rotate" cells are needed for an algorithmic claim (Section 9.6) |
+| Only the symmetric part of the cross-kernel `K(a',a)` is identified; the risk of a linear rule depends on the rest only through `<skew L, D>`; every symmetric rule (reuse, blind, `L_sym`) has a risk computable from factual data | **[N]**, the lead result (Prop 1, Thm 2) |
+| Minimax rule = BLUP at `K_s + Proj_D(D*)`; minimax risk `R_+(L_sym) - dist_M(D*, D)^2`; dichotomy "symmetric equaliser / boundary BLUP"; exact conditions for reuse and blind | **[N]** (Thm 4); the abstract saddle point is **[C]** (Lemma P1) |
+| Identified set = fibre of the partial transpose; gauge and contraction forms; stable point-identification certificate with a linear rate | **[N]** in this application, technically light (Thm 1, Prop 3) |
+| Minimax regret = squared Chebyshev radius of `D(a',a)`; arbitrary lift costs up to 4 times more | instantiation **[N]** (Thm 5) of **[C]** (Lemma P2); used as a reading of Burer-Monteiro restarts |
+| Dual certificates; plug-in oracle inequality in three regimes; split-sample upper confidence bound | **[N]** assembly of standard tools (Thm 3, Thm 6, Prop 6) |
+| Basis: necessity theorem, union of bases, falsification, sensitivity | **[N]**, modest (Section 6) |
+| "The minimax rule is a shrinkage of the BLUP towards a point determined by the symmetric parts" | true in the precise sense of Thm 4(2): support-function penalty on `skew L`, exactly zero once `D* ∈ D` |
+| "`A = 0` is a natural default" | false: admissible iff `Gamma_S >= 0`; fails under misalignment |
+| "Low rank pins the antisymmetric part below a threshold" | no clean threshold observed (Table 2) |
+| "Point identification is stable" | true iff (C1) and (C2') (Prop 3(b)); otherwise the set can open like `sqrt(eta)` |
+| "PI-BLUP beats HH on the existing real cells" | false: sets are narrow there and the rules tie. On the new gain-plus-rotate cells the development pilot shows equal mean accuracy and a large stability gain (Section 9.6); that, and certification, are the empirical claims |
 
 ---
 
-## 1. Setting and notation
+## 1. Setting
 
-Model (unchanged): `Y(a) = mu(a) + G(a) xi + nu`, `E xi = 0`, `Cov xi = I_r`, `Cov nu = N`, `xi ⟂ nu`, action
-independent of `(xi, nu)` given the context. Known basis `psi(a) = (psi_0, ..., psi_p)`, `psi_0 = 1`,
-`G(a) = sum_q psi_q(a) B_q`. Put `q = p + 1`, `n = q d`, `B = [B_0; ...; B_p]` (`n x r`), `Gamma = B B^T`
-(`n x n`, blocks `Gamma_jk = B_j B_k^T`).
+### 1.1 Model and notation
 
-* `u = psi(a)`, `v = psi(a')`, `U = u^T ⊗ I_d`, `V = v^T ⊗ I_d` (both `d x n`). Then
-  `C(a) = U Gamma U^T`, `C(a') = V Gamma V^T`, `K(a',a) = V Gamma U^T`, `M(a) = U Gamma U^T + N`.
-* Risk of `T_L = mu(a') + L rho` for the target `mu(a') + G(a') xi`:
+`Y(a) = mu(a) + G(a) xi + nu`, `E xi = 0`, `Cov xi = I_r`, `Cov nu = N`, `xi ⟂ nu`; the action is independent of
+`(xi, nu)` given the context `H`. Known basis `psi = (psi_0, ..., psi_p)`, `psi_0 = 1`, `G(a) = sum_q psi_q(a) B_q`.
+`q = p + 1`, `n = q d`, `B = [B_0; ...; B_p]`, `Gamma = B B^T` with blocks `Gamma_jk = B_j B_k^T`.
 
-  **(1.1)** `R(L; Gamma) = tr[(V - L U) Gamma (V - L U)^T] + tr[L N L^T]`,
+* `u = psi(a)`, `v = psi(a')`, `U = u^T ⊗ I_d`, `V = v^T ⊗ I_d`; `C(a) = U Gamma U^T`, `K(a',a) = V Gamma U^T`,
+  `M(a) = U Gamma U^T + N`.
+* **(1.1)** `R(L; Gamma) = tr[(V - LU) Gamma (V - LU)^T] + tr[L N L^T] = <Q_L, Gamma> + tr L N L^T`,
+  `Q_L = (V - LU)^T (V - LU)`: linear in `Gamma`, convex quadratic in `L`.
+* Partial transpose `tau`: `(X^tau)_jk = (X_jk)^T`; `Pi_± = (id ± tau)/2`; `V_±` their ranges on symmetric
+  matrices (orthogonal for the Frobenius product). `Gamma_S = Pi_+ Gamma`, `calA(A) = Pi_- Gamma`.
+  `dim V_- = f = [q(q-1)/2][d(d-1)/2]`.
+* `||X||_M^2 = tr(X M^{-1} X^T)`; `sym`, `skew` for `d x d` matrices; `J = [[0,-1],[1,0]]`.
 
-  which is **linear in `Gamma`** and convex quadratic in `L`. (Same as eq. (risk) of the current paper.)
-* Partial transpose `tau`: `(X^tau)_jk = (X_jk)^T` (transpose inside each `d x d` block). It is a self-adjoint
-  involution for the Frobenius inner product. `Pi_+ X = (X + X^tau)/2`, `Pi_- X = (X - X^tau)/2`. A symmetric `X`
-  is `tau`-even iff all its blocks are symmetric, and `tau`-odd iff its diagonal blocks vanish and its off-diagonal
-  blocks are skew. The current paper's `Gamma_S` is `Pi_+ Gamma`, and `calA(A)` is `Pi_- Gamma`.
-  `V_- = range(Pi_-)` on symmetric matrices has dimension `f = [q(q-1)/2][d(d-1)/2]`.
-* `<X, Y> = tr(X Y^T)`. For `M > 0`: `||X||_M^2 = tr(X M^{-1} X^T)` and `dist_M`, `Proj^M`, `diam_M` are taken in this norm.
-* `sym X = (X + X^T)/2`, `skew X = (X - X^T)/2` for `d x d` matrices; `Skew(d)` has dimension `d(d-1)/2`.
+Assumptions: **(A1)** products `psi_j psi_k` linearly independent on the action support; **(A2)** `N` known;
+**(A3)** `M(a) > 0` (else use `M^+`; rules are determined on `range M` only); **(A4)** within a context bin the
+executed and query actions are independent of `(H, xi, nu)`. Under A1 and A2 the factual second moments identify
+exactly `Gamma_S` (current Prop. hh(a), (b)); `M(a) = U Gamma_T U^T` is identified even without A2, where
+`Gamma_T` is `Gamma_S` with `N` added to the `(0,0)` block.
 
-Standing assumptions for Sections 2 to 5:
+### 1.2 The target under context binning and with a fitted mean
 
-* **(A1)** the products `{psi_j psi_k}_{j<=k}` are linearly independent on the support of the factual actions;
-* **(A2)** `N` is known (the experiments have `N = 0` at the simulator level; Prop 5 removes A2);
-* **(A3)** `M(a) > 0` at the executed action (otherwise replace `M^{-1}` by `M^+`; rules are then determined only on `range M`).
+`Gamma` depends on `H`. The rules of the paper are **bin-constant**: `L = L(b, a, a')` for a partition of the
+contexts into bins `b`. Let `mu^` be a mean predictor fitted on an independent split and then held fixed, and
+`e(H, a) = mu(H, a) - mu^(H, a)`. The deployed predictor is `mu^(H, a') + L rho~` with `rho~ = Y(a) - mu^(H, a)
+= e(H, a) + G(H, a) xi + nu`, and its error against the target `mu(H, a') + G(H, a') xi` is
+`[e(H, a') + G(H, a') xi] - L rho~`.
 
-Under A1 and A2 the factual second moments identify exactly `Gamma_S = Pi_+ Gamma` (current Prop. hh(a), (b)).
+**Definition (target).** `R_b(L) := E[ || e(H,a') + G(H,a') xi - L rho~ ||^2 | H ∈ b, a, a' ]`, the bin-averaged
+risk of the deployed predictor. All second moments are uncentred within the bin.
 
----
+**Lemma 0 (exactness of the bin-level model) [N, elementary].** Assume A4 and that the mean error lies in the
+basis span on the bin, `e(H, a) = sum_q psi_q(a) c_q(H)`. Then for every bin-constant `L`
 
-## 2. A. The identified set
+`R_b(L) = R(L; Gamma~_b)`, `Gamma~_b := E[ B(H) B(H)^T + c(H) c(H)^T | H ∈ b ] >= 0`,
 
-### Theorem 1 (identified set) [P, parts V]
+and the factual moments `E[rho~ rho~^T | a, b]` identify exactly `Pi_+ Gamma~_b` (plus `N`). So every statement
+of Sections 3 to 7 holds for the deployed predictor with `Gamma~_b` in place of `Gamma`: the mean error is a
+shared disturbance (the same `H` acts under `a` and `a'`) and is transported like any other.
 
-Assume A1, A2. Let `Gamma_0` be the true matrix and `Gamma_S = Pi_+ Gamma_0`.
+*Proof.* `rho~ = U (B(H) xi + c(H)) + nu` and the target residual is `V (B(H) xi + c(H))`; `E[xi | H] = 0` kills
+the cross term; A4 allows taking the expectation over `H` inside (1.1), which is linear in the coefficient
+covariance. ∎
 
-1. *(Characterisation.)* A matrix `Gamma` is the coefficient covariance of a world with the same factual
-   second-moment function `a -> E[rho rho^T | a]` iff
+Consequences to state in the paper:
 
-   **(2.1)** `Gamma ∈ S := { Gamma >= 0 : Pi_+ Gamma = Gamma_S } = { Gamma_S + X : X ∈ V_-, Gamma_S + X >= 0 }`.
-
-   If the number of drivers is capped at `r`, the set is `S_r = S ∩ {rank <= r}`. If `xi, nu` are Gaussian, all
-   worlds in `S` (resp. `S_r`) have the same factual *laws*, so the set is sharp; without Gaussianity it is the
-   sharp set for second-moment information and an outer set for the full laws.
-2. *(Geometry.)* `S` is convex and compact (`||Gamma||_F <= tr Gamma = tr Gamma_S`). It is a spectrahedron with
-   `f` free parameters. If `rank Gamma_0 < n`, `Gamma_0` is a relative interior point of `S` only if every member of
-   `S` has its range inside `range Gamma_0`; under condition (C2) of Prop 3 it is an **extreme point** of `S`
-   (the truth then sits at an end of every identified interval for some rule).
-3. *(Gauge.)* If some `Gamma_c ∈ S` is positive definite, then
-   `S = { Gamma_c + X : X ∈ V_-, lambda_min(Gamma_c^{-1/2} X Gamma_c^{-1/2}) >= -1 }`, so the extent of `S` from
-   `Gamma_c` in direction `X` is `1 / lambda_max(-Gamma_c^{-1/2} X Gamma_c^{-1/2})`.
-4. *(`p = 1`, any `d`.)* With `Gamma_00, Gamma_11 > 0` and `S_01 = sym Gamma_01`:
-   `A ∈ S  iff  || Gamma_00^{-1/2} (S_01 + A) Gamma_11^{-1/2} ||_op <= 1`.
-   For `d = 2`, `A = alpha J`, the set is an interval `[alpha_-, alpha_+]`; if `Gamma_S > 0`,
-   `alpha_+ = -1/lambda_min(F~)`, `alpha_- = -1/lambda_max(F~)`, `F~ = Gamma_S^{-1/2} (E ⊗ J) Gamma_S^{-1/2}`,
-   `E = e_0 e_1^T - e_1 e_0^T`.
-5. *(Mirror world, zero completion.)* `Gamma_0^tau ∈ S` iff `Gamma_0^tau >= 0` (the positive-partial-transpose
-   condition). `A = 0` is admissible iff `Gamma_S >= 0`. If every driver acts along one fixed direction
-   (`B = sum_i (c_i ⊗ g_i) e_i^T`) then `Gamma_0^tau = Gamma_0`, `A_0 = 0` and `Gamma_S = Gamma_0 >= 0`.
-   In general `Gamma_S` is **not** positive semidefinite and the "symmetric completion" is not an admissible world.
-6. *(Rank.)* Every linear functional on `S` is maximised at an extreme point, and an extreme point of `S` has rank
-   `rho` with `rho(rho+1)/2 <= m := [q(q+1)/2][d(d+1)/2]` (Pataki's bound [C]). Hence `conv(S_r) = S` whenever all
-   extreme points of `S` have rank `<= r`; otherwise `conv(S_r) ⊂ S` and bounds computed over `S` are valid but
-   possibly not sharp for the rank-capped class. In practice the rank of the computed extremiser is reported and
-   compared with the cap.
-
-*Proof.* (1) Under A1 and A2 two matrices give the same moment function iff their `tau`-even parts coincide
-(current Prop. hh(a,b)); `Gamma >= 0` iff `Gamma = B'B'^T` for some `B'` (with `r` columns iff `rank <= r`). Gaussian
-laws are determined by second moments. (2) Convexity is clear; `Pi_+` preserves the trace, and `Gamma >= 0` gives
-`||Gamma||_F <= tr Gamma`. If `Gamma_0 ± t X >= 0` for small `t` and `x ∈ ker Gamma_0`, then `x^T X x = 0` and
-hence `X x = 0`, so `X = B Z B^T`; this gives the relative-interior statement, and if
-`Gamma_0 = (Gamma_1 + Gamma_2)/2` in `S` the same argument gives `Gamma_i - Gamma_0 = B Z_i B^T ∈ V_-`, so
-`Z_i = 0` under (C2). (3) is congruence by
-`Gamma_c^{-1/2}`. (4) is the Schur-complement criterion for a `2 x 2` block matrix; for `d = 2` every skew matrix
-is a multiple of `J` and (3) applies with `X = alpha (E ⊗ J)`. (5) `Pi_+ (Gamma^tau) = Pi_+ Gamma`, so the only
-condition is positivity; `Gamma_S = Gamma_S + 0`. For product drivers the blocks
-`Gamma_jk = sum_i c_ij c_ik g_i g_i^T` are symmetric. A counterexample to `Gamma_S >= 0`: one driver, `d = 2`,
-`B_1 = e_2`, `B_2 = -e_1` (the misalignment world); then `Gamma_S` has eigenvalue `-1/2`. (6) Pataki (1998). ∎
-
-Numerical check [V]: `v2.py` (contraction form and eigenvalue formula agree with the SDP endpoints to 1e-4);
-`v6.py` (R5 worlds: rotation gives `alpha_01 ∈ [-1, 1]`, misalignment gives the single point `alpha_12 = 0.5` with
-`lambda_min(Gamma_S) = -0.5`).
-
-*Remark (terminology).* Positivity of the partial transpose is the Peres-Horodecki criterion of quantum
-information [C]; real "separable" matrices are exactly covariance matrices of drivers with fixed directions. We use
-the connection only as a name for item 5. Verify references before citing.
-
-### Proposition 1 (what is and is not identified in the kernel) [P, V]
-
-For every `Gamma ∈ S` and every pair `(a, a')`:
-
-**(2.2)** `K_Gamma(a',a) = K_s(a',a) + D_Gamma(a',a)`, `K_s := V Gamma_S U^T` (symmetric), `D_Gamma := V (Pi_- Gamma) U^T = sum_{j<k} w_jk A_jk` (skew),
-
-with `w_jk = psi_j(a') psi_k(a) - psi_k(a') psi_j(a)`. Hence `sym K(a',a) = K_s(a',a)` and `tr K(a',a)` are
-point-identified, and the identified set of the kernel is `K(a',a) = K_s + D(a',a)` with
-
-**(2.3)** `D(a',a) := { sum_{j<k} w_jk A_jk : Gamma_S + calA(A) >= 0 } ⊂ Skew(d)`,
-
-a compact convex set of dimension at most `d(d-1)/2`, equal to `{0}` if `a' = a` or `d = 1`. `M(a)` and `C(a')` are
-point-identified.
-
-*Proof.* For a `tau`-even symmetric `X`, `X_kj = X_jk = X_jk^T`, so `V X U^T = sum_{j,k} v_j u_k X_jk` is symmetric;
-for a `tau`-odd one, `X_jj = 0` and `X_kj = -X_jk`, giving the displayed skew sum. `U X U^T = 0` for `tau`-odd `X`. ∎
-
-This sharpens eq. (kernel) of the current paper: the decomposition there is exactly the symmetric/skew
-decomposition of `K`, so *the factual laws identify the symmetric part of the cross-world covariance and nothing
-else about it*. For `d = 2`: `D(a',a) = [delta_-, delta_+] J` with
-`delta_+ = h_S(w)`, `delta_- = -h_S(-w)`, `h_S(w) = max{ <w, alpha> : alpha ∈ S }` (an SDP in `q(q-1)/2` variables;
-for `p = 1` simply `(a - a') [alpha_-, alpha_+]`).
-
-### Proposition 2 (unknown fresh-noise covariance) [P]
-
-Drop A2. Let `Gamma_T` be the identified `tau`-even matrix whose `(0,0)` block is `Gamma_00 + N`. The identified
-set of `(N, Gamma)` is
-
-`Theta = { (N, Gamma_T - E_00 ⊗ N + X) : N >= 0, X ∈ V_-, Gamma_T - E_00 ⊗ N + X >= 0 }`,
-
-convex and compact; `N <= T_00 - Gamma_{0R} Gamma_{RR}^+ Gamma_{R0}` (generalised Schur complement over the blocks
-`R = 1..p`) for every member. The kernel is `K = K_T - N + D` and, because `psi_0 = 1`,
-
-`R(L; N, Gamma) = R(L; 0, Gamma_T + X) + tr[ N (L + L^T - I) ]`.
-
-So the risk remains linear in the unidentified quantity `(N, X)`; Theorems 3, 4' and 6 below apply verbatim with
-`Theta` in place of `S`; Theorem 4 (which uses that `M` and `K_s` are fixed) does not. With unknown `N` the risk of
-reuse is no longer point-identified (it varies by `tr N` over `Theta`), and for `p = 0` (no action-dependence) the
-set is `0 <= N <= T_00`, the kernel ranges over `[0, T_00]`, and the blind rule is minimax: this is the classical
-"shared or fresh noise" indeterminacy and shows what the basis buys.
-
-*Proof.* Substitution in (1.1) using `(V - LU)(e_0 ⊗ I_d) = I - L`. The Schur bound is the PSD condition. ∎
-
-### Proposition 3 (certificate of point identification) [P; equivalence V on 100 random worlds]
-
-Let `Gamma_0 = B B^T` with `B` of full column rank `r`, `Ker = ker Gamma_0`. Suppose
-
-* **(C1)** there is `Omega >= 0`, `tau`-even, with `Omega Gamma_0 = 0` and `Omega` positive definite on `Ker`; and
-* **(C2)** the linear map `Z -> Pi_+(B Z B^T)` is injective on symmetric `r x r` matrices (equivalently: if `B`
-  were known, the covariance of `xi` would be identified from the factual second moments).
-
-Then `S = {Gamma_0}`: the cross-kernel is point-identified at every pair of actions. (C1) is an SDP feasibility
-problem and (C2) a rank computation.
-
-*Proof.* Let `Gamma = Gamma_0 + X ∈ S`, `X ∈ V_-`. `<Omega, X> = 0` because `Omega` is `tau`-even, so
-`<Omega, Gamma> = <Omega, Gamma_0> = 0`; both are PSD, hence `Gamma Omega = 0`, hence `Gamma` vanishes on `Ker`,
-i.e. `range Gamma ⊂ range B` and `X = B Z B^T` for a symmetric `Z`. Then `Pi_+(B Z B^T) = Pi_+ X = 0`, so `Z = 0`
-by (C2). ∎
-
-Corollary: current Prop. hh(e) (rank-one diagonal blocks) is the special case where `Omega` can be built from the
-normals of the blocks. In the experiments the gain-plus-offset cells (drivers with fixed directions, rank-one
-blocks) and the misalignment cells are point-identified *per context*; the identified set opens only through
-context pooling, estimation error, and extra drivers (cells `*_rd2`).
-
-**Table 2 [O].** Fraction of random Gaussian `B` (`n x r`) for which `S` is a single point (30 draws, `v4.py`):
-
-| `(q, d)` | `r` always pinned | `r` mixed (fraction pinned) | `r` never pinned |
-|---|---|---|---|
-| (2,2) | 1 | 2 (about 0.8) | 3, 4 |
-| (3,2) | 1, 2 | 3 (17/30) | 4, 5, 6 |
-| (2,3) | 1, 2 | 3 (13/30) | 4, 5, 6 |
-| (3,3) | 1, 2, 3 | 4 (12/30) | 5 to 9 |
-| (4,3) | 3, 4 | 5 (23/30) | not run |
-
-There is no rank threshold that is "generic" in the algebraic sense; both outcomes occur on open sets. In 100
-further draws (C1) and (C2) held exactly when `S` was a single point (`v9.py`), so the certificate is tight in
-practice; necessity is not proved.
-
-*Remark (higher moments) [O].* If the drivers are independent and non-Gaussian, the fourth cumulant of
-`rho | a` is `sum_i kappa_i g_i(a)^{⊗4}`, a quartic in `psi(a)` whose coefficients identify the projection of
-`sum_i kappa_i b_i^{⊗4}` onto `Sym^4(R^q) ⊗ Sym^4(R^d)`, the fourth-order analogue of `Pi_+`. We expect this to pin
-`A` for generic `B` with all `kappa_i != 0`, but we have no proof; the paper should say only that `S` is an outer
-set beyond second moments and that the non-Gaussian arms (EB) may exploit this.
+* *Scope of "certified".* A certified bound is a bound on `R_b(L)`, the risk of the deployed predictor, under
+  (i) a single `mu^` independent of the data used for moments and certificates, (ii) A4, (iii) the basis
+  assumption for the augmented loading. The component of `e` outside the basis span is a basis misspecification
+  and enters through Prop 9 with `eps(a)^2 = E[ ||e_perp(H, a)||^2 | b ]`; it is not estimable from factual data
+  without replicates (the simulator's 64 draws per parent give it, and that is privileged). No `o(n^{-1/4})`
+  condition on the mean predictor is needed.
+* *Protocol.* Three-way split of episodes for certified numbers: fold A fits `mu^`; fold B gives `T^`, the set
+  and the rule; fold C gives the certificate. The existing pipeline (two-fold cross-fitted residuals for the
+  moments, a model refitted on all data for deployment) does not satisfy (i); accuracy comparisons may keep it,
+  certified numbers may not.
+* *What the oracle is.* The per-context oracle `E_b[min_L R(L; Gamma(H))]` is at most the bin oracle
+  `min_L R(L; Gamma~_b)` and is a different object; `oracle_kernel*` of the pipeline is the former. The
+  identified set of `Gamma~_b` is wider than the per-context sets: pooling can open a set that is a single point
+  in every context.
 
 ---
 
-## 3. B. Sharp bounds on the counterfactual risk
+## 2. Preliminaries: classical results used (cite, do not claim)
 
-### Theorem 2 (risk under partial identification) [P, V]
+### 2.1 Lemma P1 (robust linear prediction) [C]
 
-Assume A1 to A3. For every `L` and every `Gamma ∈ S`, with `D = D_Gamma(a',a)`:
+Let a class of worlds share `c = tr C(a')` and `M > 0` and have cross-kernels in a bounded set `K`.
 
-**(3.1)** `R(L; Gamma) = R_+(L) - 2 <skew L, D>`, `R_+(L) := tr C(a') - 2 <sym L, K_s> + tr(L M L^T)`.
+1. `min_L sup_{K ∈ K} R(L; K) = c - min_{K ∈ cl conv K} ||K||_M^2`, attained by the unique `L° = K° M^{-1}` with
+   `K°` the minimum-norm element of `cl conv K`.
+2. If the worlds are Gaussian, `L°` is minimax among all measurable functions of the factual outcome.
+3. If `(c, K, M)` vary linearly over a compact convex `Theta` with `M_theta > 0` (or with `M^+` and the range
+   condition), `min_L max_theta R = max_theta [c_theta - tr(K_theta M_theta^{-1} K_theta^T)]`, one SDP through
+   the Schur complement.
 
-Consequently:
+*Proof sketch.* `R` is linear in `K` and strictly convex in `L`; Sion. For (2), write `K° = sum_i pi_i K_i`
+(Carathéodory) and put the prior `pi` on those worlds: they share the law `N(0, M)` of `rho`, so the posterior is
+the prior, the Bayes rule is `L° rho`, and its Bayes risk equals its maximum risk. ∎
 
-1. *(Identified interval.)* The set of risks of `T_L` compatible with the factual second moments is the interval
+Sources: robust Wiener filtering (Poor 1980; Verdú and Poor 1984; Kassam and Poor 1985); minimax MSE under
+covariance uncertainty (Eldar, Ben-Tal and Nemirovski 2005); affine estimator / Gaussian least favourable prior
+as a Nash equilibrium (Nguyen, Shafieezadeh-Abadeh, Kuhn and Mohajerin Esfahani 2023); Sion (1958). The
+support-function-penalty reformulation used in Thm 4(2) is standard robust-optimisation duality (El Ghaoui and
+Lebret 1997).
 
-   `[ R_+(L) - 2 h_D(skew L),  R_+(L) + 2 h_D(-skew L) ]`, `h_D(X) = max_{D ∈ D(a',a)} <X, D>`,
+### 2.2 Lemma P2 (minimax regret and Chebyshev centre) [C]
 
-   every value of which is attained by a world in `S` (sharpness). Each endpoint is one SDP:
-   `sup_{Gamma ∈ S} <Q_L, Gamma> + tr L N L^T`, `Q_L = (V - LU)^T (V - LU)`.
-2. *(Point-identified risks.)* The risk of `T_L` at `(a, a')` is point-identified iff `skew L` is orthogonal to
-   `span(D(a',a) - D(a',a))`. In particular **every symmetric `L` has a point-identified risk**:
-   reuse, `R = tr C(a') - 2 tr K_s + tr M`; the blind rule, `tr C(a')`; and the best symmetric rule
-   `L_sym`, the unique symmetric solution of the Lyapunov equation
+With `Reg(L; K) = ||L M - K||_M^2`: `min_L max_{K ∈ K} Reg = r_M(conv K)^2`, attained at the Chebyshev centre,
+which lies in `cl conv K` (projection onto a closed convex set does not increase any distance). In Gaussian
+worlds every measurable rule has `sup Reg >= r_M^2 >= diam_M^2/4`, by the prior argument
+`sup Reg >= E_pi ||K - K_pi||_M^2` and `max_pi E_pi ||K - K_pi||_M^2 = r_M^2`. Jung: `r^2 <= [k/(2(k+1))] diam^2`
+in dimension `k`.
 
-   **(3.2)** `L M + M L = 2 K_s`, with risk `R_+(L_sym) = tr C(a') - <L_sym, K_s>`.
+Sources: competitive minimax / regret under covariance uncertainty (Eldar and Merhav 2004); Chebyshev-centre
+estimation and its SDP relaxation (Beck and Eldar 2007; Eldar, Beck and Teboulle 2008); the two-point bound is
+Le Cam's; Jung (1901). Decision-theoretic precedent for minimax regret under partial identification: Manski
+(2004, 2007), Stoye (2012).
 
-   If `D(a',a)` has nonempty interior in `Skew(d)`, symmetric rules are the only ones with a point-identified risk.
-3. *(Oracle.)* The risk of the oracle BLUP of world `D` is `tr C(a') - ||K_s + D||_M^2`; over `S` it ranges over
-   the interval between `tr C(a') - max_{D} ||K_s + D||_M^2` and `tr C(a') - min_D ||K_s + D||_M^2`
-   (see Theorem 4 for a closed form).
-4. *(`d = 2`.)* With `skew L = l J` (`l = (L_21 - L_12)/2`): interval
-   `R_+(L) - 4 l [delta_-, delta_+]` (ordered), width `4 |l| (delta_+ - delta_-)`.
+### 2.3 Other tools and the closest prior work
 
-*Proof.* `tr(L K^T) = <L, K> = <sym L, K_s> + <skew L, D>` by orthogonality of symmetric and skew matrices and
-Prop 1; `M`, `C(a')` do not depend on `Pi_- Gamma`. The map `Gamma -> R(L; Gamma)` is linear and `S` is compact,
-convex, connected, which gives the interval and attainment. (2): the risk is constant on `S` iff the linear
-functional `D -> <skew L, D>` is constant on `D(a',a)`. Minimising the strictly convex `R_+` over symmetric `L`
-gives the first-order condition `L M + M L = 2 K_s`; uniqueness since `M > 0`; then
-`tr(L M L) = <L, sym(LM)> = <L, K_s>`. (3) is `min_L` of (1.1). ∎
+Conic duality and uniqueness certificates in SDP (Alizadeh, Haeberly and Overton 1997); rank of extreme points
+(Pataki 1998); Hölder error bounds with exponent `2^{-s}` (Sturm 2000; Sremac, Woerdeman and Wolkowicz 2021);
+PSD completion (Grone et al. 1984; Laurent); positive partial transpose (Peres 1996; Horodecki et al. 1996);
+partial identification and support-function inference (Manski 2003; Tamer 2010; Imbens and Manski 2004;
+Chernozhukov, Hong and Tamer 2007; Beresteanu and Molinari 2008; Kaido, Molinari and Stoye 2019).
 
-Checked in `v1.py` for `(q,d) ∈ {(2,2),(3,2),(2,3),(3,3)}`: SDP lower and upper endpoints coincide for symmetric
-`L` and for reuse; a non-symmetric `L` has a non-degenerate interval containing the true risk.
+**Aronow, Green and Lee (2014)** is the closest analogue: in a randomised experiment the covariance of the two
+potential outcomes is not identified, and they give sharp (Fréchet-Hoeffding) bounds on it from the two
+marginal distributions, in order to bound the variance of the difference-in-means estimator (see also Heckman,
+Smith and Clements 1997; Fan and Park 2010). What differs here:
 
-### Theorem 3 (dual form: a bound that is itself a factual moment) [P, V]
+1. *More is identified.* Their cross-world covariance is constrained only by the marginals. With a shared
+   disturbance acting through a known basis over a continuum of actions, the **symmetric part of the cross-kernel
+   is point-identified** and for scalar outcomes the whole kernel is; the unidentified object is a skew matrix
+   that exists only for `d >= 2` (Prop 1).
+2. *Kind of bound.* Theirs are distributional (coupling) bounds for a scalar binary-treatment covariance; ours
+   are second-moment (PSD-completion) bounds for a matrix kernel indexed by pairs of actions. Without a basis our
+   set degenerates to the Cauchy-Schwarz interval `[-kappa, kappa]` (current Prop. gauge), which is coarser than
+   Fréchet-Hoeffding unless the marginals are Gaussian; this should be said.
+3. *Use.* They produce a conservative variance for inference on an average effect. We use the set
+   decision-theoretically for unit-level prediction: sharp risk intervals for every linear rule, the minimax
+   rule, the minimax-regret rule and a lower bound for all rules.
 
-For every symmetric `Q >= 0` (in particular `Q = Q_L`),
-
-**(3.3)** `max_{Gamma ∈ S} <Q, Gamma> = inf { <Y, Gamma_S> : Y >= Q, Y = Y^tau }`
-
-whenever `S` is nonempty; the infimum is attained if `S` contains a positive definite matrix. Moreover, for
-**any** feasible `Y` (optimal or not, and even if `S` is replaced by a rank-capped or otherwise smaller class),
-
-**(3.4)** `R(L; Gamma_0) <= <Y, Gamma_S> + tr L N L^T` for the true `Gamma_0`.
-
-For the `eta`-relaxed set `S_eta(T) = { Gamma >= 0 : ||Pi_+ Gamma - T||_F <= eta }` the dual is
-`min { <Y, T> + eta ||Y||_F : Y >= Q, Y = Y^tau }`.
-
-*Proof.* Conic duality for `max <Q, Gamma>` s.t. `Gamma >= 0`, `Pi_+ Gamma = Gamma_S`: the multiplier of the
-equality is a `tau`-even `Y`, and dual feasibility is `Y - Q >= 0`. The dual is strictly feasible (`Y = c I`, `c`
-large, is `tau`-even) and the primal is feasible and bounded, so there is no gap and the primal is attained; dual
-attainment needs a primal Slater point. (3.4): `<Q, Gamma_0> <= <Y, Gamma_0> = <Y, Pi_+ Gamma_0>` because
-`Y >= Q`, `Gamma_0 >= 0` and `Y` is `tau`-even. The relaxed dual follows by adding the conjugate of the norm ball. ∎
-
-Interpretation: `<Y, Gamma_S>` is a linear functional of the *identified* factual moments, so a dual-feasible `Y`
-is a certificate that turns factual data into an upper bound on a counterfactual risk; this is the device used for
-inference in Section 7. Checked in `v1.py` (primal and dual values agree to 5 digits).
+A sentence connecting Thm 4(5) to the reuse-minimaxity result of Balestriero et al. (their separate-channel
+family should satisfy `K_s = M`, `0 ∈ D`) is worth adding **after checking it against their definition**; not
+checked here.
 
 ---
 
-## 4. C. Minimax rules
+## 3. The identification structure
 
-### Theorem 4' (abstract saddle point) [C in substance; P]
+### Proposition 1 (what the factual laws identify in the cross-kernel) [N]
 
-Let `W` be any class of worlds sharing `tr C(a')` and `M > 0`, with cross-kernels in a bounded set `K`. Then
+Assume A1, A2. For every world compatible with the factual second moments and every pair `(a, a')`:
 
-1. `min_L sup_{K ∈ K} R(L; K) = tr C(a') - min_{K ∈ cl conv K} ||K||_M^2`, attained by the unique rule
-   `L° = K° M^{-1}`, `K°` the minimum-`||.||_M`-norm element of `cl conv K`.
-2. If the worlds are Gaussian, `L°` is minimax among **all measurable** functions of the factual outcome.
-3. The same holds when `tr C(a')` and `M` also vary linearly with the world over a compact convex set `Theta`
-   (Prop 2, relaxed sets): `min_L max_theta R(L; theta) = max_theta [ c_theta - tr(K_theta M_theta^{-1} K_theta^T) ]`,
-   a concave maximisation representable as one SDP via the Schur complement
-   `[[Z, K_theta],[K_theta^T, M_theta]] >= 0`, objective `c_theta - tr Z`.
+**(3.1)** `K(a',a) = K_s(a',a) + D(a',a)`, `K_s := V Gamma_S U^T` symmetric and point-identified,
+`D := V calA(A) U^T = sum_{j<k} w_jk A_jk` skew, `w_jk = psi_j(a') psi_k(a) - psi_k(a') psi_j(a)`.
 
-*Proof.* `R(L; K) = c - 2<L, K> + tr L M L^T` is linear in `K` and strictly convex in `L`, so the supremum over
-`K` equals that over `cl conv K`, and Sion's theorem gives the saddle point; the inner minimiser is `K M^{-1}`.
-(2) By Carathéodory `K° = sum_i pi_i K_i` with `K_i ∈ K`. Put the prior `pi` on the corresponding worlds. They
-share the Gaussian marginal `N(0, M)` of `rho`, so the posterior over worlds given `rho` is `pi`, and the Bayes
-rule is `sum_i pi_i K_i M^{-1} rho = L° rho`. Its Bayes risk is `sum_i pi_i R(L°; K_i) = R(L°; K°) = sup_K R(L°; K)`,
-so `L°` is minimax (a Bayes rule whose Bayes risk equals its maximum risk). (3) Sion again; joint concavity of
-`-tr(K M^{-1} K^T)` in `(K, M)`. ∎
+So `sym K(a',a)`, `tr K(a',a)`, `M(a)` and `C(a')` are identified, and the skew part ranges over
 
-The linear-rule part is the standard minimax argument of robust Wiener filtering and of minimax-MSE estimation
-under covariance uncertainty; it must be cited, not claimed. The convex-hull/prior device in (2) is what makes the
-result hold for the non-convex rank-capped class `S_r`.
+**(3.2)** `D(a',a) = { sum_{j<k} w_jk A_jk : Gamma_S + calA(A) >= 0 } ⊂ Skew(d)`,
 
-**Corollary 1 (Prop. gauge for every `d`).** Without a basis, `K = { G(a') Q G(a)^T : Q ∈ SO(r) }`, `r >= 2`.
-Since `0 ∈ conv SO(r)` (average the signed diagonal matrices with an even number of `-1`), `K° = 0`: the blind
-rule is minimax among all measurable rules for **every** `d`, with risk `tr C(a')`. The current Prop. gauge is the
-case `d = 1`.
+compact, convex, of dimension at most `d(d-1)/2`, and `{0}` if `a' = a` or `d = 1`. For `d = 2`,
+`D(a',a) = [delta_-, delta_+] J`.
 
-### Theorem 4 (structure of the minimax rule with a known basis) [P, V]
+*Proof.* For `tau`-even symmetric `X`, `X_kj = X_jk = X_jk^T`, so `V X U^T = sum v_j u_k X_jk` is symmetric; for
+`tau`-odd `X`, `X_jj = 0`, `X_kj = -X_jk`, which gives the skew sum; `U X U^T = 0`. ∎
 
-Assume A1 to A3 and let `L_sym` be given by (3.2). Define the **virtual skew kernel**
+### Theorem 1 (identified set) [N in this application]
 
-**(4.1)** `D* := L_sym M - K_s ∈ Skew(d)`.
+Assume A1, A2; `Gamma_0` true, `Gamma_S = Pi_+ Gamma_0`.
 
-Then, for all `D ∈ Skew(d)` and all `L`:
+1. A matrix is the coefficient covariance of a world with the same factual second-moment function iff it lies in
+   `S = { Gamma >= 0 : Pi_+ Gamma = Gamma_S }`; with at most `r` drivers, in `S_r = S ∩ {rank <= r}`. For Gaussian
+   worlds the factual laws coincide on `S`, so the set is sharp; otherwise it is sharp for second moments and an
+   outer set for the laws.
+2. `S` is a compact spectrahedron with `f` free parameters (`||Gamma||_F <= tr Gamma_S`).
+3. *(Gauge.)* If `Gamma_c ∈ S` is positive definite,
+   `S = { Gamma_c + X : X ∈ V_-, lambda_min(Gamma_c^{-1/2} X Gamma_c^{-1/2}) >= -1 }`.
+4. *(`p = 1`.)* With `Gamma_00, Gamma_11 > 0`: `A ∈ S` iff `||Gamma_00^{-1/2}(S_01 + A)Gamma_11^{-1/2}||_op <= 1`.
+   For `d = 2` an interval `[alpha_-, alpha_+]`, with `alpha_+ = -1/lambda_min(F~)`, `alpha_- = -1/lambda_max(F~)`,
+   `F~ = Gamma_S^{-1/2}(E ⊗ J)Gamma_S^{-1/2}` when `Gamma_S > 0`.
+5. *(Mirror world; zero completion.)* `Gamma_0^tau ∈ S` iff `Gamma_0^tau >= 0` (positive partial transpose).
+   `A = 0` is admissible iff `Gamma_S >= 0`. Drivers with fixed directions (`b_i = c_i ⊗ g_i`) give
+   `Gamma_0^tau = Gamma_0`. In general `Gamma_S` is not PSD: the one-driver misalignment world
+   (`B_1 = e_2`, `B_2 = -e_1`) has `lambda_min(Gamma_S) = -1/2`.
+6. *(Rank cap.)* Bounds over `S` are valid for `S_r` and sharp for it iff the extremiser found has rank `<= r`
+   (reported by the algorithm). Pataki's bound `rho(rho+1)/2 <= m = n(n+1)/2 - f` is weak here (rank 3 for
+   `n = 4`, 5 for `n = 6`) and is not used to dismiss the rank cap: with a known small number of drivers `S` can
+   be strictly larger than `conv S_r`, and the paper says so.
 
-1. *(Pythagoras.)* `tr C(a') - ||K_s + D||_M^2 = R_+(L_sym) - ||D - D*||_M^2`, and
+*Proof.* (1) A1 and A2 make the moment map injective on `tau`-even parts; `Gamma >= 0` iff `Gamma = B'B'^T`.
+(2) `Pi_+` preserves the trace. (3) congruence. (4) Schur complement. (5) `Pi_+(Gamma^tau) = Pi_+ Gamma`. ∎
+
+### Proposition 2 (unknown fresh-noise covariance) [N]
+
+Drop A2. The identified set of `(N, Gamma)` is
+`Theta = { (N, Gamma_T - E_00 ⊗ N + X) : N >= 0, X ∈ V_-, Gamma_T - E_00 ⊗ N + X >= 0 }`, convex and compact, with
+`N <= T_00 - Gamma_{0R} Gamma_{RR}^+ Gamma_{R0}`. The kernel is `K = K_T - N + D`, `M(a) = U Gamma_T U^T` stays
+identified, and
+
+`R(L; N, Gamma) = <Q_L, Gamma_T + X> + tr[ N (L + L^T - I) ]`.
+
+*Dual (written out).* For fixed `L`,
+
+**(3.3)** `max_Theta R(L; .) = inf { <Y, Gamma_T> : Y = Y^tau, Y >= Q_L, Y_00 >= L^T L }`,
+
+where `Y_00` is the `(0,0)` block: the constraint `N >= 0` contributes the extra block inequality. Lemma P1(3)
+applies (`M` fixed, `(c, K)` linear in `(N, X)`); Thm 4 does not (it needs `K_s` fixed). With unknown `N` the risk
+of reuse varies by `tr N` over `Theta`, and for `p = 0` the kernel ranges over the order interval
+`{0 <= K <= T_00}` and the blind rule is minimax: the classical "shared or fresh" indeterminacy.
+
+*Proof.* Substitute in (1.1) with `(V - LU)(e_0 ⊗ I) = I - L`. For the dual, maximise
+`<Q_L, Gamma> + <L^T L, N>` subject to `Gamma >= 0`, `N >= 0`, `Pi_+ Gamma + E_00 ⊗ N = Gamma_T`; the multiplier
+`Y` of the equality is `tau`-even, and finiteness of the suprema over `Gamma` and `N` gives the two inequalities.
+`Y = cI` is strictly feasible, so there is no gap. ∎
+
+(3.3) checked numerically: primal and dual agree to 5 digits in three configurations (`w1.py`).
+
+### Proposition 3 (point identification: certificate, stability, and its failure) [N]
+
+Let `Gamma_0 = B B^T`, `Ker = ker Gamma_0 ≠ {0}`, `P` the projector on `Ker`, and
+`T = { W symmetric : P W P >= 0 }` the tangent cone of the PSD cone at `Gamma_0`. Conditions:
+
+* **(C1)** there is a `tau`-even `Omega >= 0` with `Omega Gamma_0 = 0`, positive definite on `Ker`;
+* **(C2)** `{ X ∈ V_- : X Ker = 0 } = {0}` (equivalently `Z -> Pi_+(B Z B^T)` is injective);
+* **(C2')** `{ X ∈ V_- : P X P = 0 } = {0}` (implies C2).
+
+(a) *(Certificate.)* (C1) and (C2) imply `S = {Gamma_0}`.
+
+(b) *(Stable point identification.)* `T ∩ V_- = {0}` **iff** (C1) and (C2') hold. In that case, with
+`c := min{ ||Pi_+ W||_F : W ∈ T, ||W||_F = 1 } > 0`,
+
+**(3.4)** `S_eta(Gamma_S) := { Gamma >= 0 : ||Pi_+ Gamma - Gamma_S||_F <= eta } ⊂ Gamma_0 + (eta / c) Ball_F` for all `eta >= 0`.
+
+(c) *(Fragile point identification.)* If (C1) and (C2) hold and (C2') fails, `S` is a single point but the relaxed
+set can have width of order `eta^{1/2}`; this occurs (`q = d = 2`, rank 2, `Ker` isotropic for the `tau`-odd
+generator).
+
+*Proof.* (a) For `Gamma = Gamma_0 + X ∈ S`: `<Omega, X> = 0`, so `<Omega, Gamma> = 0`, so `Gamma Omega = 0`,
+so `Gamma` vanishes on `Ker`, so `X Ker = 0`, so `X = 0` by (C2). (b) "If": for `W ∈ T ∩ V_-`,
+`0 = <Omega, W> = <Omega, P W P>` with `P W P >= 0` and `Omega > 0` on `Ker` gives `P W P = 0`, hence `W = 0` by
+(C2'). "Only if": (C2') is immediate since `P X P = 0` puts `X` in `T`. The subspace
+`{ P X P : X ∈ V_- }` of symmetric operators on `Ker` meets the PSD cone only at zero (if `P X P >= 0` then
+`X ∈ T ∩ V_-`, so `X = 0`), hence its orthogonal complement contains a positive definite `Y` (theorem of the
+alternative for the PSD cone); `Omega = P Y P` is orthogonal to `V_-`, i.e. `tau`-even, which is (C1). The bound:
+`Gamma >= 0` implies `W = Gamma - Gamma_0 ∈ T` (`x^T W x = x^T Gamma x >= 0` on `Ker`); `||Pi_+ W|| <= eta`;
+`T ∩ {||W|| = 1}` is compact and `Pi_+ W ≠ 0` on it, so `c > 0`, and `T` is a cone. (c) A `tau`-odd direction in
+the tangent space of the rank-`r` face costs second order only. ∎
+
+Numerical status: in 48 random worlds, the set was a point exactly when (C1) and (C2') held, and then the
+log-slope of the width in `eta` was 1.00 (32 pinned worlds; 0.97 in two); in the misalignment world slope 1.00;
+in the referee's construction (C1), (C2) hold, (C2') fails, slope 0.50 (`w1.py`, `review_v2/check2.py`). The
+constant `c` is not computed by the algorithm (it is a non-convex minimum); the algorithm reports the widths of
+`S_eta` directly.
+
+Corollary: current Prop. hh(e) (rank-one diagonal blocks) is a case of (a). Per context, the gain(+offset) and
+misalignment cells are point-identified.
+
+**Table 2 [O, observed only].** Fraction of random Gaussian `B` (`n x r`) with `S` a single point (30 draws):
+(2,2): `r = 1` always, `r = 2` about 0.8, `r >= 3` never; (3,2): `r <= 2` always, `r = 3` 17/30, `r >= 4` never;
+(2,3): `r <= 2` always, `r = 3` 13/30; (3,3): `r <= 3` always, `r = 4` 12/30; (4,3): `r <= 4` always, `r = 5`
+23/30. No rank threshold was found in the middle range; we give the certificate, not a threshold theorem.
+
+*Remark (higher moments) [O].* With independent non-Gaussian drivers the fourth cumulant identifies the
+projection of `sum_i kappa_i b_i^{⊗4}` onto `Sym^4(R^q) ⊗ Sym^4(R^d)`; we expect this to pin `A` generically but
+do not prove it. Kept as a remark.
+
+---
+
+## 4. Risk bounds
+
+### Theorem 2 (risk under partial identification) [N]
+
+Assume A1 to A3. For all `L` and all `Gamma ∈ S`, with `D = D_Gamma(a',a)`:
+
+**(4.1)** `R(L; Gamma) = R_+(L) - 2 <skew L, D>`, `R_+(L) = tr C(a') - 2 <sym L, K_s> + tr(L M L^T)`.
+
+1. *(Point-identified risks.)* The risk of `T_L` is point-identified iff `skew L ⟂ span(D - D)`. **Every symmetric
+   rule has a point-identified risk**: reuse, `tr C(a') - 2 tr K_s + tr M`; blind, `tr C(a')`; and the best
+   symmetric rule `L_sym`, the unique symmetric solution of
+
+   **(4.2)** `L M + M L = 2 K_s`, with `R_+(L_sym) = tr C(a') - <L_sym, K_s>`.
+
+   If `D(a',a)` has nonempty interior in `Skew(d)`, no other rule has.
+2. *(Sharp interval.)* The risks compatible with the factual second moments form the interval
+   `[R_+(L) - 2 h_D(skew L), R_+(L) + 2 h_D(-skew L)]`, `h_D` the support function; every value is attained in `S`.
+   Each end is one SDP, `max/min_{S} <Q_L, Gamma>`.
+3. *(`d = 2`.)* With `skew L = l J`: `R_+(L) - 4 l [delta_-, delta_+]`.
+4. *(Integrated risk.)* For a family `{L(a,a')}` and a query distribution `pi`, the identified interval of
+   `E_pi R` is `[-h_S(-Qbar), h_S(Qbar)]` (+ noise term), `Qbar = E_pi Q_L`: one SDP per end for the whole family.
+
+*Proof.* `<L, K> = <sym L, K_s> + <skew L, D>`; `M`, `C(a')` depend on `Gamma_S` only; linearity and connectedness
+of `S`. For (4.2) minimise the strictly convex `R_+` over symmetric matrices;
+`tr(L M L) = <L, sym(LM)> = <L, K_s>`. ∎
+
+### Theorem 3 (dual form: bounds that are factual moments) [N assembly]
+
+For symmetric `Q >= 0`:
+
+**(4.3)** `max_{Gamma ∈ S} <Q, Gamma> = inf { <Y, Gamma_S> : Y >= Q, Y = Y^tau }`,
+
+attained if `S` has a positive definite element. For **any** feasible `Y`, and whatever further restrictions the
+true world satisfies (rank cap, non-Gaussian structure),
+
+**(4.4)** `R(L; Gamma_0) <= <Y, Gamma_S> + tr L N L^T`.
+
+Relaxed set `S_eta(T)`: dual `inf { <Y, T> + eta ||Y||_F : Y >= Q, Y = Y^tau }`. Unknown `N`: (3.3), and then
+`R(L; N_0, Gamma_0) <= <Y, Gamma_T>` for every `Y` feasible in (3.3), a bound that does not involve `N`.
+
+*Proof.* Conic duality; `Y = cI` is strictly dual feasible. (4.4): `<Q, Gamma_0> <= <Y, Gamma_0> = <Y, Pi_+ Gamma_0>`. ∎
+
+---
+
+## 5. Minimax and minimax-regret rules
+
+### Theorem 4 (structure of the minimax rule) [N]
+
+Assume A1 to A3, `L_sym` from (4.2), and define the **virtual skew kernel** `D* := L_sym M - K_s ∈ Skew(d)`.
+
+1. *(Pythagoras.)* For all skew `D` and all `L`:
+   `tr C(a') - ||K_s + D||_M^2 = R_+(L_sym) - ||D - D*||_M^2` and
    `R(L; D) = R_+(L_sym) - ||D - D*||_M^2 + ||L M - K_s - D||_M^2`.
-2. *(Minimax rule.)* `K° = K_s + D°`, `D° = Proj^M_{D(a',a)}(D*)`, `L° = (K_s + D°) M^{-1}`, and
+2. *(Minimax rule.)* `L° = (K_s + D°) M^{-1}`, `D° = Proj^M_{D(a',a)}(D*)`, and
 
-   **(4.2)** `min_L max_{Gamma ∈ S} R(L; Gamma) = R_+(L_sym) - dist_M(D*, D(a',a))^2`.
+   **(5.1)** `min_L max_{S} R = R_+(L_sym) - dist_M(D*, D(a',a))^2`;
 
-   Equivalently `L° = argmin_L { R_+(L) + 2 h_D(-skew L) }`: the BLUP objective at the identified symmetric kernel
-   plus a support-function penalty on the skew part of `L`.
-3. *(Dichotomy.)* `L°` is symmetric iff `D* ∈ D(a',a)`, and then `L° = L_sym`: the minimax rule ignores the skew
-   part of the kernel altogether and its risk is the same in every admissible world. If `D* ∉ D(a',a)`, `L°` is
-   the BLUP of a world on the boundary of the identified set. If `S` is a single point, `L°` is the oracle BLUP.
+   equivalently `L° = argmin_L { R_+(L) + 2 h_D(-skew L) }`. By Lemma P1(2) `L°` is minimax among all measurable
+   rules in Gaussian worlds, also for the rank-capped class with `conv` of its kernels.
+3. *(Dichotomy.)* `L°` is symmetric iff `D* ∈ D(a',a)`, and then `L° = L_sym`, an equaliser whose risk is the same
+   in every admissible world. Otherwise `L°` is the BLUP of a boundary world. If `S` is a point, `L°` is the
+   oracle BLUP.
 4. *(Oracle interval.)* The oracle BLUP risk ranges over
-   `[ R_+(L_sym) - max_{D ∈ D} ||D - D*||_M^2 ,  R_+(L_sym) - dist_M(D*, D)^2 ]`; the upper end is the minimax
-   risk (the least favourable world is the one whose oracle is worst).
-5. *(When classical rules are minimax.)* A symmetric `L` is minimax iff `L = L_sym` and `D* ∈ D(a',a)`. Hence
-   * reuse (`L = I`) is minimax over `S` iff `K_s(a',a) = M(a)` and `0 ∈ D(a',a)`, i.e. iff `M(a) ∈ K(a',a)`;
-   * the blind rule is minimax over `S` iff `K_s(a',a) = 0` and `0 ∈ D(a',a)`, i.e. iff `0 ∈ K(a',a)`.
-
-   Both conditions involve identified quantities and the set `D` only. In general
+   `[R_+(L_sym) - max_{D ∈ D} ||D - D*||_M^2, R_+(L_sym) - dist_M(D*, D)^2]`.
+5. *(Classical rules.)* A symmetric `L` is minimax iff `L = L_sym` and `D* ∈ D`. Reuse is minimax over `S` iff
+   `K_s(a',a) = M(a)` and `0 ∈ D(a',a)` (iff `M ∈ K_s + D`); the blind rule iff `K_s = 0` and `0 ∈ D`. In general
    `R(reuse) - minimax risk = ||(I - L_sym) M^{1/2}||_F^2 + dist_M(D*, D)^2`.
-6. *(`d = 2`, closed form.)* `D = [delta_-, delta_+] J`, `||J||_M^2 = tr M^{-1}`,
-   `delta* = (X_12 - X_21) / tr(M^{-1})` with `X = K_s M^{-1}`, `delta° = clip(delta*, delta_-, delta_+)`,
-   `L° = (K_s + delta° J) M^{-1}`, minimax risk `R_+(L_sym) - (delta* - delta°)^2 tr M^{-1}`.
+6. *(`d = 2`.)* `delta* = (X_12 - X_21)/tr(M^{-1})`, `X = K_s M^{-1}`; `delta° = clip(delta*, delta_-, delta_+)`;
+   `L° = (K_s + delta° J) M^{-1}`; minimax risk `R_+(L_sym) - (delta* - delta°)^2 tr M^{-1}`.
 
-*Proof.* (1) `K_s + D = L_sym M + (D - D*)`. `sym(L_sym M) = (L_sym M + M L_sym)/2 = K_s`, so `D*` is skew. Then
-`||L_sym M + X||_M^2 = tr(L_sym M L_sym) + 2 <L_sym, X> + ||X||_M^2` and `<L_sym, X> = 0` for skew `X`, while
-`tr(L_sym M L_sym) = <L_sym, K_s>`. The second identity is eq. (excess) of the current paper,
-`R(L; D) = R*(D) + ||(L - (K_s + D) M^{-1}) M^{1/2}||_F^2`. (2) By Theorem 4' the least favourable kernel
-minimises `||K_s + D||_M^2` over `D(a',a)`, which by (1) is the projection of `D*`. The penalised form is
-`max_D` of (3.1). (3) If `(K_s + D) M^{-1} =: L` is symmetric then `L M + M L = 2 sym(K_s + D) = 2 K_s`, so
-`L = L_sym`, `D = D*`. (4) from (1). (5) A symmetric `L` has constant risk on `S` (Thm 2); it is minimax iff it
-equals the unique minimax rule, which is symmetric iff `D* ∈ D`. `L_sym = I` iff `K_s = M`, and then `D* = 0`;
-`L_sym = 0` iff `K_s = 0`, and then `D* = 0`. The gap formula is `R_+(I) - R_+(L_sym) = ||(I - L_sym) M^{1/2}||_F^2`
-(quadratic expansion of `R_+` on symmetric matrices) plus (4.2). (6) `<(K_s + delta J) M^{-1}, J> = 0` defines
-`delta*`; a one-dimensional projection is a clip. ∎
+*Proof.* (1) `K_s + D = L_sym M + (D - D*)`; `sym(L_sym M) = K_s` makes `D*` skew; the cross term
+`<L_sym, D - D*>` vanishes (symmetric against skew); `tr(L_sym M L_sym) = <L_sym, K_s>`. (2) Lemma P1 and (1);
+the penalised form is the maximum of (4.1). (3) If `(K_s + D) M^{-1}` is symmetric it solves (4.2). (5) symmetric
+rules have constant risk on `S` and the minimax rule is unique. (6) one-dimensional projection. ∎
 
-Checked in `v1.py` (SDP value equals `R_+(L_sym) - dist^2` to 5 digits in 5 configurations; the SDP rule has the
-predicted worst-case risk and every perturbed rule is worse) and in `v2.py` (`d = 2`, `p = 1`: clip formula equals
-the SDP and a brute-force Nelder-Mead minimisation of the maximum over the two endpoint worlds, for ranks 1 to 4,
-clipped and unclipped cases).
+Independent check by the referee: a joint SDP in `(L, Y)` not using this structure matches (5.1) to 1e-6 in nine
+configurations.
 
-*Reading for the paper.* The minimax rule is a shrinkage of the BLUP towards the point determined by the
-identified symmetric parts, in this exact sense: the skew part of the transport matrix is penalised by the support
-function of the identified set and is set to zero as soon as the set is wide enough to contain `D*`. Reuse is the
-further special case in which the identified symmetric kernel equals the factual covariance.
+### Corollary 2 (integrated risk: one coherent lift) [N]
 
-### Corollary 2 (integrated risk gives one coherent lift) [P; V as an SDP in `v7.py`]
+`min_{L(.)} max_S E_pi R = max_{Gamma ∈ S} E_pi[tr C(a') - ||K_Gamma(a',a)||_{M(a)}^2]`, attained by the BLUPs of
+one least favourable `Gamma°`: the Hildreth-Houck predictor with the Burer-Monteiro factorisation replaced by a
+convex program. The integrated value is at most the average of the pointwise values (5.1).
 
-For a distribution `pi` of query pairs `(a, a')` and rule families `{L(a,a')}`,
+### Theorem 5 (regret; instantiation of Lemma P2) [N as instantiation]
 
-`min_{L(.)} max_{Gamma ∈ S} E_pi R(L(a,a'); Gamma) = max_{Gamma ∈ S} E_pi [ tr C(a') - ||K_Gamma(a',a)||_{M(a)}^2 ]`,
+1. `min_L max_S Reg = r_M(D(a',a))^2`, attained by `L_c = (K_s + D_c) M^{-1}`, `D_c ∈ D` the Chebyshev centre.
+2. In Gaussian worlds every measurable rule has `sup_S Reg >= r_M(D)^2 >= diam_M(D)^2/4`: no procedure and no
+   amount of factual data removes this regret.
+3. `d = 2`: `D_c` is the midpoint and `r_M^2 = (delta_+ - delta_-)^2 tr(M^{-1})/4`.
+4. *(Arbitrary lift.)* `sup_{lift ∈ S} sup_{world ∈ S} Reg(BLUP of the lift; world) = diam_M(D)^2`, between
+   `2(k+1)/k` and 4 times the minimax regret (`k = dim D`; exactly 4 for `d = 2`). This is the reading of
+   Burer-Monteiro restarts: each restart is an arbitrary element of `S_r`.
+5. *(Minimax-risk rule.)* `r_M^2 <= max_S Reg(L°) = max_{D ∈ D} ||D - D°||_M^2 <= diam_M^2`; if `D* ∈ D` the
+   regret of `L_sym` in world `D` is `||D - D*||_M^2`.
+6. *(Computing the centre.)* For `k = dim D <= 3` (all `d <= 3`): from support points `y_i` of `D` in `N_dir`
+   directions (one SDP each) form the inner polytope `conv{y_i}` and the outer polytope of the supporting
+   half-spaces. The minimum enclosing balls (SOCP; vertices of the outer polytope by half-space intersection)
+   give a **certified bracket** `r_in^2 <= r_M(D)^2 <= r_out^2`, and the inner centre has worst-case regret at
+   most its largest distance to the outer vertices. For `k > 3` no centre is offered.
 
-attained by `L°(a,a') = K_{Gamma°}(a',a) M(a)^{-1}` for a single least favourable `Gamma° ∈ S` (unique kernel
-`pi`-a.e.). This is a convex quadratic SDP in `Gamma`. The integrated minimax value is at most the `pi`-average of
-the pointwise values (4.2). So the integrated minimax rule is **the Hildreth-Houck BLUP with a specific
-factorisation**: the Burer-Monteiro lift, which returns an arbitrary element of `S_r`, is replaced by the solution
-of a convex program.
+Checked: `d = 3`, `q = 2`: the bracket closes to 5 digits with 100 directions (`r_in^2 = r_out^2 = 2.01875` and
+`1.27974` in two worlds; with 30 directions `[2.019, 2.467]`), `w3.py`.
 
----
-
-## 5. D. Regret and the fundamental limit
-
-Regret of a rule `f` in a world with kernel `K`: `Reg(f; K) = R(f; K) - R(K M^{-1}; K)`. For linear rules
-`Reg(L; K) = ||L M - K||_M^2`; in Gaussian worlds `Reg(f; K) = E|| f(rho) - K M^{-1} rho ||^2`.
-
-### Theorem 5 (minimax regret) [P; `d = 2` and `d = 3` V]
-
-Assume A1 to A3 and let `r_M(D)` and `diam_M(D)` be the Chebyshev radius and the diameter of `D(a',a)` in
-`||.||_M`, with Chebyshev centre `D_c`.
-
-1. `min_L max_{Gamma ∈ S} Reg(L; Gamma) = r_M(D)^2`, attained uniquely by `L_c = (K_s + D_c) M^{-1}`.
-2. *(Lower bound for every rule.)* If the worlds are Gaussian, every measurable `f` satisfies
-   `sup_{Gamma ∈ S} Reg(f; Gamma) >= r_M(D)^2 >= diam_M(D)^2 / 4`. So the regret `r_M(D)^2` cannot be improved by
-   any procedure, linear or not, with any amount of factual data.
-3. `diam_M^2/4 <= r_M^2 <= [k/(2(k+1))] diam_M^2` with `k = dim D <= d(d-1)/2` (Jung's theorem); for `d = 2`
-   `r_M^2 = (delta_+ - delta_-)^2 tr(M^{-1}) / 4` and `D_c` is the midpoint.
-4. *(Arbitrary lift.)* A rule that uses the BLUP of an arbitrary element of `S` (the Burer-Monteiro lift) has
-   worst-case regret up to `diam_M(D)^2`, between `2(k+1)/k` and 4 times `r_M^2` (exactly 4 times for `d = 2`).
-5. *(Minimax-risk rule.)* `r_M^2 <= max_Gamma Reg(L°; Gamma) = max_{D ∈ D} ||D - D°||_M^2 <= diam_M^2`, and
-   `Reg(L°; Gamma) <= [minimax risk] - [oracle risk of Gamma]` for each `Gamma`. If `D* ∈ D`, the regret of
-   `L° = L_sym` in world `D` is exactly `||D - D*||_M^2`.
-
-*Proof.* (1) `Reg(L; D) = ||(LM - K_s) - D||_M^2` and `LM - K_s` ranges over all matrices; the minimiser of the
-maximal distance to a compact convex set lies in its affine hull, giving the Chebyshev centre. (2) For a prior
-`pi` on `D(a',a)` (on worlds; they share the law of `rho`),
-`sup Reg >= E_pi E|| f(rho) - K M^{-1} rho ||^2 >= E_pi E|| (K - K_pi) M^{-1} rho ||^2 = E_pi ||K - K_pi||_M^2`,
-and `max_pi E_pi ||K - K_pi||_M^2 = min_c max_K ||K - c||_M^2 = r_M^2` by the minimax theorem applied to
-`(c, pi) -> E_pi ||K - c||_M^2`. The two-point prior on a diameter gives `diam^2/4`. (3) Jung. (4), (5) triangle
-inequality and the definition of minimax risk. ∎
-
-Checked: `v2.py` (`d = 2`: midpoint rule has equal regret at both endpoints, equal to the formula); `v8.py`
-(`d = 3`: `diam^2/4 <= r^2 <= 3 diam^2/8` on three random worlds, and the minimax-risk rule's worst regret lies in
-`[r^2, diam^2]`, reaching `diam^2` when `D°` is an extreme point).
-
-The rotation example of the current paper is the instance `delta ∈ [-|a'-a|, |a'-a|]`, `tr M^{-1} = 2/(1+a^2)`:
-`diam_M^2 = 8 (a'-a)^2/(1+a^2)` (wrong orientation) and `r_M^2 = 2 (a'-a)^2/(1+a^2)` (symmetric completion), now
-seen as the general factor of four between an arbitrary lift and the centre.
-
-For `d >= 3` the Chebyshev centre of a spectrahedron's linear image has no closed form; compute it from sampled
-support points (as in `v8.py`) or use the relaxed Chebyshev centre SDP [C]. This is a limitation to state.
+The rotation example of the current paper is the case `delta ∈ [-|a'-a|, |a'-a|]`, `tr M^{-1} = 2/(1+a^2)`:
+`diam_M^2 = 8(a'-a)^2/(1+a^2)`, `r_M^2 = 2(a'-a)^2/(1+a^2)`.
 
 ---
 
-## 6. E. Robustness to the basis (modest)
+## 6. The basis as an assumption (editor point 2)
 
-### Proposition 7 (validity under an approximate basis) [P; inequality V]
+The paper's position: some restriction linking the loadings across actions is **necessary** (Thm 7); the basis
+is one such restriction, stated as a modelling assumption that is **falsifiable** from factual data (Prop 10);
+uncertainty about which basis holds is handled by taking the **union** over candidates (Prop 8); and
+misspecification of size `eps` degrades every bound by an explicit amount (Prop 9).
 
-Let the true loading `G~(a)` be arbitrary and let `G_psi(a) = sum_q psi_q(a) B_q` be any basis loading, with
-`eps(a) = ||G~(a) - G_psi(a)||_F` and `Gamma = B B^T`. Write `R_sig = R - tr L N L^T`. Then for every `L`
+### Theorem 7 (necessity of a cross-action restriction) [N, small; extends current Prop. gauge to all `d`]
 
-**(6.1)** `| sqrt(R~_sig(L)) - sqrt(R_sig(L; Gamma)) | <= eps(a') + ||L||_op eps(a)`.
+Let the loadings at two actions `a ≠ a'` be otherwise unrestricted and `r >= 2`. The worlds
+`G~(.) = G(.) R(.)`, `R` a continuous `SO(r)`-valued field, have the same factual laws (Gaussian case) and
+cross-kernels `{ G(a') Q G(a)^T : Q ∈ SO(r) }`, whose convex hull contains 0. Hence, for every outcome dimension
+`d`, the blind rule is minimax among all measurable rules with risk `tr C(a')`, every rule that uses the factual
+outcome has a strictly larger worst-case risk, and the minimax regret is the squared Chebyshev radius of
+`conv{ G(a') Q G(a)^T }`, which no data reduce. Whatever makes the factual outcome useful is therefore an
+assumption not obtained from the factual laws; the question is only which one and whether it can be refuted.
 
-Let `T~` be the population limit of the moment regression (the `L^2(P_a)` projection of `a -> E[rho rho^T | a]` on
-the products), `lambda = lambda_min(E[phi phi^T])` for the product features `phi`, `eps_bar = sup_a eps(a)` and
-`g_bar = sup_a ||G_psi(a)||_F` over the action support. Then
-`||Pi_+ Gamma - T~||_F <= eta_basis := lambda^{-1/2} (2 g_bar eps_bar + eps_bar^2)`, so `Gamma ∈ S_eta(T~)` for
-`eta >= eta_basis`, and for every `L`
+*Proof.* Signed diagonal matrices with an even number of `-1` average to 0, so `0 ∈ conv SO(r)`; Lemma P1(2).
+Strictness: `L°` is unique. ∎
 
-**(6.2)** `R~(L) <= ( sqrt( Rbar_eta(L) - tr L N L^T ) + eps(a') + ||L||_op eps(a) )^2 + tr L N L^T`,
+### Proposition 8 (union of candidate bases) [N]
 
-where `Rbar_eta(L) = sup_{S_eta(T~)} R(L; .)`. In words: an `eps`-misspecified basis costs an additive
-`O(eps)` in root-risk and an `O(eps / sqrt(lambda))` inflation of the set; the dependence on the conditioning
-`lambda` of the product design is the quantity the paper already reports as `cond(Phi^T Phi)`.
+Let `psi^1, ..., psi^m` be candidate bases, each satisfying A1, and `S^i`, `K_s^i`, `D^i` the corresponding
+objects. `M(a)` and `tr C(a')` are the same for all candidates (they are factual moments). The set of worlds
+compatible with the factual second moments and with *some* candidate has kernels
+`K_union(a',a) = ∪_i ( K_s^i + D^i(a',a) )`, and:
 
-*Proof.* `sqrt(R_sig) = ||G(a') - L G(a)||_F`; triangle inequality. The moment functions differ by at most
-`2 g_bar eps_bar + eps_bar^2` in Frobenius norm pointwise, and least-squares coefficients satisfy
+1. the worst-case risk of `T_L` is `max_i Rbar^i(L)`; the best-case is `min_i` of the per-basis lower ends;
+2. the minimax rule is `L° = K° M^{-1}` with `K°` the minimum-`||.||_M`-norm point of `conv K_union` (Lemma P1),
+   computed by the convex program
+   `min_{L, t, Y^1..Y^m} t` s.t. `<Y^i, Gamma_S^i> + tr L N L^T <= t`, `Y^i >= Q_L^i`, `Y^i = (Y^i)^tau`;
+3. the minimax regret is `r_M(conv K_union)^2 >= max_{i,j} dist_M(K_s^i + D^i, K_s^j + D^j)^2 / 4`
+   (distance between the two kernel sets; symmetric and skew parts are not `M`-orthogonal, so this is not
+   simply the distance of the symmetric parts);
+4. for nested candidates `psi ⊂ psi^+` (both with A1), `S^psi ⊂ S^{psi+}` and the union is the larger set.
+
+So no basis has to be selected: candidates that the factual data do not refute are all kept, and the bounds
+widen accordingly. The sign ambiguity of current Prop. sign is the case `{(1, x), (1, |x|)}`: the two candidates
+have the same factual moments and different `K_s` on cross-zero pairs, and (3) is the price.
+
+*Proof.* The risk is linear in the kernel and `(c, M)` are common, so Lemma P1 and P2 apply to the union; the
+program is the epigraph form with one dual certificate (Thm 3) per candidate; (3) by the two-point bound. ∎
+
+### Proposition 9 (bounds as a function of the misspecification size) [N]
+
+Let the true residual be `rho = [G_psi(a) + E(a)] xi + nu` with `G_psi(a) = sum_q psi_q(a) B_q` **for the same
+disturbance `xi`** (so no gauge freedom enters), `Gamma = B B^T`, `eps(a) = ||E(a)||_F`, and analogously at
+`a'`. (With a fitted mean, `eps(a)^2` also contains `E ||e_perp(H, a)||^2`, Section 1.2.) Then for every `L`
+
+**(6.1)** `| sqrt(R~_sig(L)) - sqrt(R_sig(L; Gamma)) | <= eps(a') + ||L||_op eps(a)`, `R_sig = R - tr L N L^T`.
+
+Let `T~` be the population limit of the moment regression, `lambda = lambda_min(E[phi phi^T])` for the product
+features, `eps_bar = sup_a eps(a)`, `g_bar = sup_a ||G_psi(a)||_F`. Then
+`||Pi_+ Gamma - T~||_F <= eta_basis(eps_bar) := lambda^{-1/2}(2 g_bar eps_bar + eps_bar^2)` (the Frobenius norm of
+the `tau`-even matrix is at most the norm of the regression coefficient vector, whose off-diagonal entries are
+`2 sym Gamma_jk`, so the inequality holds without an extra factor), and
+
+**(6.2)** `R~(L) <= B_eps(L) := ( sqrt( Rbar_{eta_basis(eps)}(L) - tr L N L^T ) + eps(a') + ||L||_op eps(a) )^2 + tr L N L^T`.
+
+*Use.* `eps` is not known, so (6.2) is reported as a **sensitivity curve** `eps -> B_eps(L)`, with the breakdown
+value `eps*` at which the bound for the PI rule reaches the (point-identified) risk of reuse or of the blind
+rule: "the conclusion that transport beats reuse survives any misspecification below `eps*`".
+
+*Proof.* `sqrt(R_sig) = ||G(a') - L G(a)||_F`; triangle inequality; least-squares coefficients satisfy
 `||coef|| <= lambda^{-1/2} ||f||_{L^2}`. ∎
 
-### Proposition 8 (falsification of the basis from factual data) [P; pilot numbers O]
+### Proposition 10 (falsification) [N]
 
-Under Assumption (known basis), (i) `a -> E[rho rho^T | a]` lies in the span of the products, and (ii) the
-coefficient matrix `T` is *completable*: `tau_stat(T) := min_{Gamma >= 0} ||Pi_+ Gamma - T||_F = 0`.
-Condition (ii) is strictly stronger than `M(a) >= 0` for all `a` (for `d = 1`, `psi = (1, a)`, `a ∈ [1/2, 1]`,
-`T = [[-e, .],[., .]]` can give a nonnegative quadratic on the support without being PSD). Both are testable:
-reject the basis if the lack-of-fit statistic against an enlarged basis is significant, or if
-`tau_stat(T^) > eta_n(delta)` with `eta_n(delta)` as in Theorem 6; under the null the second test has level at most
-`delta`. Neither test has power against a misspecification that preserves the factual second moments (the sign
-ambiguity of current Prop. sign is of this kind), which must be said.
+Under the basis assumption (i) `a -> E[rho rho^T | a]` lies in the span of the products and (ii) `T` is
+completable: `tau_stat(T) := min_{Gamma >= 0} ||Pi_+ Gamma - T||_F = 0`, which is strictly stronger than
+`M(a) >= 0` on the support. Reject a candidate if the lack-of-fit statistic against the union of candidate
+products is significant, or if `tau_stat(T^) > eta_n(delta)` (level at most `delta`). A candidate that changes no
+factual second moment cannot be rejected; it stays in the union of Prop 8. Among non-rejected nested candidates
+the smallest is chosen for the point estimate and the union for the bounds; held-out factual likelihood can rank
+candidates but cannot separate moment-equivalent ones.
 
-Pilot (privileged exact means, one bin, Section 9.3): `tau_stat / scale` is 0.000 on `E1o_P`, `E1o_rd2`,
-`E2o_rd2`; 0.018 on `E2o_rd`; 0.031 on `E2o_P`; 0.025 on `MIS_E2o_nooff`; 0.062 on `MIS_E2o`. The nonzero values
-are small but, with about 1.3e5 samples, probably significant: the linear basis is slightly wrong on Ball-in-Cup.
-No sampling distribution was computed.
+Pilot (privileged exact means, one bin): `tau_stat/scale` = 0.000 (`E1o_P`, `E1o_rd2`, `E2o_rd2`), 0.018
+(`E2o_rd`), 0.031 (`E2o_P`), 0.025 (`MIS_E2o_nooff`), 0.062 (`MIS_E2o`); no sampling distribution computed.
 
 ---
 
-## 7. F. Estimation and the algorithm
+## 7. Estimation, inference and the algorithm
 
-Data: `n` factual transitions `(H_i, a_i, rho^_i)` with cross-fitted residuals, in one context bin (repeat per bin).
-`T^`: least-squares regression of `rho^ rho^^T` on the products (the existing `hh_moments`), minus the known `N`
-on the `(0,0)` block. `Sigma^`: cluster-robust (by episode) covariance of `vec T^`.
+Data in one bin: `n` transitions with residuals about the fixed `mu^` (Section 1.2). `T^`: least squares of
+`rho~ rho~^T` on the products, minus `N` on the `(0,0)` block (known-`N` mode). Relaxed set
+`S^_eta = { Gamma >= 0 : ||Pi_+ Gamma - T^||_F <= eta }`; `Rbar_n(L) = max_{S^_eta} R(L; .)`;
+`L^ = argmin_L Rbar_n(L)`; `V^ = Rbar_n(L^)`. Population analogues over `S`: `Rbar`, `L°`, `V`.
+`E_n = { ||T^ - Gamma_S||_F <= eta }`.
 
-* Relaxed set: `S^_eta = { Gamma >= 0 : ||Pi_+ Gamma - T^||_F <= eta }`.
-* Plug-in worst-case risk `Rbar_n(L) = sup_{S^_eta} R(L; .)`, plug-in minimax rule `L^ = argmin_L Rbar_n(L)`
-  (Theorem 4'(3)), value `V^ = Rbar_n(L^)`. Population analogues `Rbar(L)`, `L°`, `V` are over `S`.
+**The rule is computed without any inverse or nugget:** by Thm 3,
 
-### Theorem 6 (plug-in guarantee) [P; behaviour V in simulation]
+**(7.1)** `(L^, Y^) = argmin_{L, Y} <Y, T^> + eta ||Y||_F + tr L N L^T` s.t. `Y = Y^tau`, `[[Y, (V - LU)^T],[V - LU, I_d]] >= 0`,
 
-Let `E_n = { ||T^ - T||_F <= eta }`.
+one SDP per query pair (an `(n + d)`-dimensional LMI). This is exactly `min_L max_{S^_eta} R`. The nugget of the
+current HH arm regularised the covariance implied by an arbitrary lift; here `M` is the identified factual
+covariance and the relaxation `eta` plays the statistical role.
 
-1. *(Coverage, uniform.)* On `E_n`, `Gamma_0 ∈ S ⊂ S^_eta`, hence simultaneously for all `L` and all query pairs
-   `R(L; Gamma_0) <= Rbar(L) <= Rbar_n(L)`; in particular the true risk of the plug-in rule is at most `V^`.
-2. *(Oracle inequality.)* If `S` contains a positive definite matrix, let `Y*_L` be an optimal dual certificate of
-   Theorem 3 for `Q_L`. On `E_n`:
-   `0 <= Rbar_n(L) - Rbar(L) <= 2 eta ||Y*_L||_F` for all `L`, and
+### Theorem 6 (plug-in guarantee) [N assembly]
 
-   **(7.1)** `sup_{Gamma ∈ S} R(L^; Gamma) <= V^ <= V + 2 eta ||Y*_{L°}||_F`.
+1. *(Coverage, uniform.)* On `E_n`: `Gamma_0 ∈ S ⊂ S^_eta`, so for all `L` and all pairs
+   `R(L; Gamma_0) <= Rbar(L) <= Rbar_n(L)`; the true risk of the plug-in rule is at most `V^`.
+2. *(Regime I: `S` contains a positive definite matrix.)* With `Y*_L` an optimal certificate of (4.3):
+   `0 <= Rbar_n(L) - Rbar(L) <= 2 eta ||Y*_L||_F`, `Rbar(L^) <= V^ <= V + 2 eta ||Y*_{L°}||_F`, and
+   `||(L^ - L°) M^{1/2}||_F^2 <= Rbar(L^) - V <= 2 eta ||Y*_{L°}||_F`. This regime means a full-dimensional set; it
+   does **not** cover the existing real cells.
+3. *(Regime II: stably point-identified, (C1) and (C2').)* With `c` from Prop 3(b) and `L*` the oracle BLUP:
+   `0 <= Rbar_n(L) - R(L; Gamma_0) <= 2 eta ||Q_L||_F / c`,
+   `R(L^; Gamma_0) <= V^ <= R(L*; Gamma_0) + 2 eta ||Q_{L*}||_F / c`, and
+   `||(L^ - L*) M^{1/2}||_F^2 <= 2 eta ||Q_{L*}||_F / c`. The plug-in rule converges to the **oracle** BLUP, at
+   rate `eta` in risk and `eta^{1/2}` in the rule. This is the regime of the gain(+offset) and misalignment cells
+   per context.
+4. *(Regime III: general.)* `Rbar_n -> Rbar`, `V^ -> V` as `eta -> 0` on `E_n`, with the Hölder rate
+   `O(eta^{2^{-s}})`, `s` the singularity degree; the exponent 1/2 is attained (Prop 3(c)).
+5. *(Choice of `eta`.)* With iid episodes, finite fourth moments and `E[phi phi^T] > 0`,
+   `sqrt(n)(T^ - T) -> N(0, Sigma)` (cluster-robust by episode), and
+   `eta_n(delta) = sqrt(chi^2_{m,1-delta} lambda_max(Sigma^)/n)` gives `P(E_n) -> >= 1 - delta`. With the fixed
+   `mu^` of Section 1.2 the target of `T^` is the moment matrix of the augmented model and no condition on the
+   mean predictor is needed.
 
-   So the plug-in rule is minimax up to `O(eta)`, and `L^ -> L°` by strict convexity.
-3. *(Without a Slater point.)* `Rbar_n(L) -> Rbar(L)` and `V^ -> V` as `eta -> 0` on `E_n`, with a Hölder rate
-   `O(eta^{2^{-s}})`, `s` the singularity degree of the feasibility problem (Sturm's error bound [C]); `s = 0`
-   under Slater. In all random point-identified worlds we tried the growth was linear in `eta` (`v5.py`), but we
-   have no proof that it always is.
-4. *(Choice of `eta`.)* If the episodes are iid, `rho` has finite fourth moments, `E[phi phi^T] > 0` and the
-   cross-fitted mean error satisfies `||mu^ - mu||_{L^4} = o(n^{-1/4})`, then
-   `sqrt(n) (T^ - T) -> N(0, Sigma)`, and `eta_n(delta) = sqrt( chi^2_{m, 1-delta} lambda_max(Sigma^) / n )` gives
-   `P(E_n) -> >= 1 - delta`. The mean error enters only at second order because
-   `E[(rho + e)(rho + e)^T | H, a] = M + e e^T` when `e` is a function of `(H, a)` independent of the evaluation
-   fold.
+*Proof.* (1) inclusions. (2) By the relaxed dual,
+`Rbar_n(L) <= <Y*_L, T^> + eta ||Y*_L|| + tr L N L^T <= Rbar(L) + 2 eta ||Y*_L||` on `E_n`; then
+`V^ <= Rbar_n(L°)`. `Rbar(L) - tr(L M L^T)` is convex (a maximum of affine functions; `M` is constant on `S`), so
+at the minimiser `Rbar(L) >= V + ||(L - L°) M^{1/2}||_F^2`. (3) On `E_n`,
+`S^_eta ⊂ S_{2 eta}(Gamma_S) ⊂ Gamma_0 + (2 eta/c) Ball` by (3.4), and `Gamma -> <Q_L, Gamma>` is
+`||Q_L||_F`-Lipschitz; `R(L^; Gamma_0) - R(L*; Gamma_0) = ||(L^ - L*) M^{1/2}||_F^2` and
+`R(L^; Gamma_0) <= V^ <= Rbar_n(L*)`. (4) `eps`-optimal certificates and Sturm's bound. (5) delta method. ∎
 
-*Proof.* (1) inclusion of sets. (2) Lower bound from (1). Upper bound: by the relaxed dual,
-`Rbar_n(L) <= <Y*_L, T^> + eta ||Y*_L|| + tr L N L^T <= <Y*_L, T> + ||Y*_L|| (||T^ - T|| + eta) + tr L N L^T
-= Rbar(L) + 2 eta ||Y*_L||`. Then `V^ = min_L Rbar_n(L) <= Rbar_n(L°) <= V + 2 eta ||Y*_{L°}||`, and
-`sup_S R(L^; .) = Rbar(L^) <= Rbar_n(L^) = V^`. (3) Without attainment take `eps`-optimal certificates:
-`Rbar_n(L) - Rbar(L) <= inf_eps { eps + 2 eta ||Y_eps|| } -> 0`; the rate is Sturm's bound applied to the distance
-from `S^_eta` to `S`. (4) Delta method for least squares with clustered errors; the bias term is `E[e e^T]`. ∎
+### Proposition 6 (split-sample certificate) [N, simple]
 
-### Proposition 6 (split-sample certificate: a confidence bound with no regularity condition) [P, V]
+On one part of the data fix a rule `L` and a `tau`-even `Y >= Q_L` (any; for instance from (7.1)). On an
+independent part let `T^raw_2` be the moment regression **without** subtracting `N`, and
+`theta^ = <Y, T^raw_2> - <Y_00, N> + tr L N L^T`, a linear functional of `T^raw_2`, with cluster-robust standard
+error `se^`. Then `P( R(L; Gamma_0) <= theta^ + z_{1-delta} se^ ) -> >= 1 - delta`, with no condition on the rank
+of `Gamma_0`, on the interior of `S`, or on a rank cap. In unknown-`N` mode take `Y` feasible for (3.3) and
+`theta^ = <Y, T^raw_2>`; `N` is not needed.
 
-Split the episodes into two halves. On half 1 compute any rule `L` (for example `L^`) and any `tau`-even
-`Y >= Q_L` (for example the optimal relaxed dual). On half 2 compute `theta^ = <Y, T^_2> - <Y_00, N> + tr L N L^T`,
-which is a linear functional of the half-2 moment regression, with cluster-robust standard error `se^`. Then
+It is a one-sided bound for one fixed rule; it is not a confidence set for the identified set, and it bounds the
+risk of the deployed predictor only in the sense of Section 1.2.
 
-`P( R(L; Gamma_0) <= theta^ + z_{1-delta} se^ ) -> >= 1 - delta`,
+*Proof.* (4.4) is deterministic for fixed `(L, Y)`; `theta^` is asymptotically normal around `<Y, Gamma_S> + tr L N L^T`. ∎
 
-whatever the rank of `Gamma_0`, whether or not `S` has an interior, and whether or not a rank cap holds.
+**What the first simulation did and did not show.** In revision 1 the rule was the plug-in minimax rule, which is
+usually the symmetric equaliser `L_sym`; its risk is point-identified, so the certificate is tight in population
+(identification slack 0.000) and the reported coverage only confirmed a CLT for a linear functional. The "slack"
+quoted there was the sampling term relative to a small true risk. The redesigned pilot (`w2.py`, `q = d = 2`,
+`n = 4000`, 100 replications, nominal 95 %) separates the two sources:
 
-*Proof.* (3.4) holds deterministically for the fixed `(L, Y)`; `theta^` is an asymptotically normal estimator of
-`<Y, Gamma_S> + tr L N L^T`. ∎
+| world | rule | coverage | identification slack (median) | sampling slack (median) |
+|---|---|---|---|---|
+| full rank | plug-in minimax | 98/100 | 0.000 | 0.44 |
+| | BLUP of an extreme lift | 100/100 | 0.32 | 0.57 |
+| | minimax + 0.5 J (skew) | 100/100 | 0.19 | 0.57 |
+| rank 3 (truth on the boundary) | plug-in minimax | 92/100 | 0.000 | 0.28 |
+| | extreme lift | 97/100 | 0.20 | 0.49 |
+| | skew | 92/100 | 0.02 | 0.36 |
+| rank 2, (C2') fails (`sqrt` growth) | plug-in minimax | 95/100 | 0.000 | 8.8 |
+| | extreme lift | 96/100 | 0.07 | 7.7 |
+| | skew | 95/100 | 0.02 | 3.1 |
 
-Simulation (`v8c.py`, Gaussian worlds, `q = d = 2`, 120 replications each): coverage of the nominal 95 % bound
-113/120, 114/120, 112/120, 113/120 for (rank 4, n = 4000), (rank 2, n = 4000), (rank 3, n = 1000),
-(rank 2, n = 20000). The bound is conservative when the world is low-rank and `eta` is not small (median slack
-0.25 for the full-rank world, 0.6 to 2.5 times the true risk for low-rank worlds). The *uncorrected* plug-in value
-`V^` with a small `eta` is not a confidence bound (it covered in only 71 % of the full-rank replications); the
-paper must present `V^` as an estimate and Prop 6 as the certified bound.
+(slack relative to the true risk). Coverage is at or near nominal, including for rules whose risk is not
+identified; 92/100 is within two binomial standard errors of 95 and must be re-examined with 500 replications
+(G6). The bound is dominated by sampling error when the true risk is small.
 
-### Algorithm 1 (PI-BLUP: partially identified best linear predictor)
+### Algorithm 1 (PI-BLUP)
 
 ```
-Input : factual transitions (H_i, a_i, y_i); basis psi; mean predictor (cross-fitted); N (default 0);
-        context bins b = 1..B; query pairs (a, a'); level delta; mode in {minimax, centre}
-Output: predictions, per-bin identified-set diagnostics, certified risk bounds
-
-1  rho^_i <- y_i - mu^(-fold(i))(H_i, a_i); standardise coordinates.
-2  for each bin b:
-3      T^_b <- least squares of rho^ rho^T on {psi_j psi_k}; subtract N from block (0,0).
-4      tau_b <- min_{Gamma >= 0} || Pi_+ Gamma - T^_b ||_F                       (SDP; falsification statistic)
-5      eta_b <- max( 1.05 tau_b , eta_n(delta) )                                 (Theorem 6(4))
-6      S^_b  <- { Gamma >= 0 : || Pi_+ Gamma - T^_b ||_F <= eta_b }
-7      if mode = minimax:  Gamma°_b <- argmax_{Gamma in S^_b}  sum_{queries in b} [ tr C' - tr(K M^{-1} K^T) ]
-                                                                                (one SDP, Corollary 2)
-8      if mode = centre:   Gamma°_b <- Chebyshev centre of S^_b in the query-integrated ||.||_M norm
-                           (d = 2 pointwise: midpoint of [delta_-, delta_+]; else analytic centre as surrogate)
-9      report width of S^_b (support function along coordinate directions), rank(Gamma°_b), min eig(T^_b).
-10 for each query (H, a, a') in bin b:
-11     K <- V Gamma°_b U^T;  M <- U Gamma°_b U^T + N + nugget;  predict mu^(H, a') + K M^{-1} rho^
-12     (optional, d = 2) pointwise rule: delta° = clip(delta*, delta_-, delta_+), L° = (K_s + delta° J) M^{-1}
-13 Certification (optional): on a held-out half, for the fitted rule family compute a tau-even Y >= sum Q_L
-   (one SDP per bin) and report the upper confidence bound of Proposition 6; report the identified interval
-   [ -h(-Qbar), h(Qbar) ] of the integrated risk of any linear arm (HH, reuse, blind), Qbar = sum_queries Q_L.
+Input : episodes split into folds A (mean), B (moments and rule), C (certificate); candidate bases; N-mode in
+        {known N (default N = 0), unknown N}; bins; query pairs; level delta; mode in {minimax, centre}
+1  Fit mu^ on fold A and hold it fixed. Residuals rho~ = y - mu^(H, a) on folds B, C; standardise coordinates.
+2  for each bin b and each candidate basis:
+3      T^_b  <- least squares of rho~ rho~^T on the products (fold B); known N: subtract N from block (0,0).
+4      tau_b <- min_{Gamma >= 0} || Pi_+ Gamma - T^_b ||_F ; eta_b <- max(1.05 tau_b, eta_n(delta));
+       reject the basis if tau_b > eta_n(delta) or the lack-of-fit test rejects (Prop 10).
+5      report: lambda_min(T^_b); box of S^_eta (support function along coordinates); (C1), (C2') at the
+       nearest completable Gamma (Prop 3); rank of extremisers.
+6  minimax mode, each query (a, a') in bin b:   (L^, Y^) <- SDP (7.1)   [unknown N: add Y_00 >= L^T L, drop N terms;
+       several non-rejected bases: the program of Prop 8]                predict mu^(H, a') + L^ rho~.
+7  centre mode (d = 2, or dim D <= 3): T_c <- Pi_+ of the nearest completable matrix; K_s, M from T_c;
+       [delta_-, delta_+] <- range of the skew coordinate of V Gamma U^T over S^_eta (two SDPs);
+       L_c = (K_s + (delta_- + delta_+)/2 J) M^{-1}       (d = 3: sandwich of Thm 5(6)).
+8  Identified intervals: for any linear arm (HH lift, reuse, blind, L_sym) and any set of queries,
+       [ -h(-Qbar), h(Qbar) ] over S^_eta, Qbar = sum of Q_L                       (Thm 2(4), two SDPs).
+9  Certificate (fold C): theta^ + z se^ of Prop 6 with (L^, Y^) from line 6, aggregated over the bin's queries.
 ```
 
-Cost: per bin a handful of SDPs with one `n x n` LMI (`n = 6` for the hand and cup cells, 12 for Fetch) and, in
-line 7, one `2d x 2d` LMI per query pair (subsample the queries to about 250 per bin); seconds per bin with
-Clarabel. Degenerate (no-Slater) instances made Clarabel fail occasionally at `eta = 0`; with `eta > 0` it did not;
-keep SCS as a fallback.
-
-Design choices to state honestly: (i) minimax (risk) is conservative and shrinks towards the symmetric rule;
-centre (regret) is the choice when the benchmark is the oracle; (ii) the rank cap is not used, so information in a
-known small number of drivers is discarded (Theorem 1(6)); a rank-capped variant is not convex; (iii) the analytic
-centre is a surrogate for the Chebyshev centre when `d >= 3`.
+Remarks. (i) Line 6 is the rule of Thm 6; no nugget, no lift, no restarts; the output is a deterministic function
+of `T^`. (ii) Line 7 is exact for the fibre at `T_c` when `eta -> 0` and is a defined rule otherwise; it is the
+regret rule of Thm 5 for the set `{K_s(T_c) + delta J}`. A fast variant of line 6 for `d = 2` uses the same
+`K_s, M, delta_±` with `delta° = clip(delta*)` (Thm 4(6)); it must be validated against (7.1) on a subsample
+before use. (iii) Cost: one small SDP per query (about 10 ms), two per interval; no step scales with the number
+of restarts. (iv) Clarabel occasionally failed on degenerate instances at `eta = 0`; never at `eta > 0`; SCS
+fallback kept. (v) Not used: the rank cap (Thm 1(6)).
 
 ---
 
 ## 8. Where each current result goes
 
-* Thm. nested: kept as a short preliminary (risk formula, excess-risk identity); it is the tool, not a result.
-* Prop. hh: (a), (b) become the identification lemma before Theorem 1; (c), (d) are subsumed by Theorem 1;
-  (e) becomes a corollary of Prop 3.
-* Example rotation: kept as the running example of Theorems 4 and 5.
-* Prop. gauge: becomes Corollary 1 (all `d`).
-* Prop. sign: moves to the limitations section as "what the set `S` does not capture" (basis-level ambiguity).
-* Thm. headroom and Prop. ceiling: supplementary; one paragraph in the main text explaining that all bounds are for
-  linear rules and second moments, and that nonlinear rules can beat the lower end of the oracle-BLUP interval.
+* Thm. nested: short preliminary (risk formula, excess-risk identity).
+* Prop. hh: (a), (b) the identification lemma; (c), (d) subsumed by Thm 1; (e) a case of Prop 3(a).
+* Example rotation: running example of Thms 4 and 5.
+* Prop. gauge: Thm 7, all `d`, with the new role "an assumption is necessary".
+* Prop. sign: Prop 8 (union of the two bases); the experiments R4 illustrate it in the supplement.
+* Thm. headroom, Prop. ceiling: supplement; Section 1.2 replaces the mean-error decomposition in the main text.
 
 ---
 
-## 9. G. Testable predictions and implementation specification
+## 9. Implementation specification and experiments
 
-All numbers below come from scratch computations: population calculations for the synthetic worlds (exact up to
-Monte Carlo over 300 query pairs) and a **privileged pilot** on real cells (exact per-parent means from the 64
-draws of the evaluation population, one context bin, all four actions pooled as factual marginals, no learned
-predictor). They are predictions for the proper runs, not results.
+No experiment is "registered" in the format of the first submission. Each experiment answers one question and
+has criteria fixed here; outcomes are reported whichever way they fall.
 
-### 9.1 New module `cwk/pid.py` (numpy + cvxpy; Clarabel, SCS fallback)
+### 9.1 Module `cwk/pid.py` (numpy, scipy, cvxpy; Clarabel with SCS fallback)
 
-Functions (signatures indicative):
+`T_from_moments(S_dict, q, d)` (off-diagonal blocks `S_jk/2`); `completability(T)`; `support(Q, T, eta, sense)`;
+`dual_certificate(Q, T, eta, unknown_N=False)`; `minimax_rule(T, eta, u, v, N, unknown_N=False)` (SDP (7.1));
+`minimax_union(list of (T, U, V), eta, N)` (Prop 8); `risk_interval(Qbar, T, eta, N)`;
+`pointwise_d2(T, eta, u, v, N)` -> `delta_-, delta_+, delta*, L°, L_c, L_sym`;
+`chebyshev_sandwich(support_fn, k, n_dir)` (Thm 5(6)); `lsym(Ks, M)`;
+`certificate_ucb(Y, L, psi2, rho2, episodes2, N)`; `pinned_certificate(Gamma)` -> (C1, C2);
+`stable_pinned_certificate(Gamma)` -> (C1, C2') (linear algebra on `P X P`, plus one SDP for C1).
 
-* `T_from_moments(S_dict, q, d)`: the `tau`-even matrix from `kernels.hh_moments` (off-diagonal blocks are
-  `S_jk/2` because the regression coefficient of `psi_j psi_k` is `2 sym Gamma_jk`).
-* `completability(T)` -> `tau`, nearest completable `Gamma`.
-* `support(Q, T, eta, sense)` -> `sup/inf <Q, Gamma>` over `S^_eta` and the extremiser; `dual_certificate(Q, T, eta)`.
-* `risk_interval(L_list, U_list, V_list, T, eta, N)` -> interval of the integrated risk (one aggregated `Qbar`).
-* `least_favourable_lift(T, eta, queries, N, nugget)`; `centre_lift(T, eta)` (analytic centre);
-  `pointwise_d2(T, eta, u, v, N)` -> `delta_-, delta_+, delta*, L°, L_c, L_sym`.
-* `lsym(Ks, M)` (Lyapunov), `certificate_ucb(Y, L, psi2, rho2, N)` (Prop 6, cluster-robust).
-* `pinned_certificate(Gamma)` (Prop 3, C1 and C2).
+Unit tests (tolerance 1e-4 relative): symmetric `L` has a degenerate interval; primal = dual (4.3) and (3.3);
+(7.1) = `R_+(L_sym) - dist^2` = `d = 2` clip formula at `eta = 0`; midpoint equalises regret; sandwich bracket
+closes in a `d = 3` world; rotation world gives `alpha_01 ∈ [-1, 1]`; misalignment world gives the point
+`alpha_12 = 0.5`, `lambda_min(Gamma_S) = -0.5`, (C1) and (C2') true, slope 1; the referee's world gives (C2')
+false and slope 0.5.
 
-Unit tests (each reproduces a scratch check; tolerances 1e-4 relative):
-symmetric `L` has a degenerate interval; primal equals dual (Thm 3); SDP minimax value equals
-`R_+(L_sym) - dist^2` (Thm 4); `d = 2` clip formula equals the SDP; midpoint rule equalises regret; rotation world
-gives `alpha_01 ∈ [-1, 1]`; misalignment world gives the single point `alpha_12 = 0.5` and
-`lambda_min(Gamma_S) = -0.5`.
+### 9.2 G1: synthetic worlds of `experiments/paper_r5.py` (minutes)
 
-### 9.2 Experiment G1: synthetic worlds of `experiments/paper_r5.py` (minutes of CPU)
+Question: do the population formulas predict the measured risks, and are single restarts arbitrary? Add
+`pi_minimax`, `pi_centre`, `pi_lsym`; report each of 20 single restarts. Population values (R^2 %):
 
-Add arms `pi_minimax` (pointwise, `d = 2` closed form), `pi_centre`, `pi_lsym` and report every Burer-Monteiro
-restart separately (20 restarts, ranks as now) instead of best-of. Population predictions (R^2 %, uniform
-`x, x'` on `[-1,1]^2`, noise 0.05; "worst lift" is the BLUP of the admissible world farthest from the truth):
-
-| world | set `S` | oracle | reuse (identified) | `A = 0` | `L_sym` | minimax = centre | worst lift | already reported |
+| world | set | oracle | reuse | `A = 0` | `L_sym` | minimax = centre | worst lift | reported in R5 |
 |---|---|---|---|---|---|---|---|---|
-| channel_syn2 | point | 79.6 | 40.0 | 79.6 | 72.3 | 79.6 | 79.6 | oracle 80.4, rr 43.2, hh_sym 80.4 |
-| rotation_plusJ | `alpha_01 ∈ [-1,1]` | 99.8 | 45.2 | 61.9 | 61.9 | 61.9 | -51.8 | oracle 99.8, rr 49.6, hh_sym 64.0, lifts 4.4 ± 67 |
-| misalign_only | point (`A = 0` inadmissible) | 98.7 | -99.2 | about -2800 | 98.2 | 98.7 | 98.7 | oracle 98.8, rr -100.7, hh_sym -960, lifts 98.8 |
-| misalign_offset | point (`A = 0` inadmissible) | 65.5 | -14.7 | 43.1 | 61.7 | 65.5 | 65.5 | oracle 65.7, rr -14.7, hh_sym 42.7, lifts 65.5 |
+| channel_syn2 | point | 79.6 | 40.0 | 79.6 | 72.3 | 79.6 | 79.6 | 80.4 / 43.2 / 80.4 |
+| rotation_plusJ | `alpha_01 ∈ [-1,1]` | 99.8 | 45.2 | 61.9 | 61.9 | 61.9 | -51.8 | 99.8 / 49.6 / 64.0; lifts 4.4 ± 67 |
+| misalign_only | point, `A = 0` inadmissible | 98.7 | -99.2 | meaningless | 98.2 | 98.7 | 98.7 | 98.8 / -100.7 / -960 |
+| misalign_offset | point, `A = 0` inadmissible | 65.5 | -14.7 | 43.1 | 61.7 | 65.5 | 65.5 | 65.7 / -14.7 / 42.7 |
 
-(Differences of 1 to 4 points from the reported values are Monte Carlo error of the 300-pair population average
-and the different handling of the nugget; the `hh_sym` value on `misalign_only` depends on how the non-PSD
-covariance is projected and is meaningless either way.)
+Criteria: single restarts in the rotation worlds are bimodal (about 99.8 or about -52); PI rules 62 to 64 and
+identical across seeds; measured reuse risk equals its identified value; in the misalignment worlds PI rules
+within 0.3 of the oracle and `lambda_min(T^) ≈ -0.5` scale; every linear arm inside its interval.
 
-Predictions:
+### 9.3 G2: existing real cells, exact means (privileged; minutes per cell)
 
-* **G1a.** In the rotation worlds each single restart of the rank-2 lift scores either about 99.8 or about -52
-  (bimodal), never in between; `pi_minimax = pi_centre = hh_sym` at 62 to 64, identical across seeds.
-* **G1b.** The measured risk of reuse equals the identified value computed from factual moments in all worlds
-  (Theorem 2(2)) within Monte Carlo error.
-* **G1c.** In the misalignment worlds `pi_minimax` equals the oracle within 0.3 points, whereas `hh_sym` fails;
-  `lambda_min(T^)` is about -0.5 times the scale (the diagnostic that `A = 0` is inadmissible).
-* **G1d.** The risk of every linear arm lies inside its computed identified interval; for the lifts in the
-  rotation world the interval is wide and its two ends are the two modes.
+Question: how wide is the set on the existing cells, and do the intervals contain the measured risks?
+Procedure as in scratch `v7.py` (per-parent Monte Carlo means, all four actions pooled as factual marginals, one
+and eight bins). Pilot (one bin; score `100(1 - loss/blind loss)`; old pilot used a small ridge and an analytic
+centre, to be redone with Algorithm 1):
 
-### 9.3 Experiment G2: real cells with exact means (privileged pilot, minutes per cell, no network training)
+| cell | `lambda_min(T^)/scale` | `tau/scale` | box (scaled `alpha_01, alpha_02, alpha_12`) | reuse | `L_sym` | minimax lift | rank-4 single lifts |
+|---|---|---|---|---|---|---|---|
+| E1o_P | 0.003 | 0.000 | ±0.02, ±0.02, [-0.04, 0.03] | 49.3 | 74.0 | 81.7 | 81.7 to 81.8 |
+| E1o_rd2 | -0.006 | 0.000 | [0, 0.02], [-0.01, 0.03], [-0.03, 0] | 61.6 | 79.2 | 85.5 | 85.5 to 85.6 |
+| E2o_P | -0.041 | 0.031 | ±0.025, [-0.02, 0], [0.01, 0.03] | 50.6 | 74.8 | 81.7 | 81.9 |
+| E2o_rd | -0.020 | 0.018 | within ±0.015 | -100.4 | 94.0 | 93.5 | 94.3 |
+| E2o_rd2 | -0.012 | 0.000 | [-0.11, 0.14], [-0.08, 0.03], [0.01, 0.03] | 63.9 | 73.6 | 74.6 | 74.2 to 74.4 |
+| MIS_E2o | -0.769 | 0.062 | ±0.04, [-0.03, 0.01], [0.73, 0.76] | 51.0 | 80.0 | 93.3 | 94.9 to 95.0 |
+| MIS_E2o_nooff | -1.502 | 0.025 | ±0.01, ±0.01, [1.48, 1.50] | -95.7 | 99.2 | 99.3 | 99.4 |
 
-Procedure (as in scratch `v7.py`): residuals `truth - mean over draws` on the scored coordinates, standardised;
-all `K = 4` actions of every parent pooled as factual marginals (512 x 4 x 64 samples, 2048 distinct actions);
-`psi = (1, a_axes / a_lim)` with the declared axes (hand: axes 0, 1); `T^` by `hh_moments`; set `S^_eta` with
-`eta = 1.05 tau + 1e-3 scale`; evaluation of each rule from action 0 to actions 1..3 against the simulated
-counterfactual residuals; score `100 (1 - loss / loss of blind rule)`. Also 8 bins as in the pipeline.
+Expectations: narrow sets (relative width below 0.1) on gain(+offset) and misalignment cells, PI rules within
+1 point of HH except `pi_minimax` 1 to 2 points below on `MIS_E2o`; `E2o_rd2` wider (0.25) with restart scatter
+of the same size and under 1 point of risk effect; `lambda_min(T^)` strongly negative only on the `MIS` cells;
+reuse risk equal to its identified value; every linear arm inside its interval; `L_sym` 6 to 15 points below (it
+is the rule with a point-identified risk, not a competitor). The claim supported is explanatory: HH is close to
+the oracle on these cells because the kernel is nearly point-identified, which the factual data certify.
 
-Pilot numbers (one bin):
+### 9.4 G3: real pipeline (learned mean, 8 bins; about 3 hours on 4 cores)
 
-| cell | `lambda_min(T^)/scale` | `tau/scale` | box of `S^_eta` (scaled `alpha_01, alpha_02, alpha_12`) | reuse | `L_sym` | minimax lift | centre lift | six single-restart rank-4 lifts |
-|---|---|---|---|---|---|---|---|---|
-| E1o_P | 0.003 | 0.000 | ±0.02, ±0.02, [-0.04, 0.03] | 49.3 | 74.0 | 81.7 | 81.8 | 81.7 to 81.8 |
-| E1o_rd2 | -0.006 | 0.000 | [0, 0.02], [-0.01, 0.03], [-0.03, 0] | 61.6 | 79.2 | 85.5 | 85.6 | 85.5 to 85.6 |
-| E2o_P | -0.041 | 0.031 | ±0.025, [-0.02, 0], [0.01, 0.03] | 50.6 | 74.8 | 81.7 | 81.8 | 81.9 |
-| E2o_rd | -0.020 | 0.018 | all within ±0.015 | -100.4 | 94.0 | 93.5 | 94.0 | 94.3 |
-| E2o_rd2 | -0.012 | 0.000 | [-0.11, 0.14], [-0.08, 0.03], [0.01, 0.03] | 63.9 | 73.6 | 74.6 | 74.5 | 74.2 to 74.4 |
-| MIS_E2o | -0.769 | 0.062 | ±0.04, [-0.03, 0.01], [0.73, 0.76] | 51.0 | 80.0 | 93.3 | 93.9 | 94.9 to 95.0 |
-| MIS_E2o_nooff | -1.502 | 0.025 | ±0.01, ±0.01, [1.48, 1.50] | -95.7 | 99.2 | 99.3 | 99.4 | 99.4 |
+Arms added to `pipeline.run_paper_arm`: `pi_minimax` (line 6), `pi_centre` (line 7), `pi_lsym`, `pi_minimax_N`
+(unknown `N`), `hh_single[k]` (single-restart lifts, `k = 1..20`, same transport as `hh_binned_nug`).
+`HHModel` must keep per-bin moment dictionaries. Two protocols: (P-acc) the existing cross-fitted pipeline, for
+accuracy tables; (P-cert) the three-way split of Section 1.2 (episodes 50/30/20), for intervals and certificates.
+Intervals are compared with risks measured about the same `mu^` (Lemma 0), not with exact-mean risks.
+Cells, 3 seeds: `E1o_P`, `E2o_P`, `E3o_P`, `E1o_rd2`, `E2o_rd2`, `E3o_rd2`, `MIS_E2o`, `MIS_E2o_nooff`,
+`hand_affine100`, `E1_nu80_gain_iid50`, `UP_cup`. For `E3o` (`d = 3`) only the minimax arms and intervals
+(no centre; `dim V_-` is too large for the integrated sandwich).
 
-Predictions for the proper runs (these are the honest expectations; several are "no difference" predictions):
+Criteria: as G2 with wider sets; PI arms within 1.5 points of `rr_learned` on upstream cells; seed standard
+deviation of `pi_*` not above that of `hh_binned_nug` on any cell; coverage of the fold-C certificate at least
+90 % of (cell, seed, bin) triples at nominal 95 %; `pi_minimax_N` below `pi_minimax` on cells with an offset
+driver independent of the gains (the unknown-`N` set lets the whole offset variance be fresh noise; this is the
+price of dropping A2 and is reported as such). Nonlinear arms (EB) may fall below the oracle-BLUP interval; that
+is not a violation.
 
-* **G2a (narrow sets explain when HH is safe).** On the gain(+offset) and misalignment cells the identified set
-  has relative width below 0.1 in every coordinate, and all PI rules are within 1 point of HH except
-  `pi_minimax` on `MIS_E2o` (pilot: 1.6 points below, because the least favourable world shrinks a true skew
-  kernel). The paper's claim is then explanatory: HH is close to the oracle on these cells *because* the kernel is
-  nearly point-identified, which the factual data themselves certify.
-* **G2b (wider set with more drivers).** On `E2o_rd2` the set is an order of magnitude wider in `alpha_01`
-  (pilot width 0.25), the single-restart lifts scatter across it (pilot sd of `alpha_01` 0.12, about the box
-  width), yet the effect on risk is below 1 point. `E1o_rd2`, `E3o_rd2` to be checked; expectation: same.
-* **G2c (`A = 0` inadmissible under misalignment).** `lambda_min(T^)` is strongly negative on the `MIS` cells
-  (pilot -0.77 and -1.50) and near zero elsewhere; the estimated `alpha_12` box excludes zero.
-* **G2d (reuse is identified).** For every cell and bin the measured exact-mean risk of reuse equals
-  `tr C' - 2 tr K_s + tr M` computed from factual moments, within the bootstrap interval.
-* **G2e (intervals).** For every bin, the exact-mean transport risk of each linear arm (HH lift, `pi_*`, reuse,
-  blind, `L_sym`) lies in its identified interval computed over `S^_eta`; the pooled privileged kernel
-  (regression of cross-world products, as in `v7.py`) lies in the box of `S^_eta` up to the estimation tolerance
-  (pilot: inside on 5 of 7 cells, outside by less than 0.01 scaled units on `MIS_E2o_nooff` and `E2o_rd`).
-* **G2f (where PI loses).** `pi_minimax` is expected to lose to HH by 1 to 2 points on `MIS_E2o`, and `L_sym`
-  loses 6 to 15 points on cells with a strong identified skew part or informative skew transport (pilot: 74.0
-  against 81.8 on `E1o_P`); `L_sym` should therefore be presented as the rule with a *certified* risk, not as a
-  competitor.
+### 9.5 G4: falsification and union of bases (minutes)
 
-Note: the privileged "pooled true BLUP" of the pilot is unstable when `M` is near-singular (it scored -118 on
-`MIS_E2o_nooff` and 35 on `E2o_rd`); use `oracle_kernel*` of the pipeline as the oracle reference instead.
+On `hand_affine100` and `E1_nu50_gain_iid100`, candidates `x`, `abs`, `x_x3`, `cubic` of
+`pipeline.basis_features`: `tau_b/eta_b`, lack-of-fit against the union of products, and the Prop 8 rule and
+bounds over the non-rejected set. Expectation: `(1, |x|)` rejected on `hand_affine100` (held-out factual
+likelihood already 1.26 nats worse), so the union reduces to `(1, x)` there; in the synthetic `d = 1` worlds of
+R4 neither is rejected and the union rule hedges on cross-zero queries, with regret bounded below by Prop 8(3).
+Also report the sensitivity curve of Prop 9 and `eps*` for `pi_minimax` against reuse on two cells.
 
-### 9.4 Experiment G3: the real pipeline (learned means, 8 bins)
+### 9.6 G5: gain-plus-rotate cells (decided: will be run; specification frozen here)
 
-Add to `cwk/pipeline.run_paper_arm` the arms `pi_minimax`, `pi_centre`, `pi_lsym` (same nugget selection as
-`hh_binned_nug`), storing per bin `T^_b`, `tau_b`, `eta_b`, the box of `S^_b`, `rank(Gamma°_b)`, and the identified
-interval of the integrated risk for `hh_binned_nug`, `rr_learned`, and the new arms. `HHModel` must keep the
-per-bin moment dictionaries (it discards them now). Comparison of risks with intervals must use exact-mean
-residuals (`cwk/posthoc._hh_nug_exact_mean` shows how) or subtract the mean-predictor term
-`E||e(a') - L e(a)||^2` of Prop. ceiling, which the intervals do not contain.
+**Physical motivation.** Per-actuator gain faults together with a command-proportional cross-axis coupling
+(an actuator frame rotated by a random small angle: thrust misalignment). Each mechanism exists separately in
+the current design (`gain` in the `E*o` cells, `rotate` in the `MIS` cells); the new cells compose them.
 
-Cells and seeds (3 seeds each): `E1o_P`, `E2o_P`, `E3o_P`, `E1o_rd2`, `E2o_rd2`, `E3o_rd2`, `MIS_E2o`,
-`MIS_E2o_nooff`, `hand_affine100`, `E1_nu80_gain_iid50`, `UP_cup`. Data exist in `results/cwk/data`. Cost: the
-mean predictor and the HH fit dominate (as in R2, a few minutes per seed-run with 2 threads); the SDPs add under a
-minute per seed-run. Estimate: 33 seed-runs, about 2 to 3 hours on 4 cores.
+**Feasibility (checked).** `cwk.sim.ChannelSimulator.command_perturbation` sums channels of kinds `gain` (with
+`axis`), `rotate` and `offset` in one world; the no-clipping constraint holds because the per-axis budget is
+`sigma (g + r + o) = sigma` and `action_gain = 0.98 (1 - sigma)/a_lim`. Smoke tests passed: `worlds.population`
+on all four cells (256 x 32 parents x draws in 56 to 58 s for Ball-in-Cup; 192 x 32 in 71 s for HandReach) and
+`worlds.collect` on HandReach. No simulator code changes.
 
-Predictions: as G2a to G2f with wider sets (the tolerance `eta_b` is larger with 8 bins and learned means);
-additionally
+**Cells** (add a dict `GROT` to `cwk/cells.py`, include it in `ALL_PAPER`; do not add to `is_new`, no
+finite-difference Jacobians):
 
-* **G3a (no harm).** On `UP_cup` and the other upstream cells all PI arms are within 1.5 points of `rr_learned`
-  (the P5 criterion), and the identified `K_s` is within tolerance of `M` (the condition of Theorem 4(5) for reuse
-  to be minimax holds approximately).
-* **G3b (stability).** Across seeds the standard deviation of `pi_centre` is not larger than that of
-  `hh_binned_nug` on any cell and is smaller on the `rd2` cells.
-* **G3c (nonlinear arms).** `rc_eb_gmm` may fall below the lower end of the oracle-BLUP interval on the gated
-  cells; this is not a violation (the interval is for linear rules).
+```
+def grot_cell(env, shares, tag, sigma=0.62, law="tanh", seed_offset=None):
+    e = INFO_ENV[env]; g, r, o = shares                      # shares of the per-axis command budget
+    ch = [dict(kind="gain", axis=0, scale=sigma*g), dict(kind="gain", axis=1, scale=sigma*g),
+          dict(kind="rotate", scale=sigma*r)] + ([dict(kind="offset", scale=sigma*o)] if o > 0 else [])
+    return World(tag, e["base"], channels=ch, iid_fraction=1.0,
+                 overrides=dict(action_gain=0.98*(1 - sigma)/e["alim"]),
+                 seed_offset=e["off"] + 700_000 + (0 if seed_offset is None else seed_offset), laws=law_spec(law))
+```
 
-### 9.5 Experiment G4: falsification of the basis (minutes)
-
-On `hand_affine100` and `E1_nu50_gain_iid100`, for the bases `x`, `abs`, `x_x3`, `cubic` of
-`pipeline.basis_features`: report `tau_b / eta_b` and the lack-of-fit F statistic against the union basis.
-Prediction: the basis `(1, |x|)` is rejected on `hand_affine100` (its held-out factual likelihood is already
-1.26 nats worse), `(1, x)` is not rejected on the hand cells and is marginally rejected on Ball-in-Cup. In the
-synthetic `d = 1` worlds of R4 no basis is rejected (the ambiguity there preserves the factual moments).
-
-### 9.6 Experiment G5 (recommended, new cells): gain plus rotate
-
-The existing channel kinds compose a world in which the set is wide in a real simulator: per-axis `gain`
-channels, one `rotate` channel, optionally the common `offset` (`r = 3` or `4`, `q = 3`, `d = 2`), on Ball-in-Cup
-(`cells.info_channels` plus the `rotate` entry of `cells.misalign_cell`). Population predictions for the linear
-analogue (`v6b.py`):
-
-| world | box of `S` | oracle | reuse | minimax = `L_sym` | centre | worst lift |
-|---|---|---|---|---|---|---|
-| gains 1, rotate 1 | `alpha_12 ∈ [-0.5, 0.5]`, truth at 0.5 | 69.3 | -113.7 | 54.5 | 54.5 | 10.1 |
-| gains 1, rotate 1, offset 0.5 (two axes) | all three coordinates open | 43.5 | -42.8 | 36.9 | 36.9 | -20.4 |
-| gains 1, rotate 0.5, offset 0.5 | `alpha_12 ∈ [-0.375, 0.125]`, truth at 0.125 | 42.0 | -23.4 | 40.7 | 39.2 | -3.8 |
-
-Prediction: single-restart lifts are spread between the oracle and the worst-lift value; `pi_minimax` is
-seed-independent, above the mean single-restart lift, and below the oracle by the amount in the table. Cost per
-new cell: about 20 minutes of simulation (as the other paper cells) plus the fits. Without these cells the paper
-can claim an algorithm only on synthetic worlds; this should be decided before writing.
-
-### 9.7 Experiment G6: coverage of the certified bound (minutes)
-
-Re-run the simulation of `v8c.py` (Gaussian worlds, `q = d = 2`, ranks 2 to 4, `n ∈ {1000, 4000, 20000}`, 500
-replications): coverage of the split-sample bound (target at least 95 %; pilot 93 to 95 % with 120 replications)
-and its slack; the same on the R5 worlds with uniform drivers.
-
----
-
-## 10. Numerical verification log
-
-| claim | script | what was checked | outcome |
+| cell | environment | shares (gain, rotate, offset) | drivers |
 |---|---|---|---|
-| Prop 1 (`K_s` symmetric, `D` skew) | `v1.py` | random worlds, 5 configurations | exact to 1e-15 |
-| Thm 2 (symmetric rules identified; intervals) | `v1.py` | SDP inf = sup for symmetric `L` and reuse; non-degenerate interval containing the truth otherwise | holds |
-| Thm 3 (duality) | `v1.py` | primal and dual optimal values | agree to 5 digits |
-| Thm 4 (projection formula, saddle point) | `v1.py`, `v2.py` | SDP minimax value vs `R_+(L_sym) - dist^2`; worst-case risk of `L°`; perturbations of `L°`; brute-force min-max for `d = 2` | agree to 1e-5 |
-| Thm 4(6) clip formula | `v2.py` | ranks 1 to 4, clipped and unclipped | agrees with SDP |
-| Thm 1(4) contraction and eigenvalue forms | `v2.py` | endpoints from SDP | operator norm 1.0000 at both ends; eigenvalue formula equal |
-| Thm 5 (`d = 2` midpoint; `d = 3` bounds) | `v2.py`, `v8.py` | regret equalised; `diam^2/4 <= r^2 <= 3 diam^2/8` | holds |
-| Prop 3 certificate | `v9.py` | 100 random worlds | certificate holds iff set is a point (100/100) |
-| Table 2 | `v3.py`, `v4.py` | 30 draws per configuration | no clean threshold |
-| growth of the relaxed set | `v5.py` | widths for `eta` = 1e-6..1e-2 | linear, including pinned worlds |
-| Prop 6 coverage | `v8c.py` | 120 replications x 4 settings | 93 to 95 % |
-| Prop 7 inequality | `v8.py` | 3 random instances | holds |
-| R5 worlds | `v6.py` | population values vs `results/paper/R5.md` | reproduces oracle, reuse, `hh_sym` within Monte Carlo error |
-| real-cell pilot | `v7.py` | 7 cells, exact means, one bin | Section 9.3 |
+| `GROT_E2o` | Ball-in-Cup (`cup`, `a_lim` 0.35, `d = 2`) | (1/2, 1/2, 0) | 3 |
+| `GROT_E2o_off` | Ball-in-Cup | (1/3, 1/3, 1/3) | 4 |
+| `GROT_E2o_weak` | Ball-in-Cup | (1/2, 1/4, 1/4) | 4 |
+| `GROT_E1o` | HandReach (`hand_affine100`, declared axes 0, 1, `a_lim` 0.45, wrist `d = 2`) | (1/2, 1/2, 0) | 3 |
 
-Not verified numerically: Prop 2 (unknown `N`), Theorem 6(4) (asymptotic normality with clustered errors and
-learned means), the Hölder rate in Theorem 6(3), Corollary 1 beyond the algebra, the fourth-cumulant remark.
-Literature attributions marked [C] were written from memory and must be checked before citation (robust Wiener
-filtering; minimax MSE and minimax regret under covariance uncertainty; Chebyshev-centre estimation; Pataki's rank
-bound; Sturm's error bound; the Peres-Horodecki criterion; Jung's theorem; partial-identification inference).
+`sigma = 0.62` for all (the rounded calibrated amplitude of the two tanh misalignment cells); **no calibration
+on these cells**. Law tanh, iid fraction 1, `psi = (1, x_1, x_2)`.
+
+**Data.** As the other paper cells through `paper_common.ensure_data`: collection 16384 x 5, evaluation
+population 512 x 64 (seed offset as above), development population 64 x 32 (offset + 5,000,000). The pilot
+below used the development seeds only (256 or 192 parents x 32 draws at offset + 5,000,000); the evaluation
+population has not been generated.
+
+**Seeds and arms.** 5 fit seeds. Arms: `trained`, `rr_learned`, `hh_global`, `hh_binned_nug` (as shipped),
+`hh_single[1..20]` (rank 4, one restart each, per seed), `pi_minimax`, `pi_centre`, `pi_lsym`, `pi_minimax_N`,
+and the privileged `oracle*`, `rr_exact*`, `oracle_kernel*`, `oracle_kernel_lm*`. Protocols P-acc and P-cert as
+in G3. Metric: the paper's counterfactual R^2 and the transport share `100(R^2 - R^2_O)/(100 - R^2_O)`; the
+criteria below are in the transport share.
+
+**Development pilot** (exact means, one bin, pointwise `d = 2` rules, 20 single restarts; score
+`100(1 - loss/blind loss)`, `g5_pilot.py`):
+
+| cell | box of scaled `alpha_12` | privileged pooled `alpha_12` | restarts: range of `alpha_12` | reuse | `pi_minimax` | `pi_centre` | restarts: mean / min / max / sd |
+|---|---|---|---|---|---|---|---|
+| GROT_E2o | [-0.78, 0.78] | 0.74 | [-0.75, 0.77] | -102.8 | 52.9 | 52.9 | 51.8 / 7.7 / 68.5 / 20.4 |
+| GROT_E2o_off | [-0.46, 0.54] | 0.50 | [-0.46, 0.54] | 18.8 | 58.5 | 58.8 | 56.7 / 48.5 / 62.2 / 6.7 |
+| GROT_E2o_weak | [-0.73, 0.30] | 0.25 | [-0.73, 0.30] | -27.4 | 48.4 | 48.8 | 47.9 / 37.1 / 52.5 / 7.1 |
+| GROT_E1o | [-0.71, 0.74] | 0.76 | [-0.68, 0.74] | -111.6 | 53.7 | 54.1 | 55.2 / 16.6 / 68.1 / 22.3 |
+
+The other two coordinates have boxes within ±0.08. The restarts fill the identified interval end to end; the
+truth sits near one end; `lambda_min(T^)` is about 0, so `A = 0` is admissible and `L_sym` coincides with the
+minimax rule (`D* ∈ D`).
+
+**Criteria fixed before the evaluation runs** (transport share, P-acc, 8 bins, learned mean; numbers in brackets
+are the pilot values, which used exact means and one bin and are expected to shrink somewhat):
+
+* **S1 (restart arbitrariness).** Standard deviation of `hh_single` over seeds and restarts at least 10 points on
+  `GROT_E2o` and `GROT_E1o` [20.4, 22.3] and at least 3 points on the two offset cells [6.7, 7.1].
+* **S2 (determinism).** Standard deviation of `pi_minimax` and `pi_centre` over the 5 fit seeds at most 1.5 points
+  on every cell.
+* **S3 (worst case).** `pi_minimax` exceeds the worst `hh_single` by at least 20 points on `GROT_E2o` and
+  `GROT_E1o` [45, 37] and by at least 5 points on the offset cells [10, 11].
+* **S4 (no loss on average).** `pi_centre` minus the mean of `hh_single` lies in [-3, +4] on every cell
+  [+1.1, +2.1, +0.9, -1.1].
+* **S5 (not the oracle).** The best `hh_single` and `oracle_kernel*` exceed `pi_minimax` by at least 8 points on
+  `GROT_E2o` and `GROT_E1o` [15.6, 14.4]: the minimax rule gives up the skew kernel, as Thm 4(3) says.
+* **S6 (set).** The estimated box of scaled `alpha_12` (pooled over bins) contains 0 and has width at least 1.0
+  on `GROT_E2o`, `GROT_E1o` and at least 0.6 on the offset cells [1.56, 1.45, 1.00, 1.03]; the privileged pooled
+  value lies within the box up to 0.05.
+* **S7 (identified reuse risk).** Measured risk of reuse equals its factual-moment value within the bootstrap
+  interval; reuse is far below the blind rule on the no-offset cells [-103, -112].
+* **S8 (shipped HH).** `hh_binned_nug` as shipped (best of 4 restarts by fit loss, which does not discriminate
+  within `S`) has a seed standard deviation of at least 5 points on `GROT_E2o` and `GROT_E1o`.
+* **S9 (certificate).** Fold-C upper bounds cover the measured risk of `pi_minimax` in at least 90 % of
+  (cell, seed, bin) triples.
+
+What would falsify the stability claim: if single restarts concentrate (an implicit bias of the Burer-Monteiro
+iteration under 8 bins and learned means), S1, S3 and S8 fail and the paper reports that HH is stable in practice
+and the contribution is the certification. What the paper may claim if S1 to S4 hold: equal accuracy on average,
+no dependence on restarts, a worst case better by tens of points; not "a better predictor on average".
+
+**Cost.** Per cell: collection about 7 min, populations about 5 min, 5 seed-runs of about 6 min (mean
+predictor and heads) plus about 2 min of SDPs each. About 1 hour per cell with 2 threads; four cells in about
+2 hours on 4 cores.
+
+### 9.7 G6: certificate coverage, redesigned (about 30 minutes)
+
+Question: is the split-sample bound valid for rules whose risk is *not* identified, and what does it cost?
+Design: Gaussian worlds `q = d = 2` (and one `q = 3, d = 2`): full rank; rank 3 with the truth on the boundary;
+rank 2 with (C2') failing (`sqrt` growth); `n ∈ {1000, 4000, 20000}`; 500 replications. Rules fixed on the first
+half: plug-in minimax; BLUP of an extreme lift of `S^_eta`; BLUP of a random Burer-Monteiro lift; minimax plus
+`0.5 J`. Report per (world, rule, `n`): coverage; identification slack `(<Y, Gamma_S> + tr L N L^T - R)/R`;
+sampling slack `(UCB - <Y, Gamma_S> - tr L N L^T)/R`; and the same in unknown-`N` mode. Pilot in Section 7.
+Criterion: coverage at least 93 % in every cell of the design at nominal 95 %.
 
 ---
 
-## 11. H. Message and outline
+## 10. Numerical verification log (for a reproducibility appendix)
+
+| claim | script | outcome |
+|---|---|---|
+| Prop 1; Thm 2 (symmetric rules identified; intervals) | `v1.py` | exact; SDP inf = sup for symmetric `L` |
+| Thm 3 duality (4.3) | `v1.py` | 5 digits |
+| Prop 2 dual (3.3) | `w1.py` | 5 digits, 3 configurations |
+| Thm 4 (projection formula; clip formula; saddle) | `v1.py`, `v2.py`; referee `check1.py` | 1e-5 to 1e-6, including an independent joint SDP |
+| Thm 1(4) contraction and eigenvalue forms | `v2.py` | agree with SDP endpoints |
+| Thm 5 (`d = 2` midpoint; `d = 3` bounds; sandwich) | `v2.py`, `v8.py`, `w3.py` | regret equalised; bracket closes with 100 directions |
+| Prop 3(a) certificate | `v9.py` | holds iff the set is a point, 100/100 random worlds |
+| Prop 3(b), (c) stability | `w1.py`; referee `check2.py` | slope 1.00 iff (C2'); slope 0.50 in the counterexample |
+| Table 2 | `v3.py`, `v4.py` | observed, no threshold |
+| Prop 6 coverage, non-identified rules | `w2.py` | 92 to 100 of 100 (Section 7) |
+| Prop 9 inequality (6.1) | `v8.py` | holds |
+| R5 worlds | `v6.py` | reproduces `results/paper/R5.md` within Monte Carlo error |
+| existing real cells, pilot | `v7.py` | Section 9.3 |
+| G5 cells: simulator smoke tests and development pilot | `g5_smoke.py`, `g5_hand.py`, `g5_pilot.py` | Section 9.6 |
+
+Not verified numerically: Lemma 0 on simulator data; Thm 6(5); the constant `c` of Prop 3(b); Prop 8 (union
+program); Thm 7 beyond the algebra; the Balestriero connection; the fourth-cumulant remark. Citations in Section
+2 were web-verified by the referee except Pataki, Peres, Horodecki, Jung, Sion, Poor, Kassam-Poor, Verdú-Poor,
+El Ghaoui-Lebret, Grone et al., Alizadeh et al., which are standard but need page numbers checked.
+
+---
+
+## 11. Message and outline
+
+**Title (working).** What factual data identify about counterfactual transport: identified sets, certified risk
+bounds and minimax rules for linear counterfactual prediction.
 
 **One sentence.** Factual data identify the symmetric part of the cross-action kernel and nothing else about it;
-we characterise the remaining set exactly, show that the counterfactual risk of a linear transport rule depends on
-it only through the skew part of the rule (so residual reuse and every symmetric rule have a risk computable from
-factual data), and derive the minimax and minimax-regret rules, which replace the arbitrary factorisation of the
-classical random-coefficient predictor by a convex program with certified risk bounds.
+consequently the counterfactual risk of residual reuse and of every symmetric rule can be computed from factual
+data, every other linear rule has a sharp risk interval, and the minimax rule is an explicit projection that
+replaces the arbitrary factorisation of the classical random-coefficient predictor by a convex program with
+certified bounds.
 
-**Outline (about 28 pages main text).**
+**Outline (about 28 pages).**
 
-1. *Introduction* (2.5 pp). Problem; the three rules (reuse, BLUP, blind) and the fact that the BLUP needs a
-   kernel the data do not determine; contributions as four numbered results (Theorems 1, 2, 4, 5 plus the
-   algorithm); what is not claimed.
-2. *Related work* (2 pp). Same-disturbance counterfactuals and cross-world correlation; random-coefficient
-   prediction; partial identification and bounds on cross-world quantities; robust linear estimation and
-   Chebyshev-centre estimators; matrix completion and partial transpose.
-3. *Setting* (2 pp). Model, basis, linear rules, risk as a linear functional of `Gamma` (eq. 1.1), the
-   identification lemma (current Prop. hh(a), (b)).
-4. *The identified set* (4 pp). Theorem 1, Prop 1, Prop 3, the rotation and misalignment examples, Table 2,
-   Prop 2 (unknown `N`).
-5. *Risk bounds* (3 pp). Theorem 2, Theorem 3, the figure "identified interval against the skew part of `L`".
-6. *Minimax and minimax-regret rules* (5 pp). Theorem 4', Theorem 4 with the `d = 2` closed form, Corollary 1
-   (no basis), Corollary 2 (coherent lift), Theorem 5, the rotation example worked through.
-7. *Estimation and inference* (3.5 pp). Algorithm 1, Theorem 6, Prop 6, computational cost.
-8. *Robustness to the basis* (1.5 pp). Props 7 and 8.
-9. *Experiments* (4.5 pp). G1 (synthetic, including gain-plus-rotate), G6 (coverage), G2/G3 (real cells: widths,
-   intervals, comparison with HH and reuse), G4 (falsification), G5 if run. One table per question, not per run.
-10. *Limitations* (1 p). Second moments and linear rules only; rank information unused; basis-level ambiguities
-    (sign) invisible; Chebyshev centre approximate for `d >= 3`; narrow sets on the existing real cells.
-11. *Conclusion* (0.5 p).
+1. *Introduction* (2.5 pp). The problem; reuse, BLUP, blind; the BLUP needs a kernel the data do not determine;
+   contributions in order: identification split and identified risks (Prop 1, Thm 2), minimax structure (Thm 4),
+   limit for all rules (Thm 5), necessity and handling of the basis (Thm 7, Prop 8), certified algorithm; what is
+   classical; what is not claimed (no accuracy gain on average).
+2. *Related work* (2 pp). Cross-world covariance and its bounds (Aronow-Green-Lee and the differences of 2.3);
+   same-disturbance counterfactuals; random-coefficient prediction; robust linear estimation; partial
+   identification and minimax-regret decisions.
+3. *Setting and target* (2.5 pp). Model, basis, linear rules, (1.1); bin-level target and fitted mean (Lemma 0);
+   scope of certification.
+4. *Preliminaries* (1 p). Lemmas P1, P2 with sources.
+5. *What is identified* (4 pp). Prop 1, Thm 1, Prop 3 with the stable/fragile distinction, rotation and
+   misalignment examples, Prop 2.
+6. *Risk bounds* (2.5 pp). Thm 2, Thm 3; figure: identified interval against `||skew L||`, with the bimodal
+   restarts overlaid.
+7. *Minimax and minimax-regret rules* (4 pp). Thm 4 with the `d = 2` closed form, Cor 2, Thm 5.
+8. *The basis* (2.5 pp). Thm 7, Prop 8, Prop 10, Prop 9 with a sensitivity curve.
+9. *Estimation and inference* (3 pp). Algorithm 1, Thm 6 (three regimes), Prop 6.
+10. *Experiments* (4.5 pp). G1 and G6 (theory and certificate); G5 (stability and worst case on four simulator
+    cells); G2/G3 (existing cells: narrow sets, identified reuse risk, intervals); G4 (falsification, union).
+11. *Limitations and conclusion* (1.5 pp). Second moments and linear rules; rank information unused; `A2`;
+    centre only for `dim D <= 3`; mean error outside the basis span; narrow sets on the earlier cells.
 
-**Moves to supplementary material.** The registered protocol and its verdict table (P1 to P6); the EB family
-(mixture, NPMLE, flow priors), Theorem headroom and the headroom experiments (R0, R2 ladder in `pi` and `r - d`);
-Prop. sign and R4; Prop. ceiling and R6 (mean-predictor budget); the replication of the upstream study and the
-dial `lambda`; the sealed cell; calibration and compute tables; all per-run tables. The main text keeps from the
-current experiments only what tests the new theory.
+**Supplement.** The first submission's protocol and verdict table; the EB family, Thm. headroom and its
+experiments; Prop. sign experiments (R4); Prop. ceiling and R6; the upstream replication and the dial; the sealed
+cell; calibration and compute tables; per-run tables; the verification log of Section 10.
 
-**Risks for the submission.** (i) The abstract saddle point is classical; the novelty must be placed on Theorems
-1, 2, 4 (structure specific to counterfactual transport) and on the certified bounds. (ii) On existing real cells
-the new rule ties with HH; without the gain-plus-rotate cells the empirical section supports "explanation and
-certification", not "a better predictor". (iii) No clean generic identification threshold exists; the paper should
-present the certificate and the table, not a theorem that does not hold.
+**Risks.** (i) Novelty rests on Prop 1, Thm 2 and Thm 4; the saddle point and regret forms are cited. (ii) The
+empirical gain is stability and worst case on constructed (but physically motivated and pre-specified) cells,
+plus certification; a referee may still ask for another environment family. (iii) "Certified" holds under
+Lemma 0's conditions; the non-representable mean error is quantified only with privileged replicates.
+(iv) `A2` (known `N`) is a second structural assumption; `pi_minimax_N` shows its price.
