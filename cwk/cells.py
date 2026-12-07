@@ -292,7 +292,12 @@ GROT = {"GROT_E2o": lambda: grot_cell("E2o", (1/2, 1/2, 0), "GROT_E2o"),
         "GROT_E2o_off": lambda: grot_cell("E2o", (1/3, 1/3, 1/3), "GROT_E2o_off"),
         "GROT_E2o_weak": lambda: grot_cell("E2o", (1/2, 1/4, 1/4), "GROT_E2o_weak"),
         "GROT_E1o": lambda: grot_cell("E1o", (1/2, 1/2, 0), "GROT_E1o")}
-ALL_PAPER = {**{k: v for k, v in INFOLIM.items()}, **MISALIGN, **GROT, **{f"UP_{k}": v for k, v in UPSTREAM.items()}}
+# PREREG v3 H3: fresh-data replicates of the G5 cells (collection, evaluation and development data all new); kept apart so round-2 cells are unchanged
+GROT_REP = {"GROT_E2o_rep": lambda: grot_cell("E2o", (1/2, 1/2, 0), "GROT_E2o_rep", seed_offset=1_000_000),
+            "GROT_E2o_off_rep": lambda: grot_cell("E2o", (1/3, 1/3, 1/3), "GROT_E2o_off_rep", seed_offset=1_000_000),
+            "GROT_E2o_weak_rep": lambda: grot_cell("E2o", (1/2, 1/4, 1/4), "GROT_E2o_weak_rep", seed_offset=1_000_000),
+            "GROT_E1o_rep": lambda: grot_cell("E1o", (1/2, 1/2, 0), "GROT_E1o_rep", seed_offset=1_000_000)}
+ALL_PAPER = {**{k: v for k, v in INFOLIM.items()}, **MISALIGN, **GROT, **GROT_REP, **{f"UP_{k}": v for k, v in UPSTREAM.items()}}
 
 
 SEALED_JSON = "/home/user/world_models/results/paper/sealed_cell.json"
