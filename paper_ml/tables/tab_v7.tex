@@ -1,0 +1,19 @@
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lllrrrrr}
+\toprule
+World & n & Rule & Reweighted & Unweighted (query target) & Unweighted (factual target) & Median slack & Median $n_\mathrm{eff}$ \\
+\midrule
+full rank & 4000 & minimax & 0.868 & 0.016 & 0.922 & 0.32 & 1150 \\
+full rank & 4000 & regret & 0.976 & 0.868 & 0.990 & 1.78 & 1150 \\
+full rank & 4000 & extreme lift & 1.000 & 0.516 & 1.000 & 0.86 & 1150 \\
+full rank & 20000 & minimax & 0.894 & 0.000 & 0.924 & 0.21 & 5704 \\
+full rank & 20000 & regret & 0.984 & 0.592 & 0.994 & 0.99 & 5704 \\
+full rank & 20000 & extreme lift & 0.996 & 0.472 & 1.000 & 0.72 & 5704 \\
+rank3 boundary & 4000 & minimax & 0.904 & 0.050 & 0.922 & 0.42 & 1141 \\
+rank3 boundary & 4000 & regret & 0.976 & 0.794 & 0.986 & 1.39 & 1141 \\
+rank3 boundary & 4000 & extreme lift & 0.976 & 0.304 & 0.990 & 0.68 & 1141 \\
+rank3 boundary & 20000 & minimax & 0.892 & 0.000 & 0.934 & 0.23 & 5737 \\
+rank3 boundary & 20000 & regret & 0.948 & 0.134 & 0.976 & 0.55 & 5737 \\
+rank3 boundary & 20000 & extreme lift & 0.990 & 0.010 & 0.996 & 0.48 & 5737 \\
+\bottomrule
+\end{tabular}

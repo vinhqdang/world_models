@@ -1,0 +1,253 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,longtable,graphicx,array,adjustbox}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thesection}{S\arabic{section}}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\newcommand{\tr}{\operatorname{tr}}
+
+\title{Supplementary material for\\ ``What factual data identify about counterfactual transport: risk bounds and minimax rules for linear counterfactual prediction''}
+\author{Quang-Vinh Dang\\ British University Vietnam, Hung Yen, 160000, Vietnam\\ vinh.dq4@buv.edu.vn}
+\date{}
+
+\begin{document}
+\maketitle
+
+This document gives the details that the main text refers to: the full verdicts of every pre-specified criterion, the design and operational choices, per-cell results, the earlier protocol, and the numerical checks of the theory. Section and table numbers of the main text are written with the word ``main text''. Cell labels are descriptive. Cup-GR, Cup-GRO, Cup-GRO-w and Hand-GR are the gain--rotation cells of Table~3 of the main text. Where a table says ``fresh'', the data are the replicate generated with new collection, evaluation and development data.
+
+\section{Pre-specification record and departures}\label{sec:prereg}
+
+\paragraph{Documents.} The first-round specification (cells, arms, protocols, criteria S1 to S9, and the criteria for the synthetic worlds and the earlier cells) is a design document committed before any first-round run (commit 0b5453f). The first-round report was committed afterwards (commit d63e202). The second-round specification (criteria V1 to V7, the reweighting, the misfit allowance and the fresh-data confirmation) was committed before any run of the second round (commit 75d7827). Nothing in the second-round document re-labels a first-round result. The earlier submission to another journal was fixed at commit 65890b0, and its protocol at commit bd5b3d1.
+
+\paragraph{Interpretation fixed in advance (second round).} Reading 1: the certificate is valid for its stated target, and the first-round coverage failure came from evaluating it under a different context law. It holds if V1, V2 and V7 pass. Reading 2: the certificate is wrong on the real cells for a reason other than context shift. It holds if V7 passes and V2 fails. V6 decides the claim for the regret rule: if it passes, the paper may claim that the regret rule matches or beats a typical restart and the shipped predictor, deterministically. Result: V1 and V7 failed and V2 passed, so neither reading is established. V6 passed.
+
+\paragraph{Operationalisations where the specification was silent (first round).} The standard deviation uses one degree of freedom less than the sample size throughout. Criteria S3, S4 and S5 are computed per fit seed, with the same mean predictor, and then averaged; ``worst'' is the minimum over the 20 restarts of the same seed. For S6, ``pooled over bins'' is the bin-size weighted mean of the per-bin box, required in every seed. The privileged value is the pooled cross-world regression on the evaluation population with exact means. For S7, ``far below the blind rule'' was taken as a transport share of reuse of at most $-50$ per cent, and the identified value was compared with a parent bootstrap interval of the measured reuse risk. S9 uses the per-query dual certificates averaged over the bin's queries, at the one-sided 95\% level, on fold C. The lack-of-fit statistic for the basis experiments was not fixed in advance. Two other statistics were tried first and are described in the caption of Table~\ref{tab:g4a}. They were not used for the decision. The first-round code drew 1000 bootstrap resamples, although its report states 2000. The second round uses 2000. The first-round report also contains exploratory arms (smaller relaxation) that were not pre-specified. They are marked as exploratory wherever they appear.
+
+\paragraph{Operationalisations (second round).} The primary bounds are, for the minimax rule, the average over the bin's queries of the exactly feasible certificates of (12) of the main text, and for every other rule the dual certificate of Theorem~8 at the bin's mean $Q_L$ (for the regret rule, the certificate of the maximum over the relaxed set). The rule and the certificate are always the unweighted fold-B ones, except in a variant that reweights fold B as well. Noise-aware coverage is computed over (cell, seed, bin) triples with at least one evaluation parent. The criterion is applied separately to the minimax rule and the regret rule, which is stricter than pooling them. The regret rule does not exist for the three-dimensional task. In a bin with one evaluation parent the standard error of the measured risk is undefined, and the strict rule is used. The standard error of the measured risk is the standard deviation (one degree of freedom less) of the per-parent risks divided by the square root of the number of parents. Feature vectors for the weights are the standardised context vector used by the bin labeller, standardised again within the bin. The specification did not say what is permuted in the noise level of the misfit allowance. A permutation of observations within a cell leaves the cell mean unchanged, so we used random sign changes of the episode-level sums of regression residuals within each cell, 200 times, and took the mean of the statistic as the noise level. The loading scale $g$ is the maximum over the fold-C actions of $\sqrt{\tr(U\hat T_cU^\top)}$ with $\hat T_c$ the fold-B nearest completable matrix. The inflation uses (11) of the main text with $N=0$ and does not add the enlargement of the set. The bound ratio of criterion V4 is the median over triples. The certified ranking V5 uses a two-sided 1.96 on both sides (Bonferroni, 2.5\% each), standard errors added in quadrature over bins, bins weighted by their number of parents.
+
+\section{Verdicts of the pre-specified criteria}\label{sec:verdicts}
+
+\begin{table}[ht]
+\caption{First-round criteria (S1 to S9), with the thresholds fixed in advance and the observed values. Cup-GR, Cup-GRO, Cup-GRO-w, Hand-GR in this order. Transport share in points.}\label{tab:s1}
+\small
+\begin{tabular}{@{}p{0.05\textwidth}p{0.36\textwidth}p{0.38\textwidth}p{0.11\textwidth}@{}}
+\toprule
+ID & Criterion & Observed & Verdict \\
+\midrule
+S1 & Restart arbitrariness: sd of single restarts over seeds and restarts at least 10 (no-offset cells), at least 3 (offset cells) & 16.61, 5.33, 6.16, 11.06 & pass \\
+S2 & Determinism: seed sd of the minimax and regret rules at most 1.5 on every cell & minimax 0.31, 0.12, 0.15, 2.15; regret 0.19, 0.17, 0.12, 0.39 & fail (Hand-GR, minimax rule) \\
+S3 & Worst case: minimax rule minus the worst single restart at least 20 (no-offset), 5 (offset) & 19.2, 6.3, 6.4, 9.3 & fail (Cup-GR, Hand-GR) \\
+S4 & No loss on average: regret rule minus mean single restart in $[-3,+4]$ & $+9.25$, $+5.60$, $+4.20$, $+6.89$ (pilot: $+1.1$, $+2.1$, $+0.9$, $-1.1$) & fail (all four) \\
+S5 & Not the oracle: best single restart and kernel oracle exceed the minimax rule by at least 8 (no-offset cells) & Cup-GR: 22.1 and 24.8; Hand-GR: 20.3 and 26.3 & pass \\
+S6 & Estimated set: box of the scaled skew coordinate contains 0, width at least 1.0 (no-offset) or 0.6 (offset), privileged value inside up to 0.05 & widths 2.37, 2.18, 2.06, 2.46; contains 0 and the privileged value in all seeds & pass \\
+S7 & Identified reuse risk inside the bootstrap interval of the measured reuse risk; reuse far below the blind rule on no-offset cells & inside in 4/5, 1/5, 2/5, 3/5 seeds; reuse $-109.6$ and $-107.4$ on the no-offset cells & fail \\
+S8 & Shipped predictor: seed sd at least 5 on the no-offset cells & 10.19 (Cup-GR), 7.58 (Hand-GR) & pass \\
+S9 & Fold-C bounds cover the measured risk of the minimax rule in at least 90\% of (cell, seed, bin) triples & $77/124=0.621$ (per cell 20/35, 19/33, 25/39, 13/17) & fail \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\caption{Second-round criteria (V1 to V7). Thresholds and cells as fixed in the second-round specification.}\label{tab:s2}
+\small
+\begin{tabular}{@{}p{0.05\textwidth}p{0.36\textwidth}p{0.38\textwidth}p{0.11\textwidth}@{}}
+\toprule
+ID & Criterion & Observed & Verdict \\
+\midrule
+V1 & Reweighted identified reuse risk inside the bootstrap interval in at least 4 of 5 seeds on every gain--rotation cell & first round 4/5, 3/5, 3/5, 3/5; fresh 5/5, 1/5, 3/5, 5/5 & fail \\
+V2 & Noise-aware coverage of the minimax and regret bounds at least 0.90, first-round gain--rotation units, with reweighting and the same mean predictor & minimax $0.960$ ($119/124$), regret $0.968$ ($120/124$); strict $0.855$ and $0.944$ & pass \\
+V3 & Noise-aware coverage at least 0.90 with misfit allowance on the earlier cells & minimax $0.929$ ($145/156$), regret $0.919$ ($113/123$); the same without the allowance & pass \\
+V4 & Median ratio of the reweighted bound to the measured risk, regret rule, first-round gain--rotation units, at most 1.30 & $1.327$ over 124 triples (fresh $1.312$; with misfit allowance $1.338$; unweighted $1.188$; per-unit aggregates $1.264$) & fail \\
+V5 & Reuse certified worse than the regret rule in at least 80\% of (cell, seed) pairs on the no-offset cells, first round and fresh & $20/20$ & pass \\
+V6 & On every fresh cell: (a) regret minus mean restart $\ge+2$; (b) regret minus shipped $\ge-1$; (c) seed sd of regret $\le1.5$; (d) regret minus worst restart $\ge20$ (no-offset) or $\ge5$ (offset) & see Table~\ref{tab:v6} & pass \\
+V7 & Reweighted coverage at least 0.93 in every synthetic (world, rule, $n$) cell & lowest $0.868$; 4 of 12 cells below (all minimax rule) & fail \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\caption{Other criteria and expectations of the first-round specification.}\label{tab:s2b}
+\small
+\begin{tabular}{@{}p{0.50\textwidth}p{0.34\textwidth}p{0.10\textwidth}@{}}
+\toprule
+Criterion or expectation & Observed & Verdict \\
+\midrule
+Synthetic worlds: single restarts bimodal in the rotation world; minimax and regret rules identical across seeds (about 62 to 64) & 37\% of restarts above 90, 22\% below 0; rules 63.7 to 63.8, seed sd up to 0.75 & met \\
+Misalignment worlds: minimax rule within 0.3 of the oracle; $\lambda_{\min}(\hat T)\approx-0.5$ in absolute value & $-3.13$ and $-3.17$ at the statistical relaxation ($-0.19$ and $-0.24$ with a small relaxation, exploratory); $\lambda_{\min}$ scaled $-1.50$, $-1.20$ & not met at the statistical relaxation \\
+Certificate coverage in synthetic worlds at least 0.93 in every cell (known noise) & 45 of 48 cells; lowest $0.904$; none of 36 cells below 0.93 without the plug-in minimax rule & fail \\
+The same (unknown noise) & 46 of 48; lowest $0.914$ & fail \\
+Earlier cells: certificate coverage at least 0.90 & $124/156=0.795$ & fail \\
+Earlier upstream cells: new rules within 1.5 points of reuse & hand gain cell: not met (differences $+81.5$ to $+93.6$ points of $R^2$ above reuse); additive cup cell: known-noise rules met, unknown-noise rule not & partly fail \\
+Earlier cells: seed sd of the new rules not above that of the shipped predictor & fails on 7 of 11 cells & fail \\
+Earlier cells: unknown-noise minimax rule below the known-noise rule where an offset driver acts independently of the gains & all 7 such cells (difference $-2.0$ to $-7.0$ points of $R^2$) & met \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\section{Design details}\label{sec:design}
+
+\paragraph{Gain--rotation cells.} Each cell is a simulator world with channels of kinds gain (one per actuated axis), rotation and, optionally, offset, summed in the command perturbation. With the per-axis command budget $\sigma(g+\rho+o)=\sigma$ ($g$, $\rho$, $o$ the shares), the perturbation never clips, and the action gain is set to $0.98(1-\sigma)/a_{\lim}$ with $a_{\lim}$ the action limit of the task (0.35 for ball-in-cup, 0.45 for hand-reach). The amplitude $\sigma=0.62$ is the rounded calibrated amplitude of the two earlier tanh misalignment cells, and there was no calibration on the gain--rotation cells. The law is $\tanh$ of a Gaussian driver and the iid fraction is 1. The basis is $\psi=(1,x_1,x_2)$. Each cell has 16\,384 fitting episodes of five transitions, an evaluation population of 512 parents with 64 draws, and a development population of 64 parents with 32 draws. The fresh replicate of each cell uses a different seed offset for all three. The development pilot used only the development population.
+
+\paragraph{Mean predictor and pipeline.} The mean predictor is a multilayer perceptron with three layers of width 384 on the last three states and the action, trained for 20 epochs. In the accuracy protocol it is cross-fitted by episode in two folds. In the certificate protocol it is fitted once on fold A (50\% of the episodes), and fold B (30\%) and fold C (20\%) are used for the moments and rule and for the certificate. The scored coordinates are standardised. Context bins are eight $k$-means clusters on the first eight principal components of the context. For the certificate protocol the parameter hash of the fold-A predictor was recorded before and after use in every unit, and an assertion that it was unchanged passed in all 73 units.
+
+\paragraph{Shipped predictor and single restarts.} The moment regression uses a ridge of $10^{-6}$. The low-rank factorisation is a Burer--Monteiro iteration (L-BFGS, 200 iterations) of rank 4. The shipped predictor uses eight bins, four restarts per bin selected by the fit loss, and the transport $\hat G(a')(\hat G(a)^\top\hat G(a)+nI_4)^{-1}\hat G(a)^\top\varrho$ with a scalar nugget $n=\max(c,10^{-6})\,\tr(\hat G\hat G^\top)/d$, where $c\in\{0,10^{-3},3\cdot10^{-3},10^{-2},3\cdot10^{-2},10^{-1}\}$ maximises the held-out factual likelihood on 10\% of the episodes. A single restart uses one restart per bin with the same transport.
+
+\paragraph{Convex rules.} The relaxation is $\eta_b=\max(1.05\,\tau_b,\eta_n(0.05))$, with $\eta_n(\delta)=\sqrt{\chi^2_{m,1-\delta}\lambda_{\max}(\hat\Sigma)/n}$ and $\hat\Sigma$ the episode-clustered sandwich covariance of the moment-regression coefficients in the Frobenius geometry of $\hat T$. The noise is known and equal to zero in the simulators. The unknown-noise rule uses the set of Appendix~B of the main text. SDPs are solved by Clarabel with SCS as a fallback, and $\eta$ is floored at $10^{-8}$. In the first round there was no solver failure in the certificate protocol for the units listed. Clarabel failed on some degenerate instances at $\eta=0$ in preliminary tests and never at $\eta>0$.
+
+\paragraph{Reweighting (second round).} Within each bin a logistic regression (lbfgs, $L_2$ penalty with $C=1$) separates fold-C contexts from evaluation contexts. The weight is $w=\frac{p}{1-p}\frac{n_0}{n_1}$, clipped at 20 and self-normalised within the bin. The weighted moments and the weighted functional use these weights. The rule and the certificate matrix come from fold B and are unweighted. In a variant, fold B is reweighted too. The standard error is an episode-clustered sandwich that includes the weights and does not correct for their estimation. Diagnostics: the median ratio $n_{\mathrm{eff}}/n$ per bin was $0.125$ on fold C (10\% quantile $0.032$, minimum $0.005$), and the median maximum weight was $20.9$ (the clip is 20).
+
+\paragraph{Earlier cells.} Table~\ref{tab:earlycells} describes the earlier cells. Intermittent drivers are gated: a driver acts with probability $0.2$ per parent, independently for each driver, and the gate is shared by all counterfactual branches of a draw. The number of drivers is the number of drivers listed.
+
+\begin{table}[ht]
+\caption{Earlier simulator cells. $d$ is the number of scored coordinates.}\label{tab:earlycells}
+\small
+\begin{tabular}{@{}p{0.30\textwidth}p{0.12\textwidth}p{0.48\textwidth}@{}}
+\toprule
+Label & $d$ & Description \\
+\midrule
+Hand, 3 intermittent drivers & 2 & hand-reach; two gain drivers and one offset driver, gated with probability 0.2 \\
+Cup, 3 intermittent drivers & 2 & ball-in-cup; as above \\
+Fetch, 4 intermittent drivers & 3 & fetch-reach (gripper position); three gain drivers and one offset driver, gated \\
+Hand, 4 intermittent drivers & 2 & as the first, with two further drivers \\
+Cup, 4 intermittent drivers & 2 & as the second, with two further drivers \\
+Fetch, 5 intermittent drivers & 3 & as the third, with one further driver \\
+Cup, rotation+offset & 2 & command perturbation rotating the two actuated axes into each other, plus offset, tanh law \\
+Cup, rotation only & 2 & as above without offset \\
+Hand, affine gain (upstream) & 2 & gain cell of the upstream suite \\
+Hand, gain amplitude 0.8 & 2 & hand-reach gain cell with amplitude 0.8 and iid fraction 0.5 \\
+Cup, additive (upstream) & 2 & additive-disturbance cell of the upstream suite \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\section{Per-cell results}\label{sec:results}
+
+\begin{table}[ht]
+\caption{First-round gain--rotation cells: transport share in per cent, mean (sd over five seeds). The last column gives the mean, minimum and maximum over 100 single restarts.}\label{tab:round1}
+\adjustbox{max width=\textwidth}{\input{tables/tab_round1.tex}}
+\end{table}
+
+\begin{table}[ht]
+\caption{Fresh-data gain--rotation cells (second round): transport share in per cent, mean (sd over five seeds).}\label{tab:fresh-full}
+\adjustbox{max width=\textwidth}{\input{tables/tab_fresh_full.tex}}
+\end{table}
+
+\begin{table}[ht]
+\caption{Criterion V6 on the fresh cells. (a) regret rule minus mean single restart ($\ge+2$); (b) minus shipped predictor ($\ge-1$); (c) seed sd of the regret rule ($\le1.5$); (d) minus the worst single restart of the same seed, averaged over seeds (threshold in the next column).}\label{tab:v6}
+\adjustbox{max width=\textwidth}{\input{tables/tab_v6.tex}}
+\end{table}
+
+\begin{table}[ht]
+\caption{Earlier simulator cells (first round, three seeds): transport share in per cent, mean (sd over seeds). The regret rule is not defined for the three-dimensional task.}\label{tab:earlier}
+\adjustbox{max width=\textwidth}{\input{tables/tab_earlier.tex}}
+\end{table}
+
+\begin{table}[ht]
+\caption{Noise-aware coverage (strict coverage in the original report is not shown here) per cell with context reweighting. The first two result columns are without the misfit allowance, the last two with it. Each cell has the number of (cell, seed) units shown.}\label{tab:covcells}
+\adjustbox{max width=\textwidth}{\input{tables/tab_covcells.tex}}
+\end{table}
+
+\begin{table}[ht]
+\caption{Certified ranking (V5): lower bound of the reuse risk and upper bound of the regret rule, per seed, standardised units, and the measured risks.}\label{tab:v5}
+\adjustbox{max width=\textwidth}{\input{tables/tab_v5.tex}}
+\end{table}
+
+\begin{table}[ht]
+\caption{Identified reuse risk against the measured one (V1): number of seeds (of five) in which the identified value lies inside the parent bootstrap interval, with and without reweighting, and ranges over seeds.}\label{tab:v1}
+\adjustbox{max width=\textwidth}{\input{tables/tab_v1.tex}}
+\end{table}
+
+\begin{table}[ht]
+\caption{Synthetic context shift (V7). The scalar context scales the loading, the factual context law is $\mathcal N(0,1)$ and the query law is $\mathcal N(0.75,1)$. Coverage of the 95\% bound for the risk under the query law, with and without reweighting, and without reweighting against the factual-law risk. 500 replications per cell.}\label{tab:v7}
+\adjustbox{max width=\textwidth}{\input{tables/tab_v7.tex}}
+\end{table}
+
+\begin{table}[ht]
+\caption{Relative width of the identified set (largest extent of the box of the scaled skew coordinates) with exact means. ``Statistical'' is the relaxation $\eta_n(0.05)$; ``small'' is the exploratory pilot relaxation $1.05\tau+10^{-3}$ of the scale.}\label{tab:g2}
+\adjustbox{max width=\textwidth}{\input{tables/tab_g2.tex}}
+\end{table}
+
+\begin{table}[ht]
+\caption{Synthetic worlds of the first round: measured $R^2$ in per cent (three seeds), $n=2\times10^5$ factual samples.}\label{tab:g1}
+\adjustbox{max width=\textwidth}{\input{tables/tab_g1.tex}}
+\end{table}
+
+\clearpage
+\begin{longtable}{@{}lllrrr@{}}
+\caption{Coverage of the split-sample bound in Gaussian worlds (500 replications, nominal 0.95).}\label{tab:g6}\\
+\toprule
+World & Noise & Rule & $n=1000$ & $n=4000$ & $n=20000$ \\
+\midrule
+\endfirsthead
+\toprule
+World & Noise & Rule & $n=1000$ & $n=4000$ & $n=20000$ \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\input{tables/tab_g6_body.tex}
+\end{longtable}
+
+\section{Basis experiments}\label{sec:basis-details}
+
+\begin{table}[ht]
+\caption{Candidate bases on the hand-reach affine gain cell (exact means, one bin). CV $t$ is the paired cross-validated lack-of-fit statistic against the union of products (primary). The other two statistics tried first: a cluster-robust Wald statistic with pseudo-inverse rejected almost every candidate and was unstable; its conservative version rejected nothing.}\label{tab:g4a}
+\adjustbox{max width=\textwidth}{\input{tables/tab_g4_a.tex}}
+\end{table}
+
+\begin{table}[ht]
+\caption{As Table~\ref{tab:g4a}, hand-reach gain cell with amplitude 0.5.}\label{tab:g4b}
+\adjustbox{max width=\textwidth}{\input{tables/tab_g4_b.tex}}
+\end{table}
+
+\begin{table}[ht]
+\caption{Sensitivity curve (Proposition~15 of the main text): upper bound on the risk against the misspecification size.}\label{tab:g4curve}
+\adjustbox{max width=\textwidth}{\input{tables/tab_g4_curve.tex}}
+\end{table}
+
+\begin{table}[ht]
+\caption{Synthetic one-dimensional gain world with candidate bases $(1,x)$ and $(1,|x|)$: kernels, the union rule and the regret lower bound of Proposition~13(3). Neither basis is rejected ($p=0.55$ and $0.772$).}\label{tab:g4s}
+\adjustbox{max width=\textwidth}{\input{tables/tab_g4_synth.tex}}
+\end{table}
+
+\section{Protocol of the earlier study}\label{sec:old}
+
+An earlier version of this work, submitted to another journal, studied the same simulators with a different aim. It analysed a nested family of transport rules (residual reuse, the best linear predictor and the Bayes posterior mean), with the Hildreth--Houck predictor and an empirical-Bayes predictor with a Gaussian-mixture prior as fitted versions. It used nine two-driver cells, information-limited cells with more intermittent drivers than outcome coordinates, a sealed cell drawn after the protocol was committed, and upstream cells. Six predictions were written down before the new runs: (P1) agreement of the fitted predictors with a privileged kernel oracle on the two-driver cells within 1.0 point; (P2) no difference between empirical Bayes and Hildreth--Houck on Gaussian cells within 1.0 point; (P3) a dependence of the empirical-Bayes gain on the gate probability and on the excess of drivers over coordinates; (P4) a sign ambiguity at zero command on a hand-reach cell; (P5) no harm of either fitted rule on upstream additive cells; (P6) a Hildreth--Houck lift below reuse in the rotation world and close to the oracle in the misalignment-plus-offset world. Two of the six held (P2 and P6). That version concluded that the registered evidence did not confirm saturation, the dependence on the excess of drivers, the sign prediction and the no-harm prediction in the form written. The present paper does not use the empirical-Bayes results and the earlier verdict table, and does not repeat them. The cells with intermittent drivers of Table~\ref{tab:earlycells} come from that study. The description here follows the text of that earlier manuscript.
+
+\section{Numerical checks of the theory}\label{sec:checks}
+
+The following checks were run on throwaway scripts during the design of the theory, and are reported as they were logged. They are not part of the criteria above.
+
+\begin{table}[ht]
+\caption{Numerical verification log.}\label{tab:checks}
+\small
+\begin{tabular}{@{}p{0.34\textwidth}p{0.58\textwidth}@{}}
+\toprule
+Claim & Outcome \\
+\midrule
+Identification split; symmetric rules have an identified risk; intervals & exact; the SDP infimum equals the supremum for symmetric rules \\
+Duality (Theorem~8 of the main text) & agreement to five digits \\
+Unknown-noise dual (Appendix B) & agreement to five digits in three configurations \\
+Minimax rule: projection formula, clip formula, saddle & agreement to $10^{-5}$ to $10^{-6}$, including an independent joint SDP in nine configurations (by a referee) \\
+Contraction and eigenvalue forms of the interval for $q=2$ & agree with the SDP end points \\
+Regret rule: midpoint for $d=2$; $d=3$ bracket & regret equalised at the midpoint; the bracket closes to five digits with 100 directions ($r^2_{\mathrm{in}}=r^2_{\mathrm{out}}$ equal to $2.01875$ and $1.27974$ in two worlds; with 30 directions the bracket is $[2.019,2.467]$ in the first) \\
+Point-identification certificate (Proposition~6(a)) & holds if and only if the set is a point, in 100 of 100 random worlds \\
+Stability (Proposition~6(b),(c)) & in 48 random worlds the set was a point exactly when (C1) and (C2$'$) held; the log-slope of its width in $\eta$ was 1.00 (32 pinned worlds; 0.97 in two); slope 1.00 in the misalignment world; slope 0.50 in the construction where (C1), (C2) hold and (C2$'$) fails \\
+Misspecification inequality (10) & holds \\
+Synthetic worlds of the first round & reproduce the report within Monte Carlo error \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Not verified numerically: Lemma~1 of the main text on simulator data, Theorem~16(5), the constant $c$ of Proposition~6(b), the union program of Proposition~13, Theorem~12 beyond the algebra, and the link to the separate-channel worlds of the upstream work.
+
+Rank of random worlds (observed only, 30 draws each). Fraction of random Gaussian coefficient matrices for which the identified set is a single point: for $(q,d)=(2,2)$, rank 1 always, rank 2 about 0.8, rank at least 3 never; for $(3,2)$, rank at most 2 always, rank 3 in 17 of 30, rank at least 4 never; for $(2,3)$, rank at most 2 always, rank 3 in 13 of 30; for $(3,3)$, rank at most 3 always, rank 4 in 12 of 30; for $(4,3)$, rank at most 4 always, rank 5 in 23 of 30. No rank threshold appears in the middle range. We give the certificate and no threshold theorem.
+
+\end{document}
