@@ -53,6 +53,26 @@
 \input{tables/nums.tex}
 \newtheorem{procedure}[theorem]{Procedure}
 
+\usepackage{adjustbox}
+\input{figs/tikz/tikzpkgs.tex}
+\input{figs/tikz/tikzpre.tex}
+\newcommand{\figin}[1]{\adjustbox{max width=\linewidth}{\input{figs/tikz/#1.tex}}}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=3pt,parsep=0pt,partopsep=0pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.7}
+\newcommand{\yes}{$\checkmark$}
+\newcommand{\no}{$\times$}
+\newcommand{\na}{--}
+\newcommand{\partl}[1]{\textit{partial}$^{#1}$}
+
+
 \begin{document}
 
 \title[Counterfactual transport under partial identification]{What factual data identify about counterfactual transport: risk bounds and minimax rules for linear counterfactual prediction}
@@ -61,79 +81,110 @@
 
 \affil*[1]{\orgname{British University Vietnam}, \orgaddress{\city{Hung Yen}, \postcode{160000}, \country{Vietnam}}}
 
-\abstract{Counterfactual prediction asks what an action would have produced had the same hidden disturbance acted. In a linear random-coefficient model with a known action basis, the factual laws leave the cross-action kernel only partly determined. We show that factual second moments identify exactly its symmetric part. The rule built on that part alone, the symmetric rule, is a closed form, is deterministic, and has a counterfactual risk that factual data identify, so it can be certified exactly. It removes the dependence of the classical random-coefficient predictor on the restart of its factorisation. Every other linear rule has a sharp risk interval computed by a semidefinite program, and the minimax-regret rule, the Chebyshev centre of the identified skew set, is a refinement. Some restriction linking the actions is unavoidable, so we treat the basis as a falsifiable assumption. On fresh replicates of four simulator cells with gain and actuator-rotation faults, the symmetric and regret rules agree within about one point of transport share (the fraction of the gain over an outcome-blind rule), vary by at most 0.31 points across fit seeds, and exceed the mean single restart of the classical predictor by 2.5 to 13.7 points. On eleven earlier cells they at best tie it. Split-sample risk bounds have strict coverage 0.79 to 0.94 and noise-aware coverage 0.92 to 0.97 after context reweighting; the noise-aware rule, which allows 1.645 standard errors of the measured risk, was adopted after strict coverage failed. Many pre-specified criteria failed, and we report them.}
+\abstract{A robot has an unknown actuator fault. We pushed with one command and saw a deviation. What would the same fault have done under another command? In a linear random-coefficient model with a known action basis, the best linear predictor needs the cross-action kernel, and factual data do not determine it: two worlds with the same factual data can give opposite counterfactuals. The usual moment estimator ends in a nonconvex factorisation, and its counterfactual moves by up to 50 points of transport share between random restarts. We show that factual second moments identify exactly the symmetric part of the kernel, and that the free skew part lies in a computable convex set. This gives a deterministic symmetric rule whose risk is identified, sharp risk intervals for every linear rule, a minimax-regret refinement, and an algorithm with split-sample certificates. On fresh replicates of four simulator cells with gain and rotation faults, the symmetric and regret rules agree within about one point of transport share (the fraction of the gain over an outcome-blind rule), vary by at most 0.31 points across fit seeds, and exceed the mean single restart of the classical predictor by 2.5 to 13.7 points. On eleven earlier cells they at best tie it. Split-sample bounds have strict coverage 0.79 to 0.94 and noise-aware coverage 0.92 to 0.97 after context reweighting; the noise-aware rule, which allows 1.645 standard errors of the measured risk, was adopted after strict coverage failed. Many pre-specified criteria failed, and we report them.}
+
 
 \keywords{counterfactual prediction, partial identification, minimax regret, random-coefficient models, semidefinite programming, world models}
 
 \maketitle
 
+
 \section{Introduction}\label{sec:intro}
 
-Planning, credit assignment and fault diagnosis with a learned world model need individual counterfactuals. Such a counterfactual is the outcome that an action $a'$ would have produced had the same hidden disturbance acted as under the action $a$ that was taken \cite{pearl2009}. The factual laws of the outcome under each action do not determine it, because many couplings of the two potential outcomes have the same marginals \cite{nasresfahany2023nonid,balestriero2026cwm}. Balestriero et al.~\cite{balestriero2026cwm} propose residual reuse, which adds the observed residual of the factual outcome to the predicted outcome under the new action. Reuse is exact for additive disturbances and fails when the action scales the disturbance.
+A learned world model predicts what happens under each action. Planning, fault diagnosis and credit assignment ask for more: what would have happened to this episode under another action? This paper studies that question in the simplest setting where it already fails, an unknown actuator fault.
 
-Suppose the action enters the disturbance through a known basis, so that the disturbance part of the outcome is $G(a)\xi$ with $G(a)=\sum_s \psi_s(a)B_s$ and a latent vector $\xi$ shared by all actions. Prediction across actions is then prediction in a linear random-coefficient model. Its best linear unbiased predictor (BLUP) \cite{goldberger1962,robinson1991} needs the cross-kernel $K(a',a)=G(a')G(a)^\top$ between the loadings at the two actions. The second moments of factual outcomes do not determine this kernel. The usual moment estimator \cite{hildreth1968,swamy1970} estimates blocks of a coefficient covariance and then factorises it by a nonconvex low-rank iteration \cite{burer2003}. Different restarts of that iteration return different factors with the same factual fit, and the prediction depends on which one is returned.
+\subsection{A counterfactual question}\label{sec:q}
 
-This paper asks what the factual data identify about the cross-kernel, what that implies for the counterfactual risk of any linear rule, and how to choose a rule when the kernel is only partly identified. The answer is short.
+A ball-in-cup device or a robot hand has an unknown actuator fault. Some axes have lost gain, and the thrust is rotated by an angle that grows with the command. We push with command $a$ and see a deviation from the fault-free prediction. What would the same fault have done under command $a'$? This is a counterfactual for one episode \cite{pearl2009}. It separates a bad command from bad luck.
 
-\begin{quote}
-\emph{Factual data identify exactly the symmetric part of the cross-action kernel.}
-\end{quote}
+Figure~\ref{fig:two-worlds}(a) shows the setting. The fault $\xi$ is hidden and is drawn once per episode. It acts on the outcome through the command, $\mathbf y(a)=\mu(a)+G(a)\xi$, where $\mu(a)$ is the fault-free mean and $G(a)$ is a loading that depends on the command. We observe $\mathbf y(a)$ and never $\mathbf y(a')$ for the same fault. A set of episodes shows many faults, each under one command. It shows no pair $(\mathbf y(a),\mathbf y(a'))$ that shares a fault.
 
-Four consequences follow.
-\begin{enumerate}
-\item[(i)] \emph{Identified risks.} The counterfactual risk of residual reuse and of every symmetric linear rule is identified from factual data. Every other linear rule has a sharp risk interval, computed by a semidefinite program (SDP) with a dual certificate (Theorems~\ref{thm:risk} and~\ref{thm:dual}).
-\item[(ii)] \emph{Rules.} The \emph{symmetric rule} $\Lsym$, built on the identified part alone, is the default we recommend. It is a closed form, it is deterministic, and its risk is point-identified, so it is exactly certifiable. It removes the arbitrary factorisation and restart of the classical predictor. The minimax-regret rule, the Chebyshev centre of the identified skew set (Theorem~\ref{thm:regret}), is a refinement. The minimax-risk rule is an explicit projection of a virtual skew kernel onto the identified skew set (Theorem~\ref{thm:minimax}) and is the conservative option. An arbitrary restart can cost up to four times the minimax regret.
-\item[(iii)] \emph{The basis.} Some restriction that links actions is necessary: without one, the blind rule is minimax in every dimension (Theorem~\ref{thm:necessity}). The basis is such a restriction. We treat it as a falsifiable assumption and give a union over candidate bases, a falsification procedure and a sensitivity curve (Proposition~\ref{prop:union}, Procedure~\ref{proc:falsify}, Proposition~\ref{prop:misfit}).
-\item[(iv)] \emph{Certificates.} Split-sample upper bounds on the risk of the deployed rule hold with an explicit target. We align the target with a stated context law by reweighting (Section~\ref{sec:cert}).
-\end{enumerate}
+\begin{figure}[!htbp]
+\centering
+\figin{fig1_two_worlds}
+\caption{The same factual data, opposite counterfactuals. (a) One episode. The hidden fault $\xi$ is shared by all commands. Command $a$ is taken and $\mathbf y(a)$ is observed. The outcome under $a'$ is the unknown. (b) World A has loading $G(a)=I+aJ$ and World B has $G(a)=I-aJ$, with $J$ a quarter turn (Example~\ref{ex:rotation}). They differ only in the sign of the skew, coupling part. In both, $\mathbf y(a)\sim\mathcal N(0,(1+a^2)I)$ for every command $a$: the factual second moments agree exactly on 81 commands in $[-2,2]$, and the sample covariances agree to within $0.004$ on $4\times10^5$ draws per world. For the observed residual $\varrho=(1,0)$ at $a=-0.5$, the counterfactual under $a'=0.5$ is $(0.60,+0.80)$ in World A and $(0.60,-0.80)$ in World B. The two are $1.6$ apart, a rotation by $\pm53^{\circ}$. Residual reuse predicts $(1,0)$ and the symmetric rule $(0.60,0)$. In World A the squared error is $2.00$ for reuse, $1.60$ for the symmetric rule and $6.40$ for the prediction made for World B.}\label{fig:two-worlds}
+\end{figure}
 
-\paragraph{What is classical and what is new.} Table~\ref{tab:status} lists the status of each result. The saddle-point and Chebyshev-centre forms are classical \cite{poor1980,verdu1984,eldar2004,eldar2008,nguyen2023} and we cite them as lemmas. The new content is the identification split and its use. We show which part of the kernel the data identify, that this fixes the risk of every symmetric rule, that the minimax rule is a projection of a specific virtual kernel, and that the minimax regret equals the squared radius of the identified skew set. We also show that this removes the dependence on restarts, and give the necessity of a basis and its handling. Section~\ref{sec:related} states the relation to the closest analogue, the sharp bounds of Aronow, Green and Lee \cite{aronow2014}.
+Figure~\ref{fig:two-worlds}(b) shows why this matters. Take two worlds that differ only in the sign of the coupling between command and fault: $G(a)=I+aJ$ in World A and $G(a)=I-aJ$ in World B. For every command, both worlds give the same factual law. No amount of factual data separates them. Yet for the same observed deviation, the counterfactual predictions point to opposite sides of the observed residual. A predictor that is exact in one world has squared error $6.4$ in the other, against $2.0$ for plain reuse of the residual.
 
-\paragraph{Position relative to learned world models.} A learned world model predicts the factual outcome under each action. A counterfactual for an observed episode needs, in addition, a model of how the hidden disturbance carries over to the other action. This paper studies that second layer, for any fixed mean predictor. In the experiments the mean predictor is a neural network on exact states.
+A predictor must still answer. The textbook answer in this model is the best linear unbiased predictor (BLUP) \cite{goldberger1962,robinson1991}. It needs the cross-kernel between the loadings at the two commands, and the factual data do not determine it. The moment estimators \cite{hildreth1968,swamy1970} fit the second moments of the outcome. In the standard pipeline that we study, a nonconvex low-rank factorisation \cite{burer2003} then completes the kernel, and which completion it returns depends on the random start. The fit to the factual data is the same for all of them, and the counterfactual is not. Figure~\ref{fig:lottery} shows the effect on the simulator cells of Section~\ref{sec:experiments}. On the ball-in-cup cell with gain and rotation faults, 20 restarts on one dataset give transport shares from $15.7$ to $65.9$ per cent. Transport share is the fraction of the gain over an outcome-blind predictor that the predictor achieves (Section~\ref{sec:exp-design}). The swing is about 50 points and is produced by the restart alone.
 
-\paragraph{Empirical evidence.} We test the rules on four simulator cells (a ball-in-cup task and a hand-reach task) that combine per-actuator gain faults with a command-proportional rotation of the actuated axes. The cells and criteria were fixed before the runs. On fresh replicates of the same four cells (new data, same environment family), the symmetric and regret rules differ by less than 1.2 points of transport share (defined in Section~\ref{sec:exp-design}), vary by at most 0.31 points across fit seeds, and exceed the mean single restart of the classical Hildreth--Houck predictor by 2.5 to 13.7 points. Split-sample bounds, pooled by rule and group of cells, have strict coverage 0.79 to 0.94 and noise-aware coverage 0.92 to 0.97, with bounds about 1.3 times the measured risk for the regret rule on the gain--rotation cells and 1.6 to 3.6 times on the earlier cells. The noise-aware criterion was fixed after strict coverage failed. On eleven earlier cells the new rules at best tie the classical predictor. Many pre-specified criteria failed, and Section~\ref{sec:experiments} and the supplementary material report all of them.
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.72\textwidth]{figs/fig_restarts.pdf}
+\caption{The restart lottery on the four fresh gain--rotation cells (Section~\ref{sec:experiments}). Orange circles: transport share of 100 single restarts of the classical Hildreth--Houck predictor per cell (20 restarts for each of five fit seeds). The number above each column is the range in points. On Cup-GR the 20 restarts of the first seed range from $15.7$ to $65.9$ (orange bars). Blue line: the symmetric rule of this paper, a deterministic function of the data, with its five seed values on top of each other.}\label{fig:lottery}
+\end{figure}
 
-\paragraph{What is not claimed.} We study second-moment (linear) rules. We make no claim that the new rules are better predictors on average than the Hildreth--Houck predictor on the earlier cells, and no claim for nonlinear rules. The basis is assumed and the noise covariance is known in the main version. The experiments use state-level simulators with exact states and one simulator family.
+\subsection{Why existing answers fall short}\label{sec:short}
 
-\begin{table}[t]
-\caption{Status of the results. [C]: classical, cited. [N]: new in this application; the relevant standard tools are named.}\label{tab:status}
+Four families of methods address parts of this problem. Table~\ref{tab:positioning} places them along seven properties, and Section~\ref{sec:related} gives the details.
+
+\paragraph{Reuse of the residual.} Abduction, action and prediction \cite{pearl2009} infers the hidden disturbance from the factual outcome and replays it under the new action. For learned world models, Balestriero et al.~\cite{balestriero2026cwm} show that adding the factual residual to the prediction under the new action has a small error, with a matching minimax lower bound for unpaired factual data, when action and disturbance act as separate forces. They list disturbances that scale the command among its failures. Reuse is exact when the disturbance does not pass through the command. In Figure~\ref{fig:two-worlds} it is wrong in both worlds. It does not use the fact that the fault acts through the command.
+
+\paragraph{Random-coefficient prediction.} The BLUP with a moment-based kernel estimate lets the fault act through the command. It needs the cross-kernel, which is not identified for outcomes of dimension two or more, and the common estimator returns one arbitrary completion per restart (Figure~\ref{fig:lottery}). It has no statement about how wrong that choice can be.
+
+\paragraph{Bounds on cross-world quantities.} Aronow, Green and Lee \cite{aronow2014} bound the unidentified covariance of two potential outcomes in order to bound the variance of a difference-in-means estimator. This is a bound on an unknown. It is not a predictor, and it does not give the risk of one. Bodik et al.~\cite{bodik2025crossworld} take the cross-world correlation as an input, a value or an expert bound, and build prediction intervals. We do not take the kernel as input. We ask which part the data fix.
+
+\paragraph{Robust minimax estimation.} Minimax and minimax-regret linear estimators handle uncertain second-order statistics \cite{poor1980,verdu1984,eldar2004,eldar2008,nguyen2023}. They start from an uncertainty set chosen by the analyst. Here the set is not a modelling choice. It is what the factual data leave open, and we derive it.
+
+\begin{table}[!htbp]
+\caption{Positioning. \yes: the method has the property. \no: it does not. \na: not applicable. Notes mark where the answer depends on the version of the method. Sources are discussed in Section~\ref{sec:related}.}\label{tab:positioning}
 \small
-\begin{tabular}{@{}p{0.42\textwidth}p{0.13\textwidth}p{0.35\textwidth}@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{3.0cm}ccccccc@{}}
 \toprule
-Result & Status & Source or standard tool \\
+ & \rotatebox{90}{\parbox{3.1cm}{uses the shared\\ disturbance}} & \rotatebox{90}{\parbox{3.1cm}{lets it depend\\ on the action}} & \rotatebox{90}{\parbox{3.1cm}{handles a\\ non-identified kernel}} & \rotatebox{90}{\parbox{3.1cm}{risk bound for a\\ given predictor}} & \rotatebox{90}{\parbox{3.1cm}{chooses a\\ predictor}} & \rotatebox{90}{\parbox{3.1cm}{deterministic\\ output}} & \rotatebox{90}{\parbox{3.1cm}{certificate from\\ held-out data}} \\
 \midrule
-Saddle point for linear robust prediction (Lemma~\ref{lem:p1}) & [C] & \cite{poor1980,verdu1984,kassam1985,eldar2005,nguyen2023,sion1958} \\
-Minimax regret and Chebyshev centre (Lemma~\ref{lem:p2}) & [C] & \cite{eldar2004,eldar2008,manski2004,stoye2012}; Jung \cite{jung1901} \\
-Identification split into symmetric and skew parts; identified set as a fibre of the partial transpose (Prop.~\ref{prop:split}, Thm.~\ref{thm:set}) & [N] & PSD completion \cite{grone1984}; partial transpose \cite{peres1996,horodecki1996} \\
-Stable point identification (Prop.~\ref{prop:stable}) & [N] & conic duality \cite{alizadeh1997}; error bounds \cite{sturm2000} \\
-Identified risk of symmetric rules; sharp risk intervals (Thm.~\ref{thm:risk}) & [N] & support functions \cite{beresteanu2008} \\
-Dual certificates (Thm.~\ref{thm:dual}) & [N] & conic duality; robust optimisation \cite{elghaoui1997} \\
-Minimax rule as a projection; dichotomy; conditions for reuse (Thm.~\ref{thm:minimax}) & [N] & Lemma~\ref{lem:p1} \\
-Regret rule as Chebyshev centre; factor four for restarts (Thm.~\ref{thm:regret}) & [N] (inst.) & Lemma~\ref{lem:p2}; Jung \cite{jung1901} \\
-Necessity of a cross-action restriction (Thm.~\ref{thm:necessity}) & [N] & two-point argument \\
-Union of bases, falsification procedure, sensitivity (Prop.~\ref{prop:union}, Proc.~\ref{proc:falsify}, Prop.~\ref{prop:misfit}) & [N] & set-valued models \\
-Plug-in guarantee; split-sample certificate; reweighting (Thm.~\ref{thm:plugin}, Props.~\ref{prop:cert},~\ref{prop:shift}) & [N] (assem.) & delta method; importance weights \\
+Residual reuse, SCM abduction \cite{pearl2009,balestriero2026cwm} & \yes & \partl{a} & \no & \no & \yes & \yes & \no \\
+Random-coefficient BLUP \cite{goldberger1962,hildreth1968,swamy1970} & \yes & \yes & \no & \no & \yes & \partl{b} & \no \\
+Cross-world bounds \cite{aronow2014} & \yes & \yes & \yes & \no & \no & \na & \no \\
+Robust minimax estimation \cite{eldar2004,eldar2008,nguyen2023} & \partl{c} & \partl{c} & \partl{d} & \partl{e} & \yes & \yes & \no \\
+Partial-identification decision rules \cite{manski2004,stoye2012} & \no & \no & \yes & \partl{f} & \yes & \yes & \no \\
+\textbf{This paper} & \yes & \yes & \yes & \yes & \yes & \yes & \yes \\
 \bottomrule
 \end{tabular}
+
+\smallskip
+\par\vspace{2pt}
+{\scriptsize\raggedright
+\textit{Notes.} (a) Abduction in a fully specified structural model lets the disturbance enter through the action, but the mechanism must then be given. Residual reuse, the version used in learned world models, adds the factual residual and is exact when the disturbance does not pass through the command \cite{balestriero2026cwm}. (b) The moment step is deterministic. The common implementation completes the kernel by a nonconvex factorisation that depends on the start. A deterministic completion, such as the minimum-norm one, is possible but is a choice that the data do not make. (c) The target and the observation are linked through an uncertain cross-covariance. No action structure is modelled. (d) Uncertainty in a covariance is handled, but the set is supplied by the analyst and is not derived from what the data identify. (e) The worst-case error over the analyst's set is available for any linear estimator. (f) The maximum regret of a given rule over the identified set is available. The object is a treatment rule and not a counterfactual predictor.
+\par}
 \end{table}
 
-\section{Related work}\label{sec:related}
+\subsection{Our approach}\label{sec:approach}
 
-\paragraph{Counterfactual world models and reuse.} Balestriero et al.~\cite{balestriero2026cwm} define individual counterfactuals in learned world models and show that reuse is minimax rate-optimal over worlds with separate action and disturbance channels. Its failure modes include gain faults and saturation. They note that a known physical mechanism may allow better estimators. We take that remark as the premise, and the simulators of that work are the test beds here. Learned structural causal models can fit the factual law and still disagree on counterfactuals \cite{nasresfahany2023nonid}. For a binary treatment, Bodik et al.~\cite{bodik2025crossworld,bodik2026retrospective} obtain a counterfactual rule from an assumed cross-world correlation. Under joint Gaussianity that rule is the BLUP of Section~\ref{sec:setting}, and the correlation corresponds to the cross-kernel.
+We ask what factual data identify about the cross-kernel, and then use the answer. Figure~\ref{fig:overview} gives the pipeline. We regress the second moments of the factual residual on the products of the action basis, separately in each context bin. This fixes the symmetric part of the cross-kernel. The skew part is free, and it lies in a convex set that a semidefinite program (SDP) describes. Three outputs follow from that set: a deterministic predictor, a sharp risk interval for any linear rule, and a split-sample certificate.
 
-\paragraph{Bounds on cross-world quantities.} Aronow, Green and Lee \cite{aronow2014} bound the unidentified covariance of two potential outcomes from their marginals, in order to bound the variance of the difference-in-means estimator. Their bounds are Fr\'echet--Hoeffding bounds for a scalar covariance under a binary treatment. Three things differ here. First, more is identified. With a shared disturbance acting through a known basis over a continuum of actions, the symmetric part of the cross-kernel is point-identified, and for a scalar outcome the whole kernel is. The unidentified object is a skew matrix that exists only for outcome dimension $d\ge 2$. Second, the bounds are second-moment bounds (PSD-completion bounds) for a matrix kernel indexed by pairs of actions, rather than distributional bounds from the marginals. Third, the use differs. They produce a conservative variance for inference on an average effect. We use the set for unit-level prediction: sharp risk intervals for every linear rule, the minimax rule, the regret rule and a lower bound for all rules. Bounds on probabilities of causation for discrete events \cite{balke1997bounds,tian2000probabilities,zaffalon2024counterfactual} address a different object, the joint law of binary variables.
+\begin{figure}[!htbp]
+\centering
+\figin{fig3_overview}
+\caption{Overview. Factual episodes give per-bin second moments of the residual, regressed on the products of the action basis. These pin the symmetric part of the cross-action kernel. The skew part is free and lies in a convex set (small picture: a slice of the positive semidefinite cone, with the pinned coordinate on the horizontal axis and the identified set as the vertical segment). The set gives a predictor (symmetric, regret or minimax), a sharp risk interval for any linear rule, and a certificate on held-out data.}\label{fig:overview}
+\end{figure}
 
-\paragraph{Decisions under partial identification.} Minimax-regret choice under partial identification has precedents in treatment choice \cite{manski2004,stoye2012}, and inference on sets uses support functions \cite{beresteanu2008}. Our decision problem is a prediction problem with quadratic loss. The set of kernels is convex and compact, and the regret criterion gives the Chebyshev centre.
+\subsection{Contributions}\label{sec:contrib}
 
-\paragraph{Robust linear estimation.} Minimax linear estimation under uncertain second-order statistics goes back to robust Wiener filtering \cite{poor1980,verdu1984,kassam1985} and has an SDP form for uncertain covariances \cite{eldar2005,elghaoui1997}. Competitive (regret) criteria and Chebyshev-centre estimators have been studied by Eldar and Merhav \cite{eldar2004} and Eldar, Beck and Teboulle \cite{eldar2008}. Nguyen et al.~\cite{nguyen2023} prove a Nash equilibrium of an affine estimator and a Gaussian prior over Wasserstein balls. We use these results as Lemmas~\ref{lem:p1} and~\ref{lem:p2}. The uncertainty here is in the cross-covariance, and it has a specific structure that the data fix partly.
+\begin{enumerate}
+\item[(i)] \emph{Identification.} Factual data identify exactly the symmetric part of the cross-action kernel (Proposition~\ref{prop:split}, Theorem~\ref{thm:set}). The rest lies in a compact convex set, and some cross-action restriction is unavoidable (Theorem~\ref{thm:necessity}).
+\item[(ii)] \emph{Rules and bounds.} The symmetric rule is a deterministic closed form with an identified risk. Every other linear rule has a sharp risk interval with a dual certificate (Theorems~\ref{thm:risk} and~\ref{thm:dual}). The minimax rule is a projection and the minimax-regret rule is the Chebyshev centre of the identified skew set (Theorems~\ref{thm:minimax} and~\ref{thm:regret}). An arbitrary restart can cost up to four times the minimax regret.
+\item[(iii)] \emph{Algorithm and evidence.} An algorithm with split-sample certificates and a stated target under context shift (Algorithm~\ref{alg:pi}, Section~\ref{sec:cert}), tested on cells and criteria fixed in advance, with every failure reported.
+\end{enumerate}
 
-\paragraph{Random-coefficient prediction.} Moments of a random-coefficient regression are linear in products of regressors, which underlies the moment estimators of Hildreth and Houck and of Swamy \cite{hildreth1968,swamy1970}. Best linear unbiased prediction of random effects is due to Goldberger \cite{goldberger1962}, reviewed by Robinson \cite{robinson1991}. In one dimension the coefficient law is identified with sufficient regressor support \cite{beran1992}. The low-rank factorisation step of the moment estimator is a Burer--Monteiro iteration \cite{burer2003}. Our results explain why its output depends on restarts and give a convex replacement.
+Part of the mathematics is classical. The saddle-point and Chebyshev-centre forms are cited as lemmas, and Table~\ref{tab:status} in Appendix~\ref{app:status} lists the status of every result.
 
-\paragraph{Completion and partial transpose.} The identified set is the set of PSD completions of a partially specified block matrix \cite{grone1984}. It is the fibre of the partial transpose over the symmetric part. The positive-partial-transpose condition of quantum information theory \cite{peres1996,horodecki1996} appears here as the condition that the mirror world is admissible (Theorem~\ref{thm:set}). Rank bounds for extreme points of spectrahedra \cite{pataki1998} are weak for our dimensions, and we do not use them to dismiss the rank constraint. Uniqueness of SDP solutions and Hölder error bounds \cite{alizadeh1997,sturm2000} support Proposition~\ref{prop:stable} and Theorem~\ref{thm:plugin}.
+\paragraph{Evidence.} The experiments use cells that combine per-actuator gain faults with a command-proportional rotation of the actuated axes, on a ball-in-cup task and a hand-reach task, with fresh replicates of the same cells and eleven earlier cells. Section~\ref{sec:experiments} reports the results and every pre-specified criterion that failed.
 
-\section{Setting and target}\label{sec:setting}
+\paragraph{What is not claimed.} We study second-moment (linear) rules. We make no claim for nonlinear rules, and none that the new rules are better predictors on average than the Hildreth--Houck predictor on the earlier cells. The basis is assumed and the noise covariance is known in the main version. The experiments use state-level simulators with exact states and one simulator family. The paper concerns the transport of the disturbance for any fixed mean predictor, here a neural network on exact states.
 
-\subsection{Model and linear rules}\label{sec:model}
+The next section fixes the model that contains the actuator example, places the work among existing methods, and states the two classical tools that we use.
+
+
+\section{Problem and positioning}\label{sec:problem}
+
+The introduction used one fault. This section states the model that contains it, places the work among existing methods along the columns of Table~\ref{tab:positioning}, and fixes the two classical tools used later.
+
+\subsection{Model, rules and target}\label{sec:setting}
+
+\paragraph{Model and linear rules.}\label{sec:model}
 
 Fix a context $H$, an executed action $a$ and a query action $a'$. Let $\mathbf y(a)\in\R^d$ be the scored outcome coordinates under action $a$. We study
 \begin{equation}\label{eq:model}
@@ -166,34 +217,10 @@ We use four assumptions.
 \item[A4] Within a context bin, the executed and query actions are independent of $(H,\xi,\nu)$.
 \end{description}
 
-\subsection{Partial transpose and block notation}
+\paragraph{Partial transpose and block notation.}
+Let $\tau$ be the partial transpose on $\bar n\times\bar n$ block matrices, $(X^\tau)_{jk}=(X_{jk})^\top$. Let $\Pi_\pm=(\mathrm{id}\pm\tau)/2$, and let $\mathcal V_\pm$ be the ranges of $\Pi_\pm$ on symmetric matrices. They are orthogonal for the Frobenius product. A symmetric matrix is $\tau$-even if all its blocks are symmetric, and $\tau$-odd if all its blocks are skew, with zero diagonal blocks. The dimension of $\mathcal V_-$ is $f=\tfrac12 q(q-1)\cdot\tfrac12 d(d-1)$. Write $\Gs=\Pi_+\Gamma$ for the \emph{symmetric part}, whose diagonal blocks are $\Gamma_{jj}$ and whose off-diagonal blocks are $S_{jk}=\tfrac12(\Gamma_{jk}+\Gamma_{jk}^\top)$. Write $\Pi_-\Gamma=\mathcal A(A)$ for the \emph{skew part}, with blocks $A_{jk}=\tfrac12(\Gamma_{jk}-\Gamma_{jk}^\top)$ for $j<k$. A skew block is zero when $d=1$, so the skew part exists only for $d\ge2$. Appendix~\ref{app:notation} collects the notation in a table.
 
-Let $\tau$ be the partial transpose on $\bar n\times\bar n$ block matrices, $(X^\tau)_{jk}=(X_{jk})^\top$. Let $\Pi_\pm=(\mathrm{id}\pm\tau)/2$, and let $\mathcal V_\pm$ be the ranges of $\Pi_\pm$ on symmetric matrices. They are orthogonal for the Frobenius product. A symmetric matrix is $\tau$-even if all its blocks are symmetric, and $\tau$-odd if all its blocks are skew, with zero diagonal blocks. The dimension of $\mathcal V_-$ is $f=\tfrac12 q(q-1)\cdot\tfrac12 d(d-1)$. Write $\Gs=\Pi_+\Gamma$ for the \emph{symmetric part}, whose diagonal blocks are $\Gamma_{jj}$ and whose off-diagonal blocks are $S_{jk}=\tfrac12(\Gamma_{jk}+\Gamma_{jk}^\top)$. Write $\Pi_-\Gamma=\mathcal A(A)$ for the \emph{skew part}, with blocks $A_{jk}=\tfrac12(\Gamma_{jk}-\Gamma_{jk}^\top)$ for $j<k$. A skew block is zero when $d=1$, so the skew part exists only for $d\ge2$. Table~\ref{tab:notation} collects the notation.
-
-\begin{table}[t]
-\caption{Notation, defined once and used throughout.}\label{tab:notation}
-\small
-\begin{tabular}{@{}p{0.2\textwidth}p{0.72\textwidth}@{}}
-\toprule
-Symbol & Meaning \\
-\midrule
-$d$, $r$, $q$, $\bar n$ & outcome dimension, number of drivers, basis size $q=p+1$, stacked size $\bar n=qd$ \\
-$\psi$, $B_s$, $\Gamma$ & basis, coefficient blocks, coefficient covariance $\Gamma=BB^\top\in\R^{\bar n\times\bar n}$ \\
-$U,V$ & $U=\psi(a)^\top\otimes I_d$, $V=\psi(a')^\top\otimes I_d$ \\
-$C,K,M,N$ & signal covariance, cross-kernel, residual covariance, fresh-noise covariance \\
-$\tau$, $\Pi_\pm$ & partial transpose and its even and odd projections \\
-$\Gs$, $\Ks$, $D$ & symmetric part of $\Gamma$; symmetric part and skew part of the kernel, $K=\Ks+D$ \\
-$\calS$, $\calD(a',a)$ & identified set of coefficient covariances; identified set of skew kernels \\
-$L$, $\Lsym$, $D^*$ & linear rule; best symmetric rule; virtual skew kernel $D^*=\Lsym M-\Ks$ \\
-$\Lo$, $\Lc$ & minimax-risk rule; minimax-regret rule \\
-$R(L;\Gamma)$, $\Rplus(L)$ & risk (\ref{eq:risk}); risk with the skew part set to zero \\
-$\norm{X}_M$ & $\sqrt{\tr(XM^{-1}X^\top)}$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{The target under context binning and a fitted mean}\label{sec:target}
-
+\paragraph{The target under context binning and a fitted mean.}\label{sec:target}
 The matrix $\Gamma$ depends on the context $H$. The rules of this paper are \emph{bin-constant}: $L=L(b,a,a')$ for a partition of the contexts into bins $b$. In practice the mean $\mu$ is also estimated. Let $\hat\mu$ be a mean predictor fitted on an independent split and then held fixed, and let $e(H,a)=\mu(H,a)-\hat\mu(H,a)$. The deployed predictor is $\hat\mu(H,a')+L\tilde\varrho$ with $\tilde\varrho=\mathbf y(a)-\hat\mu(H,a)=e(H,a)+G(H,a)\xi+\nu$.
 
 \begin{definition}[target]\label{def:target}
@@ -204,15 +231,27 @@ $R_b(L)=\E\big[\norm{e(H,a')+G(H,a')\xi-L\tilde\varrho}^2\mid H\in b\big]$, the 
 Assume A4 and that the mean error lies in the span of the basis on the bin, $e(H,a)=\sum_s\psi_s(a)\theta_s(H)$. Then for every bin-constant $L$, $R_b(L)=R(L;\tilde\Gamma_b)$ with $\tilde\Gamma_b=\E[B(H)B(H)^\top+\theta(H)\theta(H)^\top\mid H\in b]\succeq0$. The factual moments $\E[\tilde\varrho\tilde\varrho^\top\mid a,b]$ identify exactly $\Pi_+\tilde\Gamma_b$ plus $N$.
 \end{lemma}
 
-So every statement of Sections~\ref{sec:identification}--\ref{sec:basis} holds for the deployed predictor with $\tilde\Gamma_b$ in place of $\Gamma$. The mean error is a shared disturbance, because the same $H$ acts under $a$ and $a'$, and it is transported like any other. Three consequences define the scope of the word ``certified''.
+So every statement of Sections~\ref{sec:identification}--\ref{sec:cert} holds for the deployed predictor with $\tilde\Gamma_b$ in place of $\Gamma$. The mean error is a shared disturbance, because the same $H$ acts under $a$ and $a'$, and it is transported like any other. Three consequences define the scope of the word ``certified''.
 \begin{itemize}
 \item A certified bound is a bound on $R_b(L)$, the risk of the deployed predictor, under (i) a single $\hat\mu$ that is independent of the data used for moments and certificates, (ii) A4, and (iii) the basis assumption for the augmented loading.
 \item The part of $e$ outside the span of the basis is a basis misspecification. It enters through Proposition~\ref{prop:misfit} and is not estimable from factual data without replicates.
-\item The per-context oracle $\E_b[\min_L R(L;\Gamma(H))]$ is a different object from the bin oracle $\min_L R(L;\tilde\Gamma_b)$ and is at most as large. Pooling contexts can open an identified set that is a single point in every context.
+\item The per-context oracle is at most as large as the bin oracle, and pooling contexts can open an identified set that is a point in every context.
 \end{itemize}
 Certified numbers use a three-way split of episodes: fold A fits $\hat\mu$, fold B gives the moments, the set and the rule, and fold C gives the certificate.
 
-\section{Preliminaries: two classical lemmas}\label{sec:prelim}
+\subsection{Related work}\label{sec:related}
+
+The discussion follows the columns of Table~\ref{tab:positioning}.
+
+\paragraph{Shared disturbance that depends on the action.} Balestriero et al.~\cite{balestriero2026cwm} define individual counterfactuals in learned world models as the outcome under another action with the same disturbance. They show that models trained on factual transitions alone cannot answer the question without further structure, and they study residual reuse. In their account reuse works when action and disturbance act as separate forces, and disturbances that scale the command are among its failure modes. We use their simulators as test beds. Learned structural causal models can fit the factual law and still disagree on counterfactuals \cite{nasresfahany2023nonid}. For a binary treatment, Bodik et al.~\cite{bodik2025crossworld,bodik2026retrospective} build prediction intervals for individual effects from a given cross-world correlation, which an expert may bound. Under joint Gaussianity that correlation corresponds to the cross-kernel of Section~\ref{sec:setting}. We do not take it as input.
+
+\paragraph{The cross-kernel and its identification.} Moments of a random-coefficient regression are linear in products of regressors, which underlies the moment estimators of Hildreth and Houck and of Swamy \cite{hildreth1968,swamy1970}. Best linear unbiased prediction of random effects is due to Goldberger \cite{goldberger1962} and is reviewed by Robinson \cite{robinson1991}. In one dimension the coefficient law is identified with sufficient regressor support \cite{beran1992}. For outcomes of dimension two or more, the symmetric part of the kernel is identified and the skew part is not (Section~\ref{sec:identification}). Aronow, Green and Lee \cite{aronow2014} bound the unidentified covariance of two potential outcomes from their marginals, with Fr\'echet--Hoeffding bounds for a scalar covariance, to bound the variance of the difference-in-means estimator. Here a shared disturbance acts through a known basis over a continuum of actions, so the symmetric part of the kernel is point-identified, the bounds are second-moment (PSD-completion) bounds for a matrix kernel indexed by pairs of actions, and we use the set for unit-level prediction. Bounds on probabilities of causation \cite{balke1997bounds,tian2000probabilities,zaffalon2024counterfactual} address the joint law of binary variables. The identified set is the set of PSD completions of a partially specified block matrix \cite{grone1984}, the fibre of the partial transpose over the symmetric part. The positive-partial-transpose condition of quantum information \cite{peres1996,horodecki1996} appears as the condition that the mirror world is admissible (Theorem~\ref{thm:set}). Rank bounds for spectrahedra \cite{pataki1998} are weak for our dimensions and are not used.
+
+\paragraph{Risk bounds and the choice of a predictor.} Minimax-regret choice under partial identification has precedents in treatment choice \cite{manski2004,stoye2012}, and inference on sets uses support functions \cite{beresteanu2008}. Minimax linear estimation under uncertain second-order statistics goes back to robust Wiener filtering \cite{poor1980,verdu1984,kassam1985} and has an SDP form \cite{eldar2005,elghaoui1997}. Eldar and Merhav \cite{eldar2004} study a competitive (regret) criterion for random parameters with uncertain covariance, Eldar, Beck and Teboulle \cite{eldar2008} Chebyshev-centre estimators for bounded error, and Nguyen et al.~\cite{nguyen2023} a Nash equilibrium of an affine estimator and a Gaussian prior over Wasserstein balls. We use these results as Lemmas~\ref{lem:p1} and~\ref{lem:p2}. In that literature the analyst supplies the uncertainty set. Here it is the cross-covariance, it has a specific structure, and the data fix part of it.
+
+\paragraph{Deterministic output and certificates.} The low-rank factorisation step of the moment pipeline is a Burer--Monteiro iteration \cite{burer2003}. Our results explain why its output depends on restarts and give a convex replacement. Uniqueness of SDP solutions and H\"older error bounds \cite{alizadeh1997,sturm2000} support Proposition~\ref{prop:stable} and Theorem~\ref{thm:plugin}. We do not know of a method in the families above that returns a certificate, computed from held-out data, for the risk of a counterfactual predictor. Section~\ref{sec:cert} gives one.
+
+\subsection{Two classical tools}\label{sec:prelim}
 
 For a compact convex set $\mathcal K$ of $d\times d$ matrices (the kernels), a constant $c\ge0$ (the target variance) and $M\succ0$, let $R(L;K)=c-2\ip{L}{K}+\tr(LML^\top)$.
 
@@ -226,7 +265,16 @@ Let $\Reg(L;K)=R(L;K)-\min_{L'}R(L';K)=\norm{LM-K}_M^2$. Then $\min_L\max_{K\in\
 
 Both lemmas are known in the cited sources \cite{poor1980,verdu1984,eldar2004,eldar2008,nguyen2023}. Appendix~\ref{app:proofs} gives short proofs adapted to our notation, so the paper is self-contained.
 
-\section{What the factual data identify}\label{sec:identification}
+Table~\ref{tab:status} in Appendix~\ref{app:status} lists the status of every result. In short, the two lemmas above are classical and are cited. The new content is the identification split and its use. We show which part of the kernel the data identify, that this fixes the risk of every symmetric rule, that the minimax rule is a projection of a specific virtual kernel, that the minimax regret equals the squared radius of the identified skew set, that this removes the dependence on restarts, and that a basis is necessary and can be tested. Several of these are instances of known tools (conic duality, PSD completion, support functions), and the table names them.
+
+With the model and the tools in place, the next section asks the central question: what do factual data pin down about the cross-action kernel?
+
+
+\section{What factual data identify}\label{sec:identification}
+
+The two worlds of Figure~\ref{fig:two-worlds} are an instance of a general fact. This section states what factual second moments pin down and what they leave free.
+
+\subsection{The identified set}\label{sec:set}
 
 Under Assumption~\ref{ass:basis}, the second moments of the residual are linear in the products $\psi_j\psi_k$:
 \begin{equation}\label{eq:moments}
@@ -270,20 +318,41 @@ Let $d=r=2$, $\psi(a)=(1,a)$ with a scalar command $a$, and $G(a)=I+aJ$, so that
 Let $r=1$, $d=2$, $\psi=(1,x_1,x_2)$ and $G(a)=Jx$ for the command $x=(x_1,x_2)$, a command rotated by a random angle. Then $\Gamma$ has rank one and $\Gs$ has smallest eigenvalue $-\tfrac12$. The zero completion is inadmissible, and the set $\calS$ is a single point (we checked this with an SDP).
 \end{example}
 
-Whether $\calS$ is a single point matters for estimation. Two conditions describe it. Let $\Gamma_0=BB^\top$, let $\mathrm{Ker}=\ker\Gamma_0\ne\{0\}$ with orthogonal projector $P$, and let $\mathcal T=\{W\text{ symmetric}:PWP\succeq0\}$ be the tangent cone of the PSD cone at $\Gamma_0$.
-\begin{description}
-\item[(C1)] There is a $\tau$-even $\Omega\succeq0$ with $\Omega\Gamma_0=0$ that is positive definite on $\mathrm{Ker}$.
-\item[(C2)] $\{X\in\mathcal V_-:X\,\mathrm{Ker}=0\}=\{0\}$.
-\item[(C2$'$)] $\{X\in\mathcal V_-:PXP=0\}=\{0\}$. This implies (C2).
-\end{description}
+\subsection{The geometry of the identified set}\label{sec:geometry}
 
-\begin{proposition}[point identification and its stability]\label{prop:stable}
-(a) If (C1) and (C2) hold, then $\calS=\{\Gamma_0\}$. (b) $\mathcal T\cap\mathcal V_-=\{0\}$ if and only if (C1) and (C2$'$) hold. In that case, with $\kappa=\min\{\norm{\Pi_+W}_F:W\in\mathcal T,\norm{W}_F=1\}>0$, the relaxed set $\calS_\eta(\Gs)=\{\Gamma\succeq0:\norm{\Pi_+\Gamma-\Gs}_F\le\eta\}$ satisfies $\calS_\eta(\Gs)\subset\Gamma_0+(\eta/\kappa)\,\mathrm{Ball}_F$ for all $\eta\ge0$. (c) If (C1) and (C2) hold and (C2$'$) fails, $\calS$ is a single point but the relaxed set can have width of order $\eta^{1/2}$. This happens for $q=d=2$, rank two, with $\mathrm{Ker}$ isotropic for the $\tau$-odd generator; the construction is listed in the numerical-checks table of the supplementary material.
-\end{proposition}
+Figure~\ref{fig:geometry} draws Example~\ref{ex:rotation}. Write the off-diagonal block as $A_{01}=\sigma I+\alpha J$, with symmetric coordinate $\sigma$ and skew coordinate $\alpha$. The matrix $\Gamma$ is positive semidefinite if and only if $\sigma^2+\alpha^2\le1$, so this slice of the cone is a disc. Factual data fix $\sigma=0$. The identified set is the fibre over $\sigma=0$, the segment $\alpha\in[\alpha_-,\alpha_+]=[-1,1]$. Its end points are the two rank-two worlds, which are the Worlds A and B of Figure~\ref{fig:two-worlds}. A factorisation with a cap of two drivers can only land on an end point. The symmetric, regret and minimax rules use the centre of the segment in this example (Example~\ref{ex:rotation2}). Residual reuse is exact only at $(\sigma,\alpha)=(1,0)$, which has another symmetric part, so the data of this example exclude it. In general the data can allow reuse (Theorem~\ref{thm:minimax}(5)).
 
-Part (b) gives a linear rate. Part (c) is a warning that exact point identification can be fragile, because a $\tau$-odd direction in the tangent space of the rank-$r$ face costs only second order. In 48 random worlds the set was a single point exactly when (C1) and (C2$'$) held, and then the log-slope of its width in $\eta$ was 1.00. In the construction of part (c) the slope was 0.50. These numerical checks are described in the supplementary material.
+\begin{figure}[!htbp]
+\centering
+\figin{fig4_geometry}
+\caption{Geometry of the identified set in the rotation example (Example~\ref{ex:rotation}), in a two-dimensional slice of the cone $\Gamma\succeq0$. The horizontal coordinate $\sigma$ is the symmetric part of the cross-block, which the data identify. The vertical coordinate $\alpha$ is its skew part, which they do not. The shaded disc is the set of positive semidefinite matrices. The data pin $\sigma=0$, and the identified set is the vertical segment $[\alpha_-,\alpha_+]=[-1,1]$. Its ends are World A and World B of Figure~\ref{fig:two-worlds}, the two rank-two worlds, where restarts of a rank-two factorisation land (orange rings). The symmetric, regret and minimax rules sit at the centre. Residual reuse is exact only at $(\sigma,\alpha)=(1,0)$, which is outside the identified set.}\label{fig:geometry}
+\end{figure}
 
-\section{Risk bounds}\label{sec:risk}
+
+\subsection{Stable point identification}\label{sec:stable}
+
+
+Whether $\calS$ is a single point matters for estimation. Under two conditions on the true coefficient covariance, (C1) and (C2), the set is the single point $\Gamma_0$. Under a slightly stronger pair, (C1) and (C2$'$), the point is also stable: if the moments are known only up to a relaxation $\eta$, the relaxed set lies within $\eta/\kappa$ of $\Gamma_0$, a linear rate with a constant $\kappa$ (Proposition~\ref{prop:stable} in Appendix~\ref{app:basis}). Exact point identification can still be fragile. When (C1) and (C2) hold and (C2$'$) fails, the relaxed set can have width of order $\eta^{1/2}$, because a $\tau$-odd direction in the tangent space of the rank-$r$ face costs only second order. In 48 random worlds the set was a single point exactly when (C1) and (C2$'$) held, and then the log-slope of its width in $\eta$ was 1.00. In the construction where (C2$'$) fails the slope was 0.50. These numerical checks are described in the supplementary material.
+
+
+\subsection{Why a cross-action restriction is necessary}\label{sec:necessity}
+
+The segment of Figure~\ref{fig:geometry} exists because the basis links the loadings at different commands. Without any link, the data would say nothing about the cross-kernel.
+
+\begin{theorem}[necessity of a cross-action restriction]\label{thm:necessity}
+Let the loadings at two actions $a\ne a'$ be otherwise unrestricted, with $r\ge2$. The worlds $\tilde G(\cdot)=G(\cdot)\mathcal R(\cdot)$, with $\mathcal R$ a continuous $SO(r)$-valued field, have the same factual laws in the Gaussian case, and cross-kernels $\{G(a')\mathcal Q G(a)^\top:\mathcal Q\in SO(r)\}$ whose convex hull contains $0$. Hence, for every outcome dimension $d$, the blind rule is minimax among all measurable rules with risk $\tr C(a')$, every rule that uses the factual outcome has a strictly larger worst-case risk, and the minimax regret is the squared Chebyshev radius of $\mathrm{conv}\{G(a')\mathcal QG(a)^\top\}$, which no data reduce.
+\end{theorem}
+
+Whatever makes the factual outcome useful is therefore an assumption that is not obtained from the factual laws. The question is only which one and whether it can be refuted.
+
+The basis is such a restriction. It is an assumption, and Section~\ref{sec:basis} treats it as one that can be tested and carried through a union of candidates. Identification fixes the symmetric part and leaves the skew part in a convex set. The next section turns that set into risk bounds and rules.
+
+
+\section{From the identified set to a predictor}\label{sec:risk}
+
+A predictor must be chosen although the skew part is free. This section computes the risk of any linear rule over the identified set, and derives the rules that follow.
+
+\subsection{Risk under partial identification}\label{sec:riskbounds}
 
 Proposition~\ref{prop:split} and (\ref{eq:risk}) give the risk of any linear rule as a function of the skew kernel $D$. Write $\Rplus(L)=\tr C(a')-2\ip{\sym L}{\Ks}+\tr(LML^\top)$, which is identified.
 
@@ -314,15 +383,19 @@ and the infimum is attained if $\calS$ contains a positive definite element. For
 
 The attainment condition is not available on the real cells, whose sets are narrow and whose estimated moment matrices are not positive semidefinite in general, so we use the dual only through weak duality, which suffices for validity (Proposition~\ref{prop:cert}). The certificate $Y$ is a $\tau$-even matrix that dominates $Q_L$. Its value $\ip{Y}{\Gs}$ is a linear functional of factual second moments. This is what makes the bound estimable (Section~\ref{sec:cert}).
 
-\begin{figure}[t]
+\subsection{The rules in the rotation example}\label{sec:fig5}
+
+Figure~\ref{fig:risk} shows the risks in Example~\ref{ex:rotation} for $a=-0.5$ and $a'=0.5$. The skew part of a kernel is $D=\delta J$ with $\delta\in[-1,1]$. The \emph{symmetric rule} uses only the identified part of the kernel. The \emph{regret rule} also takes the centre of the identified skew interval, and the \emph{minimax rule} moves to the point of the interval closest to a virtual kernel (Section~\ref{sec:rules}). A \emph{lift} is one candidate kernel inside the identified set, and its BLUP is what a restart returns.
+
+By Theorem~\ref{thm:risk}, the risk of a rule is linear in $\delta$, with a slope set by its skew part. Reuse has risk $2.0$ in every world and the symmetric rule $1.6$, because its skew part is zero. The BLUP of the lift with skew part $\lambda$ has risk $1.6+1.6(\lambda^2-2\lambda\delta)$. It equals the oracle risk $1.6(1-\delta^2)$ in its own world $\delta=\lambda$ and is $6.4$ at the far end $\delta=-\lambda$. Regret, the risk minus the oracle risk, is a parabola in $\delta$ for every rule. Here the virtual kernel $D^*=0$ is the centre of the interval, so the symmetric, regret and minimax rules coincide (Example~\ref{ex:rotation2}). The curves are closed forms and are not simulated.
+
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.78\textwidth]{figs/fig_interval.pdf}
-\caption{Identified risk interval (Theorem~\ref{thm:risk}) in a synthetic world of the rotation type of Example~\ref{ex:rotation}. The horizontal axis is the skew coordinate of a lift, that is, of a candidate kernel inside the identified interval $[-1,1]$. The band is the range of the counterfactual $R^2$ of the BLUP of that lift over all worlds compatible with the factual data. The line is its $R^2$ in the true world. The band pinches at zero, the skew part of the minimax and regret rules, whose risk is identified. Open circles on the right show the $R^2$ of 60 single restarts of the low-rank factorisation in the same world (three data seeds, 20 restarts each); their skew coordinate is not recorded. The curves are computed from Theorem~\ref{thm:risk}(3) and the three population values of the first synthetic world (oracle 99.8, symmetric rule 63.8, worst lift $-44.3$); they are not simulated. Only the open circles are measured.}\label{fig:interval}
+\figin{fig5_risk}
+\caption{Risk (a) and regret (b) of linear rules in the rotation example with $a=-0.5$ and $a'=0.5$, against the true skew part $\delta$ of the kernel. The data identify the interval $[-1,1]$ and nothing more about $\delta$. Worlds A and B of Figure~\ref{fig:two-worlds} are the ends. Reuse (black) is flat and high. The symmetric rule (blue) is flat at the identified risk, and the regret (green, dashed) and minimax (vermilion, dotted) rules coincide with it in this example. The BLUP of a lift (orange, $\lambda=\pm1$) is exact in its own world and four times worse than the symmetric rule at the far end. Dotted grey: the oracle that knows $\delta$. All curves are closed forms from Theorems~\ref{thm:risk} and~\ref{thm:minimax}.}\label{fig:risk}
 \end{figure}
 
-Figure~\ref{fig:interval} shows the structure in the rotation world. The risk of a rule with skew coordinate $\ell$ is linear in the unidentified world coordinate with slope proportional to $\ell$, so the interval widens linearly in $|\ell|$. The restarts of the factorisation spread over the whole range, from $99.8$ to $-43.4$ per cent, because each restart is some element of the identified set. At zero skew the interval is a single point.
-
-\section{Minimax and minimax-regret rules}\label{sec:rules}
+\subsection{Minimax, regret and integrated-risk rules}\label{sec:rules}
 
 Let $\Lsym$ solve (\ref{eq:lsym}) and define the \emph{virtual skew kernel} $D^*=\Lsym M-\Ks$. It is skew because $\sym(\Lsym M)=\Ks$.
 
@@ -345,11 +418,8 @@ Equivalently $\Lo=\arg\min_L\{\Rplus(L)+2h_\calD(-\skw L)\}$. In Gaussian worlds
 
 The projection form tells us how the minimax rule departs from the best symmetric rule. It stays symmetric when the virtual kernel $D^*$ is admissible, and otherwise it moves to the point of the identified skew set that is closest to $D^*$ in the $M$-norm. Part (5) turns the optimality of reuse into a testable condition on identified quantities.
 
-\begin{corollary}[integrated risk: one coherent lift]\label{cor:integrated}
-For a query law $\pi$, $\min_{L(\cdot)}\max_{\Gamma\in\calS}\E_\pi R=\max_{\Gamma\in\calS}\E_\pi\big[\tr C(a')-\norm{K_\Gamma(a',a)}_{M(a)}^2\big]$. The maximisation is a concave program and the minimiser is the family of BLUPs of one least favourable $\Gamma^\circ$.
-\end{corollary}
 
-Corollary~\ref{cor:integrated} is the Hildreth--Houck predictor with the Burer--Monteiro factorisation replaced by a convex program. We do not test the integrated rule in the experiments, which use the pointwise rules above.
+For a query law $\pi$ the minimax value of the integrated risk is a concave program, and the minimiser is the family of BLUPs of one least favourable coefficient covariance (Corollary~\ref{cor:integrated} in Appendix~\ref{app:basis}). This is the Hildreth--Houck predictor with the Burer--Monteiro factorisation replaced by a convex program. We do not test the integrated rule in the experiments, which use the pointwise rules above.
 
 \begin{theorem}[minimax regret]\label{thm:regret}
 Assume A1--A3.
@@ -369,53 +439,20 @@ In Example~\ref{ex:rotation}, $\Ks=(1+aa')I$ and $M=(1+a^2)I$, so $\Lsym=\frac{1
 
 Part (4) of Theorem~\ref{thm:regret} gives a reading of restarts. A restart of the low-rank factorisation returns an arbitrary element of the identified set. Its BLUP can have up to four times the minimax regret ($d=2$). The regret rule is the choice that minimises this worst case. It also does not depend on any random initialisation, because it is a deterministic function of the estimated moments.
 
-\paragraph{Which rule to use.} We recommend the symmetric rule $\Lsym$ as the default. It uses only the identified part of the kernel. It is a closed form: solve $LM+ML=2\Ks$ in an eigenbasis of $M$, which gives $\Lsym=\Ks M^{-1}$ when $\Ks$ and $M$ commute, as in Example~\ref{ex:rotation}. It is deterministic. Its counterfactual risk $\Rplus(\Lsym)$ is point-identified (Theorem~\ref{thm:risk}), so it is exactly certifiable from factual data. By Theorem~\ref{thm:minimax}(3) it is the minimax rule whenever $D^*\in\calD$, and by Theorem~\ref{thm:regret}(5) its regret in world $D$ is $\norm{D-D^*}_M^2$. The regret rule is the minimax-regret refinement: it moves the skew part from $D^*$ to the Chebyshev centre of $\calD$. Its confirmation on fresh data was the criterion specified in advance for the experiments of Section~\ref{sec:experiments}. The minimax rule is the conservative option, which protects the worst-case risk over the whole identified set. Section~\ref{sec:experiments} reports how the three rules compare, including the cells on which each is better.
+\begin{center}
+\fbox{\begin{minipage}{0.93\linewidth}\small
+\textbf{Which rule to use.} We recommend the symmetric rule $\Lsym$ as the default. It uses only the identified part of the kernel and is a closed form: solve $LM+ML=2\Ks$ in an eigenbasis of $M$, which gives $\Lsym=\Ks M^{-1}$ when $\Ks$ and $M$ commute, as in Example~\ref{ex:rotation}. It is deterministic. Its counterfactual risk $\Rplus(\Lsym)$ is point-identified (Theorem~\ref{thm:risk}), so it is exactly certifiable from factual data. By Theorem~\ref{thm:minimax}(3) it is the minimax rule whenever $D^*\in\calD$, and by Theorem~\ref{thm:regret}(5) its regret in world $D$ is $\norm{D-D^*}_M^2$. The regret rule is the refinement that moves the skew part from $D^*$ to the Chebyshev centre of $\calD$. Its confirmation on fresh data was the criterion fixed in advance for Section~\ref{sec:experiments}. The minimax rule is the conservative option, which protects the worst-case risk over the whole identified set. Section~\ref{sec:experiments} reports how the three compare, including the cells on which each is better.
+\end{minipage}}
+\end{center}
 
-\section{The basis as an assumption}\label{sec:basis}
+The rules are stated for population moments. The next section computes them from episodes and certifies them.
 
-A natural objection is that the basis is not obtained from data. This section states the position in four results. Some restriction is necessary (Theorem~\ref{thm:necessity}). The basis is one such restriction. It can be refuted by factual data if it is wrong in a way that shows in moments (Procedure~\ref{proc:falsify}). Uncertainty about which basis holds can be carried through a union of candidates (Proposition~\ref{prop:union}). Misspecification of size $\varepsilon$ weakens every bound by a stated amount (Proposition~\ref{prop:misfit}).
 
-\begin{theorem}[necessity of a cross-action restriction]\label{thm:necessity}
-Let the loadings at two actions $a\ne a'$ be otherwise unrestricted, with $r\ge2$. The worlds $\tilde G(\cdot)=G(\cdot)\mathcal R(\cdot)$, with $\mathcal R$ a continuous $SO(r)$-valued field, have the same factual laws in the Gaussian case, and cross-kernels $\{G(a')\mathcal Q G(a)^\top:\mathcal Q\in SO(r)\}$ whose convex hull contains $0$. Hence, for every outcome dimension $d$, the blind rule is minimax among all measurable rules with risk $\tr C(a')$, every rule that uses the factual outcome has a strictly larger worst-case risk, and the minimax regret is the squared Chebyshev radius of $\mathrm{conv}\{G(a')\mathcal QG(a)^\top\}$, which no data reduce.
-\end{theorem}
+\section{The algorithm: PI-BLUP}\label{sec:cert}
 
-Whatever makes the factual outcome useful is therefore an assumption that is not obtained from the factual laws. The question is only which one and whether it can be refuted.
+We now turn the population results into a procedure that runs on factual episodes. We call it PI-BLUP, for BLUP under partial identification.
 
-\begin{proposition}[union of candidate bases]\label{prop:union}
-Let $\psi^1,\dots,\psi^m$ be candidate bases, each satisfying A1, with objects $\calS^i$, $\Ks^i$, $\calD^i$. Then $M(a)$ and $\tr C(a')$ are the same for all candidates. The kernels compatible with the factual moments and with some candidate form $\bigcup_i(\Ks^i+\calD^i(a',a))$.
-\begin{enumerate}
-\item[(1)] The worst-case risk of $T_L$ is $\max_i\bar R^i(L)$.
-\item[(2)] The minimax rule is $L^\circ=K^\circ M^{-1}$ with $K^\circ$ the minimum-$\norm{\cdot}_M$-norm point of the convex hull of the union. It solves the convex program $\min_{L,t,Y^1,\dots,Y^m}t$ subject to $\ip{Y^i}{\Gs^i}+\tr LNL^\top\le t$, $Y^i\succeq Q_L^i$, $Y^i=(Y^i)^\tau$.
-\item[(3)] The minimax regret is at least $\tfrac14\max_{i,j}\mathrm{dist}_M(\Ks^i+\calD^i,\Ks^j+\calD^j)^2$.
-\item[(4)] For nested candidates $\psi\subset\psi^+$, $\calS^\psi\subset\calS^{\psi^+}$.
-\end{enumerate}
-\end{proposition}
-
-No basis has to be selected. Candidates that the data do not refute are all kept, and the bounds widen accordingly. A sign ambiguity at zero command is a case. For a gain actuator, the bases $(1,x)$ and $(1,|x|)$ have the same factual moments and different $\Ks$ for queries that cross zero, so part (3) is the price of keeping both.
-
-\begin{procedure}[falsification of a basis]\label{proc:falsify}
-Under the basis assumption, (i) $a\mapsto\E[\varrho\varrho^\top\mid a]$ lies in the span of the products, and (ii) the moment matrix is completable: $\vartheta_{\mathrm{stat}}(T)=\min_{\Gamma\succeq0}\norm{\Pi_+\Gamma-T}_F=0$. Reject a candidate if (a) a cross-validated paired lack-of-fit statistic of the candidate's products against the union of the candidates' products is significant, or (b) $\vartheta_{\mathrm{stat}}(\hat T)>\eta_n(\delta)$. Among the non-rejected nested candidates, use the smallest for the point estimate and the union for the bounds. A candidate that changes no factual second moment cannot be rejected and stays in the union of Proposition~\ref{prop:union}. Held-out factual likelihood can rank candidates but cannot separate moment-equivalent ones.
-\end{procedure}
-
-This is a procedure and not a theorem with a size guarantee. For test (b), if the basis holds then $\Gs$ is completable, so $\vartheta_{\mathrm{stat}}(\hat T)\le\norm{\hat T-\Gs}_F\le\eta_n(\delta)$ on the event $\calE_n$ of Theorem~\ref{thm:plugin}(5), and (b) rejects a true basis with asymptotic probability at most $\delta$. Test (a) is the one used in the experiments: a two-fold (over parents) cross-validated paired $t$ statistic of the held-out squared error of the entries of $\varrho\varrho^\top$, one-sided at level $0.05$. We prove no size bound for it, and its null distribution is not computed. The union bound would give a combined level of at most $\delta+0.05$ only if the $t$ test had its nominal level, which we do not claim. Two other statistics were tried first (supplementary material), and one of them rejected nearly every candidate. The union over nested candidates gives useful bounds only when the candidates have comparable complexity: the nested larger bases have very wide relaxed sets, and the union is then vacuous (Section~\ref{sec:exp-basis}).
-
-\begin{proposition}[misspecification]\label{prop:misfit}
-Let the true residual be $\varrho=[G_\psi(a)+E(a)]\xi+\nu$ with $G_\psi(a)=\sum_s\psi_s(a)B_s$ for the same disturbance $\xi$ (so no gauge freedom enters), $\varepsilon(a)=\norm{E(a)}_F$, and similarly at $a'$. With a fitted mean, $\varepsilon(a)^2$ also contains $\E\norm{e_\perp(H,a)}^2$, where $e_\perp$ is the part of the mean error outside the span of the basis. Let $R_{\mathrm{sig}}=R-\tr LNL^\top$. Then for every $L$
-\begin{equation}\label{eq:misfit1}
-\big|\sqrt{\tilde R_{\mathrm{sig}}(L)}-\sqrt{R_{\mathrm{sig}}(L;\Gamma)}\big|\le\varepsilon(a')+\norm{L}_{\mathrm{op}}\varepsilon(a).
-\end{equation}
-Let $\tilde R_{\mathrm{sig}}(L)$ be the true signal risk under the misspecified loading (the left term in (\ref{eq:misfit1})) and $\tilde R(L)=\tilde R_{\mathrm{sig}}(L)+\tr LNL^\top$. Let $\tilde T$ be the population limit of the moment regression, $\lambda=\lambda_{\min}(\E[\phi\phi^\top])$ for the vector $\phi(a)$ of the products $\psi_j(a)\psi_k(a)$, $j\le k$ (the features of the moment regression), $\bar\varepsilon=\sup_a\varepsilon(a)$ and $\bar g=\sup_a\norm{G_\psi(a)}_F$. Then $\norm{\Pi_+\Gamma-\tilde T}_F\le\eta_{\mathrm{basis}}(\bar\varepsilon):=\lambda^{-1/2}(2\bar g\bar\varepsilon+\bar\varepsilon^2)$ and
-\begin{equation}\label{eq:misfit2}
-\tilde R(L)\le B_\varepsilon(L):=\Big(\sqrt{\bar R_{\eta_{\mathrm{basis}}(\varepsilon)}(L)-\tr LNL^\top}+\varepsilon(a')+\norm{L}_{\mathrm{op}}\varepsilon(a)\Big)^2+\tr LNL^\top,
-\end{equation}
-where $\bar R_\eta(L)=\max_{\calS_\eta(\tilde T)}R(L;\cdot)$.
-\end{proposition}
-
-Because $\varepsilon$ is unknown, we report $B_\varepsilon(L)$ as a \emph{sensitivity curve}. With $N=0$ and $L=I$, (\ref{eq:misfit1}) shows that the true risk of reuse satisfies $\sqrt{\tilde R_{\mathrm{reuse}}}\ge\sqrt{R_{\mathrm{reuse}}}-2\varepsilon$, so the identified reuse risk $R_{\mathrm{reuse}}$ also moves under misfit. Transport therefore beats reuse whenever $\sqrt{B_\varepsilon(\Lo)}<\sqrt{R_{\mathrm{reuse}}}-2\varepsilon$. The \emph{breakdown value} $\varepsilon^*$ is the root of $\sqrt{B_\varepsilon(\Lo)}+2\varepsilon=\sqrt{R_{\mathrm{reuse}}}$. The guarantee that transport beats reuse survives every misspecification below $\varepsilon^*$ and is not claimed above it. Section~\ref{sec:exp-basis} shows two such curves.
-
-\section{Estimation and certification}\label{sec:cert}
-
-\subsection{Plug-in rules and Algorithm~\ref{alg:pi}}
+\subsection{Algorithm~\ref{alg:pi}}\label{sec:alg}
 
 In one context bin let $\hat T$ be the $\tau$-even matrix whose product expansion $U\hat TU^\top$ is the least-squares fit of $\tilde\varrho\tilde\varrho^\top$ on the products $\psi_j\psi_k$, from fold B, with $N$ subtracted from block $(0,0)$. The relaxed set is $\hat\calS_\eta=\{\Gamma\succeq0:\norm{\Pi_+\Gamma-\hat T}_F\le\eta\}$. Let $\bar R(L)=\max_{\calS}R(L;\cdot)$, $\bar R_n(L)=\max_{\hat\calS_\eta}R(L;\cdot)$, $\hat L=\arg\min_L\bar R_n(L)$ and $\hat{\mathsf v}=\bar R_n(\hat L)$. By Theorem~\ref{thm:dual}, the plug-in rule is computed without a matrix inverse or a regularising nugget:
 \begin{equation}\label{eq:sdp}
@@ -426,27 +463,44 @@ In one context bin let $\hat T$ be the $\tau$-even matrix whose product expansio
 \end{equation}
 This is one SDP per query pair with an $(\bar n+d)$-dimensional linear matrix inequality. The matrix $M$ in the rule is the identified factual covariance, so no lift-dependent regularisation is needed. The relaxation $\eta$ plays the statistical role.
 
-\begin{algorithm}[t]
-\caption{Convex counterfactual transport}\label{alg:pi}
+\begin{algorithm}[!htbp]
+\caption{PI-BLUP: counterfactual transport under partial identification}\label{alg:pi}
+\small
 \begin{algorithmic}[1]
-\Require episodes split into folds A, B, C; candidate bases; context bins; query pairs; level $\delta$; mode (symmetric, regret or minimax)
-\State Fit $\hat\mu$ on fold A and hold it fixed. Compute residuals $\tilde\varrho=\mathbf y-\hat\mu(H,a)$ on folds B and C.
+\Require episodes $(H_i,a_i,\mathbf y_i)$, each with one command; candidate bases $\psi^1,\dots,\psi^m$; context bins; query pairs $(a,a')$; noise covariance $N$; level $\delta$; mode (symmetric, regret or minimax); optionally a sample of query contexts for reweighting
+\Ensure rule $\hat L$ per bin and query; risk intervals; certified upper bound on the risk
+\State Split the episodes into folds A, B, C. Fit the mean predictor $\hat\mu$ on fold A and hold it fixed. Compute residuals $\tilde\varrho=\mathbf y-\hat\mu(H,a)$ on folds B and C.
 \For{each bin $b$ and each candidate basis}
-  \State $\hat T_b\gets$ least squares of $\tilde\varrho\tilde\varrho^\top$ on the products (fold B); subtract $N$ from block $(0,0)$.
-  \State $\vartheta_b\gets\min_{\Gamma\succeq0}\norm{\Pi_+\Gamma-\hat T_b}_F$; $\eta_b\gets\max(1.05\,\vartheta_b,\eta_n(\delta))$. Reject the basis if $\vartheta_b>\eta_n(\delta)$ or if the lack-of-fit test rejects (Procedure~\ref{proc:falsify}).
-  \State Report $\lambda_{\min}(\hat T_b)$, the box of $\hat\calS_\eta$ along the skew coordinates, and (C1) and (C2$'$) at the nearest completable matrix.
+  \State $\hat T_b\gets$ least squares of $\tilde\varrho\tilde\varrho^\top$ on the products $\psi_j\psi_k$ (fold B); subtract $N$ from block $(0,0)$.
+  \State $\vartheta_b\gets\min_{\Gamma\succeq0}\norm{\Pi_+\Gamma-\hat T_b}_F$ (one SDP); $\eta_b\gets\max(1.05\,\vartheta_b,\eta_n(\delta))$; let $T_c$ be the $\Pi_+$-image of the nearest completable matrix. Reject the basis if $\vartheta_b>\eta_n(\delta)$ or if the lack-of-fit test rejects (Procedure~\ref{proc:falsify}). Report $\lambda_{\min}(\hat T_b)$ and the box of $\hat\calS_\eta$ along the skew coordinates.
+  \EndFor
+\For{each bin $b$ and query pair $(a,a')$}
+  \State Compute $\Ks$ and $M$ from $T_c$.
+  \If{mode is symmetric (default)}
+    \State Solve $LM+ML=2\Ks$ in an eigenbasis of $M$. No relaxation and no SDP enter.
+  \ElsIf{mode is regret ($d=2$, or $\dim\calD\le3$)}
+    \State Compute $[\delta_-,\delta_+]$ over $\hat\calS_\eta$ by two SDPs and set $\hat L_c=(\Ks+\tfrac12(\delta_-+\delta_+)J)M^{-1}$. For $d=3$ use the sandwich of Theorem~\ref{thm:regret}(6).
+  \Else
+    \State Solve (\ref{eq:sdp}) to get $(\hat L,\hat Y)$. With several non-rejected bases solve the program of Proposition~\ref{prop:union}.
+  \EndIf
+  \State \textbf{Interval.} For any linear arm return $[-h(-\bar Q),h(\bar Q)]$ over $\hat\calS_\eta$ (Theorem~\ref{thm:risk}(4)); two SDPs.
+  \State \textbf{Certificate.} Take $Y\succeq Q_{\hat L}$ with $Y=Y^\tau$ (for the minimax rule the $\hat Y$ of (\ref{eq:sdp}); otherwise the dual certificate of Theorem~\ref{thm:dual}). On fold C compute the moment regression $\tilde T_2$, with weights $w$ if reweighting is requested (Proposition~\ref{prop:shift}), and return $\hat\theta+z_{1-\delta}\widehat{\mathrm{se}}$ with $\hat\theta=\ip{Y}{\tilde T_2}-\ip{Y_{00}}{N}+\tr\hat LN\hat L^\top$ (Proposition~\ref{prop:cert}).
 \EndFor
-\State \textbf{Symmetric mode (default).} Take $T_c$ as the $\Pi_+$-image of the nearest completable matrix; compute $\Ks$ and $M$ from $T_c$; solve $LM+ML=2\Ks$. No relaxation and no SDP enter.
-\State \textbf{Minimax mode.} For each query pair in a bin, solve (\ref{eq:sdp}) to get $(\hat L,\hat Y)$. With several non-rejected bases, solve the program of Proposition~\ref{prop:union}.
-\State \textbf{Regret mode} ($d=2$, or $\dim\calD\le3$). Take $T_c$ as above; compute $\Ks$ and $M$ from $T_c$ (not from the relaxed set); compute $[\delta_-,\delta_+]$ over $\hat\calS_\eta$ by two SDPs; set $\hat L_c=(\Ks+\tfrac12(\delta_-+\delta_+)J)M^{-1}$. For $d=3$ use the sandwich of Theorem~\ref{thm:regret}(6).
-\State \textbf{Intervals.} For any linear arm and set of queries return $[-h(-\bar Q),h(\bar Q)]$ over $\hat\calS_\eta$ (Theorem~\ref{thm:risk}(4)).
-\State \textbf{Certificate.} On fold C compute the bound of Proposition~\ref{prop:cert} (or~\ref{prop:shift}) with $(\hat L,\hat Y)$, aggregated over the bin's queries.
 \end{algorithmic}
 \end{algorithm}
 
-The output is a deterministic function of $\hat T$. No restart, factorisation or random initialisation is involved.
 
-Two caveats on what is implemented. First, the regret rule of Algorithm~\ref{alg:pi} takes $\Ks$ and $M$ from the nearest completable matrix $T_c$ and only the skew interval $[\delta_-,\delta_+]$ from the relaxed set $\hat\calS_\eta$. It is the Chebyshev-centre rule of Theorem~\ref{thm:regret} for the fibre at $T_c$ only as $\eta\to0$. For $\eta>0$ it is a defined rule for which we claim no guarantee. Second, the minimax rule is the SDP (\ref{eq:sdp}) over the relaxed set, in which $\Ks$ and $M$ also move. It is not the projection rule of Theorem~\ref{thm:minimax}, which holds on the exact set $\calS$ (that is, at $\eta=0$), and part (3) of that theorem does not apply to it. Theorem~\ref{thm:plugin} below covers the minimax SDP only. The cost is one small SDP per query (about 10 ms in our implementation) and two per interval.
+Figure~\ref{fig:flow} shows the flow across the three folds. The output is a deterministic function of the moment estimate $\hat T_b$. There is no restart, no factorisation and no nugget. The cost is one pass over the episodes per basis for the moment regression and one over fold C for the certificate. Per query pair, the symmetric rule costs a Lyapunov solve, $O(d^3)$ operations. The regret rule needs two SDPs with a matrix of size $\bar n=qd$, the minimax rule one SDP with a linear matrix inequality of size $\bar n+d$, and a risk interval two SDPs. The certificate is one inner product. A small SDP took about 10 ms in our implementation ($d=2$, $q=3$).
+
+\begin{figure}[!htbp]
+\centering
+\figin{fig6_algorithm}
+\caption{Flow of Algorithm~\ref{alg:pi} across the three folds (lanes). Fold A fits the mean predictor and gives residuals. Fold B gives the per-bin moments, the completability test, the identified set and the rule. Three modes differ in cost: the symmetric rule is closed form, the regret rule needs two SDPs, and the minimax rule one SDP. Fold C gives the certificate for the rule and the matrix $Y$ fixed on fold B, with optional context weights. Colours of the rule boxes are those of all other figures.}\label{fig:flow}
+\end{figure}
+
+Two caveats on what is implemented. First, the regret rule of Algorithm~\ref{alg:pi} takes $\Ks$ and $M$ from the nearest completable matrix $T_c$ and only the skew interval $[\delta_-,\delta_+]$ from the relaxed set $\hat\calS_\eta$. It is the Chebyshev-centre rule of Theorem~\ref{thm:regret} for the fibre at $T_c$ only as $\eta\to0$. For $\eta>0$ it is a defined rule for which we claim no guarantee. Second, the minimax rule is the SDP (\ref{eq:sdp}) over the relaxed set, in which $\Ks$ and $M$ also move. It is not the projection rule of Theorem~\ref{thm:minimax}, which holds on the exact set $\calS$ (that is, at $\eta=0$), and part (3) of that theorem does not apply to it. Theorem~\ref{thm:plugin} below covers the minimax SDP only.
+
+\subsection{Guarantees and certificates}\label{sec:guar}
 
 \begin{theorem}[plug-in guarantee]\label{thm:plugin}
 Let $\calE_n=\{\norm{\hat T-\Gs}_F\le\eta\}$.
@@ -461,16 +515,14 @@ Let $\calE_n=\{\norm{\hat T-\Gs}_F\le\eta\}$.
 
 The guarantees (2) and (3) are asymptotic in $\eta\to0$. In the experiments with exact means and one bin, $\eta_n(0.05)$ is $0.18$ to $0.53$ of the moment scale and the estimated sets have relative width $\gTwoWidthLo$ to $\gTwoWidthHi$ (more with eight bins), so the stated bounds $2\eta\norm{Q_L}_F/\kappa$ are vacuous there. The sets in the real cells are narrow only when the relaxation is small, and the statistical relaxation widens them. Section~\ref{sec:exp-earlier} reports both.
 
-\subsection{Split-sample certificates}\label{sec:cert-split}
-
+\paragraph{Split-sample certificates.}\label{sec:cert-split}
 \begin{proposition}[split-sample certificate]\label{prop:cert}
 On one part of the data, fix a rule $L$ and a $\tau$-even $Y\succeq Q_L$ (for instance from (\ref{eq:sdp})). On an independent part, let $\tilde T_2$ be the moment regression without subtracting $N$, and let $\hat\theta=\ip{Y}{\tilde T_2}-\ip{Y_{00}}{N}+\tr LNL^\top$, a linear functional of $\tilde T_2$ with cluster-robust standard error $\widehat{\mathrm{se}}$. Then $\liminf\Pr\big(R(L;\Gamma_0)\le\hat\theta+z_{1-\delta}\widehat{\mathrm{se}}\big)\ge1-\delta$, with no condition on the rank of $\Gamma_0$, on the interior of $\calS$ or on a rank cap. In unknown-noise mode take $Y$ feasible for (\ref{eq:dualN}) and $\hat\theta=\ip{Y}{\tilde T_2}$.
 \end{proposition}
 
 This is a one-sided bound for one fixed rule. It is not a confidence set for the identified set, and it bounds the risk of the deployed predictor only in the sense of Section~\ref{sec:target}. For the symmetric rules the bound is tight in population, because their risk is identified. For other rules the bound pays an identification slack. In synthetic worlds with rules whose risk is not identified, coverage of this bound is at least $0.94$ in every cell, against a nominal $0.95$ (Section~\ref{sec:exp-synth}).
 
-\subsection{Target alignment under context shift}\label{sec:shift}
-
+\paragraph{Target alignment under context shift.}\label{sec:shift}
 The bound of Proposition~\ref{prop:cert} targets $R_b(L)$ under the context law of fold C within the bin. If a different context law $\mathbb Q$ is of interest, the bound is for the wrong target. We make the target explicit. Let $R_b^{\mathbb Q}(L)$ be the bin risk under context law $\mathbb Q$, taken in the experiments as the contexts of the evaluation population. Within each bin, fit a logistic regression that separates fold-C contexts (label 0) from query contexts (label 1), with the standardised context vector as features and an $L_2$ penalty. Set $w=\frac{p}{1-p}\cdot\frac{n_0}{n_1}$, clip at 20 and self-normalise within the bin. Report the effective sample size $n_{\mathrm{eff}}=(\sum w)^2/\sum w^2$. Only contexts enter the weights. No evaluation outcome is used.
 
 \begin{proposition}[target alignment]\label{prop:shift}
@@ -479,55 +531,70 @@ Assume A4 and the conditions of Lemma~\ref{lem:bin} under $\mathbb Q$, and let $
 
 The standard error is an episode-clustered sandwich that includes the weights and ignores the estimation of the weights, and clipping adds a bias. The proposition is therefore exact only for the true ratio, and the experiments in Section~\ref{sec:exp-cert} test how much this matters.
 
-A further allowance is a heuristic for detectable misfit. On fold C, split the actions of a bin into nine cells (tertiles of the first action coordinate by tertiles of the second). Let $r_b$ be the positive part of the cell-weighted mean of $\norm{\hat\E[\varrho\varrho^\top\mid\text{cell}]-\hat T(\text{cell})}_F$ minus its noise level, estimated by 200 within-cell random sign permutations of episode-level residual sums. Convert it to a loading-scale misfit $\hat\varepsilon_b=-g+\sqrt{g^2+r_b}$ with $g=\max_a\norm{G_\psi(a)}_F$, and inflate the signal part of the bound as in (\ref{eq:misfit2}). This conversion turns a lower bound on the moment misfit into a lower bound on $\varepsilon$, so inflating the bound by it is not a cover and we do not claim that it covers detectable misfit. By Theorem~\ref{thm:necessity}, misfit that changes no factual moment is not detectable and is not covered.
+
+A further allowance for detectable misfit is a heuristic and not a cover. It converts a lower bound on the moment misfit, estimated on nine action cells of fold C against a permutation noise level, into a loading-scale misfit and inflates the bound as in (\ref{eq:misfit2}). By Theorem~\ref{thm:necessity}, misfit that changes no factual moment is not detectable and is not covered. The construction is in the supplementary material.
+
+\subsection{When the basis is in doubt}\label{sec:basis}
+
+A natural objection is that the basis does not come from data. Theorem~\ref{thm:necessity} showed that some restriction is unavoidable, so the question is whether the basis can be tested and what a failure costs. Three results answer it. Their statements are in Appendix~\ref{app:basis} and their proofs in Appendix~\ref{app:proofs}.
+\begin{itemize}
+\item \emph{Falsification} (Procedure~\ref{proc:falsify}). A basis is rejected if the moment matrix is not completable or if a cross-validated lack-of-fit test against the union of candidate products is significant. We prove no size bound for the lack-of-fit test.
+\item \emph{Union of bases} (Proposition~\ref{prop:union}). Candidates that the data do not refute are all kept. The worst-case risk is the maximum over candidates and the minimax rule solves one convex program. The union is useful only for candidates of comparable complexity.
+\item \emph{Misspecification} (Proposition~\ref{prop:misfit}). A loading error of size $\varepsilon$ widens every bound by a stated amount, which gives a sensitivity curve and a breakdown value $\varepsilon^*$. The guarantee that transport beats reuse survives every misspecification below $\varepsilon^*$ and is not claimed above it.
+\end{itemize}
+Misfit that changes no factual moment cannot be detected and is not covered (Theorem~\ref{thm:necessity}). Section~\ref{sec:exp-basis} shows the three tools on two cells.
+
+
+The theory and the algorithm are now complete. We test them on simulators in which the fault is known and the counterfactual can be measured.
+
 
 \section{Experiments}\label{sec:experiments}
 
-\subsection{Design}\label{sec:exp-design}
+The theory predicts a restart lottery that the symmetric rule removes, and the algorithm claims certificates. We test three questions. \textbf{Q1:} does the theory hold where we can compute it? \textbf{Q2:} does the identified-part predictor remove the restart lottery without losing accuracy? \textbf{Q3:} do the certificates hold, and at what cost?
 
-\paragraph{Pre-specification.} The experiments are an initial study and a confirmation study. Before the initial study, a specification fixed the cells, the arms, the protocols and nine criteria for the gain--rotation cells, together with criteria and expectations for synthetic worlds, earlier cells, basis experiments and certificate coverage. After the initial study, a second specification fixed the certificate changes of Section~\ref{sec:shift}, the noise-aware coverage rule, and the confirmation on fresh replicates with seven further criteria. Each specification was frozen in a time-stamped commit of the public repository before the runs it governs. This is pre-specification in a git history controlled by the author, not registration with an independent registry. Three facts about the second specification matter. The noise-aware coverage rule was made primary after strict coverage had failed in the initial study. The thresholds of the confirmation criterion for the regret rule were set after the initial-study values had been seen, because the regret rule had exceeded its pre-specified band there. The fresh cells reuse the cell definitions, the basis and the pipeline of the initial cells, with new collection, evaluation and development data. Every criterion is reported, passed or failed (Section~\ref{sec:verdicts} and the supplementary material).
+\subsection{Setup}\label{sec:exp-design}
 
-\paragraph{Cells.} We use two tasks from the simulator suite of Balestriero et al.~\cite{balestriero2026cwm}, a ball-in-cup task (scored coordinates: cup position, $d=2$) and a hand-reach task (scored coordinates: wrist position, $d=2$), with MuJoCo physics \cite{todorov2012}. Each \emph{gain--rotation cell} combines a gain error on each of the two actuated axes with a command-proportional rotation of the two axes into each other, a model of thrust misalignment, and optionally a constant offset. The three components share a per-axis command budget. Table~\ref{tab:cells} gives the four cells. The driver law is $\tanh$ of a Gaussian driver with amplitude $0.62$, not calibrated on these cells. The basis is $\psi=(1,x_1,x_2)$ with $x$ the actuated action coordinates scaled by their limits. The cells are constructed, and are not a random sample of environments. A fresh replicate of each cell uses new collection, evaluation and development data of the same environment family, so it replicates the data and not the environment.
+\paragraph{Pre-specification.} The experiments are an initial study and a confirmation study. One specification fixed the cells, arms, protocols and nine criteria for the gain--rotation cells, with criteria and expectations for synthetic worlds, earlier cells, basis experiments and certificate coverage, before the initial study. A second fixed the certificate changes of Section~\ref{sec:shift}, the noise-aware coverage rule, and the confirmation on fresh replicates with seven further criteria, after it. Each specification was frozen in a time-stamped commit of the public repository before the runs it governs. This is pre-specification in a git history controlled by the author, not registration with an independent registry. Three facts about the second specification matter. The noise-aware coverage rule was made primary after strict coverage had failed in the initial study. The thresholds of the confirmation criterion for the regret rule were set after the initial-study values had been seen, because the regret rule had exceeded its pre-specified band there. The fresh cells reuse the cell definitions, the basis and the pipeline of the initial cells, with new collection, evaluation and development data. Every criterion is reported, passed or failed (Section~\ref{sec:verdicts} and the supplementary material).
 
-\begin{table}[t]
-\caption{Gain--rotation cells. Shares are the fractions of the per-axis command budget given to the gain, rotation and offset components.}\label{tab:cells}
-\small
-\begin{tabular}{@{}llccc@{}}
-\toprule
-Label & Task & Shares (gain, rotation, offset) & Drivers & Basis size $q$ \\
-\midrule
-Cup-GR & ball-in-cup & $(\tfrac12,\tfrac12,0)$ & 3 & 3 \\
-Cup-GRO & ball-in-cup & $(\tfrac13,\tfrac13,\tfrac13)$ & 4 & 3 \\
-Cup-GRO-w & ball-in-cup & $(\tfrac12,\tfrac14,\tfrac14)$ & 4 & 3 \\
-Hand-GR & hand-reach & $(\tfrac12,\tfrac12,0)$ & 3 & 3 \\
-\bottomrule
-\end{tabular}
-\end{table}
+\paragraph{Cells.} We use two tasks from the simulator suite of Balestriero et al.~\cite{balestriero2026cwm}, a ball-in-cup task (scored coordinates: cup position, $d=2$) and a hand-reach task (scored coordinates: wrist position, $d=2$), with MuJoCo physics \cite{todorov2012}. Each \emph{gain--rotation cell} combines a gain error on each of the two actuated axes with a command-proportional rotation of the two axes into each other, a model of thrust misalignment, and optionally a constant offset. The three components share a per-axis command budget. The shares of the per-axis budget (gain, rotation, offset) are $(\tfrac12,\tfrac12,0)$ for Cup-GR and Hand-GR, $(\tfrac13,\tfrac13,\tfrac13)$ for Cup-GRO and $(\tfrac12,\tfrac14,\tfrac14)$ for Cup-GRO-w, with 3, 4, 4 and 3 drivers and basis size $q=3$ throughout (cell table in the supplementary material). The driver law is $\tanh$ of a Gaussian driver with amplitude $0.62$, not calibrated on these cells. The basis is $\psi=(1,x_1,x_2)$ with $x$ the actuated action coordinates scaled by their limits. The cells are constructed, and are not a random sample of environments. A fresh replicate of each cell uses new collection, evaluation and development data of the same environment family, so it replicates the data and not the environment.
+
+\begin{figure}[!htbp]
+\centering
+\figin{fig7_fault}
+\caption{The fault model of the gain--rotation cells. Left: for a command $x$ in the plane of the two actuated axes, the hidden fault removes part of the gain on each axis (shorter vector), adds a component perpendicular to $x$ and proportional to its size (the rotated actuator frame, with misalignment angle growing with the command), and optionally a constant offset (not drawn). The executed command is the dashed vector. The fault is drawn once per episode and is the same for every command. Right: the two tasks. In the ball-in-cup task the scored outcome is the cup position, and in the hand-reach task the wrist position. The basis for the hidden fault is $\psi=(1,x_1,x_2)$.}\label{fig:fault}
+\end{figure}
 
 \paragraph{Data and protocols.} Each cell has 16\,384 factual episodes of five transitions for fitting, and an evaluation population of 512 parents with 64 disturbance draws each, replayed under query actions. Each gain--rotation cell is fitted with five seeds. The eleven earlier cells (Section~\ref{sec:exp-earlier}) keep the three-seed protocol under which they were first run. The mean predictor is a neural network (supplementary material). The accuracy protocol uses the cross-fitted pipeline with eight context bins. The certificate protocol uses the three-way split of Section~\ref{sec:target} (episodes 50/30/20) with eight bins. The relaxation is $\eta_b=\max(1.05\vartheta_b,\eta_n(0.05))$.
 
-\paragraph{Arms.} \emph{Reuse} is $L=I$ with the learned mean, and the \emph{blind} rule is $L=0$. The \emph{Hildreth--Houck predictor} (HH) is the moment estimator with eight context bins, a rank-4 Burer--Monteiro factorisation (best of four restarts by fit loss), the BLUP of the lift, and a scalar nugget chosen by held-out factual likelihood. Fit loss does not discriminate within $\calS$, so HH is a random draw from the distribution of single restarts, which is bimodal on several cells. A \emph{single restart} is the same predictor with one restart, run 20 times per fit seed. Comparisons with HH and with the mean single restart therefore measure restart arbitrariness. They do not measure the accuracy of a tuned deterministic alternative, and we did not run one (for example the minimum-norm lift or the zero completion). The \emph{symmetric rule}, the \emph{regret rule} and the \emph{minimax rule} are those of Algorithm~\ref{alg:pi}, with the caveats on the implemented regret and minimax rules stated in Section~\ref{sec:cert}. A \emph{minimax rule with unknown noise} uses the set of Appendix~\ref{app:unknownN}. The \emph{kernel oracle} is the BLUP with a kernel fitted from counterfactual pairs. It is privileged, serves only as a reference and is not a competitor.
+\paragraph{Arms.} \emph{Reuse} is $L=I$ with the learned mean, and the \emph{blind} rule is $L=0$. The \emph{Hildreth--Houck predictor} (HH) is the moment estimator with eight context bins, a rank-4 Burer--Monteiro factorisation (best of four restarts by fit loss), the BLUP of the lift, and a scalar nugget chosen by held-out factual likelihood. Fit loss does not discriminate within $\calS$, so HH is a random draw from the distribution of single restarts, which is bimodal on several cells. A \emph{single restart} is the same predictor with one restart, run 20 times per fit seed. Comparisons with HH and with the mean single restart therefore measure restart arbitrariness. They do not measure the accuracy of a tuned deterministic alternative, which we did not run (for example the minimum-norm lift or the zero completion). The \emph{symmetric}, \emph{regret} and \emph{minimax} rules are those of Algorithm~\ref{alg:pi}, with the caveats of Section~\ref{sec:cert}. A \emph{minimax rule with unknown noise} uses the set of Appendix~\ref{app:unknownN}. The \emph{kernel oracle} is the BLUP with a kernel fitted from counterfactual pairs. It is privileged and serves only as a reference.
 
 \paragraph{Metrics.} The counterfactual $R^2$ is $1-$ mean loss over target variance, with the variance over parents, draws and query actions. The \emph{transport share} is $100(R^2-R^2_{\mathrm O})/(100-R^2_{\mathrm O})$, where $R^2_{\mathrm O}$ is the $R^2$ of the outcome-blind rule with exact means. It is the fraction of the gain over an outcome-blind rule that a predictor achieves, and the quantity used in all criteria. Reuse scores $\reuseInitLo$ to $\reuseInitHi$ per cent on the no-offset cells of the initial study, far below the blind rule at zero.
 
-\subsection{Synthetic checks of the theory}\label{sec:exp-synth}
+\subsection{Q1: does the theory hold where we can compute it?}\label{sec:exp-synth}
 
-Four synthetic worlds with $q=d=2$ test the population formulas ($2\times10^5$ factual samples, three seeds). In the rotation-type world of Figure~\ref{fig:interval}, 60 single restarts range from $-43.4$ to $99.8$ per cent $R^2$ with median $72.1$, while the minimax, regret and symmetric rules score $63.7$, $63.8$ and $63.8$, the last equal to its population value. In the two misalignment worlds the set is a point and zero completion is inadmissible ($\lambda_{\min}(\hat T)=-0.500$ and $-0.499$ against a true value of $-0.500$). The regret rule is within $0.4$ points of the oracle there. At the statistical relaxation the minimax rule is below the oracle by $3.1$ to $4.7$ points in three worlds. The pre-specified expectation was within $0.3$ points, so it was not met, and we explain it after the fact by the relaxation (Section~\ref{sec:exp-minimax}). The split-sample bound was checked in Gaussian worlds with $n\le20000$ and 500 replications. The criterion was coverage of at least $0.93$ in every cell at the nominal $0.95$. With known noise 45 of 48 cells meet it (lowest $0.904$, plug-in minimax rule at $n=1000$), with unknown noise 46 of 48, so the criterion fails as a universal statement. Details are in the supplementary material.
 
-\subsection{Headline: the symmetric and regret rules on fresh replicates}\label{sec:exp-headline}
+Four synthetic worlds with $q=d=2$ test the population formulas ($2\times10^5$ factual samples, three seeds). In the rotation-type world, 60 single restarts range from $-43.4$ to $99.8$ per cent $R^2$, while the minimax, regret and symmetric rules score $63.7$, $63.8$ and $63.8$, the last equal to its population value (Figure~S1 of the supplementary material). In the two misalignment worlds the set is a point and zero completion is inadmissible. The regret rule is within $0.4$ points of the oracle there. At the statistical relaxation the minimax rule is below the oracle by $3.1$ to $4.7$ points in three worlds, against a pre-specified expectation of $0.3$, which was not met. The split-sample bound meets its criterion (coverage at least $0.93$ in every cell at nominal $0.95$) in 45 of 48 Gaussian cells with known noise (lowest $0.904$) and in 46 of 48 with unknown noise, so the criterion fails as a universal statement.
+
+
+\paragraph{The basis.}\label{sec:exp-basis} Two hand-reach gain cells and one synthetic world test Section~\ref{sec:basis}. They use privileged exact means and one bin, so the numbers are exploratory. The candidate bases are $(1,x)$, $(1,|x|)$, $(1,x,x^3)$ and the cubic. \emph{Falsification:} on both cells $(1,|x|)$ is rejected by the cross-validated lack-of-fit test ($t=28.3$ and $21.0$, $p<10^{-3}$), the linear basis is kept, the nested larger bases are not rejected, and the completability statistic rejects none. Two other statistics were tried first and are disclosed in the supplementary material. \emph{Union:} the union over all non-rejected candidates is vacuous. The union rule scores $14.7$ on the first cell against $92.6$ for the minimax rule under the linear basis alone, and $61.4$ against $81.4$ on the second, so the pre-specified expectation that the union would reduce to the linear basis failed. In a synthetic one-dimensional gain world neither $(1,x)$ nor $(1,|x|)$ is rejected ($p=0.55$ and $0.77$); for the query $(a,a')=(-0.6,0.5)$ the two kernels are $-0.300$ and $+0.300$, the union rule is close to the blind rule ($L=-0.002$) and the regret lower bound of Proposition~\ref{prop:union}(3) is $0.248$. \emph{Sensitivity:} the breakdown value is $\varepsilon^*/\bar g\approx\breakNewA$ ($\varepsilon^*\approx\breakNewEpsA$) on the first cell and $\approx\breakNewB$ ($\approx\breakNewEpsB$) on the second, after the correction by which the reuse risk also falls by up to $2\varepsilon$ (without it, $\breakOldA$ and $\breakOldB$). The guarantee that transport beats reuse therefore survives only a misspecification of about 2.3\% and 0.5\% of the loading scale. The bound is a worst case, and it shows that the guarantee is fragile. The curves, the bounds at $\varepsilon=0$ (which exceed the identified risks because they are computed over the relaxed set) and Figure~S2 are in the supplementary material.
+
+
+\subsection{Q2: does the identified-part predictor remove the restart lottery?}\label{sec:exp-q2}
 
 \begin{table}[t]
 \caption{Fresh replicates of the four cells (confirmation study). Transport share in per cent, mean over five fit seeds. Sym.: symmetric rule. HH: Hildreth--Houck predictor (best of four restarts). Restarts: mean and range over 20 single restarts and five seeds. Oracle: privileged kernel oracle with the learned mean. The last column gives the seed standard deviations of the symmetric rule, the regret rule and HH. Reuse scores $-88.7$, $22.9$, $-19.5$ and $-98.9$.}\label{tab:fresh}
 \input{tables/tab_fresh.tex}
 \end{table}
 
-\begin{figure}[t]
+
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{figs/fig_cells.pdf}
-\caption{Transport share of the symmetric, regret and minimax rules, the Hildreth--Houck predictor, the restart spread and the privileged kernel oracle on the four gain--rotation cells. (a) Fresh replicates, (b) the same cells in the initial study. The grey bar spans the 100 single restarts (20 restarts, five seeds); the dash is their mean. GR: gain and rotation; GRO: with offset; GRO-w: weak rotation.}\label{fig:cells}
+\includegraphics[width=\textwidth]{figs/fig_results.pdf}
+\caption{Per-cell results on the four gain--rotation cells, in the fresh replicates (a) and in the initial study (b). Transport share of the rules. The orange bar spans the 100 single restarts (20 restarts, five seeds) and the orange dash is their mean. GR: gain and rotation; GRO: with offset; GRO-w: weak rotation. The coverage of the certificates is in Figure~S3 of the supplementary material.}\label{fig:results}
 \end{figure}
 
-Table~\ref{tab:fresh} and Figure~\ref{fig:cells} give the confirmation on fresh replicates. The criterion fixed in advance for the regret rule required, on every cell: (a) it exceeds the mean single restart by at least 2 points; (b) it is at most 1 point below HH; (c) its seed standard deviation is at most 1.5; (d) it exceeds the worst single restart by at least 20 points on the no-offset cells and 5 on the offset cells. All four cells pass all four parts. The symmetric rule was not the subject of this criterion. It meets the same four thresholds on every cell (supplementary material).
+
+Table~\ref{tab:fresh} and Figure~\ref{fig:results}(a,b) give the confirmation on fresh replicates. The criterion fixed in advance for the regret rule required, on every cell: (a) it exceeds the mean single restart by at least 2 points; (b) it is at most 1 point below HH; (c) its seed standard deviation is at most 1.5; (d) it exceeds the worst single restart by at least 20 points on the no-offset cells and 5 on the offset cells. All four cells pass all four parts. The symmetric rule was not the subject of this criterion. It meets the same four thresholds on every cell (supplementary material).
 
 \begin{itemize}
 \item Both rules are deterministic: seed standard deviation $0.18$ to $0.31$ points for the regret rule and $\symSdFlo$ to $\symSdFhi$ for the symmetric rule, against $4.3$ to $16.7$ points for HH.
@@ -535,70 +602,36 @@ Table~\ref{tab:fresh} and Figure~\ref{fig:cells} give the confirmation on fresh 
 \item The regret rule is $34.7$, $9.3$, $13.1$ and $34.1$ points above the worst single restart of the same seed. The restarts spread over about 50 points on the no-offset cells.
 \end{itemize}
 
-The initial study shows the same pattern: the regret rule exceeds the mean single restart by $9.3$, $5.6$, $4.2$ and $6.9$ points. This contradicts a pre-specified prediction. The band for this difference was $[-3,+4]$, equal accuracy on average, and it failed on all four cells. The prediction rested on a development pilot with exact means and one bin, in which the differences were $+1.1$, $+2.1$, $+0.9$ and $-1.1$. We report the failure and do not re-label it. The confirmation study was designed to decide whether the pattern was real.
+The initial study shows the same pattern: the regret rule exceeds the mean single restart by $9.3$, $5.6$, $4.2$ and $6.9$ points. This contradicts a pre-specified prediction of equal accuracy on average (band $[-3,+4]$), which failed on all four cells. The prediction rested on a development pilot with exact means and one bin, in which the differences were $+1.1$, $+2.1$, $+0.9$ and $-1.1$. We report the failure and do not re-label it. The confirmation study was designed to decide whether the pattern was real.
 
-Five features limit the claim. First, the mean single restart is the mean of a bimodal distribution, and the cell design makes its bad mode likely, because the privileged skew coordinate lies near one end of the identified interval. A gain of $10$ points over it is therefore not an average algorithmic gain. Second, HH is a random draw from the same distribution. Per fit seed, HH exceeds the regret rule in $\hhOverRegCount$ of the $\hhSeedTotal$ (cell, seed) pairs, by up to $\hhOverRegMax$ points, and exceeds the symmetric rule in $\hhOverSymCount$. The statement that the new rules match or beat HH holds on the five-seed mean and not seed by seed. Third, the regret rule is close to the symmetric rule on every run: the difference of the cell means is between $\regSymIlo$ and $\regSymIhi$ points in the initial study and between $\regSymFlo$ and $\regSymFhi$ in the fresh replicates. The gain over restarts therefore comes from not committing to a skew coordinate, and not from estimating one well. The estimated sets contain zero in all seeds, so the centre is near zero. Fourth, both rules are far from the privileged oracle on the no-offset cells ($12.8$ and $13.1$ points below for the regret rule on Cup-GR and Hand-GR on fresh data) and close on the others ($1.7$ and $0.5$ below). The oracle knows the skew coordinate, which lies near one end of the identified interval. Fifth, the replicates share the cell definitions, the basis and the simulator family with the initial cells.
+Five features limit the claim. First, the mean single restart averages a bimodal distribution whose bad mode is likely here, because the privileged skew coordinate lies near one end of the identified interval, so a gain of $10$ points over it is not an average algorithmic gain. Second, HH is a random draw from the same distribution. Per fit seed it exceeds the regret rule in $\hhOverRegCount$ of the $\hhSeedTotal$ (cell, seed) pairs, by up to $\hhOverRegMax$ points, and the symmetric rule in $\hhOverSymCount$, so the statement that the new rules match or beat HH holds on the five-seed mean and not seed by seed. Third, the regret rule is close to the symmetric rule on every run (the cell means differ by $\regSymIlo$ to $\regSymIhi$ points in the initial study and $\regSymFlo$ to $\regSymFhi$ in the fresh replicates), so the gain over restarts comes from not committing to a skew coordinate and not from estimating one well. The estimated sets contain zero in all seeds. Fourth, both rules are far from the privileged oracle on the no-offset cells ($12.8$ and $13.1$ points below for the regret rule on Cup-GR and Hand-GR on fresh data) and close on the others ($1.7$ and $0.5$ below), because the oracle knows the skew coordinate. Fifth, the replicates share the cell definitions, the basis and the simulator family with the initial cells.
 
-\subsection{The minimax rule: the conservative option}\label{sec:exp-minimax}
+\paragraph{The minimax rule: the conservative option.}\label{sec:exp-minimax} At the statistical relaxation the minimax rule scores $4.2$ to $13.2$ points below the regret rule on fresh data and $4.2$ to $13.7$ points below it in the initial study. The implemented minimax rule failed several criteria fixed in advance: seed determinism on one cell, the worst-case margin over the worst restart on two cells, the coverage of its certificate, and its certificate under synthetic shift. An exploratory arm that was not pre-specified, with a small relaxation, equals the symmetric rule on the four gain--rotation cells of the initial study (the cell means differ by at most $\expMinSymMax$ points). We therefore attribute the gap to the relaxation moving $\Ks$ and $M$, and not to the minimax criterion. This is a hypothesis drawn from an exploratory arm. On the earlier cells the same arm does not equal the symmetric rule: it is between $\expMinSymEarlyLo$ and $\expMinSymEarlyHi$ points above it, and we did not diagnose this. We describe the minimax rule as the conservative option whose implemented version failed the criteria above. No experiment tests a worst-case guarantee delivered by it. The numbers behind these statements are in the supplementary material.
 
-At the statistical relaxation the minimax rule scores $4.2$ to $13.2$ points below the regret rule on fresh data and $4.2$ to $13.7$ points below it in the initial study. The implemented minimax rule failed several criteria fixed in advance: seed determinism on one cell (standard deviation $2.15$ against the limit $1.5$), the worst-case margin over the worst restart on two cells ($19.2$ against $20$ on Cup-GR and $9.3$ against $20$ on Hand-GR, thresholds that were taken from exact-mean one-bin pilot values of $45$ and $37$), the coverage of its certificate, and its certificate under synthetic shift. The privileged kernel oracle exceeds it by $24.8$ and $26.3$ points on the two no-offset cells of the initial study. The estimated box of the scaled skew coordinate has width $2.06$ to $2.46$, contains zero in all seeds, and contains the privileged value up to $0.05$.
 
-Theorem~\ref{thm:minimax}(3) says that, on the exact set, the minimax rule equals the symmetric rule whenever the virtual skew kernel is admissible, and the estimated sets contain zero. The implemented minimax rule is the SDP over the relaxed set, which spends the relaxation on $\Ks$, $M$ and the skew part jointly. An exploratory arm that was not pre-specified, with a small relaxation $1.05\vartheta_b+10^{-3}$ of the scale, equals the symmetric rule on the four gain--rotation cells of the initial study (the cell means differ by at most $\expMinSymMax$ points). We therefore attribute the $4$ to $13$ point gap to the relaxation moving $\Ks$ and $M$, and not to the minimax criterion. This is a hypothesis drawn from an exploratory arm. On the earlier cells the same arm does not equal the symmetric rule: it is between $\expMinSymEarlyLo$ and $\expMinSymEarlyHi$ points above it, and we did not diagnose this. We do not recommend the minimax rule on the basis of the exploratory arm. We describe it as the conservative option whose implemented version failed the criteria above. No experiment tests a worst-case guarantee delivered by it.
+\paragraph{Earlier simulator cells: the new rules at best tie.}\label{sec:exp-earlier} Eleven earlier cells use the same pipeline with three seeds: six with intermittent gain and offset drivers (ball-in-cup, hand-reach and a fetch-reach task with $d=3$), two rotation-misalignment cells and three gain or additive cells. The statistical relaxation makes the identified sets wide (relative width $0.24$ to $1.63$ on one bin and up to $3.19$ with eight bins). The new rules do not beat HH. The symmetric rule is within $2$ points of HH on $\earlySymWithinTwo$ of the 11 cells, above it by more than $2$ on $\earlySymAbove$ (Fetch with five drivers, $+\earlySymBest$) and below it by more than $2$ on $\earlySymBelow$, by up to $\earlySymWorst$ points. The regret rule is within $2.2$ points of HH on four of the nine cells where it is defined, and below it by $4.1$ to $60.4$ points on the other five. It is better than the symmetric rule by more than a point on $\earlyRegBetter$ of the $\earlyBoth$ cells and worse on $\earlySymBetter$. On the rotation-only cell it collapses in one seed to a transport share of $\rotOnlyRegMin$, while the symmetric rule scores $\rotOnlySymSameSeed$ on that seed, so the collapse is in the centre of the set and not in its symmetric part. We did not diagnose why. The minimax rule is $0.4$ to $24.7$ points below HH. The pre-specified criterion that the seed standard deviation of the new rules not exceed that of HH failed on seven of eleven cells. On the upstream cup cell, where reuse is exact, the known-noise rules match reuse within $0.4$ points of $R^2$ and the unknown-noise rule is $12.0$ points below. On these cells the certificates and identified risks are the value, and HH remains the better point predictor. The per-cell table and the remaining numbers are in the supplementary material.
 
-\subsection{Certificates}\label{sec:exp-cert}
 
-The certificate of Proposition~\ref{prop:cert} was evaluated for the symmetric, regret and minimax rules on (cell, seed, bin) triples from the four initial cells, the four fresh cells and the eleven earlier cells: 400 triples for the symmetric and minimax rules, and 367 for the regret rule, which is not defined for the three-dimensional task. A triple counts as covered \emph{strictly} if the upper bound is at least the measured risk. The measured risk is itself an estimate on 512 parents with a parent-clustered standard error $\mathrm{se}_{\mathrm{meas}}$, and we call a triple covered \emph{noise-aware} if $(\text{measured}-\text{bound})/\mathrm{se}_{\mathrm{meas}}\le1.645$. This rule accepts a measured risk that exceeds the bound by up to $1.645\,\mathrm{se}_{\mathrm{meas}}$, so it certifies a bound that is looser than a nominal 95\% bound. It was fixed as primary in the second specification, after strict coverage had failed in the initial study. We report both side by side (Table~\ref{tab:cert}, Figure~\ref{fig:coverage}).
+\subsection{Q3: do the certificates hold?}\label{sec:exp-cert}
+
+The certificate of Proposition~\ref{prop:cert} was evaluated for the symmetric, regret and minimax rules on (cell, seed, bin) triples from the four initial cells, the four fresh cells and the eleven earlier cells: 400 triples for the symmetric and minimax rules, and 367 for the regret rule, which is not defined for the three-dimensional task. A triple counts as covered \emph{strictly} if the upper bound is at least the measured risk. The measured risk is itself an estimate on 512 parents with a parent-clustered standard error $\mathrm{se}_{\mathrm{meas}}$, and we call a triple covered \emph{noise-aware} if $(\text{measured}-\text{bound})/\mathrm{se}_{\mathrm{meas}}\le1.645$. This rule accepts a measured risk that exceeds the bound by up to $1.645\,\mathrm{se}_{\mathrm{meas}}$, so it certifies a bound that is looser than a nominal 95\% bound. It was fixed as primary in the second specification, after strict coverage had failed in the initial study. We report both side by side (Table~\ref{tab:cert}, Figure~\ref{fig:results}(c--e)).
 
 \begin{table}[t]
 \caption{Coverage of the 95\% upper bound for the measured bin risk, and median ratio of the bound to the measured risk. Without reweighting is the bound of the initial study. Reweighted uses the target alignment of Section~\ref{sec:shift}. Triples are (cell, seed, bin) with at least one evaluation parent. Noise-aware coverage is the primary criterion defined in the text. The ratio is for the reweighted bound.}\label{tab:cert}
 \input{tables/tab_cert.tex}
 \end{table}
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\textwidth]{figs/fig_coverage.pdf}
-\caption{Coverage of the 95\% upper bounds with Wilson 95\% intervals, by group of units and with or without context reweighting. The intervals treat the triples as independent, which they are not (bins nest in seeds and cells), so they are optimistic. Filled marks: noise-aware coverage; open marks: strict coverage.}\label{fig:coverage}
-\end{figure}
 
 \begin{itemize}
 \item \emph{Strict coverage failed in the initial study.} The strict coverage of the minimax bound was $77/124=0.621$ against a criterion of $0.90$. After reweighting, strict coverage on the gain--rotation cells (initial, fresh) is $0.94$ and $0.88$ for the symmetric rule, $0.94$ and $0.93$ for the regret rule, and $0.85$ and $0.79$ for the minimax rule. Per cell, strict coverage ranges from $\covStLo$ to $\covStHi$ and noise-aware coverage from $\covNaLo$ to $\covNaHi$ (supplementary material).
 \item \emph{Noise-aware coverage, pooled by group, is $0.92$ to $0.97$ after reweighting.} The criterion for the initial cells was $0.90$, met by the minimax and regret bounds ($0.960$ and $0.968$). A second criterion required $0.90$ on the earlier cells with the misfit allowance, met by both ($0.929$ and $0.919$, and the same without the allowance, because the allowance had median zero). The fresh-cell values ($0.933$ and $0.958$) are reported and are not criteria.
-\item \emph{Tightness depends on the cells.} For the regret rule the median ratio of bound to measured risk is $1.33$ on the initial cells and $1.31$ on the fresh cells. The criterion was at most $1.30$, which failed narrowly. For the symmetric rule it is $1.25$ and $1.26$, and for the minimax rule $1.09$. On the earlier cells the ratio is $3.56$ for the regret rule, $2.68$ for the symmetric rule and $1.58$ for the minimax rule. The $0.92$ coverage of the regret bound there is therefore obtained with bounds $3.6$ times the risk.
-\item \emph{Reuse is certified worse than the regret rule in 20 of 20 (cell, seed) pairs.} These are two no-offset cells, Cup-GR and Hand-GR, each with a fresh replicate, times five seeds, so they are not independent. The test is easy: reuse scores about $-89$ to $-110$ per cent against about $+50$.
-\item \emph{The identified reuse risk is biased low and not fully calibrated.} It lies inside the parent bootstrap interval of the measured reuse risk in $4/5$, $3/5$, $3/5$ and $3/5$ seeds on the initial cells and $5/5$, $1/5$, $3/5$ and $5/5$ on the fresh cells, against a criterion of at least $4/5$ on every cell. It is below the measured value in 32 of 40 runs, by a median of $2.8$\%.
-\item \emph{Reweighting is inefficient on real cells.} Over the eight gain--rotation cells the per-cell median of $n_{\mathrm{eff}}/n$ per bin is $\neffCellLo$ to $\neffCellHi$, with $10\%$ quantile $\neffQ$. Over all 19 cells the median is $\neffAllMed$ and the minimum $\neffAllMin$, and the median maximum weight is $\wmaxAllMed$ against a clip of 20, so the clip is binding.
-\item \emph{Synthetic shift.} In worlds with $q=d=2$ whose loading scales with a scalar context, with query context law $\mathcal N(0.75,1)$ against a factual $\mathcal N(0,1)$, the reweighted bound covers $0.948$ to $0.984$ for the regret rule and $0.976$ to $1.000$ for the extreme lift, while without reweighting the query-law risk is covered only $0.000$ to $0.868$ of the time. The reweighted minimax bound covers $0.868$, $0.894$, $0.904$ and $0.892$, below the criterion of $0.93$. The unweighted minimax bound also under-covers the factual-law risk ($0.922$ to $0.934$) without any shift. This points to the standard error and not to the weights, and we did not diagnose it.
-\item \emph{Intervals for the risk.} On the initial gain--rotation cells the identified risk intervals at the prescribed relaxation contain the measured risk in all cases but are wide: the median width over measured risk is $\gFiveWidthLo$ to $\gFiveWidthHi$ ($\gFiveRegWLo$ to $\gFiveRegWHi$ for the regret rule). At the small exploratory relaxation the measured risk lies inside the interval for only $\gFiveInPLo$ to $\gFiveInPHi$ of the cases ($\gFiveReuseInPHi$ at most for reuse), probably because the small relaxation ignores sampling error in $\hat T$; we did not test this.
+\item \emph{Tightness depends on the cells.} For the regret rule the median ratio of bound to measured risk is $1.33$ on the initial cells and $1.31$ on the fresh cells. The criterion was at most $1.30$, which failed narrowly. For the symmetric rule it is $1.25$ and $1.26$, and for the minimax rule $1.09$. On the earlier cells the ratios are $3.56$, $2.68$ and $1.58$ for the regret, symmetric and minimax rules, so the $0.92$ coverage of the regret bound there is obtained with bounds $3.6$ times the risk.
+\item \emph{Reuse is certified worse than the regret rule in 20 of 20 (cell, seed) pairs.} These are two no-offset cells, each with a fresh replicate, times five seeds, so they are not independent. The test is easy: reuse scores about $-89$ to $-110$ per cent against about $+50$.
+\item \emph{Three further checks were weak or failed.} (i) The identified reuse risk is biased low: it lies inside the parent bootstrap interval of the measured reuse risk in $1/5$ to $5/5$ seeds depending on the cell (criterion: at least $4/5$ on every cell) and is below the measured value in 32 of 40 runs, by a median of $2.8$\%. (ii) Reweighting is inefficient: over the eight gain--rotation cells the per-cell median of $n_{\mathrm{eff}}/n$ per bin is $\neffCellLo$ to $\neffCellHi$, and over all 19 cells the median is $\neffAllMed$ and the median maximum weight is $\wmaxAllMed$ against a clip of 20, so the clip is binding. (iii) In synthetic worlds with a shifted query context law, the reweighted regret bound covers $0.948$ to $0.984$ but the reweighted minimax bound covers only $0.868$ to $0.904$, below the criterion of $0.93$, and we did not diagnose this.
+\item \emph{Intervals for the risk.} On the initial gain--rotation cells the identified risk intervals at the prescribed relaxation contain the measured risk in all cases but are wide: the median width over measured risk is $\gFiveWidthLo$ to $\gFiveWidthHi$. At a small exploratory relaxation they contain it in only $\gFiveInPLo$ to $\gFiveInPHi$ of the cases. Details of all four checks are in the supplementary material.
 \end{itemize}
 
 Under the interpretation rule fixed in advance, neither reading is established: the identified reuse risk and synthetic shift criteria failed, so the certificate is not shown to be valid for its stated target under context shift, and the primary noise-aware criterion was met, so the reading that it is wrong on the real cells for other reasons is not supported either. The results support a narrower statement. The certificate needs an explicit target, and under the evaluation context law the reweighted bounds reach noise-aware coverage of $0.92$ to $0.97$ and strict coverage of $0.79$ to $0.94$, with bounds $1.1$ to $1.3$ times the measured risk on the gain--rotation cells and up to $3.6$ times on the earlier cells.
-
-\subsection{Earlier simulator cells: the new rules at best tie}\label{sec:exp-earlier}
-
-Eleven earlier simulator cells use the same pipeline with three seeds. Six have intermittent gain and offset drivers on the ball-in-cup, hand-reach and a fetch-reach task ($d=3$), two are rotation-misalignment cells, and three are gain or additive cells, two of them from the upstream suite (supplementary material). Table~\ref{tab:earlier} gives the transport share. The statistical relaxation makes the identified sets wide (relative width $0.24$ to $1.63$ on one bin and up to $3.19$ with eight bins), and the sets used in the pipeline are of this kind.
-
-\begin{table}[t]
-\caption{Earlier simulator cells: transport share in per cent, mean over three seeds, with the seed standard deviation in brackets for the new rules. Sym.: symmetric rule. The last two columns are differences from HH (the minimax rule is $0.4$ to $24.7$ points below HH). The regret rule is not defined for the three-dimensional task ($d=3$).}\label{tab:earlier}
-\input{tables/tab_earlier_main.tex}
-\end{table}
-
-The new rules do not beat HH on these cells. The symmetric rule is within $2$ points of HH on $\earlySymWithinTwo$ of the 11 cells, above it by more than $2$ on $\earlySymAbove$ (Fetch with five drivers, $+\earlySymBest$) and below it by more than $2$ on $\earlySymBelow$, by up to $\earlySymWorst$ points. The regret rule is within $2.2$ points of HH on four of the nine cells where it is defined, and below it by $4.1$ to $60.4$ points on the other five. Between the two, the regret rule is better than the symmetric rule by more than a point on $\earlyRegBetter$ of the $\earlyBoth$ cells (for example Cup rotation plus offset, $87.0$ against $77.0$), the symmetric rule is better on $\earlySymBetter$ (Cup rotation only, $95.4$ against $36.1$, and the upstream hand cell, $91.9$ against $87.8$), and they tie on $\earlyTie$. The seed standard deviation of the symmetric rule is at most $\earlySymSdMax$ points, that of the regret rule up to $\earlyRegSdMax$. On the rotation-only cell the regret rule collapses in one seed to a transport share of $\rotOnlyRegMin$, while the symmetric rule scores $\rotOnlySymSameSeed$ on that seed, so the collapse is in the centre of the set and not in its symmetric part. We did not diagnose why the centre of a wide relaxed set in eight bins is unstable. The minimax rule is $0.4$ to $24.7$ points below HH. The pre-specified criterion that the seed standard deviation of the new rules not exceed that of HH failed on seven of eleven cells. On the upstream cup cell, where reuse is exact, the known-noise rules match reuse within $0.4$ points of $R^2$ and the unknown-noise rule is $12.0$ points below. On these cells the certificates and identified risks are the value, and HH remains the better point predictor.
-
-\subsection{The basis: falsification, union and sensitivity}\label{sec:exp-basis}
-
-Two hand-reach gain cells and one synthetic world test Section~\ref{sec:basis}. They use privileged exact means and one bin, so the numbers are exploratory and illustrate the procedures on two cells. The candidate bases are $(1,x)$, $(1,|x|)$, $(1,x,x^3)$ and the cubic.
-
-\paragraph{Falsification.} On both hand-reach gain cells the basis $(1,|x|)$ is rejected by the cross-validated lack-of-fit test against the union of candidate products ($t=28.3$ and $21.0$, $p<10^{-3}$). The linear basis is kept ($0.43$ and $-4.46$). The nested larger bases are not rejected, as they contain the linear products. The completability statistic rejects none of the candidates. Two other statistics were tried first and are disclosed in the supplementary material.
-
-\paragraph{Union.} The union over all non-rejected candidates, including the nested larger bases, is vacuous in this experiment: the union rule scores $14.7$ on the first cell against $92.6$ for the minimax rule under the linear basis alone, and $61.4$ against $81.4$ on the second. The pre-specified expectation that the union would reduce to the linear basis failed for this reason. The union is informative only for candidates of comparable complexity. In a synthetic one-dimensional gain world neither $(1,x)$ nor $(1,|x|)$ is rejected ($p=0.55$ and $0.77$). For the query $(a,a')=(-0.6,0.5)$ the two kernels are $-0.300$ and $+0.300$, the union rule has $L=-0.002$, close to the blind rule, and the regret lower bound of Proposition~\ref{prop:union}(3) is $0.248$. For queries that stay on one side of zero the two kernels coincide and the bound is zero.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\textwidth]{figs/fig_basis.pdf}
-\caption{Sensitivity of the risk bound to basis misspecification (Proposition~\ref{prop:misfit}) on two hand-reach gain cells with exact means. The horizontal axis is the loading-scale misspecification $\varepsilon/\bar g$ on a logarithmic scale; the leftmost point is $\varepsilon=0$. The dotted line is the identified risk of reuse without misfit. The dashed line is the breakdown value, where $\sqrt{B_\varepsilon}+2\varepsilon$ for the minimax rule reaches the square root of that risk.}\label{fig:basis}
-\end{figure}
-
-\paragraph{Sensitivity.} Figure~\ref{fig:basis} shows the curve $\varepsilon\mapsto B_\varepsilon$. On the first cell the loading scale is $\bar g=2.40$, the identified reuse risk is $3.96$ and the bound for the minimax rule at $\varepsilon=0$ is $0.82$. With the correct comparison, in which the reuse risk also falls by up to $2\varepsilon$, the breakdown value is $\varepsilon^*/\bar g\approx\breakNewA$ ($\varepsilon^*\approx\breakNewEpsA$) by linear interpolation of the tabulated curve; the comparison with the unperturbed reuse risk gave $\breakOldA$. On the second cell, with $\bar g=1.73$, reuse risk $0.91$ and bound $0.60$ at $\varepsilon=0$, the breakdown value is $\approx\breakNewB$ ($\varepsilon^*\approx\breakNewEpsB$), against $\breakOldB$ without the correction. The bound for reuse at $\varepsilon=0$ ($4.48$ and $1.10$) exceeds its identified risk ($3.96$ and $0.91$) because it is computed over the relaxed set. The guarantee that transport beats reuse therefore survives only a misspecification of about 2.3\% and 0.5\% of the loading scale on these two cells. The bound of Proposition~\ref{prop:misfit} is a worst case, and it shows that the guarantee is fragile.
 
 \subsection{Summary of the pre-specified verdicts}\label{sec:verdicts}
 
@@ -611,24 +644,28 @@ Group & Met & Not met (or partly met) \\
 \midrule
 S1--S9 (4 of 9) & S1 restart arbitrariness, S5 minimax rule is not the oracle, S6 estimated set, S8 HH instability & S2 determinism of the minimax rule (one cell), S3 worst-case margin of the minimax rule (two cells), S4 regret rule loses nothing on average (it gained), S7 identified reuse risk, S9 strict coverage \\
 V1--V7 (4 of 7) & V2 and V3 noise-aware coverage, V5 certified ranking, V6 regret rule on fresh data & V1 identified reuse risk, V4 bound ratio ($1.327$ against $1.30$), V7 synthetic shift \\
-G (7 of 18, 2 partly) & restarts bimodal; rules identical across seeds; absolute $\lambda_{\min}$; linear arms inside intervals at the prescribed $\eta$; unknown-noise rule below known-noise rule; $(1,|x|)$ rejected; synthetic union hedges & misalignment worlds within $0.3$ of oracle; all arms inside interval (0.84); narrow sets; rules within 1 point of HH (minimax); upstream cells within 1.5 of reuse (partly); seed sd (7 of 11); earlier-cell coverage ($0.795$); union reduces to linear basis; coverage criterion in synthetic worlds (known and unknown noise); $\Lsym$ 6 to 15 below HH (partly: 4 of 7) \\
+G (7 of 18, 2 partly) & see Table~S3 of the supplementary material & the failures that bear most on the claims are listed below \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 Of 34 pre-specified criteria and expectations, 15 were met, 2 partly and 17 not (Table~\ref{tab:verdicts-short}). Some failures are failures of a prediction: the regret rule did better than predicted on average, and the minimax rule's worst-case margin was below its threshold on two cells. The failures that bear most on the claims are the identified reuse risk, the bound ratio, the synthetic shift coverage of the minimax bound, and the instability of the regret rule on some earlier cells. We keep the verdicts as specified and do not revise criteria.
 
-\section{Discussion and limitations}\label{sec:discussion}
+The results answer the three questions with qualifications. The next section states them plainly.
 
-\paragraph{What the results support.} The identification result turns the practice of fitting a factorisation by restarts into a choice among elements of a set, and the symmetric rule is the choice that uses only what the data identify. In the simulator cells the symmetric and regret rules are deterministic, differ by about one point on the gain--rotation cells, match HH there on the five-seed mean, and remove the dependence on restarts, where the restart spread is up to 50 points. The certificates, with an explicit target, bound the risk of the deployed rule with noise-aware coverage of $0.92$ to $0.97$ and strict coverage of $0.79$ to $0.94$.
 
-\paragraph{What they do not support.} The new rules are not shown to be better predictors than HH on average: on the gain--rotation cells they match or beat it on the five-seed mean and not seed by seed, and on the earlier cells the symmetric rule is more than two points below HH on six of eleven cells and the regret rule on five of nine. The data on the gain--rotation cells do not show that the centre of the set is a better choice than the symmetric completion, and on the earlier cells the centre is better on five cells, worse on two and collapses on one seed. The implemented minimax rule is conservative, and its conservatism is attributed to the relaxation by an exploratory arm only. The certificate failed three criteria (identified reuse risk, bound ratio, synthetic shift), strict coverage is below nominal on several groups, and the noise-aware criterion was adopted after strict coverage failed.
+\section{Discussion and conclusion}\label{sec:discussion}
 
-\paragraph{The basis and the environments.} The basis is an assumption, and Theorem~\ref{thm:necessity} shows that an assumption of this kind cannot be avoided. We gave tools to test it and to bound the effect of its failure, and the sensitivity curves, computed on two cells with exact means, show that the guarantee that transport beats reuse is fragile to small misfit. The experiments use two tasks, constructed gain--rotation cells with fresh replicates, eleven earlier cells and synthetic worlds. The cells are not a random sample of environments, and the fresh data replicate the data and not the environment family. We do not claim that the pattern holds beyond the cells studied.
+We return to the robot with the unknown fault. Whether the results settle what the fault would have done under another command depends on the scope below.
 
-\paragraph{Scope of the theory.} The results are for second moments and linear rules. Under non-Gaussian worlds the sets are outer sets for the laws, and nonlinear rules such as posterior means can do better. The rank information of the drivers is not used. The noise covariance is known in the main version, and the unknown-noise version is weaker (Appendix~\ref{app:unknownN}). The regret rule is offered for $\dim\calD\le3$ and its implemented version has no guarantee for $\eta>0$. The mean error outside the span of the basis is quantified only by sensitivity bounds, and the certified numbers do not cover misfit that changes no factual moment.
 
-\paragraph{Conclusion.} Factual data identify exactly the symmetric part of the cross-action kernel. The rule built on that part alone removes the restart arbitrariness of the random-coefficient predictor, has an identified risk and is exactly certifiable, and on the gain--rotation cells matches or beats the classical predictor on the five-seed mean. The identification also gives every other linear rule a sharp interval with a dual certificate, makes the minimax rule an explicit projection and the minimax-regret rule a Chebyshev centre, and explains why restarts of the classical predictor disagree. The regret rule is within about one point of the symmetric rule on the gain--rotation cells and is better on some earlier cells and worse on others. A basis is a necessary assumption, which can be tested and carried through a union. The certificates need an explicit target and then reach noise-aware coverage of $0.92$ to $0.97$, with the strict and the noise-aware figures reported together. Many pre-specified criteria failed, and the failures define the open work: calibration of the identified reuse risk, the standard error of the minimax bound, the instability of the regret rule on earlier cells, and a test on other environment families.
+\paragraph{What the results do not support.} The new rules are not shown to be better predictors than HH on average. On the gain--rotation cells they match or beat it on the five-seed mean and not seed by seed. On the earlier cells the symmetric rule is more than two points below HH on six of eleven cells and the regret rule on five of nine. The data do not show that the centre of the set is a better choice than the symmetric completion; on the earlier cells the centre is better on five cells, worse on two and collapses on one seed. The implemented minimax rule is conservative, and its conservatism is attributed to the relaxation by an exploratory arm only. The certificate failed three criteria (identified reuse risk, bound ratio, synthetic shift), strict coverage is below nominal on several groups, and the noise-aware criterion was adopted after strict coverage failed.
+
+\paragraph{The basis, the environments and the theory.} The basis is an assumption, and Theorem~\ref{thm:necessity} shows that an assumption of this kind cannot be avoided. The tools to test it and to bound the effect of its failure were exercised on two cells with exact means, where the guarantee that transport beats reuse is fragile to small misfit. The experiments use two tasks, constructed gain--rotation cells with fresh replicates, eleven earlier cells and synthetic worlds. The cells are not a random sample of environments, and the fresh data replicate the data and not the environment family. We do not claim that the pattern holds beyond the cells studied. The theory covers second moments and linear rules. Under non-Gaussian worlds the sets are outer sets for the laws, and nonlinear rules such as posterior means can do better. The noise covariance is known in the main version, and the unknown-noise version is weaker (Appendix~\ref{app:unknownN}). The regret rule is offered for $\dim\calD\le3$ and its implemented version has no guarantee for $\eta>0$.
+
+
+\paragraph{Conclusion.} A fault that acts through the command leaves what it would have done under another command undetermined by factual data. Factual data identify exactly the symmetric part of the cross-action kernel, and the rest lies in a computable convex set. The symmetric rule built on the identified part is deterministic, has an identified risk and removes the restart lottery of the classical predictor. Every other linear rule has a sharp risk interval. On the fresh gain--rotation cells the new rules match or beat the classical predictor on the five-seed mean, on earlier cells they at best tie it, and the certificates need an explicit target, with strict and noise-aware coverage reported together. Many pre-specified criteria failed. They define the open work: calibration of the identified reuse risk, the standard error of the minimax bound, the instability of the regret rule on earlier cells, and tests on other environment families.
+
 
 
 \backmatter
@@ -644,7 +681,7 @@ A separate supplementary document gives the experiment details, the full pre-spe
 \item \textbf{Ethics approval and consent to participate.} Not applicable.
 \item \textbf{Consent for publication.} Not applicable.
 \item \textbf{Data availability.} All data are simulator outputs. The generating code and the result files are in the repository named below.
-\item \textbf{Code availability.} The code, the pre-specifications, the raw per-seed results and the reports are in the repository at \url{https://github.com/vinhqdang/world_models}. The tables and figures of this paper are generated from the result files by scripts in the directory of the manuscript. The simulators are the public code of Balestriero et al.~\cite{balestriero2026cwm}. The cell labels of this paper are mapped to the code names of the repository in a table of the supplementary material.
+\item \textbf{Code availability.} The code, the pre-specifications, the raw per-seed results and the reports are in the repository at \url{https://github.com/vinhqdang/world_models}. The tables and figures of this paper are generated from the result files by scripts in the directory of the manuscript. The simulators are the public code of Balestriero et al.~\cite{balestriero2026cwm}. Figure~\ref{fig:two-worlds} is checked by a short script in the same directory. The cell labels of this paper are mapped to the code names of the repository in a table of the supplementary material.
 \item \textbf{Author contribution.} The author is the sole author and carried out all parts of the work.
 \item \textbf{Use of generative AI.} During the preparation of this work the author used generative AI tools to support the writing of the manuscript. All research ideas are the author's own. After using these tools, the author reviewed and edited the content as needed and takes full responsibility for the content of the published article.
 \end{itemize}
@@ -715,6 +752,119 @@ Drop A2. The set of pairs $(N,\Gamma)$ compatible with the factual moments is $\
 \max_\Theta R(L;\cdot)=\inf\{\ip{Y}{\Gamma_T}:\ Y=Y^\tau,\ Y\succeq Q_L,\ Y_{00}\succeq L^\top L\},
 \end{equation}
 where $Y_{00}$ is the $(0,0)$ block: the constraint $N\succeq0$ contributes the extra block inequality. The proof maximises $\ip{Q_L}{\Gamma}+\ip{L^\top L}{N}$ subject to $\Gamma\succeq0$, $N\succeq0$, $\Pi_+\Gamma+E_{00}\otimes N=\Gamma_T$. The multiplier $Y$ of the equality is $\tau$-even, and finiteness of the suprema over $\Gamma$ and $N$ gives the two inequalities. $Y=cI$ is strictly feasible, so there is no gap. Lemma~\ref{lem:p1}(3) applies, with $M$ fixed and $(c,K)$ affine in $(N,X)$. Theorem~\ref{thm:minimax} does not, since it needs $\Ks$ fixed. With unknown noise the risk of reuse varies by $\tr N$ over $\Theta$, and for $p=0$ the kernel ranges over the order interval $\{0\preceq K\preceq T_{00}\}$, with $T_{00}$ the $(0,0)$ block of $\Gamma_T$, and the blind rule is minimax. This is the classical indeterminacy between shared and fresh variation. In the experiments the unknown-noise minimax rule scores below the known-noise rule on cells with an offset driver independent of the gains, which is the price of dropping A2.
+
+\section{Status of the results}\label{app:status}
+
+
+\begin{table}[!htbp]
+\caption{Status of the results. [C]: classical, cited. [N]: new in this application; the relevant standard tools are named.}\label{tab:status}
+\small
+\begin{tabular}{@{}p{0.42\textwidth}p{0.13\textwidth}p{0.35\textwidth}@{}}
+\toprule
+Result & Status & Source or standard tool \\
+\midrule
+Saddle point for linear robust prediction (Lemma~\ref{lem:p1}) & [C] & \cite{poor1980,verdu1984,kassam1985,eldar2005,nguyen2023,sion1958} \\
+Minimax regret and Chebyshev centre (Lemma~\ref{lem:p2}) & [C] & \cite{eldar2004,eldar2008,manski2004,stoye2012}; Jung \cite{jung1901} \\
+Identification split into symmetric and skew parts; identified set as a fibre of the partial transpose (Prop.~\ref{prop:split}, Thm.~\ref{thm:set}) & [N] & PSD completion \cite{grone1984}; partial transpose \cite{peres1996,horodecki1996} \\
+Stable point identification (Prop.~\ref{prop:stable}) & [N] & conic duality \cite{alizadeh1997}; error bounds \cite{sturm2000} \\
+Identified risk of symmetric rules; sharp risk intervals (Thm.~\ref{thm:risk}) & [N] & support functions \cite{beresteanu2008} \\
+Dual certificates (Thm.~\ref{thm:dual}) & [N] & conic duality; robust optimisation \cite{elghaoui1997} \\
+Minimax rule as a projection; dichotomy; conditions for reuse (Thm.~\ref{thm:minimax}) & [N] & Lemma~\ref{lem:p1} \\
+Regret rule as Chebyshev centre; factor four for restarts (Thm.~\ref{thm:regret}) & [N] (inst.) & Lemma~\ref{lem:p2}; Jung \cite{jung1901} \\
+Necessity of a cross-action restriction (Thm.~\ref{thm:necessity}) & [N] & two-point argument \\
+Union of bases, falsification procedure, sensitivity (Prop.~\ref{prop:union}, Proc.~\ref{proc:falsify}, Prop.~\ref{prop:misfit}) & [N] & set-valued models \\
+Plug-in guarantee; split-sample certificate; reweighting (Thm.~\ref{thm:plugin}, Props.~\ref{prop:cert},~\ref{prop:shift}) & [N] (assem.) & delta method; importance weights \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+
+\section{Notation}\label{app:notation}
+
+\begin{table}[t]
+\caption{Notation, defined once and used throughout.}\label{tab:notation}
+\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.72\textwidth}@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$d$, $r$, $q$, $\bar n$ & outcome dimension, number of drivers, basis size $q=p+1$, stacked size $\bar n=qd$ \\
+$\psi$, $B_s$, $\Gamma$ & basis, coefficient blocks, coefficient covariance $\Gamma=BB^\top\in\R^{\bar n\times\bar n}$ \\
+$U,V$ & $U=\psi(a)^\top\otimes I_d$, $V=\psi(a')^\top\otimes I_d$ \\
+$C,K,M,N$ & signal covariance, cross-kernel, residual covariance, fresh-noise covariance \\
+$\tau$, $\Pi_\pm$ & partial transpose and its even and odd projections \\
+$\Gs$, $\Ks$, $D$ & symmetric part of $\Gamma$; symmetric part and skew part of the kernel, $K=\Ks+D$ \\
+$\calS$, $\calD(a',a)$ & identified set of coefficient covariances; identified set of skew kernels \\
+$L$, $\Lsym$, $D^*$ & linear rule; best symmetric rule; virtual skew kernel $D^*=\Lsym M-\Ks$ \\
+$\Lo$, $\Lc$ & minimax-risk rule; minimax-regret rule \\
+$R(L;\Gamma)$, $\Rplus(L)$ & risk (\ref{eq:risk}); risk with the skew part set to zero \\
+$\norm{X}_M$ & $\sqrt{\tr(XM^{-1}X^\top)}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Statements moved from the main text}\label{app:basis}
+
+This appendix states results used in Sections~\ref{sec:identification}, \ref{sec:rules} and~\ref{sec:basis}. Proofs are in Appendix~\ref{app:proofs}.
+
+\subsection{Stable point identification}
+
+Whether $\calS$ is a single point matters for estimation. Two conditions describe it. Let $\Gamma_0=BB^\top$, let $\mathrm{Ker}=\ker\Gamma_0\ne\{0\}$ with orthogonal projector $P$, and let $\mathcal T=\{W\text{ symmetric}:PWP\succeq0\}$ be the tangent cone of the PSD cone at $\Gamma_0$.
+\begin{description}
+\item[(C1)] There is a $\tau$-even $\Omega\succeq0$ with $\Omega\Gamma_0=0$ that is positive definite on $\mathrm{Ker}$.
+\item[(C2)] $\{X\in\mathcal V_-:X\,\mathrm{Ker}=0\}=\{0\}$.
+\item[(C2$'$)] $\{X\in\mathcal V_-:PXP=0\}=\{0\}$. This implies (C2).
+\end{description}
+
+\begin{proposition}[point identification and its stability]\label{prop:stable}
+(a) If (C1) and (C2) hold, then $\calS=\{\Gamma_0\}$. (b) $\mathcal T\cap\mathcal V_-=\{0\}$ if and only if (C1) and (C2$'$) hold. In that case, with $\kappa=\min\{\norm{\Pi_+W}_F:W\in\mathcal T,\norm{W}_F=1\}>0$, the relaxed set $\calS_\eta(\Gs)=\{\Gamma\succeq0:\norm{\Pi_+\Gamma-\Gs}_F\le\eta\}$ satisfies $\calS_\eta(\Gs)\subset\Gamma_0+(\eta/\kappa)\,\mathrm{Ball}_F$ for all $\eta\ge0$. (c) If (C1) and (C2) hold and (C2$'$) fails, $\calS$ is a single point but the relaxed set can have width of order $\eta^{1/2}$. This happens for $q=d=2$, rank two, with $\mathrm{Ker}$ isotropic for the $\tau$-odd generator; the construction is listed in the numerical-checks table of the supplementary material.
+\end{proposition}
+
+Part (b) gives a linear rate. Part (c) is a warning that exact point identification can be fragile, because a $\tau$-odd direction in the tangent space of the rank-$r$ face costs only second order. In 48 random worlds the set was a single point exactly when (C1) and (C2$'$) held, and then the log-slope of its width in $\eta$ was 1.00. In the construction of part (c) the slope was 0.50. These numerical checks are described in the supplementary material.
+
+\subsection{Integrated risk}
+
+\begin{corollary}[integrated risk: one coherent lift]\label{cor:integrated}
+For a query law $\pi$, $\min_{L(\cdot)}\max_{\Gamma\in\calS}\E_\pi R=\max_{\Gamma\in\calS}\E_\pi\big[\tr C(a')-\norm{K_\Gamma(a',a)}_{M(a)}^2\big]$. The maximisation is a concave program and the minimiser is the family of BLUPs of one least favourable $\Gamma^\circ$.
+\end{corollary}
+
+Corollary~\ref{cor:integrated} is the Hildreth--Houck predictor with the Burer--Monteiro factorisation replaced by a convex program. We do not test the integrated rule in the experiments, which use the pointwise rules above.
+
+\subsection{The basis}
+
+\begin{proposition}[union of candidate bases]\label{prop:union}
+Let $\psi^1,\dots,\psi^m$ be candidate bases, each satisfying A1, with objects $\calS^i$, $\Ks^i$, $\calD^i$. Then $M(a)$ and $\tr C(a')$ are the same for all candidates. The kernels compatible with the factual moments and with some candidate form $\bigcup_i(\Ks^i+\calD^i(a',a))$.
+\begin{enumerate}
+\item[(1)] The worst-case risk of $T_L$ is $\max_i\bar R^i(L)$.
+\item[(2)] The minimax rule is $L^\circ=K^\circ M^{-1}$ with $K^\circ$ the minimum-$\norm{\cdot}_M$-norm point of the convex hull of the union. It solves the convex program $\min_{L,t,Y^1,\dots,Y^m}t$ subject to $\ip{Y^i}{\Gs^i}+\tr LNL^\top\le t$, $Y^i\succeq Q_L^i$, $Y^i=(Y^i)^\tau$.
+\item[(3)] The minimax regret is at least $\tfrac14\max_{i,j}\mathrm{dist}_M(\Ks^i+\calD^i,\Ks^j+\calD^j)^2$.
+\item[(4)] For nested candidates $\psi\subset\psi^+$, $\calS^\psi\subset\calS^{\psi^+}$.
+\end{enumerate}
+\end{proposition}
+
+No basis has to be selected. Candidates that the data do not refute are all kept, and the bounds widen accordingly. A sign ambiguity at zero command is a case. For a gain actuator, the bases $(1,x)$ and $(1,|x|)$ have the same factual moments and different $\Ks$ for queries that cross zero, so part (3) is the price of keeping both.
+
+\begin{procedure}[falsification of a basis]\label{proc:falsify}
+Under the basis assumption, (i) $a\mapsto\E[\varrho\varrho^\top\mid a]$ lies in the span of the products, and (ii) the moment matrix is completable: $\vartheta_{\mathrm{stat}}(T)=\min_{\Gamma\succeq0}\norm{\Pi_+\Gamma-T}_F=0$. Reject a candidate if (a) a cross-validated paired lack-of-fit statistic of the candidate's products against the union of the candidates' products is significant, or (b) $\vartheta_{\mathrm{stat}}(\hat T)>\eta_n(\delta)$. Among the non-rejected nested candidates, use the smallest for the point estimate and the union for the bounds. A candidate that changes no factual second moment cannot be rejected and stays in the union of Proposition~\ref{prop:union}. Held-out factual likelihood can rank candidates but cannot separate moment-equivalent ones.
+\end{procedure}
+
+This is a procedure and not a theorem with a size guarantee. For test (b), if the basis holds then $\Gs$ is completable, so $\vartheta_{\mathrm{stat}}(\hat T)\le\norm{\hat T-\Gs}_F\le\eta_n(\delta)$ on the event $\calE_n$ of Theorem~\ref{thm:plugin}(5), and (b) rejects a true basis with asymptotic probability at most $\delta$. Test (a) is the one used in the experiments: a two-fold (over parents) cross-validated paired $t$ statistic of the held-out squared error of the entries of $\varrho\varrho^\top$, one-sided at level $0.05$. We prove no size bound for it, and its null distribution is not computed. The union bound would give a combined level of at most $\delta+0.05$ only if the $t$ test had its nominal level, which we do not claim. Two other statistics were tried first (supplementary material), and one of them rejected nearly every candidate. The union over nested candidates gives useful bounds only when the candidates have comparable complexity: the nested larger bases have very wide relaxed sets, and the union is then vacuous (Section~\ref{sec:exp-basis}).
+
+\begin{proposition}[misspecification]\label{prop:misfit}
+Let the true residual be $\varrho=[G_\psi(a)+E(a)]\xi+\nu$ with $G_\psi(a)=\sum_s\psi_s(a)B_s$ for the same disturbance $\xi$ (so no gauge freedom enters), $\varepsilon(a)=\norm{E(a)}_F$, and similarly at $a'$. With a fitted mean, $\varepsilon(a)^2$ also contains $\E\norm{e_\perp(H,a)}^2$, where $e_\perp$ is the part of the mean error outside the span of the basis. Let $R_{\mathrm{sig}}=R-\tr LNL^\top$. Then for every $L$
+\begin{equation}\label{eq:misfit1}
+\big|\sqrt{\tilde R_{\mathrm{sig}}(L)}-\sqrt{R_{\mathrm{sig}}(L;\Gamma)}\big|\le\varepsilon(a')+\norm{L}_{\mathrm{op}}\varepsilon(a).
+\end{equation}
+Let $\tilde R_{\mathrm{sig}}(L)$ be the true signal risk under the misspecified loading (the left term in (\ref{eq:misfit1})) and $\tilde R(L)=\tilde R_{\mathrm{sig}}(L)+\tr LNL^\top$. Let $\tilde T$ be the population limit of the moment regression, $\lambda=\lambda_{\min}(\E[\phi\phi^\top])$ for the vector $\phi(a)$ of the products $\psi_j(a)\psi_k(a)$, $j\le k$ (the features of the moment regression), $\bar\varepsilon=\sup_a\varepsilon(a)$ and $\bar g=\sup_a\norm{G_\psi(a)}_F$. Then $\norm{\Pi_+\Gamma-\tilde T}_F\le\eta_{\mathrm{basis}}(\bar\varepsilon):=\lambda^{-1/2}(2\bar g\bar\varepsilon+\bar\varepsilon^2)$ and
+\begin{equation}\label{eq:misfit2}
+\tilde R(L)\le B_\varepsilon(L):=\Big(\sqrt{\bar R_{\eta_{\mathrm{basis}}(\varepsilon)}(L)-\tr LNL^\top}+\varepsilon(a')+\norm{L}_{\mathrm{op}}\varepsilon(a)\Big)^2+\tr LNL^\top,
+\end{equation}
+where $\bar R_\eta(L)=\max_{\calS_\eta(\tilde T)}R(L;\cdot)$.
+\end{proposition}
+
+Because $\varepsilon$ is unknown, we report $B_\varepsilon(L)$ as a \emph{sensitivity curve}. With $N=0$ and $L=I$, (\ref{eq:misfit1}) shows that the true risk of reuse satisfies $\sqrt{\tilde R_{\mathrm{reuse}}}\ge\sqrt{R_{\mathrm{reuse}}}-2\varepsilon$, so the identified reuse risk $R_{\mathrm{reuse}}$ also moves under misfit. Transport therefore beats reuse whenever $\sqrt{B_\varepsilon(\Lo)}<\sqrt{R_{\mathrm{reuse}}}-2\varepsilon$. The \emph{breakdown value} $\varepsilon^*$ is the root of $\sqrt{B_\varepsilon(\Lo)}+2\varepsilon=\sqrt{R_{\mathrm{reuse}}}$. The guarantee that transport beats reuse survives every misspecification below $\varepsilon^*$ and is not claimed above it. Section~\ref{sec:exp-basis} shows two such curves.
 
 \end{appendices}
 

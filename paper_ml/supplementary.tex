@@ -13,6 +13,13 @@
 \setlength{\parindent}{0pt}
 \newcommand{\tr}{\operatorname{tr}}
 \newcommand{\Lsym}{L_{\mathrm{sym}}}
+\newcommand{\Ks}{K_{\mathrm{s}}}
+\newcommand{\calS}{\mathcal{S}}
+\newcommand{\calD}{\mathcal{D}}
+\newcommand{\Lo}{L^{\circ}}
+\newcommand{\Lc}{L_{\mathrm{c}}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\E}{\mathbb{E}}
 \input{tables/nums.tex}
 
 \title{Supplementary material for\\ ``What factual data identify about counterfactual transport: risk bounds and minimax rules for linear counterfactual prediction''}
@@ -22,7 +29,7 @@
 \begin{document}
 \maketitle
 
-This document gives the details that the main text refers to: the full verdicts of every pre-specified criterion, the design and operational choices, per-cell results, the earlier protocol, and the numerical checks of the theory. Section and table numbers of the main text are written with the word ``main text''. Cell labels are descriptive. Cup-GR, Cup-GRO, Cup-GRO-w and Hand-GR are the gain--rotation cells of Table~\ref{M-tab:cells} of the main text. Where a table says ``fresh'', the data are the replicate generated with new collection, evaluation and development data.
+This document gives the details that the main text refers to: the full verdicts of every pre-specified criterion, the design and operational choices, per-cell results, the earlier protocol, and the numerical checks of the theory. Section and table numbers of the main text are written with the word ``main text''. Cell labels are descriptive. Cup-GR, Cup-GRO, Cup-GRO-w and Hand-GR are the gain--rotation cells of Table~\ref{tab:cells}. Where a table says ``fresh'', the data are the replicate generated with new collection, evaluation and development data.
 
 \section{Pre-specification record and departures}\label{sec:prereg}
 
@@ -276,6 +283,29 @@ World & Noise & Rule & $n=1000$ & $n=4000$ & $n=20000$ \\
 \section{Protocol of the earlier study}\label{sec:old}
 
 An earlier version of this work, submitted to another journal, studied the same simulators with a different aim. It analysed a nested family of transport rules (residual reuse, the best linear predictor and the Bayes posterior mean), with the Hildreth--Houck predictor and an empirical-Bayes predictor with a Gaussian-mixture prior as fitted versions. It used nine two-driver cells, information-limited cells with more intermittent drivers than outcome coordinates, a sealed cell drawn after the protocol was committed, and upstream cells. Six predictions were written down before the new runs: (P1) agreement of the fitted predictors with a privileged kernel oracle on the two-driver cells within 1.0 point; (P2) no difference between empirical Bayes and Hildreth--Houck on Gaussian cells within 1.0 point; (P3) a dependence of the empirical-Bayes gain on the gate probability and on the excess of drivers over coordinates; (P4) a sign ambiguity at zero command on a hand-reach cell; (P5) no harm of either fitted rule on upstream additive cells; (P6) a Hildreth--Houck lift below reuse in the rotation world and close to the oracle in the misalignment-plus-offset world. Two of the six held (P2 and P6). That version concluded that the registered evidence did not confirm saturation, the dependence on the excess of drivers, the sign prediction and the no-harm prediction in the form written. The present paper does not use the empirical-Bayes results and the earlier verdict table, and does not repeat them. The cells with intermittent drivers of Table~\ref{tab:earlycells} come from that study. The description here follows the text of that earlier manuscript.
+
+
+\input{supp_moved.tex}
+
+\section{Additional figures}\label{sec:addfigs}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.78\textwidth]{figs/fig_interval.pdf}
+\caption{Identified risk interval (Theorem~\ref{M-thm:risk}) in a synthetic world of the rotation type of Example~\ref{M-ex:rotation} of the main text. The horizontal axis is the skew coordinate of a lift, that is, of a candidate kernel inside the identified interval $[-1,1]$. The band is the range of the counterfactual $R^2$ of the BLUP of that lift over all worlds compatible with the factual data. The black line is its $R^2$ in the true world. The band pinches at zero, the skew part of the symmetric, minimax and regret rules, whose risk is identified. Open circles on the right show the $R^2$ of 60 single restarts of the low-rank factorisation in the same world (three data seeds, 20 restarts each); their skew coordinate is not recorded. The curves are computed from Theorem~\ref{M-thm:risk}(3) and the three population values of the first synthetic world (oracle 99.8, symmetric rule 63.8, worst lift $-44.3$); they are not simulated. Only the open circles are measured. The restarts spread over the whole range, from $99.8$ to $-43.4$ per cent, because each restart is some element of the identified set.}\label{fig:interval}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_basis.pdf}
+\caption{Sensitivity of the risk bound to basis misspecification (Proposition~\ref{M-prop:misfit}) on two hand-reach gain cells with exact means. The horizontal axis is the loading-scale misspecification $\varepsilon/\bar g$ on a logarithmic scale; the leftmost point is $\varepsilon=0$. The dotted line is the identified risk of reuse without misfit. The dashed line is the breakdown value, where $\sqrt{B_\varepsilon}+2\varepsilon$ for the minimax rule reaches the square root of that risk.}\label{fig:basis}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_coverage.pdf}
+\caption{Coverage of the 95\% upper bounds with Wilson 95\% intervals, by group of units and with or without context reweighting. The intervals treat the triples as independent, which they are not (bins nest in seeds and cells), so they are optimistic. Filled marks: noise-aware coverage; open marks: strict coverage. Circles: reweighted; squares: not reweighted.}\label{fig:coverage}
+\end{figure}
 
 \section{Numerical checks of the theory}\label{sec:checks}
 

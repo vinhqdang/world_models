@@ -1,0 +1,32 @@
+% Figure 4: geometry of the identified set (rotation example, slice of the PSD cone).
+\begin{tikzpicture}[x=1cm,y=1cm]
+\def\R{2.4}
+\draw[black!50,thin,-{Stealth[length=4pt]}] (-3.0,0) -- (4.7,0);
+\node[lab,anchor=north east,align=right] at (4.7,-0.05) {symmetric $\sigma$\\[-1pt](identified)};
+\draw[black!50,thin,-{Stealth[length=4pt]}] (0,-2.9) -- (0,3.1);
+\node[lab,anchor=south east] at (-0.08,2.75) {skew coordinate $\alpha$ (free)};
+\fill[black!6] (0,0) circle (\R);
+\draw[black!60,line width=0.6pt] (0,0) circle (\R);
+\node[lab,anchor=north west,align=left,black!70] at (-1.85,-1.15) {PSD cone,\\[-1pt]slice $\Gamma\succeq 0$};
+% fibre
+\draw[cSym,line width=1.6pt] (0,-\R) -- (0,\R);
+\node[lab,cSym,anchor=west,align=left] at (0.15,1.0) {identified set:\\[-1pt]$\Pi_+\Gamma=\Gamma_{\mathrm S}$};
+% bracket outside
+\draw[black!70,thin,{Bar[width=4pt]}-{Bar[width=4pt]}] (-3.4,-\R) -- (-3.4,\R);
+\node[lab,anchor=east] at (-3.5,0) {$[\alpha_-,\alpha_+]$};
+\draw[black!30,dotted] (-3.4,\R) -- (0,\R) (-3.4,-\R) -- (0,-\R);
+% worlds A and B (rank-two points); restarts
+\fill[cWA] (0,-\R) circle (3pt); \node[lab,cWA,anchor=north west,align=left] at (0.2,-\R-0.04) {World A, rank two};
+\fill[cWB] (0,\R) circle (3pt); \node[lab,cWB,anchor=south west,align=left] at (0.2,\R+0.04) {World B, rank two};
+\draw[cHH,line width=0.8pt] (0,\R) circle (5pt) (0,-\R) circle (5pt);
+\node[lab,cHH,anchor=west,align=left] at (2.2,-1.6) {restarts of the low-rank\\factorisation land on\\the two ends (rings)};
+\draw[cHH,thin,-{Stealth[length=3pt]}] (2.15,-1.95) -- (0.25,-\R+0.05);
+% rules at the centre
+\fill[cSym] (0,0) circle (3pt);
+\draw[cReg,line width=0.9pt] (-0.12,-0.12) rectangle (0.12,0.12);
+\draw[cMin,line width=0.9pt] (-0.19,0) -- (0,0.19) -- (0.19,0) -- (0,-0.19) -- cycle;
+\node[lab,anchor=west,align=left] at (0.3,-0.55) {\textcolor{cSym}{symmetric,}\\[-1pt]\textcolor{cReg}{regret,}\\[-1pt]\textcolor{cMin}{minimax}};
+% reuse point
+\draw[cReuse,line width=0.9pt] (\R-0.1,-0.1) -- (\R+0.1,0.1) (\R-0.1,0.1) -- (\R+0.1,-0.1);
+\node[lab,cReuse,anchor=south west,align=left] at (\R+0.12,0.12) {reuse is exact\\only here (excluded)};
+\end{tikzpicture}

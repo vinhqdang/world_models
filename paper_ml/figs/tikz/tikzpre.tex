@@ -1,0 +1,21 @@
+% One colour-blind-safe palette (Okabe-Ito). The same colour is the same object in every figure.
+\definecolor{cReuse}{HTML}{222222}   % residual reuse
+\definecolor{cSym}{HTML}{0072B2}     % symmetric rule
+\definecolor{cReg}{HTML}{009E73}     % regret rule
+\definecolor{cMin}{HTML}{D55E00}     % minimax rule
+\definecolor{cHH}{HTML}{E69F00}      % Hildreth-Houck predictor and its restarts
+\definecolor{cWA}{HTML}{CC79A7}      % world A
+\definecolor{cWB}{HTML}{56B4E9}      % world B
+\definecolor{cOr}{HTML}{777777}      % privileged oracle, neutral lines
+\definecolor{cFoldA}{HTML}{E8F1F8}
+\definecolor{cFoldB}{HTML}{FBF0DA}
+\definecolor{cFoldC}{HTML}{E3F3EC}
+\newcommand{\figsz}{\fontsize{7.2}{8.6}\selectfont}
+\newcommand{\figtitle}{\fontsize{7.8}{9.4}\selectfont}
+\tikzset{
+  every node/.style={font=\figsz},
+  lab/.style={font=\figsz,inner sep=1.5pt},
+  box/.style={draw=black!70,rounded corners=2pt,line width=0.5pt,fill=white,align=center,inner sep=3pt},
+  arr/.style={-{Stealth[length=4pt,width=3pt]},line width=0.6pt},
+  thin/.style={line width=0.4pt},
+}

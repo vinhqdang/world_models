@@ -1,0 +1,43 @@
+% Figure 1: one episode with a shared fault; two worlds with the same factual law and opposite counterfactuals.
+\begin{tikzpicture}[x=1cm,y=1cm]
+% ---------- panel (a)
+\node[lab,anchor=west] at (0,6.9) {\textbf{(a)} One episode, one shared fault};
+\node[draw=black!60,dashed,circle,minimum size=1.15cm,fill=black!6,inner sep=0pt] (xi) at (2.7,5.3) {$\xi$};
+\node[lab,anchor=south,align=center] at (2.7,5.95) {hidden fault,\\same for both commands};
+\node[box,fill=black!10,minimum width=1.9cm] (ya) at (0.95,3.0) {outcome $\mathbf y(a)$\\[-1pt]\figsz observed};
+\node[box,dashed,minimum width=1.9cm] (yap) at (4.45,3.0) {outcome $\mathbf y(a')$\\[-1pt]\figsz \textbf{unknown}};
+\node[box,minimum width=1.9cm] (a) at (0.95,0.9) {command $a$\\[-1pt]\figsz taken};
+\node[box,dashed,minimum width=1.9cm] (ap) at (4.45,0.9) {command $a'$\\[-1pt]\figsz not taken};
+\draw[arr] (a) -- (ya);
+\draw[arr,dashed] (ap) -- (yap);
+\draw[arr] (xi) -- (ya.north);
+\draw[arr,dashed] (xi) -- (yap.north);
+\node[lab,anchor=east,align=right] at (1.7,4.45) {acts through $G(a)$};
+\node[lab,anchor=west,align=left] at (3.7,4.45) {acts through $G(a')$};
+\node[lab,anchor=north,align=center,text width=5.4cm] at (2.7,-0.25) {What would the same fault have done under $a'$?};
+% ---------- panel (b)
+\node[lab,anchor=west] at (6.3,6.9) {\textbf{(b)} Two worlds, same factual data};
+\node[box,draw=cWA,line width=0.8pt] (WA) at (7.95,6.2) {\figsz A: $G(a)=I+aJ$};
+\node[box,draw=cWB,line width=0.8pt] (WB) at (11.45,6.2) {\figsz B: $G(a)=I-aJ$};
+\node[lab,anchor=north,align=center] at (9.75,5.78) {both: $\mathbf y(a)\sim\mathcal N\big(0,(1+a^2)I\big)$ for every command $a$};
+\begin{scope}[shift={(9.0,2.2)}]
+  \draw[cOr,dashed,thin] (0,0) circle (2.8);
+  \draw[black!35,thin] (-2.9,0) -- (3.3,0);
+  \draw[black!35,thin] (0,-2.9) -- (0,2.9);
+  \draw[cReuse,line width=0.9pt,-{Stealth[length=4pt]}] (0,0) -- (2.5,0);
+  \draw[cWA,line width=1.1pt,-{Stealth[length=5pt]}] (0,0) -- (1.5,2.0);
+  \draw[cWB,line width=1.1pt,-{Stealth[length=5pt]}] (0,0) -- (1.5,-2.0);
+  \fill[cSym] (1.5,0) circle (2.6pt);
+  \draw[black!50,thin] (1.5,2.0) -- (1.5,-2.0);
+  \draw[cWA,thin] (0.8,0) arc (0:53:0.8);
+  \draw[cWB,thin] (0.8,0) arc (0:-53:0.8);
+  \node[lab,cWA,inner sep=0.5pt] at (1.12,0.5) {$53^{\circ}$};
+  \node[lab,cWB,inner sep=0.5pt] at (1.12,-0.5) {$53^{\circ}$};
+  \node[lab,fill=white,anchor=west,inner sep=1pt] at (1.6,2.15) {\textcolor{cWA}{\textbf{A}}: $(0.60,\,+0.80)$};
+  \node[lab,fill=white,anchor=west,inner sep=1pt] at (1.6,-2.15) {\textcolor{cWB}{\textbf{B}}: $(0.60,\,-0.80)$};
+  \node[lab,fill=white,anchor=north west,inner sep=1pt,align=left] at (1.6,-0.22) {\textcolor{cSym}{symmetric rule}\\[-2pt]\textcolor{cSym}{$(0.60,\,0)$}};
+  \node[lab,anchor=south,inner sep=1pt,align=center] at (2.55,0.1) {\textcolor{cReuse}{$\varrho$ = reuse}\\[-2pt]\textcolor{cReuse}{$(1,0)$}};
+  \node[lab,anchor=north east,inner sep=1pt] at (-0.05,-0.05) {$0$};
+\end{scope}
+\node[lab,anchor=north,align=center,text width=6.4cm] at (9.75,-0.75) {predicted $\mathbf y(a')$ for the observed residual $\varrho=(1,0)$ at $a=-0.5$, $a'=0.5$; dashed circle: one s.d.\ of the common factual law};
+\end{tikzpicture}

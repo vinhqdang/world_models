@@ -1,0 +1,40 @@
+% Figure 5: risk and regret against the true skew part, rotation example (a=-0.5, a'=0.5), closed form.
+\begin{tikzpicture}
+\pgfplotsset{every axis/.append style={width=6.1cm,height=5.0cm,xmin=-1.05,xmax=1.05,tick label style={font=\figsz},label style={font=\figsz},
+  axis lines=left,line width=0.5pt,xtick={-1,-0.5,0,0.5,1},clip=false},
+  every axis plot/.append style={line width=0.9pt}}
+\begin{axis}[name=ra,ymin=0,ymax=6.8,ytick={0,2,4,6},xlabel={true skew part $\delta$ of the kernel},ylabel={counterfactual risk},
+  title={\figsz\textbf{(a)} risk},title style={anchor=south west,at={(0,1.02)}}]
+\addplot[cWA,dotted,thin] coordinates {(1,0) (1,6.8)};
+\addplot[cWB,dotted,thin] coordinates {(-1,0) (-1,6.8)};
+\node[cWA,font=\figsz,anchor=east] at (axis cs:0.98,6.45) {A};
+\node[cWB,font=\figsz,anchor=west] at (axis cs:-0.98,6.45) {B};
+\addplot[cOr,dotted,domain=-1:1,samples=41] {1.6-1.6*x^2};
+\addplot[cHH,thin,domain=-1:1,samples=2] {3.2-3.2*x};
+\addplot[cHH,thin,domain=-1:1,samples=2] {3.2+3.2*x};
+\addplot[cReuse,domain=-1:1,samples=2] {2.0};
+\addplot[cSym,line width=1.4pt,domain=-1:1,samples=2] {1.6};
+\addplot[cReg,dashed,domain=-1:1,samples=2] {1.6};
+\addplot[cMin,densely dotted,line width=1.2pt,domain=-1:1,samples=2] {1.6};
+\node[cReuse,font=\figsz,anchor=south] at (axis cs:0.0,2.05) {reuse};
+\end{axis}
+\begin{axis}[at={(ra.east)},anchor=west,xshift=1.3cm,ymin=0,ymax=6.8,ytick={0,2,4,6},xlabel={true skew part $\delta$ of the kernel},ylabel={regret = risk $-$ oracle risk},
+  title={\figsz\textbf{(b)} regret},title style={anchor=south west,at={(0,1.02)}}]
+\addplot[cWA,dotted,thin] coordinates {(1,0) (1,6.8)};
+\addplot[cWB,dotted,thin] coordinates {(-1,0) (-1,6.8)};
+\addplot[cHH,thin,domain=-1:1,samples=41] {1.6*(x-1)^2};
+\addplot[cHH,thin,domain=-1:1,samples=41] {1.6*(x+1)^2};
+\addplot[cReuse,domain=-1:1,samples=41] {0.4+1.6*x^2};
+\addplot[cSym,line width=1.4pt,domain=-1:1,samples=41] {1.6*x^2};
+\addplot[cReg,dashed,domain=-1:1,samples=41] {1.6*x^2};
+\addplot[cMin,densely dotted,line width=1.2pt,domain=-1:1,samples=41] {1.6*x^2};
+\end{axis}
+% manual legend
+\begin{scope}[shift={(0.2,-1.95)},font=\figsz]
+\draw[cReuse,line width=0.9pt] (0.0,0) -- (0.5,0); \node[anchor=west] at (0.55,0) {residual reuse};
+\draw[cSym,line width=1.4pt] (4.3,0) -- (4.8,0); \draw[cReg,dashed,line width=0.9pt] (4.3,0) -- (4.8,0); \draw[cMin,densely dotted,line width=1.2pt] (4.3,0) -- (4.8,0);
+\node[anchor=west] at (4.85,0) {symmetric, regret and minimax rules};
+\draw[cHH,line width=0.6pt] (0.0,-0.5) -- (0.5,-0.5); \node[anchor=west] at (0.55,-0.5) {BLUP of one lift ($\lambda=\pm1$)};
+\draw[cOr,dotted,line width=0.9pt] (4.3,-0.5) -- (4.8,-0.5); \node[anchor=west] at (4.85,-0.5) {oracle that knows $\delta$};
+\end{scope}
+\end{tikzpicture}

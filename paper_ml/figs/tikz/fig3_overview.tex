@@ -1,0 +1,25 @@
+% Figure 3: method overview.
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.append style={font=\figsz}]
+\node[box,minimum width=2.4cm,minimum height=2.1cm,text width=2.2cm] (d) at (1.2,2.0) {\textbf{\figtitle Factual episodes}\\[3pt]context $H$, one command $a$, outcome $\mathbf y(a)$};
+\node[box,minimum width=2.6cm,minimum height=2.1cm,text width=2.4cm] (m) at (4.2,2.0) {\textbf{\figtitle Moment\\regression}\\[3pt]second moments of the residual on products of the action basis, per bin: $\hat T_b$};
+\node[box,minimum width=3.5cm,minimum height=2.1cm] (s) at (7.75,2.0) {};
+\node[anchor=north] at (7.75,2.95) {\textbf{\figtitle Identified set}};
+\begin{scope}[shift={(6.55,1.5)}]
+  \draw[black!55,thin] (0,0) circle (0.5);
+  \draw[cSym,line width=1.1pt] (0,-0.5) -- (0,0.5);
+  \fill[cSym] (0,0) circle (1.6pt);
+  \draw[black!35,thin,-{Stealth[length=3pt]}] (-0.65,0) -- (0.7,0);
+\end{scope}
+\node[anchor=west,align=left,text width=1.75cm] at (7.3,1.5) {symmetric part pinned, skew part in a convex set};
+\node[box,minimum width=3.0cm,minimum height=1.1cm,text width=2.8cm] (o1) at (11.45,3.85) {\textbf{\figtitle Predictor}\\[-1pt]{\textcolor{cSym}{\rule[0.5pt]{5pt}{2.5pt}}}\,symmetric\ {\textcolor{cReg}{\rule[0.5pt]{5pt}{2.5pt}}}\,regret\\[-1pt]{\textcolor{cMin}{\rule[0.5pt]{5pt}{2.5pt}}}\,minimax};
+\node[box,minimum width=3.0cm,minimum height=1.1cm,text width=2.8cm] (o2) at (11.45,2.0) {\textbf{\figtitle Risk interval}\\[-1pt]sharp, for any linear rule (one SDP per end)};
+\node[box,minimum width=3.0cm,minimum height=1.1cm,text width=2.8cm] (o3) at (11.45,0.15) {\textbf{\figtitle Certificate}\\[-1pt]split-sample bound on held-out data};
+\draw[arr] (d) -- (m);
+\draw[arr] (m) -- (s);
+\draw[arr] (s.east) -- ++(0.2,0) |- (o1.west);
+\draw[arr] (s.east) -- (o2.west);
+\draw[arr] (s.east) -- ++(0.2,0) |- (o3.west);
+\node[anchor=north,align=center,black!70] at (1.2,0.75) {what we observe};
+\node[anchor=north,align=center,black!70] at (4.2,0.75) {what the data fix};
+\node[anchor=north,align=center,black!70,text width=3.2cm] at (7.75,0.75) {all worlds that fit the data};
+\end{tikzpicture}

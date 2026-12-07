@@ -1,0 +1,31 @@
+% Figure 6: flow of Algorithm 1 across folds A, B, C.
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.append style={font=\figsz}]
+\fill[cFoldA,rounded corners=3pt] (0,6.1) rectangle (13.0,7.75);
+\fill[cFoldB,rounded corners=3pt] (0,2.45) rectangle (13.0,5.95);
+\fill[cFoldC,rounded corners=3pt] (0,0.0) rectangle (13.0,2.3);
+\node[anchor=west,font=\figsz\bfseries] at (0.55,7.5) {fold A (50\%)};
+\node[anchor=west,font=\figsz\bfseries] at (0.55,5.7) {fold B (30\%)};
+\node[anchor=west,font=\figsz\bfseries] at (0.55,2.05) {fold C (20\%)};
+\node[box,minimum height=0.8cm,text width=3.2cm] (a1) at (3.0,6.8) {fit mean predictor $\hat\mu$ and hold it fixed};
+\node[box,minimum height=0.8cm,text width=4.4cm] (a2) at (8.0,6.8) {residuals $\tilde\varrho=\mathbf y-\hat\mu(H,a)$ on folds B and C};
+\node[box,minimum height=1.2cm,text width=2.2cm] (b1) at (1.7,4.35) {per bin: regress $\tilde\varrho\tilde\varrho^{\top}$ on $\psi_j\psi_k$; subtract $N$: $\hat T_b$};
+\node[box,minimum height=1.2cm,text width=2.3cm] (b2) at (4.7,4.35) {completability $\vartheta_b$ and relaxation $\eta_b$; reject basis if lack of fit};
+\node[box,minimum height=1.2cm,text width=2.1cm] (b3) at (7.5,4.35) {identified set $\hat{\mathcal S}_{\eta}$: $T_c$ pinned, skew box};
+\node[box,draw=cSym,line width=0.9pt,minimum height=0.8cm,text width=2.5cm] (r1) at (11.3,5.3) {\textcolor{cSym}{\textbf{symmetric}}: closed form, no SDP};
+\node[box,draw=cReg,line width=0.9pt,minimum height=0.8cm,text width=2.5cm] (r2) at (11.3,4.3) {\textcolor{cReg}{\textbf{regret}}: 2 SDPs, then the centre};
+\node[box,draw=cMin,line width=0.9pt,minimum height=0.8cm,text width=2.5cm] (r3) at (11.3,3.3) {\textcolor{cMin}{\textbf{minimax}}: 1 SDP, gives $(\hat L,\hat Y)$};
+\node[box,minimum height=0.6cm,text width=3.4cm] (b4) at (4.7,2.85) {risk interval of a linear rule: 2 SDPs};
+\node[box,minimum height=0.9cm,text width=3.0cm] (c1) at (3.4,0.95) {moment regression on fold C, with optional context weights $w$};
+\node[box,minimum height=0.9cm,text width=3.2cm] (c2) at (7.4,0.95) {bound $\langle Y,\tilde T_2\rangle+z\,\widehat{\mathrm{se}}$ for the fixed rule $(L,Y)$};
+\node[box,fill=black!8,minimum height=0.9cm,text width=2.3cm] (c3) at (11.2,0.95) {certified upper bound on the risk};
+\draw[arr] (a1) -- (a2);
+\draw[arr] (a2.south) -- ++(0,-0.35) -| (b1.north);
+\draw[arr] (b1) -- (b2); \draw[arr] (b2) -- (b3);
+\draw[arr] (b3.east) -- ++(0.2,0) |- (r1.west);
+\draw[arr] (b3.east) -- ++(0.2,0) |- (r2.west);
+\draw[arr] (b3.east) -- ++(0.2,0) |- (r3.west);
+\draw[arr] (b3.south) |- (b4.east);
+\draw[arr] (a1.west) -- (0.15,6.8) -- (0.15,0.95) -- (c1.west);
+\draw[arr,dashed] (r3.south) -- ++(0,-0.3) -| ([xshift=0.5cm]c2.north) node[pos=0.25,above,lab] {rule and $Y$ from fold B};
+\draw[arr] (c1) -- (c2); \draw[arr] (c2) -- (c3);
+\end{tikzpicture}

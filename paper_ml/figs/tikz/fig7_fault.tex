@@ -1,0 +1,39 @@
+% Figure 7: the fault model of the gain-rotation cells.
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.append style={font=\figsz}]
+% ---- left: vector construction
+\begin{scope}[shift={(0.4,0.6)}]
+ \draw[black!35,thin,-{Stealth[length=3pt]}] (0,0) -- (5.0,0) node[anchor=north east,lab,black!70] {axis 1};
+ \draw[black!35,thin,-{Stealth[length=3pt]}] (0,0) -- (0,4.2) node[anchor=north east,lab,black!70] {axis 2};
+ % commanded x = (3.6, 2.4)
+ \draw[black,line width=1.0pt,-{Stealth[length=4pt]}] (0,0) -- (3.6,2.4);
+ \node[anchor=west,lab,black] at (3.7,2.5) {command $x$};
+ % gain loss per axis: (0.85*3.6, 0.7*2.4) = (3.06,1.68)
+ \draw[black!55,line width=0.9pt,-{Stealth[length=4pt]}] (0,0) -- (3.06,1.68);
+ \draw[black!55,thin,dashed] (3.06,0) -- (3.06,1.68) -- (0,1.68);
+ \node[lab,black!80,anchor=north] at (3.06,-0.0) {$(1-g_1)x_1$};
+ \node[lab,black!80,anchor=east] at (-0.05,1.68) {$(1-g_2)x_2$};
+ % rotation component: perpendicular, proportional to |x|: rho * J x with J x = (-2.4, 3.6)/... use factor 0.22
+ \draw[black!75,line width=0.9pt,-{Stealth[length=4pt]}] (3.06,1.68) -- (3.06-0.53,1.68+0.79);
+ \node[lab,black!75,anchor=south west,align=left] at (2.65,2.55) {rotation\\$\rho\,Jx$};
+ % realised
+ \draw[black,line width=1.0pt,densely dashed,-{Stealth[length=4pt]}] (0,0) -- (2.53,2.47);
+ \node[lab,black,anchor=south east,align=right] at (2.4,2.75) {executed\\command};
+ \draw[black!50,thin] (1.0,0) arc (0:33.7:1.0);
+\end{scope}
+% ---- right: the two tasks
+\begin{scope}[shift={(6.6,0.6)}]
+ \node[anchor=west,font=\figsz\bfseries] at (0,4.3) {planar ball-in-cup};
+ % cup
+ \draw[black!70,line width=0.9pt] (0.3,3.85) -- (0.3,3.1) arc (180:360:0.55 and 0.4) -- (1.4,3.85);
+ \fill[black!55] (0.85,3.3) circle (3.5pt);
+ \draw[black!55,thin,-{Stealth[length=3pt]}] (0.85,3.3) -- (1.45,3.0);
+ \node[lab,anchor=west,align=left,text width=3.6cm] at (1.85,3.5) {two actuated axes; scored outcome: cup position};
+ \node[anchor=west,font=\figsz\bfseries] at (0,2.15) {hand reach};
+ % arm
+ \draw[black!70,line width=1.1pt] (0.3,0.75) -- (0.9,1.45) -- (1.5,1.15);
+ \fill[black!55] (0.3,0.75) circle (2.2pt); \fill[black!55] (0.9,1.45) circle (2.2pt); \fill[black] (1.5,1.15) circle (2.5pt);
+ \draw[black!50,thin] (1.9,1.15) circle (0.1);
+ \node[lab,anchor=west,align=left,text width=3.6cm] at (1.85,1.55) {two actuated axes; scored outcome: wrist position};
+ \node[lab,anchor=north west,align=left,text width=3.9cm] at (0,0.05) {Both tasks: realised command $=$ command $+$ gain loss $+$ rotation $+$ offset; the hidden fault is drawn once per episode};
+\end{scope}
+\end{tikzpicture}
