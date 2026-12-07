@@ -275,7 +275,24 @@ for _env in INFO_ENV:
     INFOLIM[f"{_env}_Pdata2"] = (lambda env=_env: info_cell(env, "gated", 0.2, None, 1.0, tag=f"{env}_Pdata2", seed_offset=2_000_000, calkey=info_key(env, "gated", 0.2, info_dim(env) + 1)))
 MISALIGN = {"MIS_E2o": lambda: misalign_cell("E2o", "tanh", True),
             "MIS_E2o_nooff": lambda: misalign_cell("E2o", "tanh", False)}
-ALL_PAPER = {**{k: v for k, v in INFOLIM.items()}, **MISALIGN, **{f"UP_{k}": v for k, v in UPSTREAM.items()}}
+
+
+def grot_cell(env, shares, tag, sigma=0.62, law="tanh", seed_offset=None):
+    """G5 (internal/THEORY_v2.md section 9.6, frozen at commit 0b5453f): per-actuator gains + command-proportional rotation
+    (+ common offset). ``shares`` = (gain, rotate, offset) fractions of the per-axis command budget sigma."""
+    e = INFO_ENV[env]; g, r, o = shares                      # shares of the per-axis command budget
+    ch = [dict(kind="gain", axis=0, scale=sigma*g), dict(kind="gain", axis=1, scale=sigma*g),
+          dict(kind="rotate", scale=sigma*r)] + ([dict(kind="offset", scale=sigma*o)] if o > 0 else [])
+    return World(tag, e["base"], channels=ch, iid_fraction=1.0,
+                 overrides=dict(action_gain=0.98*(1 - sigma)/e["alim"]),
+                 seed_offset=e["off"] + 700_000 + (0 if seed_offset is None else seed_offset), laws=law_spec(law))
+
+
+GROT = {"GROT_E2o": lambda: grot_cell("E2o", (1/2, 1/2, 0), "GROT_E2o"),
+        "GROT_E2o_off": lambda: grot_cell("E2o", (1/3, 1/3, 1/3), "GROT_E2o_off"),
+        "GROT_E2o_weak": lambda: grot_cell("E2o", (1/2, 1/4, 1/4), "GROT_E2o_weak"),
+        "GROT_E1o": lambda: grot_cell("E1o", (1/2, 1/2, 0), "GROT_E1o")}
+ALL_PAPER = {**{k: v for k, v in INFOLIM.items()}, **MISALIGN, **GROT, **{f"UP_{k}": v for k, v in UPSTREAM.items()}}
 
 
 SEALED_JSON = "/home/user/world_models/results/paper/sealed_cell.json"
