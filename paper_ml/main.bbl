@@ -57,33 +57,19 @@
 \endbibitem
 
 %%% 2
-\bibitem[\protect\citeauthoryear{Goldberger}{1962}]{goldberger1962}
-\begin{barticle}
-\bauthor{\bsnm{Goldberger}, \binits{A.S.}}:
-\batitle{Best linear unbiased prediction in the generalized linear regression
-  model}.
-\bjtitle{Journal of the American Statistical Association}
-\bvolume{57}(\bissue{298}),
-\bfpage{369}--\blpage{375}
-(\byear{1962})
-\doiurl{10.1080/01621459.1962.10480665}
-\end{barticle}
+\bibitem[\protect\citeauthoryear{Balestriero et~al.}{2026}]{balestriero2026cwm}
+\begin{botherref}
+\oauthor{\bsnm{Balestriero}, \binits{R.}},
+\oauthor{\bsnm{LeCun}, \binits{Y.}},
+\oauthor{\bsnm{Varaku}, \binits{K.}}:
+Counterfactual World Models: {JEPAs} That Reason About ``What If''.
+arXiv:2611.24778
+(2026).
+\doiurl{10.48550/arXiv.2611.24778}
+\end{botherref}
 \endbibitem
 
 %%% 3
-\bibitem[\protect\citeauthoryear{Robinson}{1991}]{robinson1991}
-\begin{barticle}
-\bauthor{\bsnm{Robinson}, \binits{G.K.}}:
-\batitle{That {BLUP} is a good thing: the estimation of random effects}.
-\bjtitle{Statistical Science}
-\bvolume{6}(\bissue{1}),
-\bfpage{15}--\blpage{32}
-(\byear{1991})
-\doiurl{10.1214/ss/1177011926}
-\end{barticle}
-\endbibitem
-
-%%% 4
 \bibitem[\protect\citeauthoryear{Hildreth and Houck}{1968}]{hildreth1968}
 \begin{barticle}
 \bauthor{\bsnm{Hildreth}, \binits{C.}},
@@ -97,7 +83,7 @@
 \end{barticle}
 \endbibitem
 
-%%% 5
+%%% 4
 \bibitem[\protect\citeauthoryear{Swamy}{1970}]{swamy1970}
 \begin{barticle}
 \bauthor{\bsnm{Swamy}, \binits{P.A.V.B.}}:
@@ -110,7 +96,34 @@
 \end{barticle}
 \endbibitem
 
+%%% 5
+\bibitem[\protect\citeauthoryear{Goldberger}{1962}]{goldberger1962}
+\begin{barticle}
+\bauthor{\bsnm{Goldberger}, \binits{A.S.}}:
+\batitle{Best linear unbiased prediction in the generalized linear regression
+  model}.
+\bjtitle{Journal of the American Statistical Association}
+\bvolume{57}(\bissue{298}),
+\bfpage{369}--\blpage{375}
+(\byear{1962})
+\doiurl{10.1080/01621459.1962.10480665}
+\end{barticle}
+\endbibitem
+
 %%% 6
+\bibitem[\protect\citeauthoryear{Robinson}{1991}]{robinson1991}
+\begin{barticle}
+\bauthor{\bsnm{Robinson}, \binits{G.K.}}:
+\batitle{That {BLUP} is a good thing: the estimation of random effects}.
+\bjtitle{Statistical Science}
+\bvolume{6}(\bissue{1}),
+\bfpage{15}--\blpage{32}
+(\byear{1991})
+\doiurl{10.1214/ss/1177011926}
+\end{barticle}
+\endbibitem
+
+%%% 7
 \bibitem[\protect\citeauthoryear{Burer and Monteiro}{2003}]{burer2003}
 \begin{barticle}
 \bauthor{\bsnm{Burer}, \binits{S.}},
@@ -123,19 +136,6 @@
 (\byear{2003})
 \doiurl{10.1007/s10107-002-0352-8}
 \end{barticle}
-\endbibitem
-
-%%% 7
-\bibitem[\protect\citeauthoryear{Balestriero et~al.}{2026}]{balestriero2026cwm}
-\begin{botherref}
-\oauthor{\bsnm{Balestriero}, \binits{R.}},
-\oauthor{\bsnm{LeCun}, \binits{Y.}},
-\oauthor{\bsnm{Varaku}, \binits{K.}}:
-Counterfactual World Models: {JEPAs} That Reason About ``What If''.
-arXiv:2611.24778
-(2026).
-\doiurl{10.48550/arXiv.2611.24778}
-\end{botherref}
 \endbibitem
 
 %%% 8
