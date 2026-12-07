@@ -2,7 +2,7 @@
 
 Manuscript: "Counterfactual prediction under shared disturbances: when does structured transport beat residual reuse?" (`paper_cf/main.tex`, `sections/*.tex`, `main.pdf` of 2026-11-29 03:26, 56 pages). Target journal: International Journal of Approximate Reasoning.
 
-Checked against: `REVIEW_opus.md` (round 1), `REVIEW_response.md`, `results/paper/R1–R6.md/.json`, `R5_synth.json`, `raw/*.json` (per-parent losses, recomputed independently), `results/cwk/STAGE0.md`, `tables/stats.json`, `make_artifacts.py`, `cwk/pipeline.py`, `cwk/kernels.py`, `main.log`, and the PDF text and rendered pages.
+Checked against: `REVIEW_round1.md` (round 1), `REVIEW_response.md`, `results/paper/R1–R6.md/.json`, `R5_synth.json`, `raw/*.json` (per-parent losses, recomputed independently), `results/cwk/STAGE0.md`, `tables/stats.json`, `make_artifacts.py`, `cwk/pipeline.py`, `cwk/kernels.py`, `main.log`, and the PDF text and rendered pages.
 
 ## Recommendation: minor revision, then submit
 
@@ -197,7 +197,7 @@ All values were recomputed from the stated source. The tail statistics were reco
 **N8. AI tools and language models.**
 - None in `main.tex`, `sections/*.tex`, `tables/*.tex`, `refs.bib` (only the arXiv category "cs.AI"), the PDF text, or the PDF metadata.
 - The commit history is clean.
-- The data-availability statement points to the public `paper_cf` directory, which also contains `REVIEW_opus.md`, `REVIEW_response.md`, `PLAN.md` and this file. Consider removing internal review files from the public directory before submission.
+- The data-availability statement points to the public `paper_cf` directory, which also contains `REVIEW_round1.md`, `REVIEW_response.md`, `PLAN.md` and this file. Consider removing internal review files from the public directory before submission.
 - Before submission, check the journal's current list of mandatory declarations (round-1 M14).
 
 ---

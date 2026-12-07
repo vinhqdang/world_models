@@ -1,0 +1,542 @@
+%% BioMed_Central_Bib_Style_v1.01
+
+\begin{thebibliography}{35}
+% BibTex style file: bmc-mathphys.bst (version 2.1), 2014-07-24
+\ifx \bisbn   \undefined \def \bisbn  #1{ISBN #1}\fi
+\ifx \binits  \undefined \def \binits#1{#1}\fi
+\ifx \bauthor  \undefined \def \bauthor#1{#1}\fi
+\ifx \batitle  \undefined \def \batitle#1{#1}\fi
+\ifx \bjtitle  \undefined \def \bjtitle#1{#1}\fi
+\ifx \bvolume  \undefined \def \bvolume#1{\textbf{#1}}\fi
+\ifx \byear  \undefined \def \byear#1{#1}\fi
+\ifx \bissue  \undefined \def \bissue#1{#1}\fi
+\ifx \bfpage  \undefined \def \bfpage#1{#1}\fi
+\ifx \blpage  \undefined \def \blpage #1{#1}\fi
+\ifx \burl  \undefined \def \burl#1{\textsf{#1}}\fi
+\ifx \doiurl  \undefined \def \doiurl#1{\url{https://doi.org/#1}}\fi
+\ifx \betal  \undefined \def \betal{\textit{et al.}}\fi
+\ifx \binstitute  \undefined \def \binstitute#1{#1}\fi
+\ifx \binstitutionaled  \undefined \def \binstitutionaled#1{#1}\fi
+\ifx \bctitle  \undefined \def \bctitle#1{#1}\fi
+\ifx \beditor  \undefined \def \beditor#1{#1}\fi
+\ifx \bpublisher  \undefined \def \bpublisher#1{#1}\fi
+\ifx \bbtitle  \undefined \def \bbtitle#1{#1}\fi
+\ifx \bedition  \undefined \def \bedition#1{#1}\fi
+\ifx \bseriesno  \undefined \def \bseriesno#1{#1}\fi
+\ifx \blocation  \undefined \def \blocation#1{#1}\fi
+\ifx \bsertitle  \undefined \def \bsertitle#1{#1}\fi
+\ifx \bsnm \undefined \def \bsnm#1{#1}\fi
+\ifx \bsuffix \undefined \def \bsuffix#1{#1}\fi
+\ifx \bparticle \undefined \def \bparticle#1{#1}\fi
+\ifx \barticle \undefined \def \barticle#1{#1}\fi
+\bibcommenthead
+\ifx \bconfdate \undefined \def \bconfdate #1{#1}\fi
+\ifx \botherref \undefined \def \botherref #1{#1}\fi
+\ifx \url \undefined \def \url#1{\textsf{#1}}\fi
+\ifx \bchapter \undefined \def \bchapter#1{#1}\fi
+\ifx \bbook \undefined \def \bbook#1{#1}\fi
+\ifx \bcomment \undefined \def \bcomment#1{#1}\fi
+\ifx \oauthor \undefined \def \oauthor#1{#1}\fi
+\ifx \citeauthoryear \undefined \def \citeauthoryear#1{#1}\fi
+\ifx \endbibitem  \undefined \def \endbibitem {}\fi
+\ifx \bconflocation  \undefined \def \bconflocation#1{#1}\fi
+\ifx \arxivurl  \undefined \def \arxivurl#1{\textsf{#1}}\fi
+\csname PreBibitemsHook\endcsname
+
+%%% 1
+\bibitem[\protect\citeauthoryear{Pearl}{2009}]{pearl2009}
+\begin{bbook}
+\bauthor{\bsnm{Pearl}, \binits{J.}}:
+\bbtitle{Causality: Models, Reasoning, and Inference},
+\bedition{2}nd edn.
+\bpublisher{Cambridge University Press},
+\blocation{Cambridge}
+(\byear{2009}).
+\doiurl{10.1017/CBO9780511803161}
+\end{bbook}
+\endbibitem
+
+%%% 2
+\bibitem[\protect\citeauthoryear{Nasr-Esfahany and
+  Kiciman}{2023}]{nasresfahany2023nonid}
+\begin{botherref}
+\oauthor{\bsnm{Nasr-Esfahany}, \binits{A.}},
+\oauthor{\bsnm{Kiciman}, \binits{E.}}:
+Counterfactual (Non-)identifiability of Learned Structural Causal Models.
+arXiv:2301.09031
+(2023).
+\doiurl{10.48550/arXiv.2301.09031}
+\end{botherref}
+\endbibitem
+
+%%% 3
+\bibitem[\protect\citeauthoryear{Balestriero et~al.}{2026}]{balestriero2026cwm}
+\begin{botherref}
+\oauthor{\bsnm{Balestriero}, \binits{R.}},
+\oauthor{\bsnm{LeCun}, \binits{Y.}},
+\oauthor{\bsnm{Varaku}, \binits{K.}}:
+Counterfactual World Models: {JEPAs} That Reason About ``What If''.
+arXiv:2611.24778
+(2026).
+\doiurl{10.48550/arXiv.2611.24778}
+\end{botherref}
+\endbibitem
+
+%%% 4
+\bibitem[\protect\citeauthoryear{Goldberger}{1962}]{goldberger1962}
+\begin{barticle}
+\bauthor{\bsnm{Goldberger}, \binits{A.S.}}:
+\batitle{Best linear unbiased prediction in the generalized linear regression
+  model}.
+\bjtitle{Journal of the American Statistical Association}
+\bvolume{57}(\bissue{298}),
+\bfpage{369}--\blpage{375}
+(\byear{1962})
+\doiurl{10.1080/01621459.1962.10480665}
+\end{barticle}
+\endbibitem
+
+%%% 5
+\bibitem[\protect\citeauthoryear{Robinson}{1991}]{robinson1991}
+\begin{barticle}
+\bauthor{\bsnm{Robinson}, \binits{G.K.}}:
+\batitle{That {BLUP} is a good thing: the estimation of random effects}.
+\bjtitle{Statistical Science}
+\bvolume{6}(\bissue{1}),
+\bfpage{15}--\blpage{32}
+(\byear{1991})
+\doiurl{10.1214/ss/1177011926}
+\end{barticle}
+\endbibitem
+
+%%% 6
+\bibitem[\protect\citeauthoryear{Hildreth and Houck}{1968}]{hildreth1968}
+\begin{barticle}
+\bauthor{\bsnm{Hildreth}, \binits{C.}},
+\bauthor{\bsnm{Houck}, \binits{J.P.}}:
+\batitle{Some estimators for a linear model with random coefficients}.
+\bjtitle{Journal of the American Statistical Association}
+\bvolume{63}(\bissue{322}),
+\bfpage{584}--\blpage{595}
+(\byear{1968})
+\doiurl{10.1080/01621459.1968.11009277}
+\end{barticle}
+\endbibitem
+
+%%% 7
+\bibitem[\protect\citeauthoryear{Swamy}{1970}]{swamy1970}
+\begin{barticle}
+\bauthor{\bsnm{Swamy}, \binits{P.A.V.B.}}:
+\batitle{Efficient inference in a random coefficient regression model}.
+\bjtitle{Econometrica}
+\bvolume{38}(\bissue{2}),
+\bfpage{311}--\blpage{323}
+(\byear{1970})
+\doiurl{10.2307/1913012}
+\end{barticle}
+\endbibitem
+
+%%% 8
+\bibitem[\protect\citeauthoryear{Burer and Monteiro}{2003}]{burer2003}
+\begin{barticle}
+\bauthor{\bsnm{Burer}, \binits{S.}},
+\bauthor{\bsnm{Monteiro}, \binits{R.D.C.}}:
+\batitle{A nonlinear programming algorithm for solving semidefinite programs
+  via low-rank factorization}.
+\bjtitle{Mathematical Programming}
+\bvolume{95}(\bissue{2}),
+\bfpage{329}--\blpage{357}
+(\byear{2003})
+\doiurl{10.1007/s10107-002-0352-8}
+\end{barticle}
+\endbibitem
+
+%%% 9
+\bibitem[\protect\citeauthoryear{Poor}{1980}]{poor1980}
+\begin{barticle}
+\bauthor{\bsnm{Poor}, \binits{H.V.}}:
+\batitle{On robust {Wiener} filtering}.
+\bjtitle{IEEE Transactions on Automatic Control}
+\bvolume{25}(\bissue{3}),
+\bfpage{531}--\blpage{536}
+(\byear{1980})
+\doiurl{10.1109/TAC.1980.1102349}
+\end{barticle}
+\endbibitem
+
+%%% 10
+\bibitem[\protect\citeauthoryear{Verd{\'u} and Poor}{1984}]{verdu1984}
+\begin{barticle}
+\bauthor{\bsnm{Verd{\'u}}, \binits{S.}},
+\bauthor{\bsnm{Poor}, \binits{H.V.}}:
+\batitle{On minimax robustness: a general approach and applications}.
+\bjtitle{IEEE Transactions on Information Theory}
+\bvolume{30}(\bissue{2}),
+\bfpage{328}--\blpage{340}
+(\byear{1984})
+\doiurl{10.1109/TIT.1984.1056876}
+\end{barticle}
+\endbibitem
+
+%%% 11
+\bibitem[\protect\citeauthoryear{Eldar and Merhav}{2004}]{eldar2004}
+\begin{barticle}
+\bauthor{\bsnm{Eldar}, \binits{Y.C.}},
+\bauthor{\bsnm{Merhav}, \binits{N.}}:
+\batitle{A competitive minimax approach to robust estimation of random
+  parameters}.
+\bjtitle{IEEE Transactions on Signal Processing}
+\bvolume{52}(\bissue{7}),
+\bfpage{1931}--\blpage{1946}
+(\byear{2004})
+\doiurl{10.1109/TSP.2004.828931}
+\end{barticle}
+\endbibitem
+
+%%% 12
+\bibitem[\protect\citeauthoryear{Eldar et~al.}{2008}]{eldar2008}
+\begin{barticle}
+\bauthor{\bsnm{Eldar}, \binits{Y.C.}},
+\bauthor{\bsnm{Beck}, \binits{A.}},
+\bauthor{\bsnm{Teboulle}, \binits{M.}}:
+\batitle{A minimax {Chebyshev} estimator for bounded error estimation}.
+\bjtitle{IEEE Transactions on Signal Processing}
+\bvolume{56}(\bissue{4}),
+\bfpage{1388}--\blpage{1397}
+(\byear{2008})
+\doiurl{10.1109/TSP.2007.908945}
+\end{barticle}
+\endbibitem
+
+%%% 13
+\bibitem[\protect\citeauthoryear{Nguyen et~al.}{2023}]{nguyen2023}
+\begin{barticle}
+\bauthor{\bsnm{Nguyen}, \binits{V.A.}},
+\bauthor{\bsnm{Shafieezadeh-Abadeh}, \binits{S.}},
+\bauthor{\bsnm{Kuhn}, \binits{D.}},
+\bauthor{\bsnm{Mohajerin~Esfahani}, \binits{P.}}:
+\batitle{Bridging {Bayesian} and minimax mean square error estimation via
+  {Wasserstein} distributionally robust optimization}.
+\bjtitle{Mathematics of Operations Research}
+\bvolume{48}(\bissue{1}),
+\bfpage{1}--\blpage{37}
+(\byear{2023})
+\doiurl{10.1287/moor.2021.1176}
+\end{barticle}
+\endbibitem
+
+%%% 14
+\bibitem[\protect\citeauthoryear{Aronow et~al.}{2014}]{aronow2014}
+\begin{barticle}
+\bauthor{\bsnm{Aronow}, \binits{P.M.}},
+\bauthor{\bsnm{Green}, \binits{D.P.}},
+\bauthor{\bsnm{Lee}, \binits{D.K.K.}}:
+\batitle{Sharp bounds on the variance in randomized experiments}.
+\bjtitle{The Annals of Statistics}
+\bvolume{42}(\bissue{3}),
+\bfpage{850}--\blpage{871}
+(\byear{2014})
+\doiurl{10.1214/13-AOS1200}
+\end{barticle}
+\endbibitem
+
+%%% 15
+\bibitem[\protect\citeauthoryear{Kassam and Poor}{1985}]{kassam1985}
+\begin{barticle}
+\bauthor{\bsnm{Kassam}, \binits{S.A.}},
+\bauthor{\bsnm{Poor}, \binits{H.V.}}:
+\batitle{Robust techniques for signal processing: a survey}.
+\bjtitle{Proceedings of the IEEE}
+\bvolume{73}(\bissue{3}),
+\bfpage{433}--\blpage{481}
+(\byear{1985})
+\doiurl{10.1109/PROC.1985.13167}
+\end{barticle}
+\endbibitem
+
+%%% 16
+\bibitem[\protect\citeauthoryear{Eldar et~al.}{2005}]{eldar2005}
+\begin{barticle}
+\bauthor{\bsnm{Eldar}, \binits{Y.C.}},
+\bauthor{\bsnm{Ben-Tal}, \binits{A.}},
+\bauthor{\bsnm{Nemirovski}, \binits{A.}}:
+\batitle{Robust mean-squared error estimation in the presence of model
+  uncertainties}.
+\bjtitle{IEEE Transactions on Signal Processing}
+\bvolume{53}(\bissue{1}),
+\bfpage{168}--\blpage{181}
+(\byear{2005})
+\end{barticle}
+\endbibitem
+
+%%% 17
+\bibitem[\protect\citeauthoryear{Sion}{1958}]{sion1958}
+\begin{barticle}
+\bauthor{\bsnm{Sion}, \binits{M.}}:
+\batitle{On general minimax theorems}.
+\bjtitle{Pacific Journal of Mathematics}
+\bvolume{8}(\bissue{1}),
+\bfpage{171}--\blpage{176}
+(\byear{1958})
+\doiurl{10.2140/pjm.1958.8.171}
+\end{barticle}
+\endbibitem
+
+%%% 18
+\bibitem[\protect\citeauthoryear{Manski}{2004}]{manski2004}
+\begin{barticle}
+\bauthor{\bsnm{Manski}, \binits{C.F.}}:
+\batitle{Statistical treatment rules for heterogeneous populations}.
+\bjtitle{Econometrica}
+\bvolume{72}(\bissue{4}),
+\bfpage{1221}--\blpage{1246}
+(\byear{2004})
+\doiurl{10.1111/j.1468-0262.2004.00530.x}
+\end{barticle}
+\endbibitem
+
+%%% 19
+\bibitem[\protect\citeauthoryear{Stoye}{2012}]{stoye2012}
+\begin{barticle}
+\bauthor{\bsnm{Stoye}, \binits{J.}}:
+\batitle{Minimax regret treatment choice with covariates or with limited
+  validity of experiments}.
+\bjtitle{Journal of Econometrics}
+\bvolume{166}(\bissue{1}),
+\bfpage{138}--\blpage{156}
+(\byear{2012})
+\doiurl{10.1016/j.jeconom.2011.06.012}
+\end{barticle}
+\endbibitem
+
+%%% 20
+\bibitem[\protect\citeauthoryear{Jung}{1901}]{jung1901}
+\begin{barticle}
+\bauthor{\bsnm{Jung}, \binits{H.}}:
+\batitle{{\"U}ber die kleinste {K}ugel, die eine r{\"a}umliche {F}igur
+  einschlie{\ss}t}.
+\bjtitle{Journal f{\"u}r die reine und angewandte Mathematik}
+\bvolume{123},
+\bfpage{241}--\blpage{257}
+(\byear{1901})
+\end{barticle}
+\endbibitem
+
+%%% 21
+\bibitem[\protect\citeauthoryear{Grone et~al.}{1984}]{grone1984}
+\begin{barticle}
+\bauthor{\bsnm{Grone}, \binits{R.}},
+\bauthor{\bsnm{Johnson}, \binits{C.R.}},
+\bauthor{\bsnm{S{\'a}}, \binits{E.M.}},
+\bauthor{\bsnm{Wolkowicz}, \binits{H.}}:
+\batitle{Positive definite completions of partial {Hermitian} matrices}.
+\bjtitle{Linear Algebra and its Applications}
+\bvolume{58},
+\bfpage{109}--\blpage{124}
+(\byear{1984})
+\doiurl{10.1016/0024-3795(84)90207-6}
+\end{barticle}
+\endbibitem
+
+%%% 22
+\bibitem[\protect\citeauthoryear{Peres}{1996}]{peres1996}
+\begin{barticle}
+\bauthor{\bsnm{Peres}, \binits{A.}}:
+\batitle{Separability criterion for density matrices}.
+\bjtitle{Physical Review Letters}
+\bvolume{77}(\bissue{8}),
+\bfpage{1413}--\blpage{1415}
+(\byear{1996})
+\doiurl{10.1103/PhysRevLett.77.1413}
+\end{barticle}
+\endbibitem
+
+%%% 23
+\bibitem[\protect\citeauthoryear{Horodecki et~al.}{1996}]{horodecki1996}
+\begin{barticle}
+\bauthor{\bsnm{Horodecki}, \binits{M.}},
+\bauthor{\bsnm{Horodecki}, \binits{P.}},
+\bauthor{\bsnm{Horodecki}, \binits{R.}}:
+\batitle{Separability of mixed states: necessary and sufficient conditions}.
+\bjtitle{Physics Letters A}
+\bvolume{223}(\bissue{1--2}),
+\bfpage{1}--\blpage{8}
+(\byear{1996})
+\doiurl{10.1016/S0375-9601(96)00706-2}
+\end{barticle}
+\endbibitem
+
+%%% 24
+\bibitem[\protect\citeauthoryear{Alizadeh et~al.}{1997}]{alizadeh1997}
+\begin{barticle}
+\bauthor{\bsnm{Alizadeh}, \binits{F.}},
+\bauthor{\bsnm{Haeberly}, \binits{J.-P.A.}},
+\bauthor{\bsnm{Overton}, \binits{M.L.}}:
+\batitle{Complementarity and nondegeneracy in semidefinite programming}.
+\bjtitle{Mathematical Programming}
+\bvolume{77},
+\bfpage{111}--\blpage{128}
+(\byear{1997})
+\doiurl{10.1007/BF02614432}
+\end{barticle}
+\endbibitem
+
+%%% 25
+\bibitem[\protect\citeauthoryear{Sturm}{2000}]{sturm2000}
+\begin{barticle}
+\bauthor{\bsnm{Sturm}, \binits{J.F.}}:
+\batitle{Error bounds for linear matrix inequalities}.
+\bjtitle{SIAM Journal on Optimization}
+\bvolume{10}(\bissue{4}),
+\bfpage{1228}--\blpage{1248}
+(\byear{2000})
+\doiurl{10.1137/S1052623498338606}
+\end{barticle}
+\endbibitem
+
+%%% 26
+\bibitem[\protect\citeauthoryear{Beresteanu and
+  Molinari}{2008}]{beresteanu2008}
+\begin{barticle}
+\bauthor{\bsnm{Beresteanu}, \binits{A.}},
+\bauthor{\bsnm{Molinari}, \binits{F.}}:
+\batitle{Asymptotic properties for a class of partially identified models}.
+\bjtitle{Econometrica}
+\bvolume{76}(\bissue{4}),
+\bfpage{763}--\blpage{814}
+(\byear{2008})
+\doiurl{10.1111/j.1468-0262.2008.00859.x}
+\end{barticle}
+\endbibitem
+
+%%% 27
+\bibitem[\protect\citeauthoryear{El~Ghaoui and Lebret}{1997}]{elghaoui1997}
+\begin{barticle}
+\bauthor{\bsnm{El~Ghaoui}, \binits{L.}},
+\bauthor{\bsnm{Lebret}, \binits{H.}}:
+\batitle{Robust solutions to least-squares problems with uncertain data}.
+\bjtitle{SIAM Journal on Matrix Analysis and Applications}
+\bvolume{18}(\bissue{4}),
+\bfpage{1035}--\blpage{1064}
+(\byear{1997})
+\doiurl{10.1137/S0895479896298130}
+\end{barticle}
+\endbibitem
+
+%%% 28
+\bibitem[\protect\citeauthoryear{Bodik et~al.}{2025}]{bodik2025crossworld}
+\begin{botherref}
+\oauthor{\bsnm{Bodik}, \binits{J.}},
+\oauthor{\bsnm{Huang}, \binits{Y.}},
+\oauthor{\bsnm{Yu}, \binits{B.}}:
+Cross-World Assumption and Refining Prediction Intervals for Individual
+  Treatment Effects.
+arXiv:2507.12581
+(2025).
+\doiurl{10.48550/arXiv.2507.12581}
+\end{botherref}
+\endbibitem
+
+%%% 29
+\bibitem[\protect\citeauthoryear{Bodik}{2026}]{bodik2026retrospective}
+\begin{botherref}
+\oauthor{\bsnm{Bodik}, \binits{J.}}:
+Retrospective Counterfactual Prediction by Conditioning on the Factual Outcome:
+  A Cross-World Approach.
+arXiv:2603.27320
+(2026).
+\doiurl{10.48550/arXiv.2603.27320}
+\end{botherref}
+\endbibitem
+
+%%% 30
+\bibitem[\protect\citeauthoryear{Balke and Pearl}{1997}]{balke1997bounds}
+\begin{barticle}
+\bauthor{\bsnm{Balke}, \binits{A.}},
+\bauthor{\bsnm{Pearl}, \binits{J.}}:
+\batitle{Bounds on treatment effects from studies with imperfect compliance}.
+\bjtitle{Journal of the American Statistical Association}
+\bvolume{92}(\bissue{439}),
+\bfpage{1171}--\blpage{1176}
+(\byear{1997})
+\doiurl{10.1080/01621459.1997.10474074}
+\end{barticle}
+\endbibitem
+
+%%% 31
+\bibitem[\protect\citeauthoryear{Tian and Pearl}{2000}]{tian2000probabilities}
+\begin{barticle}
+\bauthor{\bsnm{Tian}, \binits{J.}},
+\bauthor{\bsnm{Pearl}, \binits{J.}}:
+\batitle{Probabilities of causation: Bounds and identification}.
+\bjtitle{Annals of Mathematics and Artificial Intelligence}
+\bvolume{28}(\bissue{1--4}),
+\bfpage{287}--\blpage{313}
+(\byear{2000})
+\doiurl{10.1023/A:1018912507879}
+\end{barticle}
+\endbibitem
+
+%%% 32
+\bibitem[\protect\citeauthoryear{Zaffalon
+  et~al.}{2024}]{zaffalon2024counterfactual}
+\begin{barticle}
+\bauthor{\bsnm{Zaffalon}, \binits{M.}},
+\bauthor{\bsnm{Antonucci}, \binits{A.}},
+\bauthor{\bsnm{Caba{\~n}as}, \binits{R.}},
+\bauthor{\bsnm{Huber}, \binits{D.}},
+\bauthor{\bsnm{Azzimonti}, \binits{D.}}:
+\batitle{Efficient computation of counterfactual bounds}.
+\bjtitle{International Journal of Approximate Reasoning}
+\bvolume{171},
+\bfpage{109111}
+(\byear{2024})
+\doiurl{10.1016/j.ijar.2023.109111}
+\end{barticle}
+\endbibitem
+
+%%% 33
+\bibitem[\protect\citeauthoryear{Beran and Hall}{1992}]{beran1992}
+\begin{barticle}
+\bauthor{\bsnm{Beran}, \binits{R.}},
+\bauthor{\bsnm{Hall}, \binits{P.}}:
+\batitle{Estimating coefficient distributions in random coefficient
+  regressions}.
+\bjtitle{The Annals of Statistics}
+\bvolume{20}(\bissue{4}),
+\bfpage{1970}--\blpage{1984}
+(\byear{1992})
+\doiurl{10.1214/aos/1176348898}
+\end{barticle}
+\endbibitem
+
+%%% 34
+\bibitem[\protect\citeauthoryear{Pataki}{1998}]{pataki1998}
+\begin{barticle}
+\bauthor{\bsnm{Pataki}, \binits{G.}}:
+\batitle{On the rank of extreme matrices in semidefinite programs and the
+  multiplicity of optimal eigenvalues}.
+\bjtitle{Mathematics of Operations Research}
+\bvolume{23}(\bissue{2}),
+\bfpage{339}--\blpage{358}
+(\byear{1998})
+\doiurl{10.1287/moor.23.2.339}
+\end{barticle}
+\endbibitem
+
+%%% 35
+\bibitem[\protect\citeauthoryear{Todorov et~al.}{2012}]{todorov2012}
+\begin{bchapter}
+\bauthor{\bsnm{Todorov}, \binits{E.}},
+\bauthor{\bsnm{Erez}, \binits{T.}},
+\bauthor{\bsnm{Tassa}, \binits{Y.}}:
+\bctitle{{MuJoCo}: a physics engine for model-based control}.
+In: \bbtitle{2012 IEEE/RSJ International Conference on Intelligent Robots and
+  Systems},
+pp. \bfpage{5026}--\blpage{5033}
+(\byear{2012}).
+\doiurl{10.1109/IROS.2012.6386109}
+\end{bchapter}
+\endbibitem
+
+\end{thebibliography}

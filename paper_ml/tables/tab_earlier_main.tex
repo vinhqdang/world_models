@@ -1,18 +1,18 @@
-\footnotesize\setlength{\tabcolsep}{3pt}
+\scriptsize\setlength{\tabcolsep}{2pt}
 \begin{tabular}{lrrrrrr}
 \toprule
-Cell & Reuse & HH & Regret (sd) & Minimax (sd) & Reg.$-$HH & Min.$-$HH \\
+Cell & HH & Sym. (sd) & Regret (sd) & Minimax (sd) & Sym.$-$HH & Reg.$-$HH \\
 \midrule
-Hand, 3 intermittent drivers & 48.1 & 79.2 & 71.8 (13.3) & 66.6 (0.6) & -7.4 & -12.6 \\
-Cup, 3 intermittent drivers & 50.2 & 79.2 & 79.5 (0.2) & 68.3 (0.5) & 0.3 & -10.9 \\
-Fetch, 4 intermittent drivers & 48.1 & 84.9 & n/a & 66.1 (0.9) & n/a & -18.8 \\
-Hand, 4 intermittent drivers & 59.8 & 83.6 & 83.5 (0.2) & 73.1 (0.1) & -0.0 & -10.5 \\
-Cup, 4 intermittent drivers & 65.6 & 72.9 & 75.1 (0.1) & 72.4 (0.3) & 2.2 & -0.4 \\
-Fetch, 5 intermittent drivers & 62.5 & 71.1 & n/a & 69.4 (0.7) & n/a & -1.7 \\
-Cup, rotation+offset & 50.7 & 91.2 & 87.0 (6.5) & 74.9 (0.1) & -4.1 & -16.2 \\
-Cup, rotation only & -96.3 & 96.4 & 36.1 (66.8) & 82.2 (0.3) & -60.4 & -14.3 \\
-Hand, affine gain (upstream) & -109.2 & 92.8 & 87.8 (3.1) & 68.2 (0.6) & -5.1 & -24.7 \\
-Hand, gain amplitude 0.8 & -90.8 & 85.2 & 77.8 (9.8) & 60.8 (3.8) & -7.4 & -24.3 \\
-Cup, additive (upstream) & 99.3 & 99.0 & 99.2 (0.1) & 98.7 (0.0) & 0.2 & -0.4 \\
+Hand, 3 int. dr. & 79.2 & 71.9 (0.4) & 71.8 (13.3) & 66.6 (0.6) & -7.3 & -7.4 \\
+Cup, 3 int. dr. & 79.2 & 73.3 (0.1) & 79.5 (0.2) & 68.3 (0.5) & -5.9 & 0.3 \\
+Fetch, 4 int. dr. & 84.9 & 78.4 (0.4) & n/a & 66.1 (0.9) & -6.5 & n/a \\
+Hand, 4 int. dr. & 83.6 & 77.5 (0.3) & 83.5 (0.2) & 73.1 (0.1) & -6.0 & -0.0 \\
+Cup, 4 int. dr. & 72.9 & 74.0 (0.1) & 75.1 (0.1) & 72.4 (0.3) & 1.1 & 2.2 \\
+Fetch, 5 int. dr. & 71.1 & 77.2 (0.2) & n/a & 69.4 (0.7) & 6.2 & n/a \\
+Cup, rot.+offset & 91.2 & 77.0 (3.1) & 87.0 (6.5) & 74.9 (0.1) & -14.2 & -4.1 \\
+Cup, rotation only & 96.4 & 95.4 (0.5) & 36.1 (66.8) & 82.2 (0.3) & -1.1 & -60.4 \\
+Hand, affine gain (up.) & 92.8 & 91.9 (0.5) & 87.8 (3.1) & 68.2 (0.6) & -1.0 & -5.1 \\
+Hand, gain amplitude 0.8 & 85.2 & 72.7 (1.5) & 77.8 (9.8) & 60.8 (3.8) & -12.4 & -7.4 \\
+Cup, additive (up.) & 99.0 & 99.3 (0.0) & 99.2 (0.1) & 98.7 (0.0) & 0.3 & 0.2 \\
 \bottomrule
 \end{tabular}

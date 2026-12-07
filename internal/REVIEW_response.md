@@ -1,4 +1,4 @@
-# Response to REVIEW_opus.md
+# Response to REVIEW_round1.md
 
 Section references are to the revised manuscript (target: International Journal of Approximate Reasoning, elsarticle preprint 12pt). Main text through the Conclusion is about 30 PDF pages (31 including the highlights page); total 56 pages with references and appendices. References and appendices now follow the Declarations, and every table or figure that is not essential sits in the appendices (Appendix F). Every finding was checked against the sources before editing. Two numeric statements in the report differ from my re-derivation and are noted (M10, B6/I12).
 
@@ -66,7 +66,7 @@ Section references are to the revised manuscript (target: International Journal 
 
 # Round 2
 
-Responses to `REVIEW_opus_round2.md`. Numbers come from `results/paper/raw/*.json` through `make_artifacts.py`. The directory `paper/` was not touched. Final build: 57 pages in total (main text through the conclusion ends on p. 31, declarations on p. 32, appendices from p. 37), 0 undefined references or citations, largest overfull box 2.6 pt (a page-output box, not a table).
+Responses to `REVIEW_round2.md`. Numbers come from `results/paper/raw/*.json` through `make_artifacts.py`. The directory `paper/` was not touched. Final build: 57 pages in total (main text through the conclusion ends on p. 31, declarations on p. 32, appendices from p. 37), 0 undefined references or citations, largest overfull box 2.6 pt (a page-output box, not a table).
 
 ## Priority list
 

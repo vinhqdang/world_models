@@ -6,7 +6,7 @@ or only observed numerically. Numerical checks are logged in Section 10 and belo
 not in the paper.
 
 Scratch scripts (throwaway; re-implement cleanly, Section 9):
-`/tmp/claude-0/-home-user-world-models/7a8731cc-5f08-5928-a11b-35b52e0811dc/scratchpad/` (`pi.py`, `v1`..`v9`,
+a local scratch directory (`pi.py`, `v1`..`v9`,
 `w1.py`, `w2.py`, `w3.py`, `g5_smoke.py`, `g5_hand.py`, `g5_pilot.py`; referee scripts in `review_v2/`).
 
 ---

@@ -78,7 +78,7 @@ def cell_stats_fresh():
     for key, lab in [("GROT_E2o_rep", "Cup\nGR"), ("GROT_E2o_off_rep", "Cup\nGRO"),
                      ("GROT_E2o_weak_rep", "Cup\nGRO-w"), ("GROT_E1o_rep", "Hand\nGR")]:
         c = V6[key]
-        out.append(dict(label=lab, centre=np.mean(c["pi_centre"]), hh=np.mean(c["hh_binned_nug"]),
+        out.append(dict(label=lab, sym=np.mean(c["pi_lsym"]), centre=np.mean(c["pi_centre"]), hh=np.mean(c["hh_binned_nug"]),
                         rmean=c["hh_single_pooled"]["mean"], rmin=c["hh_single_pooled"]["min"],
                         rmax=c["hh_single_pooled"]["max"], minimax=np.mean(c["pi_minimax"]),
                         oracle=np.mean(c["oracle_kernel_lm"]), centre_sd=np.std(c["pi_centre"], ddof=1),
@@ -93,7 +93,7 @@ def cell_stats_round1():
         c = PI["G5"]["cells"][key]
         a = c["arms"]
         res = np.array(c["hh_single_share"])        # seeds x restarts, share
-        out.append(dict(label=lab, centre=np.mean(a["pi_centre"]["share"]), hh=np.mean(a["hh_binned_nug"]["share"]),
+        out.append(dict(label=lab, sym=np.mean(a["pi_lsym"]["share"]), centre=np.mean(a["pi_centre"]["share"]), hh=np.mean(a["hh_binned_nug"]["share"]),
                         rmean=res.mean(), rmin=res.min(), rmax=res.max(), minimax=np.mean(a["pi_minimax"]["share"]),
                         oracle=np.mean(a["oracle_kernel_lm"]["share"]),
                         centre_sd=np.std(a["pi_centre"]["share"], ddof=1), hh_sd=np.std(a["hh_binned_nug"]["share"], ddof=1)))
@@ -102,18 +102,19 @@ def cell_stats_round1():
 
 def fig_cells():
     fig, axes = plt.subplots(1, 2, figsize=(6.6, 3.0), sharey=True)
-    for ax, stats, title in [(axes[0], cell_stats_fresh(), "(a) fresh data"),
-                             (axes[1], cell_stats_round1(), "(b) first round, same four cells")]:
+    for ax, stats, title in [(axes[0], cell_stats_fresh(), "(a) fresh replicates"),
+                             (axes[1], cell_stats_round1(), "(b) initial experiments, same four cells")]:
         x = np.arange(len(stats))
         for i, s in enumerate(stats):
             ax.plot([i, i], [s["rmin"], s["rmax"]], color=GREY, lw=2.4, solid_capstyle="butt", alpha=0.6,
                     label="single restarts, min to max (100 fits per cell)" if i == 0 else None)
             ax.plot(i - 0.22, s["rmean"], "_", color=GREY, ms=7, mew=1.2,
                     label="mean single restart" if i == 0 else None)
-            ax.plot(i - 0.11, s["hh"], "s", color=ORANGE, ms=4, label="shipped random-coefficient predictor" if i == 0 else None)
-            ax.plot(i, s["centre"], "o", color=BLUE, ms=5, label="regret rule" if i == 0 else None)
-            ax.plot(i + 0.11, s["minimax"], "^", color=VERM, ms=4.5, label="minimax rule" if i == 0 else None)
-            ax.plot(i + 0.22, s["oracle"], "D", color=GREEN, ms=3.5, mfc="none", label="privileged kernel oracle" if i == 0 else None)
+            ax.plot(i - 0.14, s["hh"], "s", color=ORANGE, ms=4, label="Hildreth-Houck predictor (best of four restarts)" if i == 0 else None)
+            ax.plot(i - 0.05, s["sym"], "o", color=PURPLE, ms=5, label="symmetric rule" if i == 0 else None)
+            ax.plot(i + 0.04, s["centre"], "o", color=BLUE, ms=4, mfc="none", mew=1.0, label="regret rule" if i == 0 else None)
+            ax.plot(i + 0.13, s["minimax"], "^", color=VERM, ms=4.5, label="minimax rule" if i == 0 else None)
+            ax.plot(i + 0.24, s["oracle"], "D", color=GREEN, ms=3.5, mfc="none", label="privileged kernel oracle" if i == 0 else None)
         ax.set_xticks(x)
         ax.set_xticklabels([s["label"] for s in stats])
         ax.set_title(title, fontsize=8, loc="left")
@@ -121,29 +122,37 @@ def fig_cells():
     axes[0].set_ylabel("transport share (%)")
     h, l = axes[0].get_legend_handles_labels()
     fig.legend(h, l, loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.01), handletextpad=0.4, columnspacing=1.2)
-    fig.tight_layout(rect=(0, 0.17, 1, 1))
+    fig.tight_layout(rect=(0, 0.21, 1, 1))
     fig.savefig(os.path.join(OUT, "fig_cells.pdf"))
     plt.close(fig)
 
 
 # ---------------------------------------------------------------- Figure 3
+def wilson(c, n, z=1.96):
+    p = c / n
+    den = 1 + z * z / n
+    mid = (p + z * z / (2 * n)) / den
+    half = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / den
+    return mid - half, mid + half
+
+
 def fig_coverage():
     H = PI3["H1"]
-    groups = [("GROT round 2 (G5)", "first round"), ("H3 (GROT_rep)", "fresh data"), ("G3 units", "earlier cells"), ("all", "all units")]
-    fig, axes = plt.subplots(1, 2, figsize=(6.6, 2.8), sharey=True)
-    for ax, rule, title in [(axes[0], "pi_minimax", "(a) minimax rule"), (axes[1], "pi_centre", "(b) regret rule")]:
+    groups = [("GROT round 2 (G5)", "initial"), ("H3 (GROT_rep)", "fresh"), ("G3 units", "earlier"), ("all", "all units")]
+    fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.8), sharey=True)
+    for ax, rule, title in [(axes[0], "pi_lsym", "(a) symmetric rule"), (axes[1], "pi_centre", "(b) regret rule"), (axes[2], "pi_minimax", "(c) minimax rule")]:
         for gi, (gk, gl) in enumerate(groups):
-            for j, (variant, mk, col) in enumerate([("unw", "o", GREY), ("f1", "o", BLUE)]):
+            for variant, col in [("unw", GREY), ("f1", BLUE)]:
                 e = H[f"{rule}|{gk}|{variant}"]
                 for kind, fill in [("strict", "none"), ("noise_aware", col)]:
                     c, n = e[kind]
                     p = c / n
-                    se = np.sqrt(p * (1 - p) / n)
+                    lo, hi = wilson(c, n)
                     x = gi + (-0.16 if variant == "unw" else 0.16) + (-0.035 if kind == "strict" else 0.035)
-                    ax.errorbar(x, p, yerr=1.96 * se, fmt=mk, ms=4, mfc=fill, mec=col, ecolor=col, elinewidth=0.5, capsize=0, mew=0.8)
+                    ax.errorbar(x, p, yerr=[[p - lo], [hi - p]], fmt="o", ms=3.5, mfc=fill, mec=col, ecolor=col, elinewidth=0.5, capsize=0, mew=0.8)
         ax.axhline(0.95, color=BLACK, lw=0.4, ls="--")
         ax.set_xticks(range(len(groups)))
-        ax.set_xticklabels([g[1] for g in groups])
+        ax.set_xticklabels([g[1] for g in groups], fontsize=6.5)
         ax.set_title(title, fontsize=8, loc="left")
         ax.set_ylim(0.5, 1.02)
     axes[0].set_ylabel("coverage of the 95% upper bound")
@@ -159,6 +168,16 @@ def fig_coverage():
     plt.close(fig)
 
 
+def breakdown(curve, g_bar, r_reuse):
+    xs = [c["eps_over_gbar"] for c in curve]
+    f = [np.sqrt(c["B_pi_minimax"]) + 2 * c["eps_over_gbar"] * g_bar for c in curve]
+    target = np.sqrt(r_reuse)
+    for i in range(1, len(xs)):
+        if f[i] >= target:
+            return xs[i - 1] + (target - f[i - 1]) / (f[i] - f[i - 1]) * (xs[i] - xs[i - 1])
+    return float("nan")
+
+
 # ---------------------------------------------------------------- Figure 4
 def fig_basis():
     fig, axes = plt.subplots(1, 2, figsize=(6.6, 2.8))
@@ -172,7 +191,7 @@ def fig_basis():
         ax.plot(e, bm, "o-", color=BLUE, ms=3, label="bound for the minimax rule")
         ax.plot(e, br, "s-", color=ORANGE, ms=3, label="bound for residual reuse")
         ax.axhline(pr["reuse_identified_risk"], color=GREY, lw=0.6, ls=":", label="identified risk of reuse (no misfit)")
-        ax.axvline(pr["eps_star_over_gbar"], color=VERM, lw=0.6, ls="--", label="breakdown value")
+        ax.axvline(breakdown(pr["curve"], pr["g_bar"], pr["reuse_identified_risk"]), color=VERM, lw=0.6, ls="--", label="breakdown value (reuse risk also lowered by $2\\varepsilon$)")
         ax.set_xscale("log")
         ax.set_yscale("log")
         ax.set_xlabel("misspecification size $\\varepsilon/\\bar g$ (leftmost point: $\\varepsilon=0$)")

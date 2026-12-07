@@ -1,0 +1,24 @@
+Dear Editor,
+
+I submit the manuscript "What factual data identify about counterfactual transport: risk bounds and minimax rules for linear counterfactual prediction" for consideration in Machine Learning.
+
+This is a substantially new manuscript. An earlier paper on the same simulators was desk-rejected at another journal. That paper was mostly an experimental record, and the editor gave four reasons: the theory was elementary, the partially identified part of the model was described but not used, the approach needed a basis that the data do not supply, and the message was hard to identify. The present manuscript has a new title, a new theory section, new experiments with new criteria, and a different message. It reuses only the setting, the simulators and part of the bibliography.
+
+The message is one sentence. Factual data identify exactly the symmetric part of the cross-action kernel of a linear random-coefficient model, and the rule built on that part alone removes the restart arbitrariness of the classical random-coefficient predictor, has an identified risk, and on the cells studied matches or beats that predictor on the five-seed mean. Four consequences follow. The counterfactual risk of residual reuse and of every symmetric linear rule is identified from factual data, and every other linear rule has a sharp risk interval that a semidefinite program computes, with a dual certificate. The symmetric rule is a deterministic closed form with an identified risk, so it can be certified exactly, and it is the default rule we recommend. The minimax-regret rule, the Chebyshev centre of the identified skew set, is a refinement, and the minimax-risk rule is an explicit projection that serves as the conservative option. The basis is a necessary assumption, and the paper treats it as a falsifiable one, with a union over candidate bases, a falsification procedure and a sensitivity curve.
+
+On the theory: the partially identified cross-kernel is used to bound the risk of any linear rule, to choose the symmetric, minimax and minimax-regret rules, and to give a limit that no procedure removes. The paper states which results are classical and cites them, and which are new in this application.
+
+On the basis: a theorem shows that some cross-action restriction is unavoidable, and the paper gives tools to test it and to bound the effect of its failure. The sensitivity curves, computed on two cells with exact means, show that the guarantee is fragile to small misspecification, and the paper says so.
+
+On the experiments: the rules are tested on four gain-and-rotation fault cells on two simulator tasks, with a confirmation on fresh replicates of the same cells (new data, same environment family) under a criterion fixed in advance, and on eleven earlier cells. On the four cells the symmetric and regret rules are within about one point of each other, are stable across seeds, and exceed the mean single restart of the classical predictor by 2.5 to 13.7 points; the gain over the classical predictor holds on the five-seed mean and not seed by seed. On the earlier cells the new rules at best tie the classical predictor. Split-sample risk bounds are reported with strict and noise-aware coverage side by side (strict 0.79 to 0.94, noise-aware 0.92 to 0.97), and the paper states that the noise-aware rule was fixed after strict coverage failed. Of 34 pre-specified criteria and expectations, 15 were met, and the paper reports every verdict. The full tables are in the supplementary document.
+
+On clarity: the text uses descriptive names, defines the notation once and keeps the experimental detail in the supplementary material.
+
+The manuscript is not under consideration elsewhere. The code, the pre-specifications and the result files are in the repository named in the data availability statement.
+
+Sincerely,
+
+Quang-Vinh Dang
+British University Vietnam, Hung Yen, 160000, Vietnam
+vinh.dq4@buv.edu.vn
+ORCID 0000-0002-3877-8024

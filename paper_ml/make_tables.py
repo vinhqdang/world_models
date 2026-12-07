@@ -38,9 +38,11 @@ def write(name, body):
     open(os.path.join(OUT, name), "w").write(body)
 
 
-def tab(colspec, header, rows, small=True, resize=False, pre=None):
+def tab(colspec, header, rows, small=True, resize=False, pre=None, fit=False):
     s = ""
-    if resize:
+    if fit:
+        s += "\\scriptsize\\setlength{\\tabcolsep}{2pt}\n"
+    elif resize:
         s += "\\footnotesize\\setlength{\\tabcolsep}{3pt}\n"
     elif small:
         s += "\\small\n"
@@ -67,11 +69,12 @@ rows = []
 for k, lab in GRF.items():
     c = V6[k]
     p = c["hh_single_pooled"]
-    rows.append([lab, "%.1f" % np.mean(c["pi_centre"]), "%.1f" % np.mean(c["hh_binned_nug"]),
-                 "%.1f [%.1f, %.1f]" % (p["mean"], p["min"], p["max"]), "%.1f" % np.mean(c["pi_minimax"]),
-                 "%.1f" % np.mean(c["oracle_kernel_lm"]), "%.1f" % np.mean(c["rr_learned"]),
-                 "%.2f" % c["seed_sd"]["pi_centre"], "%.1f" % c["seed_sd"]["hh_binned_nug"]])
-write("tab_fresh.tex", tab("lrrrrrrrr", ["Cell", "Regret", "Shipped", "Restarts", "Minimax", "Oracle", "Reuse", "sd R", "sd S"], rows, resize=True))
+    rows.append([lab.replace(" (fresh)", ""), "%.1f" % np.mean(c["pi_lsym"]), "%.1f" % np.mean(c["pi_centre"]), "%.1f" % np.mean(c["pi_minimax"]),
+                 "%.1f" % np.mean(c["hh_binned_nug"]),
+                 "%.1f [%.1f, %.1f]" % (p["mean"], p["min"], p["max"]),
+                 "%.1f" % np.mean(c["oracle_kernel_lm"]),
+                 "%.2f / %.2f / %.1f" % (np.std(c["pi_lsym"], ddof=1), c["seed_sd"]["pi_centre"], c["seed_sd"]["hh_binned_nug"])])
+write("tab_fresh.tex", tab("lrrrrrrr", ["Cell", "Sym.", "Regret", "Minimax", "HH", "Restarts", "Oracle", "sd Sym./Reg./HH"], rows, resize=True, fit=True))
 
 rows = []
 for k, lab in GRF.items():
@@ -79,11 +82,11 @@ for k, lab in GRF.items():
     rows.append([lab, "%+.2f" % cr["a"]["value"], "%+.2f" % cr["b"]["value"], "%.2f" % cr["c"]["value"],
                  "%.1f" % cr["d"]["value"], "%d" % (20 if "off" not in k and "weak" not in k else 5),
                  "pass" if cr["all"] else "fail"])
-write("tab_v6.tex", tab("lrrrrrl", ["Cell", "(a) vs mean restart", "(b) vs shipped", "(c) seed sd", "(d) vs worst restart", "(d) threshold", "Passes"], rows))
+write("tab_v6.tex", tab("lrrrrrl", ["Cell", "(a) vs mean restart", "(b) vs HH", "(c) seed sd", "(d) vs worst restart", "(d) threshold", "Passes"], rows))
 
 
 # fresh-data full arms table
-FARMS = [("rr_learned", "Reuse"), ("hh_global", "Global HH"), ("hh_binned_nug", "Shipped HH"), ("pi_minimax", "Minimax rule"),
+FARMS = [("rr_learned", "Reuse"), ("hh_global", "Global HH"), ("hh_binned_nug", "HH"), ("pi_minimax", "Minimax rule"),
          ("pi_centre", "Regret rule"), ("pi_lsym", "Symmetric rule"), ("oracle_kernel_lm", "Kernel oracle")]
 rows = []
 for k, lab in GRF.items():
@@ -92,7 +95,7 @@ for k, lab in GRF.items():
 write("tab_fresh_full.tex", tab("l" + "r" * len(FARMS), ["Cell"] + [b for _, b in FARMS], rows, resize=True))
 
 # ---------------------------------------------------------------- first-round cells
-ARMS = [("trained", "Blind rule"), ("rr_learned", "Reuse"), ("hh_global", "Global HH"), ("hh_binned_nug", "Shipped HH"),
+ARMS = [("trained", "Blind rule"), ("rr_learned", "Reuse"), ("hh_global", "Global HH"), ("hh_binned_nug", "HH"),
         ("pi_minimax", "Minimax rule"), ("pi_centre", "Regret rule"), ("pi_lsym", "Symmetric rule"),
         ("pi_minimax_N", "Minimax, unknown noise"), ("oracle_kernel_lm", "Kernel oracle")]
 rows = []
@@ -111,36 +114,45 @@ for k, lab in EARLY.items():
            ms(a["pi_centre"]["share"]) if "pi_centre" in a else "n/a", ms(a["pi_minimax"]["share"]),
            ms(a["pi_lsym"]["share"]), ms(a["pi_minimax_N"]["share"])]
     rows.append(row)
-write("tab_earlier.tex", tab("lrrrrrr", ["Cell", "Reuse", "Shipped HH", "Regret rule", "Minimax rule", "Symmetric rule", "Minimax, unknown noise"], rows, resize=True))
+write("tab_earlier.tex", tab("lrrrrrr", ["Cell", "Reuse", "HH", "Regret rule", "Minimax rule", "Symmetric rule", "Minimax, unknown noise"], rows, resize=True))
 
-# compact main version
+# compact main version (with symmetric rule)
 rows = []
+mins = []
 for k, lab in EARLY.items():
     a = PI["G3"]["cells"][k]["arms"]
     hh = np.mean(a["hh_binned_nug"]["share"])
-    rows.append([lab, "%.1f" % np.mean(a["rr_learned"]["share"]), "%.1f" % hh,
-                 ("%.1f (%.1f)" % (np.mean(a["pi_centre"]["share"]), np.std(a["pi_centre"]["share"], ddof=1))) if "pi_centre" in a else "n/a",
-                 "%.1f (%.1f)" % (np.mean(a["pi_minimax"]["share"]), np.std(a["pi_minimax"]["share"], ddof=1)),
-                 "%.1f" % (np.mean(a["pi_centre"]["share"]) - hh) if "pi_centre" in a else "n/a",
-                 "%.1f" % (np.mean(a["pi_minimax"]["share"]) - hh)])
-write("tab_earlier_main.tex", tab("lrrrrrr", ["Cell", "Reuse", "HH", "Regret (sd)", "Minimax (sd)", "Reg.$-$HH", "Min.$-$HH"], rows, resize=True))
+    sy = np.array(a["pi_lsym"]["share"]); mm = np.array(a["pi_minimax"]["share"])
+    has = "pi_centre" in a
+    rg = np.array(a["pi_centre"]["share"]) if has else None
+    rows.append([lab.replace("intermittent drivers", "int. dr.").replace("(upstream)", "(up.)").replace("rotation+offset", "rot.+offset"), "%.1f" % hh,
+                 "%.1f (%.1f)" % (sy.mean(), sy.std(ddof=1)),
+                 ("%.1f (%.1f)" % (rg.mean(), rg.std(ddof=1))) if has else "n/a",
+                 "%.1f (%.1f)" % (mm.mean(), mm.std(ddof=1)),
+                 "%.1f" % (sy.mean() - hh), ("%.1f" % (rg.mean() - hh)) if has else "n/a"])
+    mins.append([lab, "%.1f" % sy.min(), ("%.1f" % rg.min()) if has else "n/a",
+                 "%.1f" % np.array(a["pi_minimax_p"]["share"]).mean() if "pi_minimax_p" in a else "n/a",
+                 "%.1f" % sy.mean()])
+write("tab_earlier_main.tex", tab("lrrrrrr", ["Cell", "HH", "Sym. (sd)", "Regret (sd)", "Minimax (sd)", "Sym.$-$HH", "Reg.$-$HH"], rows, resize=True, fit=True))
+write("tab_earlier_min.tex", tab("lrrrr", ["Cell", "Sym., worst seed", "Regret, worst seed", "Minimax, small $\\eta$ (exploratory), mean", "Sym., mean"], mins))
 
 # ---------------------------------------------------------------- certificate coverage
 H = PI3["H1"]
-groups = [("GROT round 2 (G5)", "First round, 4 cells"), ("H3 (GROT_rep)", "Fresh data, 4 cells"), ("G3 units", "Earlier cells, 11 cells"), ("all", "All units")]
+groups = [("GROT round 2 (G5)", "Initial, 4 cells"), ("H3 (GROT_rep)", "Fresh, 4 cells"), ("G3 units", "Earlier, 11 cells"), ("all", "All units")]
 rows = []
-for rule, rl in [("pi_minimax", "Minimax rule"), ("pi_centre", "Regret rule")]:
+for rule, rl in [("pi_lsym", "Symmetric rule"), ("pi_centre", "Regret rule"), ("pi_minimax", "Minimax rule")]:
     for gk, gl in groups:
         row = [rl if gk == groups[0][0] else "", gl]
         for variant in ["unw", "f1"]:
             e = H["%s|%s|%s" % (rule, gk, variant)]
             row += ["%.2f" % (e["strict"][0] / e["strict"][1]), "%.2f" % (e["noise_aware"][0] / e["noise_aware"][1])]
         e = H["%s|%s|f1" % (rule, gk)]
+        row.append("%.2f" % e["median_ratio"])
         row.append("%d" % e["strict"][1])
         rows.append(row)
     rows.append("MID")
 rows = rows[:-1]
-write("tab_cert.tex", tab("llrrrrr", ["Rule", "Units", "Strict", "Noise-aware", "Strict", "Noise-aware", "Triples"], rows, resize=True, pre="& & \\multicolumn{2}{c}{No reweighting} & \\multicolumn{2}{c}{Reweighted} & \\\\\n\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}"))
+write("tab_cert.tex", tab("llrrrrrr", ["Rule", "Units", "Strict", "Noise-aware", "Strict", "Noise-aware", "Bound/risk", "Triples"], rows, resize=True, pre="& & \\multicolumn{2}{c}{No reweighting} & \\multicolumn{3}{c}{Reweighted} & \\\\\n\\cmidrule(lr){3-4}\\cmidrule(lr){5-7}"))
 
 # ---------------------------------------------------------------- md-table helpers
 def md_tables(md, heading_sub):
@@ -259,7 +271,7 @@ for key, name in [("hand_affine100", "tab_g4_a.tex"), ("E1_nu50_gain_iid100", "t
             t = p = float("nan")
         rows.append([CAND[c], "%d" % e["q"], "%.3f" % e["tau_over_scale"], "%.3f" % e["tau_over_eta_n"], "%.3f" % e["eta_over_scale"],
                      "%.2f" % e["lam_min_T_over_scale"], "%.2f" % t, "%.3g" % p, "reject" if e["rejected"] else "keep"])
-    write(name, tab("lrrrrrrrl", ["Candidate", "$q$", "$\\tau$/scale", "$\\tau/\\eta_n$", "$\\eta$/scale", "$\\lambda_{\\min}(\\hat T)$/scale", "CV $t$", "$p$", "Decision"], rows))
+    write(name, tab("lrrrrrrrl", ["Candidate", "$q$", "$\\vartheta$/scale", "$\\vartheta/\\eta_n$", "$\\eta$/scale", "$\\lambda_{\\min}(\\hat T)$/scale", "CV $t$", "$p$", "Decision"], rows))
 rows = []
 for key in ["hand_affine100", "E1_nu50_gain_iid100"]:
     pr = PI["G4"][key]["prop9"]
@@ -272,5 +284,162 @@ sy = PI["G4"]["synth_d1"]["queries"]
 for qn, q in sy.items():
     rows.append([qn.replace("_", " "), "(%.1f, %.1f)" % (q["a"], q["ap"]), "%.3f" % q["K_x"], "%.3f" % q["K_abs"], "%.3f" % q["L_union"], "%.4f / %.4f" % (q["wc_union_rule"]["x"], q["wc_union_rule"]["abs"]), "%.4f" % q["regret_lower_bound"]])
 write("tab_g4_synth.tex", tab("llrrrrr", ["Query type", "$(a,a')$", "$K_x$", "$K_{|x|}$", "$L_{\\mathrm{union}}$", "Worst-case risk (x / abs)", "Regret lower bound"], rows))
+
+# ---------------------------------------------------------------- derived numbers used in the text (tables/nums.tex)
+NUMS = {}
+
+
+def num(name, val, nd=2):
+    NUMS[name] = ("%.*f" % (nd, val)).replace("-", "$-$") if isinstance(val, float) else str(val)
+
+
+def breakdown(curve, g_bar, r_reuse):
+    """Corrected breakdown: sqrt(B_eps(L_o)) + 2 eps = sqrt(identified reuse risk) (reuse risk can fall by 2 eps)."""
+    xs = [c["eps_over_gbar"] for c in curve]
+    f = [np.sqrt(c["B_pi_minimax"]) + 2 * c["eps_over_gbar"] * g_bar for c in curve]
+    target = np.sqrt(r_reuse)
+    for i in range(1, len(xs)):
+        if f[i] >= target:
+            return xs[i - 1] + (target - f[i - 1]) / (f[i] - f[i - 1]) * (xs[i] - xs[i - 1])
+    return float("nan")
+
+
+for key, tag in [("hand_affine100", "A"), ("E1_nu50_gain_iid100", "B")]:
+    pr = PI["G4"][key]["prop9"]
+    xb = breakdown(pr["curve"], pr["g_bar"], pr["reuse_identified_risk"])
+    num("breakNew" + tag, xb, 4 if tag == "B" else 3)
+    num("breakNewEps" + tag, xb * pr["g_bar"], 3 if tag == "A" else 4)
+    num("breakOld" + tag, pr["eps_star_over_gbar"], 4 if tag == "B" else 3)
+
+# symmetric versus regret
+R1 = PI["G5"]["cells"]
+d1 = [np.mean(R1[k]["arms"]["pi_centre"]["share"]) - np.mean(R1[k]["arms"]["pi_lsym"]["share"]) for k in GR]
+dF = [np.mean(V6[k]["pi_centre"]) - np.mean(V6[k]["pi_lsym"]) for k in GRF]
+num("regSymIlo", min(d1)); num("regSymIhi", max(d1)); num("regSymFlo", min(dF)); num("regSymFhi", max(dF))
+mmx = [np.mean(R1[k]["arms"]["pi_minimax_p"]["share"]) - np.mean(R1[k]["arms"]["pi_lsym"]["share"]) for k in GR]
+num("expMinSymMax", max(abs(x) for x in mmx))
+E3 = PI["G3"]["cells"]
+dm = {k: np.mean(E3[k]["arms"]["pi_minimax_p"]["share"]) - np.mean(E3[k]["arms"]["pi_lsym"]["share"]) for k in EARLY if "pi_minimax_p" in E3[k]["arms"]}
+num("expMinSymEarlyLo", min(dm.values())); num("expMinSymEarlyHi", max(dm.values()))
+num("symSdFlo", min(np.std(V6[k]["pi_lsym"], ddof=1) for k in GRF)); num("symSdFhi", max(np.std(V6[k]["pi_lsym"], ddof=1) for k in GRF))
+num("symSdIhi", max(np.std(R1[k]["arms"]["pi_lsym"]["share"], ddof=1) for k in GR))
+# earlier cells: symmetric vs regret
+both = [k for k in EARLY if "pi_centre" in E3[k]["arms"]]
+sym_m = {k: np.mean(E3[k]["arms"]["pi_lsym"]["share"]) for k in both}
+reg_m = {k: np.mean(E3[k]["arms"]["pi_centre"]["share"]) for k in both}
+NUMS["earlyRegBetter"] = str(sum(reg_m[k] - sym_m[k] > 1 for k in both))
+NUMS["earlySymBetter"] = str(sum(sym_m[k] - reg_m[k] > 1 for k in both))
+NUMS["earlyTie"] = str(sum(abs(sym_m[k] - reg_m[k]) <= 1 for k in both))
+NUMS["earlyBoth"] = str(len(both))
+sd_s = {k: np.std(E3[k]["arms"]["pi_lsym"]["share"], ddof=1) for k in both}
+sd_r = {k: np.std(E3[k]["arms"]["pi_centre"]["share"], ddof=1) for k in both}
+NUMS["earlySymSmallerSd"] = str(sum(sd_s[k] < sd_r[k] for k in both))
+num("earlySymSdMax", max(sd_s.values()), 1); num("earlyRegSdMax", max(sd_r.values()), 1)
+sym_hh = {k: np.mean(E3[k]["arms"]["pi_lsym"]["share"]) - np.mean(E3[k]["arms"]["hh_binned_nug"]["share"]) for k in EARLY}
+NUMS["earlySymWithinTwo"] = str(sum(abs(v) <= 2 for v in sym_hh.values()))
+NUMS["earlySymAbove"] = str(sum(v > 2 for v in sym_hh.values()))
+NUMS["earlySymBelow"] = str(sum(v < -2 for v in sym_hh.values()))
+num("earlySymWorst", min(sym_hh.values()), 1); num("earlySymBest", max(sym_hh.values()), 1)
+reg_hh = {k: reg_m[k] - np.mean(E3[k]["arms"]["hh_binned_nug"]["share"]) for k in both}
+NUMS["earlyRegBelowTwo"] = str(sum(v < -2 for v in reg_hh.values()))
+num("rotOnlyRegMin", float(np.min(E3["MIS_E2o_nooff"]["arms"]["pi_centre"]["share"])), 1)
+num("rotOnlySymMin", float(np.min(E3["MIS_E2o_nooff"]["arms"]["pi_lsym"]["share"])), 1)
+# symmetric rule against the pre-specified fresh-data criteria (analogue of V6)
+rows = []
+for k, lab in GRF.items():
+    c = V6[k]
+    sy = np.array(c["pi_lsym"]); hmin = np.array(c["hh_single_min"])
+    a = np.mean(sy) - c["hh_single_pooled"]["mean"]
+    b = np.mean(sy) - np.mean(c["hh_binned_nug"])
+    d = np.mean(sy - hmin)
+    thr = 5 if ("off" in k or "weak" in k) else 20
+    rows.append([lab, "%+.2f" % a, "%+.2f" % b, "%.2f" % np.std(sy, ddof=1), "%.1f" % d, "%d" % thr,
+                 "yes" if (a >= 2 and b >= -1 and np.std(sy, ddof=1) <= 1.5 and d >= thr) else "no"])
+write("tab_sym_v6.tex", tab("lrrrrrl", ["Cell", "(a) vs mean restart", "(b) vs HH", "(c) seed sd", "(d) vs worst restart", "(d) threshold", "All met"], rows))
+# per-cell coverage ranges
+na_all, st_all = [], []
+for r in md_tables(PI3_MD, "Per-cell noise-aware (strict) coverage")[0][2:]:
+    for cidx in (2, 3):
+        m = re.match(r"([0-9.]+) \(([0-9.]+)\)", r[cidx])
+        if m:
+            na_all.append(float(m.group(1))); st_all.append(float(m.group(2)))
+num("covNaLo", min(na_all)); num("covNaHi", max(na_all)); num("covStLo", min(st_all)); num("covStHi", max(st_all))
+# reweighting diagnostics on the eight gain-rotation cells (fold C)
+import glob
+neff, wmax, clipped = [], [], []
+for cell in list(GR) + list(GRF):
+    for f in glob.glob(os.path.join(RES, "raw", "pi3cert_%s_s[0-9].json" % cell)):
+        for b in [x for x in json.load(open(f))["per_bin"] if x]:
+            if not b.get("F1"):
+                continue
+            F = b["F1"]["C"]
+            neff.append(F["n_eff"] / F["n0"]); wmax.append(F["w_max"]); clipped.append(F["frac_clipped"])
+neff = np.array(neff)
+num("neffMed", float(np.median(neff)), 3); num("neffMin", float(neff.min()), 3); num("neffQ", float(np.quantile(neff, 0.1)), 3)
+num("wmaxMed", float(np.median(wmax)), 1)
+cellmed = []
+for cell in list(GR) + list(GRF):
+    v = []
+    for f in glob.glob(os.path.join(RES, "raw", "pi3cert_%s_s[0-9].json" % cell)):
+        v += [b["F1"]["C"]["n_eff"] / b["F1"]["C"]["n0"] for b in json.load(open(f))["per_bin"] if b and b.get("F1")]
+    cellmed.append(np.median(v))
+num("neffCellLo", min(cellmed)); num("neffCellHi", max(cellmed))
+# ---------------------------------------------------------------- G2 expectations (parsed from PI.md) and G5 interval statistics
+def lead(x):
+    return float(re.match(r"-?[0-9.]+", x.strip()).group(0))
+
+
+g2t = md_tables(PI_MD, "G2: existing real cells")
+sc = [b for b in g2t if b[0][0] == "cell" and "L_sym (spec)" in b[0]][0][2:]
+wid = [b for b in g2t if b[0][0] == "cell" and "rel. width" in b[0]][0][2:]
+rows = []
+mm_hh, rg_hh, mmp_hh, rgp_hh, sy_hh = [], [], [], [], []
+for r, w in zip(sc, wid):
+    hh = float(re.search(r"mean ([-0-9.]+)", r[8]).group(1))
+    vals = {n: lead(r[i]) for n, i in [("sym", 2), ("mm", 3), ("mmp", 4), ("rg", 5), ("rgp", 6)]}
+    mm_hh.append(vals["mm"] - hh); rg_hh.append(vals["rg"] - hh); mmp_hh.append(vals["mmp"] - hh)
+    rgp_hh.append(vals["rgp"] - hh); sy_hh.append(vals["sym"] - hh)
+    rows.append([clean_cell(r[0]).replace("E2o\\_rd", "Cup, 2 intermittent drivers") if r[0] == "E2o_rd" else clean_cell(r[0]),
+                 "%.2f" % lead(w[5]), "%.2f" % lead(w[7]), "%+.1f" % mm_hh[-1], "%+.1f" % rg_hh[-1], "%+.1f" % mmp_hh[-1],
+                 "%+.1f" % rgp_hh[-1], "%+.1f" % sy_hh[-1]])
+write("tab_g2_expect.tex", tab("lrrrrrrr", ["Cell (1 bin, exact means)", "Rel. width, prescribed $\\eta$", "Rel. width, small $\\eta$", "Minimax $-$ HH, prescribed $\\eta$", "Regret $-$ HH, prescribed $\\eta$", "Minimax $-$ HH, small $\\eta$", "Regret $-$ HH, small $\\eta$", "Sym. $-$ HH"], rows, resize=True))
+num("g2MmLo", min(abs(x) for x in mm_hh), 1); num("g2MmHi", max(abs(x) for x in mm_hh), 1)
+NUMS["g2RgWithinOne"] = str(sum(abs(x) <= 1 for x in rg_hh)); NUMS["g2MmpWithinOne"] = str(sum(abs(x) <= 1 for x in mmp_hh))
+NUMS["g2RgpWithinOne"] = str(sum(abs(x) <= 1 for x in rgp_hh)); NUMS["g2SymSixFifteen"] = str(sum(-15 <= x <= -6 for x in sy_hh))
+wd_n = [lead(w[5]) for w in wid]; wd_p = [lead(w[7]) for w in wid]
+num("g2WidthLo", min(wd_n)); num("g2WidthHi", max(wd_n)); num("g2WidthPLo", min(wd_p)); num("g2WidthPHi", max(wd_p))
+g5t = [b for b in md_tables(PI_MD, "G5: gain-plus-rotate") if "median interval width / measured risk (eta_n)" in b[0]][0][1:] if False else None
+g5blk = [b for b in md_tables(PI_MD, "G5: gain-plus-rotate cells") if any("measured inside interval" in c for c in b[0])]
+if g5blk:
+    rows5 = [r for r in g5blk[0][2:] if r[1] in ("pi_lsym", "pi_centre", "pi_minimax", "reuse", "hh_lift")]
+    w = [lead(r[4]) for r in rows5]; ins = [lead(r[3]) for r in rows5]
+    num("g5WidthLo", min(w)); num("g5WidthHi", max(w)); num("g5InPLo", min(ins)); num("g5InPHi", max(ins))
+    reuse_in = [lead(r[3]) for r in rows5 if r[1] == "reuse"]
+    num("g5ReuseInPHi", max(reuse_in))
+    ww = {a: [lead(r[4]) for r in rows5 if r[1] == a] for a in ("pi_centre", "hh_lift")}
+    num("g5RegWLo", min(ww["pi_centre"])); num("g5RegWHi", max(ww["pi_centre"])); num("g5HHWLo", min(ww["hh_lift"])); num("g5HHWHi", max(ww["hh_lift"]))
+# per-seed picture: Hildreth-Houck predictor against the regret and symmetric rules (fresh cells)
+hh_over_reg = hh_over_sym = 0; tot = 0; mx = 0.0
+for k in GRF:
+    c = V6[k]
+    for h, rg, sy in zip(c["hh_binned_nug"], c["pi_centre"], c["pi_lsym"]):
+        tot += 1; hh_over_reg += h > rg; hh_over_sym += h > sy; mx = max(mx, h - rg)
+NUMS["hhOverRegCount"] = str(hh_over_reg); NUMS["hhOverSymCount"] = str(hh_over_sym); NUMS["hhSeedTotal"] = str(tot); num("hhOverRegMax", mx, 1)
+# regret and symmetric on the worst regret seed of the rotation-only cell
+a = E3["MIS_E2o_nooff"]["arms"]; i = int(np.argmin(a["pi_centre"]["share"]))
+num("rotOnlySymSameSeed", float(a["pi_lsym"]["share"][i]), 1)
+# initial-study reuse values
+num("reuseInitLo", min(np.mean(R1[k]["arms"]["rr_learned"]["share"]) for k in ("GROT_E2o", "GROT_E1o")), 1)
+num("reuseInitHi", max(np.mean(R1[k]["arms"]["rr_learned"]["share"]) for k in ("GROT_E2o", "GROT_E1o")), 1)
+# initial-study S4 margins
+
+na, wa = [], []
+for f in glob.glob(os.path.join(RES, "raw", "pi3cert_*_s[0-9].json")):
+    for b in json.load(open(f))["per_bin"]:
+        if b and b.get("F1"):
+            na.append(b["F1"]["C"]["n_eff"] / b["F1"]["C"]["n0"]); wa.append(b["F1"]["C"]["w_max"])
+num("neffAllMed", float(np.median(na)), 3); num("neffAllMin", float(np.min(na)), 3); num("wmaxAllMed", float(np.median(wa)), 1)
+open(os.path.join(OUT, "nums.tex"), "w").write("".join("\\newcommand{\\%s}{%s}\n" % (k.replace("2", "Two").replace("5", "Five"), v) for k, v in sorted(NUMS.items())))
+print({k: v for k, v in NUMS.items()})
 
 print("tables written:", sorted(os.listdir(OUT)))

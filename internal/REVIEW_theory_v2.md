@@ -5,7 +5,7 @@ identification. Scope: correctness, novelty, fit with the IJAR desk-rejection re
 any implementation starts.
 
 Numerical checks are in
-`/tmp/claude-0/-home-user-world-models/7a8731cc-5f08-5928-a11b-35b52e0811dc/scratchpad/review_v2/`:
+a local scratch directory:
 `check1.py` (Thm 4 against an independent joint SDP; growth of the relaxed set), `check2.py` (a pinned world
 with sqrt(eta) growth), and `v8c_mod.py` (the Prop 6 coverage simulation, with diagnostics added).
 
