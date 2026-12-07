@@ -1,5 +1,5 @@
 """POST-HOC / EXPLORATORY arms (not part of the pre-registered protocol, results/paper/PROTOCOL.md).
-Added after the referee report (internal/REVIEW_opus.md B10, I12, I7). No existing arm or file is changed: ``install()``
+Added after the referee report (internal/REVIEW_round1.md B10, I12, I7). No existing arm or file is changed: ``install()``
 registers the new arm names in cwk.pipeline at run time (monkey-patch of the dispatch only).
 
     hh_binned_nug_rR   hh_binned_nug with the lift rank = true R of the cell (as rc_eb_gmm uses), everything else identical

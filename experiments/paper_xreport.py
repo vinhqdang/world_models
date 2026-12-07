@@ -41,7 +41,7 @@ def tail(eb, hh):
 
 def main():
     md = ["# X: post-hoc / exploratory supplementary experiments (NOT part of the pre-registered protocol)\n",
-          "**Status: post-hoc, exploratory, not pre-registered.** Added after the referee report (internal/REVIEW_opus.md findings B10, I12, I7). "
+          "**Status: post-hoc, exploratory, not pre-registered.** Added after the referee report (internal/REVIEW_round1.md findings B10, I12, I7). "
           "Nothing in the pre-registered arms, cells, raw files or reports R0-R6 was changed; new arms use new raw prefixes (x1_*, x2_*, x4_*) "
           "and code in cwk/posthoc.py, experiments/paper_x1.py, paper_x2.py, paper_x4.py, paper_xqueue.py. Same data, fit seeds and "
           "evaluation populations as the original runs (paired). Bootstrap: 2000 whole-parent x fit-seed resamples, seed 2026. "
