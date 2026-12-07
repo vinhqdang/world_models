@@ -241,3 +241,5 @@ paper_ml/*.aux
 paper_ml/*.out
 paper_ml/*.blg
 paper_ml/*.spl
+paper_ml/figs/tikz/_build/
+paper_ml/supplementary.bbl
