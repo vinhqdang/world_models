@@ -20,3 +20,30 @@
 3. Few simulated environments with author-built configurations; most registered predictions not confirmed; no algorithmic claim.
 4. Text reads as the record of an experimental campaign, long and in internal vocabulary; the general message is hard to identify.
 Positive: candid about what is classical and about failed predictions.
+
+---
+
+# Submission 2: Machine Learning (Springer)
+
+- Date: 2026-12-08
+- Journal: Machine Learning (Springer), https://link.springer.com/journal/10994
+- Title: What factual data identify about counterfactual transport: risk bounds and minimax rules for linear counterfactual prediction
+- Author: Quang-Vinh Dang (British University Vietnam)
+- Article type: original research
+- Keywords: counterfactual prediction; partial identification; minimax regret; random-coefficient models; semidefinite programming; world models
+- Submitted files: `paper_ml/submission/` at commit 8eef6f0 (Manuscript.pdf, Supplementary_material.pdf, LaTeX_source.zip, Figure_1-8.pdf, Cover_letter.txt)
+- Prior submission declared: yes (IJAR, desk rejected; manuscript substantially rewritten)
+- Manuscript number: (pending; add when received)
+- Status: submitted, awaiting editorial decision.
+
+## Changes relative to the IJAR version (response to the editor's four points)
+1. New theory using the identified set: identified risk of symmetric rules, sharp risk intervals with dual certificates, minimax and minimax-regret rules, plug-in and split-sample guarantees (internal/THEORY_v2.md).
+2. Basis treated as a necessary, falsifiable assumption (necessity theorem, union of bases, falsification procedure, misspecification sensitivity).
+3. Algorithm PI-BLUP; new pre-specified experiments (internal/THEORY_v2.md section 9, internal/PREREG_v3.md; results/paper/PI.md, PI3.md), including a fresh-data confirmation of the symmetric/regret rules.
+4. Rewritten as one paper in seven sections with conceptual figures, a positioning table and an algorithm figure (internal/PAPER_PLAN_ml_v2.md).
+
+## Known weaknesses to expect from referees
+- Evidence from one simulator family; fresh replicates share cell definitions.
+- On eleven earlier cells the new rules at best tie the Hildreth-Houck predictor; per seed HH wins 8 of 20 pairs on the fresh cells.
+- Certificates: strict coverage 0.79-0.94; noise-aware rule adopted after strict failure; V1, V4, V7 failed.
+- Code-availability statement points to the GitHub repository; check its visibility and contents.
