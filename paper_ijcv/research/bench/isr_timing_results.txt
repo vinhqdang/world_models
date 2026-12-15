@@ -1,0 +1,20 @@
+--- threads=1
+H=32 stage-A AE step (batch 64 frames): 131 ms
+H=48 stage-A AE step (batch 64 frames): 299 ms
+stage-B completeness step (16 episodes x 12 trial rollouts x 11 steps): 28 ms
+|S|=512 keypoint replay of one context (11 steps): 16.8 ms
+|S|=1024 keypoint replay of one context (11 steps): 33.3 ms
+|S|=2048 keypoint replay of one context (11 steps): 67.6 ms
+H=32 pixel decoding for a 1024 x 11-frame replay: 10.24 s; envelope (64 members x 9 query frames): 526 ms
+H=48 pixel decoding for a 1024 x 11-frame replay: 25.23 s; envelope (64 members x 9 query frames): 1131 ms
+--- threads=4
+H=32 stage-A AE step (batch 64 frames): 43 ms
+H=48 stage-A AE step (batch 64 frames): 89 ms
+stage-B completeness step (16 episodes x 12 trial rollouts x 11 steps): 20 ms
+|S|=512 keypoint replay of one context (11 steps): 8.4 ms
+|S|=1024 keypoint replay of one context (11 steps): 16.3 ms
+|S|=2048 keypoint replay of one context (11 steps): 25.1 ms
+H=32 pixel decoding for a 1024 x 11-frame replay: 3.27 s; envelope (64 members x 9 query frames): 188 ms
+H=48 pixel decoding for a 1024 x 11-frame replay: 8.06 s; envelope (64 members x 9 query frames): 416 ms
+
+[exited with code 0]

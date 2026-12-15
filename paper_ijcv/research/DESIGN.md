@@ -1,862 +1,840 @@
-# Design: Identified-Set Rollouts (ISR) for action-conditioned pixel world models
+# Design: Identified-Set Rollouts (ISR) for action-conditioned pixel world models (v2)
 
-Date: 2026-12-15. Status: specification for implementation. Sections 7 (kill test) and 8 (full-experiment criteria)
-are frozen by the commit that adds this file; any later change to a threshold, split, prior or metric must be a
-separate, dated commit made before the run it affects, with the reason recorded in `research/DEVIATIONS.md`.
+Date: 2026-12-15 (v2, revision after `REVIEW_design.md`). Status: specification for implementation.
 
-Builds on `GAPS.md` (gap G1) and `LITREVIEW.md` (bracketed numbers such as [21] are rows there). Classical
-references marked "(verify)" have not yet passed the verification protocol of `LITREVIEW.md` and must be checked
-before they are cited.
+**Freeze scope.** The commit that adds this version freezes Sections 7 (metrics), 8 (kill test), 9 (full-experiment
+criteria), 13 (implementation specification) and the scene geometries of Section 6, together with the config files
+and the evaluation script that computes Sections 8 and 9 mechanically. Any later change to a threshold, split, prior,
+geometry, score or metric must be a separate dated commit made before the run it affects, with its reason in
+`research/DEVIATIONS.md`. Step-0 retuning of E2, E3 and E4 (Section 6) is allowed only through the knobs and gates
+listed there, and is logged before any model for that scene is trained.
 
-Contents
-1. Problem statement
-2. What changed relative to GAPS.md (corrections)
-3. The algorithm (architecture, completeness training, anchored identified set, prediction sets, probing, pseudocode)
-4. Theory (statements, proofs or sketches, status: classical vs new)
-5. Baselines and references
-6. Environments
-7. Metrics of physical validity
-8. Kill test (pre-specified)
-9. Full-experiment criteria (pre-specified) and what we claim for each outcome
-10. Compute budget and schedule
-11. Risks and referee attacks
-12. Separation from the Machine Learning manuscript
-13. Frozen hyperparameters and implementation notes
+Builds on `GAPS.md` (gap G1) and `LITREVIEW.md` (bracketed numbers such as [21] are rows there). References marked
+"(verify)" have not passed the verification protocol of `LITREVIEW.md` and must be checked before they are cited.
+Benchmark and Monte-Carlo scripts referenced below are in `research/bench/`, with their outputs in
+`bench/isr_timing_results.txt` and `bench/e1_geometry_results.txt`.
+
+---
+
+## Changelog v1 → v2 (each review item → change)
+
+**Blocking items**
+
+| Item | Change in v2 | Where |
+|---|---|---|
+| BL-1a (gap produced by the prior) | Calibration of ISR and of every calibrated baseline is done in two versions: on the training prior π ("-π") and support-flattened ("-U", uniform θ in simulation; label-free inverse-density weights as the deployable variant). Primary ISR = -U. K1/F2 now only test whether *π-calibrated* standard methods fail; whether *flattened* methods also fail is a separate, pre-decided comparison (BL-1 item 5). | §3.3, §5, §8, §9 |
+| BL-1b (missing flattened baselines; event flag observable) | B4(b) is now Mondrian on the **pixel-observable** event flag (realisable, not an oracle). Every calibrated baseline exists as -π and -U. | §5 |
+| BL-1c (B7 excluded) | B7 (weighted conformal with the true density ratio) is in the flattened comparison set. | §5, §8 |
+| BL-1d (B6 strawman) | B6 = min/max range regression (levels 0.005/0.995) trained with support-flattened weights (label-free B6-U; oracle-weighted B6-O as upper bound), then Mondrian-conformalised. Prop. 1(c) text corrected: only a support-level target escapes, and B6 is compared empirically. | §4, §5 |
+| BL-1e (asymmetries) | Compute equalised in trial-rollouts per step; residual asymmetries (B2 5×, readout supervision of B5/B6, privileged ID trials of ISR's calibration) declared in a table. B4(d) added (Mondrian on clusters of the baseline's own in-context descriptor). | §5.2 |
+| BL-1 item 3 (unbeatable-by-width scalar) | Interval score IS_α (Winkler) reported for every method and used in the flattened comparison. | §7 |
+| BL-1 item 5 (decide reduced claims now) | Outcome table O-full / O-R1 / O-R2 / O-kill-flat written into §8 and §9 with the exact claims. K4 is folded into it (reframe, not kill, unless ISR also loses structure). | §8.5, §9.3 |
+| BL-2 (compute) | Benchmarked (`bench/isr_timing.py`). Pixel replay of |S|=1024 costs 10.2 s per context per core at 32 px (confirms the review); keypoint replay costs 33 ms. **Frozen scoring: keypoint-space replay score; pixel decoding only for the envelope at the readout frame.** Training is two-stage (keypoint autoencoder, then descriptor and dynamics in keypoint space), 28 ms per completeness step. Kill test ≈ 8 core-hours (≈ 3 h wall); full study ≈ 250 core-hours. | §3.1, §3.3, §10 |
+| BL-3a (controls) | Positive control (sim-ISR through the same evaluation script) and two negative controls (shuffled anchor; argmin-only set). K2/K3 apply only if all controls behave as specified. | §8.2 |
+| BL-3b (gate inconsistent) | Model gate at δ̄ ≤ 0.10 Y_scale. Efficiency defined against the sim-ISR width (ratio on non-identifying contexts, excess width on identifying contexts). Separation P3 defined as a recovered fraction of the sim-ISR width differential, so it does not depend on δ. | §7, §8 |
+| BL-3c (R3 ill-posed) | R3 by continuation (fine line search along the null coordinates through the true θ, plus a fine grid) with an absolute floor of 0.05 px; step-0 gate in absolute terms (non-identifying R3 width ≥ 0.2 Y_scale, identifying ≤ 1 px). | §5.1, §8.1 |
+| BL-3d (geometry fails) | E1 retuned by Monte-Carlo (`bench/e1_geometry_mc.py`, `e1_r2_check.py`): dt = 1/15 s, gap U[0.06, 0.40] m, kick U[0.5, 1.8] m/s, puck radius 0.10 m. Collision 50.0% / no contact 49.9% under π. Readout functional redefined and tested (bias −0.13 px, sd 0.05 px, unaffected by contact). Numbers in §6.1. | §6.1 |
+| BL-3e (one seed, point estimates) | Two training seeds for ISR and every baseline in the kill test; Wilson 95% bounds; minimum stratum size 300 in the kill test, 150 in the full study. | §8, §9 |
+| BL-3f (K4 vs F6) | Resolved by the outcome table: B6 matching ISR leads to reframing, not killing, unless ISR also fails the structure check. | §8.5 |
+| BL-3g (best-of-three, one seed) | Comparisons use the best over the full -π set, each baseline averaged over 2 seeds, and the margin must hold for both ISR seeds. | §8.4 |
+| BL-4a (calibration on π contradicts "only support matters") | Primary calibration is support-flattened. Calibration on π is ablation A7. | §3.3 |
+| BL-4b (ω, ω̂) | sup-ω replaced by the TV × oscillation bound, labelled as the Mondrian specialisation of Barber et al. 2023 and Cauchois et al. (classical). ω̂ removed. Per-θ-bin coverage reported (and a secondary criterion F12). | §4, §7, §9 |
+| BL-4c (certified strata) | The observable stratum includes a pixel-observable event flag (exact guarantee per flag). Coverage per simulator-certified stratum is labelled **empirical** (F1b). | §3.3, §9 |
+
+**Should-fix and minor items**
+
+| Item | Change |
+|---|---|
+| S-1 | Prop. 1(b) restated in marginal form for a positive-mass family, with pixel noise (posterior mixture over u); point version removed. |
+| S-2 | Prop. 1 presented as a short motivating proposition; (a) stated as population limit plus a magnitude remark. |
+| S-3 | Thm 1 text now states in one place: latent anchor, unobservable cell, usable marginal statement, relative to q, Bonferroni, says nothing about size. |
+| S-4 | Thm 1(iii) relabelled "classical (TV-robust conformal), Mondrian specialisation". |
+| S-5 | A7 justified by Thm 1(iii), not (i). |
+| S-6 | Rothenberg regularity condition added; absolute-score remark (empty set w.p. ≈ α; much wider) added; with keypoint scoring n is small, so the A2 ablation is retained only as a demonstration. |
+| S-7 | Lemma 3 corollary withdrawn; replaced by a remark that thresholds are calibrated to model misfit, not to noise, and that "Eff ≈ 1" is an empirical claim. |
+| S-8 | Lemmas 3, 4 renamed Remarks; δ now calibrated per library cluster b (residual does not depend on the context); Lemma 4 mass condition per b. |
+| S-9 | Probing: augmented-context strata re-fitted on D_des with the policy; indistinguishability uses calibrated per-cell probe thresholds, not median τ. |
+| S-10 | Related-work positioning added: CHT, SPS, set-membership identification, LF2I/ACORE/Waldo, BayesSim, NPDR, scenario approach, robust conformal. |
+| S-11 | "No parameter labels, but multi-trial episodes with an excitation-complete protocol". Ablation A9 (θ-labelled cells on the learned model, LF2I-style) added. |
+| S-12 | "q never runs on the test context" presented as a trade-off (§3.0). |
+| S-13 | Wilson lower bounds; one marginal-cell allowance; count of failing cells reported; shared test sets noted. |
+| S-14 | Efficiency and interval score also under P1/P2 (F3). |
+| S-15 | Relative score makes I(C) non-empty; fallback removed; out-of-support flag defined by min L. |
+| S-16 | F10 now on W_ISR/W_simISR versus L. |
+| S-17 | Coordinates for angles fixed; probing cap, EIG oracle and decision cost defined. |
+| S-18 | IG uses a computable denominator. |
+| S-19 | Freeze header fixed. |
+| S-20 | The ID protocol contains the query design (two query-type trials); ISR and baselines train on identical trial types. |
+| S-21 | Outlier trimming (10-NN distance) before farthest-point sampling. |
+| S-22 | Simultaneity over queries is simulation-only for δ; real-data version uses one random action with a Bonferroni factor. |
+| M-1 | Glossary (§0). |
+| M-2 | Kill-test strata C1/C0 defined exactly; principal angle only on contexts with a 1-D Fisher null space (A moved ≥ 3 frames). |
+| M-3 | Merge algorithm specified (§13.8). |
+| M-4 | Decoder gets coordinate channels and, for E3, a segment channel between pivot and bob; L carried by keypoint geometry. |
+| M-5 | Readout functionals defined and (E1) tested; ISR reads out from keypoints and δ absorbs the keypoint-to-functional bias, declared as an asymmetry. |
+| M-6 | Thm 1(iv) with the rank term. |
+| M-7 | ABC effective sample size reported; degeneracy on identifying contexts stated. |
+| M-8 | P2 test set enlarged to 3000 episodes (no-contact ≈ 13% under P2). |
+| M-9 | E4 pre-registered (not optional). |
+| M-10 | Re-check of [21], [82], [100], [19], [68] against full texts listed as a pre-submission task; [100] already reports a non-identifiable direction. |
+| Ambiguities 1–20 | Each answered in §13 (numbered to match the review). |
+| IJCV fit | E4 (MuJoCo, rendered, perspective, RGB 64 px) pre-registered; pixel-envelope coverage/sharpness (V1) and IG-as-hallucination-detector AUROC (V2) are primary criteria; frozen DINOv2 ViT-S/14 feature variant (V3) in scope under a feasibility rule; CoPhy CollisionCF as a descriptive public-data test under a feasibility rule; real recordings and diffusion baselines out of scope (stated). §6.5, §9. |
+
+---
+
+## 0. Glossary
+
+- **θ**: hidden physical parameters of an episode. **Θ**: their support (compact box). **π**: training prior.
+- **Trial**: a reset plus an action sequence and the rendered frames. **Episode**: trials sharing one θ.
+- **ID trials**: the 6 trials of the identification protocol. **Context**: the one trial seen at test time.
+  **Query**: a new trial of the same episode whose readout is predicted.
+- **φ\*_i**: the descriptor of episode i computed by q from its ID trials. **S**: the support library.
+  **j\***: the anchor, the library member nearest φ\*_i.
+- **b(j)**: library cluster of member j. **t(C)**: observable stratum of a context. **κ = (b, t)**: cell.
+- **R1**: ABC grid posterior with the true simulator. **R2 = sim-ISR**: the ISR procedure with the true simulator on a
+  θ-grid (positive control and efficiency reference). **R3**: exact noise-free identified set by continuation.
+- **Y_scale**: 1st–99th percentile range of the query readout under the uniform prior P3 (E1, 32 px: 17.7 px).
+- **C1 / C0**: certified identifying / non-identifying contexts (§7). **IS_α**: interval score.
 
 ---
 
 ## 1. Problem statement (in vision terms)
 
-**Data.** An *episode* is a set of objects with fixed hidden physical parameters $\theta\in\Theta\subset\mathbb R^p$
-(mass ratio, Coulomb friction, restitution, damping, gravity) that are not visible in the image: all objects are
-rendered identically whatever $\theta$ is. An episode contains several *trials*. A trial $w$ is a reset of the
-scene to an initial state $x^w_0$ followed by an action sequence $a^w_{0:T-1}$ and the rendered grayscale frames
-$o^w_{0:T}\in[0,1]^{H\times H}$, $H\in\{32,48,64\}$, with additive pixel noise. Within an episode $\theta$ is
-constant; the initial states and actions change from trial to trial.
+**Data.** An episode is a set of objects with fixed hidden physical parameters θ ∈ Θ ⊂ ℝ^p (mass ratio, Coulomb
+friction, restitution, damping, gravity) that are not visible: objects are rendered identically whatever θ is. An
+episode contains several trials. A trial w is a reset to an initial state, an action sequence and rendered frames
+o^w_0..o^w_{T−1} ∈ [0,1]^{H×H} (H ∈ {32, 48}; E4 RGB 64) with additive pixel noise. θ is constant within an episode.
 
-**Test-time task.** We are shown one *context* trial $C=(o^c_{0:T},a^c_{0:T-1})$ of a new episode, and a *query*:
-the first frames $o^q_{0:1}$ of a new trial of the same episode and an action sequence $a^q$. We must predict the
-query's future frames and a set of scalar *physical readouts* $y=g(o^q_{0:T_q})$ computed from frames by a fixed
-pixel functional (for example the horizontal centroid of the right-most blob at frame 15). The readout functional is
-applied identically to true and predicted frames, so no state or parameter labels are used anywhere in training,
-calibration or prediction. Simulator labels ($\theta$, states, event flags) are used only for evaluation.
+**Test-time task.** Given one context trial C of a new episode, and a query (the first two frames of a new trial of
+the same episode and its actions), predict the query's future frames and a scalar physical readout y = g(o^q) computed
+by a fixed pixel functional (E1: the x-position of puck B at query frame 8). The functional is applied to true
+frames; no state or θ labels are used in training, calibration or prediction. Simulator labels are used only for
+evaluation and for the simulation-only references R1–R3.
 
-**Identifiability.** Write $h_C(\theta)$ for the noise-free rendered context produced by the true simulator from the
-context's initial state and actions. The *noise-free identified set* is
-$\Theta_I(C)=\{\theta\in\operatorname{supp}\pi:\ h_C(\theta)=h_C(\theta_{\rm true})\}$, and the *identified readout
-set* is $Y_I(C,a^q)=\{y(\theta,a^q):\theta\in\Theta_I(C)\}$. Whether $\Theta_I(C)$ is a point depends on the clip:
-if puck A stops before reaching puck B, the context is the same for every mass ratio, so $\Theta_I$ contains a whole
-segment of mass ratios, and a query whose outcome depends on a collision has a wide $Y_I$.
+**Identifiability.** With h_C(θ) the noise-free context produced by the true simulator from the context's initial
+state and actions, the noise-free identified set is Θ_I(C) = {θ ∈ Θ : h_C(θ) = h_C(θ_true)} and the identified
+readout set is Y_I(C, q) = {y(θ, q) : θ ∈ Θ_I(C)}. If puck A stops before reaching puck B, Θ_I contains a whole segment
+of mass ratios.
 
-**Goal.** Output a set $\widehat Y(C,a^q)$ (and a pixel envelope) such that
-1. *validity*: $y_{\rm true}\in\widehat Y$ with probability at least $1-\alpha$, and this survives a change of the
-   prior over $\theta$ that keeps its support (heavier objects, a more slippery floor);
-2. *tightness*: $\widehat Y$ is close to $Y_I$ widened only by the model's own error, so it is narrow when the clip
-   identifies the physics the query depends on and wide only along what the clip does not reveal;
-3. *decisions*: query-time decisions (which push to make; whether to act or to probe first) that are safe under
-   every $\theta$ consistent with the clip, and probe actions that shrink the set along the directions the query
-   needs.
+**Goal.** A set Ŷ(C, q) (and a pixel envelope) such that (1) y_true ∈ Ŷ with probability ≥ 1 − α, in a sense that
+survives a change of the prior over θ that keeps its support (stated exactly in §4); (2) Ŷ is narrow when the clip
+identifies what the query depends on, and wide only along the unidentified physics; (3) query-time decisions and probe
+actions that are safe under every θ consistent with the clip.
+
+**What is assumed of the data.** No parameter labels, but **multi-trial episodes with an excitation-complete
+identification protocol** (S-11): training and calibration episodes contain trials that excite every parameter, and the
+protocol is designed with knowledge of Θ (for example, a push that collides for every θ ∈ Θ).
 
 ---
 
-## 2. Corrections to GAPS.md (read first)
+## 2. Corrections to GAPS.md (unchanged from v1, refined)
 
-Three claims in `GAPS.md` G1 are false or too strong as written. The design below uses the corrected versions.
-
-1. *"A descriptor computed from the context clip alone cannot represent the unidentified directions, so no post-hoc
-   uncertainty method can recover the set from it."* False as an information statement: $Y_I(C,a^q)$ is itself a
-   function of $C$ (for fixed simulator and support), so a context-only map *could* output it. What is true
-   (Proposition 1 below): a context-only predictor trained with any proper scoring rule under the training prior
-   $\pi$ represents the $\pi$-posterior predictive, and every set built from it (ensembles, heteroscedastic heads,
-   MC dropout, conformal or CQR calibrated under $\pi$) misses part of $Y_I$ and therefore has arbitrarily low
-   coverage under some prior with the same support. The obstruction is the *training target*, not the information
-   in the clip. A context-only head with a support-level target (extreme-quantile "range" regression) escapes
-   Proposition 1 in the population limit and is included as a strong baseline (B6).
-2. *"Completeness training is necessary."* Not provable in general. What is provable (Lemma 4): if the anchor
-   descriptor merges two parameter values that some query separates, every calibrated set is wide on *all* contexts
-   in that region, including identifying ones. Completeness training is the means to avoid merging; whether a
-   simpler multi-trial descriptor already avoids it is an ablation with a pre-specified outcome (A1, Section 9).
-3. *"If the world model is correct at $\phi^*$ and scores are exchangeable within each bin then
-   $P(\phi^*\in I(C)\mid\text{bin})\ge1-\alpha$, so coverage holds for every test prior on the training support."*
-   The first half is classical Mondrian conformal; the second half is false in general, because a prior shift also
-   reweights $\theta$ *inside* a bin. The correct statement (Theorem 1(iii)) loses an explicit term $\omega_k$, the
-   within-cell variation of the score distribution across $\theta$, which is zero when the score is pivotal and which
-   we estimate. Also, the true descriptor of a test episode is not in a finite library; we fix this with *anchored*
-   scores (Section 3.3), which make finite-library coverage exact without any Lipschitz argument.
+1. "A context-only descriptor cannot represent the unidentified directions" is false as an information statement
+   (Y_I(C, q) is a function of C). True statement (Prop. 1): a context-only predictor trained with a proper scoring rule
+   under π represents the π-posterior predictive, and every fixed set that misses part of Y_I has low coverage under a
+   same-support prior. A support-level target (min/max regression on flattened data, B6) escapes Prop. 1 in the
+   population limit and is compared empirically.
+2. "Completeness training is necessary" is not provable; Remark 4 says what anchor merging costs; ablation A1 decides.
+3. "Coverage holds for every same-support test prior" is false in general; Thm 1(iii) gives the classical TV bound.
 
 ---
 
 ## 3. The algorithm: Identified-Set Rollouts (ISR)
 
-ISR has four parts. (a) A pixel world model whose physics descriptor is trained from *several trials of the same
-episode* to explain every trial, including trials it did not see (completeness). (b) A support library of
-episode descriptors, thinned to cover the support rather than the density. (c) At test time, *inversion*: the set
-of library descriptors under which the world model replays the context within a threshold calibrated per region of
-descriptor space and per observable identifiability stratum, with anchored conformal scores. (d) Set-valued
-rollouts and a minimax-width probe.
+### 3.0 Summary and the central trade-off
 
-The encoder of the descriptor is **never applied to the test context**. The context enters only through the replay
-test. This is the structural difference from in-context descriptor models (PhysiCalWorld [21]), VAEs and neural
-processes, which amortise a posterior.
+(a) A keypoint world model whose episode descriptor is trained from several trials of the same episode to explain every
+trial, including ones it did not see (completeness). (b) A support library of episode descriptors. (c) Test-time
+**inversion**: the library members under which the model replays the context within a threshold calibrated per cell,
+with anchored conformal scores on support-flattened calibration data. (d) Set-valued rollouts, pixel envelopes, a
+minimax-width probe and robust decisions.
 
-### 3.1 Architecture (about 0.15 to 0.25 M parameters; CPU)
+The descriptor encoder q is never applied to the test context; E, f and D are, and the replay is the inference.
+This is a **trade-off, not a free advantage** (S-12). Gains: the set is a likelihood-type, prior-free object, so
+Prop. 1 does not apply, and there is no amortisation gap on the parameter side. Costs: O(|S|) rollouts per context
+(33 ms at |S| = 1024 in keypoint space); the library grows like ε^{-p}, so p ≥ 4 is out of scope; training and
+calibration need excitation-complete multi-trial episodes; the guarantee is relative to the anchor that q defines on
+data never seen at test; and amortised range regression (B6) can in principle give a similar set in O(1). F6 tests
+the last point.
 
-Notation: $K$ objects (known per scene: E1 $K=2$, E2 $K=1$, E3 $K=2$ including the visible pivot).
+### 3.1 Architecture and two-stage training (frozen; benchmarked)
 
-- **Keypoint encoder $E$.** Conv(1→16, 3, stride 2), ReLU, Conv(16→32, 3, s2), ReLU, Conv(32→32, 3, s1), ReLU,
-  Conv(32→K, 1), spatial soft-argmax (Finn et al. 2016, (verify)) → $K$ keypoints in $[-1,1]^2$. In E1 the two
-  keypoints are sorted by $x$ (motion is collinear, so order is preserved). State
-  $z_t=(k_t,\,k_t-k_{t-1})\in\mathbb R^{4K}$ from two consecutive frames.
-- **Descriptor encoder $q$ (episode level).** Per trial: the sequence $(z_t,a_t)_{t<T}$ through two 1-D temporal
-  convolutions (64 channels, kernel 3, ReLU) and mean pooling over time → $h_w\in\mathbb R^{64}$. Over a *set* of
-  trials: mean of $h_w$ (permutation invariant), then MLP(64→64→$d_\phi$). $d_\phi=4$ for 2 parameters, $6$ for 3.
-- **Dynamics $f$.** Interaction-network step (Battaglia et al. 2016, (verify)): per-object MLP on (own state, $a_t$,
-  $\phi$) plus a sum of pairwise MLPs on (relative position, relative velocity, $\phi$); 2 hidden layers of 128;
-  outputs a velocity change; positions integrate semi-implicitly. Open-loop rollout
-  $\hat z_{t+1}=f(\hat z_t,a_t,\phi)$ from $\hat z_1=E(o_0,o_1)$.
-- **Decoder $D$.** Gaussian heatmap per keypoint (learned width), concatenated with a learned static background
-  image, then Conv(K+1→32,3), ReLU, Conv(32→32,3), ReLU, Conv(32→1,3), sigmoid.
-- **Rollout loss of a trial under a descriptor:**
-  $\ell(w;\phi)=\frac1{T-1}\sum_{t=2}^{T}\big\|D(\hat z_t)-o^w_t\big\|_2^2/(H^2)
-  +\lambda_{kp}\frac1{T-1}\sum_t\|\hat k_t-E(o^w_{t-1},o^w_t)_{k}\|^2$,
-  plus an autoencoding term $\|D(E(o_{t-1},o_t))-o_t\|^2$ that anchors the keypoints.
+K objects per scene (E1: 2; E2: 1; E3: 2, pivot and bob; E4: 2, box and striker).
 
-### 3.2 Completeness training (what it is and why it is not a VAE, ensemble or plain multi-window loss)
+- **Keypoint encoder E (single frame).** Conv(c→16, 3, s2), ReLU, Conv(16→32, 3, s2), ReLU, Conv(32→32, 3, s1),
+  ReLU, Conv(32→K, 1); spatial softmax with a learned temperature (init 1); soft-argmax → K keypoints, converted to
+  pixel units (Finn et al. 2016; Minderer et al. 2019, (verify)). Keypoint identity: §13.4.
+- **Decoder D.** Inputs: K Gaussian heatmaps of learned width (init 1.5 px), two coordinate channels, a learned static
+  background image, and in E3 one segment channel (distance-to-segment Gaussian between pivot and bob keypoints,
+  M-4). Conv(·→32,3), ReLU, Conv(32→32,3), ReLU, Conv(32→c,3), sigmoid.
+- **Descriptor encoder q (set of trials).** Per trial: the keypoint state sequence z_t = (k_t, k_t − k_{t−1}) and actions
+  through two 1-D temporal convolutions (64 channels, kernel 3) and mean pooling → h_w ∈ ℝ^64; mean over trials;
+  MLP(64→64→d_φ). d_φ = 4 for p = 2, 6 for p = 3.
+- **Dynamics f.** Interaction network (Battaglia et al. 2016, (verify)): per-object MLP on (own state, a_t, φ) plus summed
+  pairwise MLPs on (relative state, φ); 2 hidden layers of 128; outputs a velocity increment; positions integrate.
+  Scene geometry such as the pendulum length L is carried by the keypoints (no explicit L input).
+- **Stage A (shared by ISR and every learned baseline).** Train E and D as a keypoint autoencoder on frames of
+  D_tr: loss ‖D(E(o)) − o‖² per pixel, batch 64 frames, Adam 1e-3, 6000 steps (kill test) / 10000 (full).
+  Measured: 131 ms/step at 32 px, 299 ms/step at 48 px, one thread.
+- **Stage B.** Freeze E; encode all trials once into keypoint trajectories (cached). Train q and f in keypoint space:
+  ℓ(w; φ) = (1/(T−2)) Σ_{t=2}^{T−1} ‖k̂_t − k^obs_t‖² / H² (pixel-normalised), with k̂ the open-loop rollout from
+  z_1 = (k^obs_1, k^obs_1 − k^obs_0). Measured: 28 ms per completeness step (16 episodes × 12 trial rollouts), one thread.
 
-Each training episode has $M=6$ trials produced by an *identification protocol* that excites every parameter at
-least twice (E1: two pushes that slide without reaching B, two that collide, two random; E2: two flights, two
-bounces, two random; E3: two free swings, two torque pulses, two random). The protocol is a design over actions
-and initial states, not over $\theta$, so it needs no labels. Split the trials into halves $A$ and $B$ that each
-contain one trial of every excitation type. With $\phi_A=q(A)$, $\phi_B=q(B)$, $\phi_F=q(A\cup B)$:
+Stage B never decodes pixels; the pixel decoder is used for envelopes and figures. This is a keypoint world model with
+a pixel encoder and decoder, the class of Minderer et al. (2019); we state it as such.
 
-$$
-\mathcal L_{\rm comp}=\underbrace{\sum_{w\in B}\ell(w;\phi_A)+\sum_{w\in A}\ell(w;\phi_B)}_{\text{cross-half: explain trials not seen}}
-+\underbrace{\sum_{w\in A\cup B}\ell(w;\phi_F)}_{\text{one descriptor explains all trials}}
-+\lambda_{\rm ag}\frac{\|\phi_A-\phi_B\|^2}{\operatorname{tr}\widehat{\rm Cov}_{\rm batch}(\phi)+\epsilon}
-+\lambda_{\rm var}\sum_{d}\max\big(0,1-\widehat{\rm sd}_{\rm batch}(\phi_d)\big).
-$$
+### 3.2 Completeness objective
 
-- The cross-half terms prevent $q$ from memorising trial-specific content (initial positions, noise): a descriptor
-  that encoded trials of $A$ verbatim would not help predict trials of $B$. With $d_\phi$ small, the only
-  information that transfers across trials of one episode is $\theta$.
-- The full-episode term makes the anchor $\phi_F$ *realizable*: one descriptor explains every excitation type at
-  once, which is what the inversion in 3.3 needs (Lemma 4 explains why).
-- The agreement and variance terms are the VICReg-style pair (Bardes et al. 2022, (verify)) that prevents collapse.
+Each training episode has M = 6 ID trials (protocol per scene in §13.1; it contains two trials of the query design).
+Split into halves A and B, each with one trial of every excitation type. With φ_A = q(A), φ_B = q(B), φ_F = q(A ∪ B):
 
-Why this is not something else.
-- *VAE / amortised posterior.* A VAE trains $q(\phi\mid C)$ toward the training-prior posterior (and its KL term
-  toward a fixed prior), so its spread is a $\pi$-functional: Proposition 1 applies. ISR has no posterior anywhere.
-- *Ensemble.* All members converge to the same $\pi$-posterior mean; their disagreement vanishes in the population
-  limit while $Y_I$ does not (Proposition 1(a)).
-- *Plain multi-window or neural-process loss* (Garnelo et al. 2018, (verify)): those condition on a context and
-  predict targets, and at test time apply the encoder to the test context, which returns the posterior functional.
-  The loss above is a multi-window loss too; we do not claim the loss is new by itself. What is specific is (i) the
-  descriptor is only ever computed from excitation-complete trial sets, never from the test context, and (ii) it
-  serves as a *support anchor for inversion*. The ablation A1 tests whether the extra terms matter.
+L_comp = Σ_{w∈B} ℓ(w; φ_A) + Σ_{w∈A} ℓ(w; φ_B) + Σ_{w∈A∪B} ℓ(w; φ_F)
+       + λ_ag ‖φ_A − φ_B‖² / (tr Cov_batch(φ) + 1e-6) + λ_var Σ_d max(0, 1 − sd_batch(φ_d)).
 
-### 3.3 Support library, anchored scores, and the identified set
+Cross-half terms prevent memorising trial content; the full term makes the anchor explain every excitation type at
+once; the last two terms (VICReg-style, Bardes et al. 2022, (verify)) prevent collapse. The loss is a neural-process-
+style multi-window loss (Garnelo et al. 2018, (verify)) and is not claimed as new; what is specific is that the
+descriptor is only computed from excitation-complete trial sets and serves as a support anchor for inversion. A1
+tests whether the cross-half terms matter.
 
-**Data splits** (all by episode, all from the training prior $\pi$ unless stated):
-$\mathcal D_{\rm tr}$ (fit $E,q,f,D$ and build the library), $\mathcal D_{\rm des}$ (design split: fixes cells,
-strata cut points and hyperparameters; never used for thresholds), $\mathcal D_{\rm cal}$ (thresholds only),
-$\mathcal D_{\rm te}^{(P)}$ (one test set per test prior $P$). Calibration and test episodes carry their
-identification-protocol trials (6), $J_c=4$ context trials drawn from the context design, and one query trial per
-context trial. Identification trials of test episodes are used only to define the anchor for evaluation; the
-predictor never sees them.
+### 3.3 Library, frozen keypoint replay score, cells, calibration, sets
 
-**Library.** $\phi^*_i=q(\text{all identification trials of }i)$ for $i\in\mathcal D_{\rm tr}$. Thin by
-farthest-point sampling in standardised $\phi$ to $|S|=1024$ (E1 kill test, E3) or $2048$ (E1-full and E2, with
-three parameters). Thinning deliberately discards density: only the support matters below.
+**Splits** (by episode). D_tr (Stages A, B and the library; prior π). D_des (design: σ_k², strata cut points, cell
+merges, hyperparameter selection; prior = the calibration prior). D_cal (thresholds only). D_te^(P) per test prior.
+Calibration and test episodes have their 6 ID trials (calibration: to define the anchor; test: for evaluation only),
+one context trial from the context design, and one query trial from the query design.
 
-**Replay loss of a library member on a context.** $L(j;C)=\sum_{t=2}^{T}\|D(\hat z^{(j)}_t)-o^c_t\|^2/\hat\sigma^2$
-with $\hat z^{(j)}$ the rollout of the context from $E(o^c_0,o^c_1)$ under actions $a^c$ and descriptor $\phi_j$,
-and $\hat\sigma^2$ the pixel-noise variance (known in simulation; otherwise the median per-pixel residual of
-known-descriptor replays on $\mathcal D_{\rm des}$).
+**Calibration prior (primary): support-flattened.** D_cal and D_des are drawn from the uniform prior on Θ
+(log-uniform for ratio parameters). This is a design choice of the calibration experiment (choose diverse objects),
+which "only the support matters" requires (BL-4a). Ablations: A7 = calibration on π; A7′ (deployable, label-free) =
+calibration on π with inverse-density weights w_i ∝ 1/p̂(φ\*_i) (20-NN density estimate fitted on D_tr descriptors,
+weights clipped at 20× their median, weighted split-conformal quantile with the test weight set to the cell maximum,
+which is conservative; Tibshirani et al. 2019, (verify)).
 
-**Score (primary: relative, likelihood-ratio type).** $s(j;C)=L(j;C)-\min_{j'\in S}L(j';C)$. Ablation: absolute
-score $L(j;C)$, which is pivotal for an exact model but has far less power (Theorem 2).
+**Library.** φ\*_i = q(ID trials of i) for i ∈ D_tr, standardised by the D_tr mean and sd. Remove points whose distance to
+their 10th nearest neighbour exceeds the 99th percentile (S-21). Farthest-point sampling (start: point nearest the
+mean) to |S| = 1024 (p = 2) or 2048 (p = 3). Each member keeps its episode's true θ_j for evaluation only.
 
-**Cells.** $b(j)\in\{1..K_b\}$: k-means of the library descriptors ($K_b=6$ in the kill test, $8$ in full runs),
-fitted on $S$. Observable identifiability stratum $t(C)\in\{1,2\}$ (kill test) or $\{1,2,3\}$ (full):
-cut points of $\log|\{j:s(j;C)\le c_0\}|$, where $c_0$ and the cut points are the median score and the tertiles
-(or median) of that quantity on $\mathcal D_{\rm des}$. A *cell* is $\kappa=(b,t)$. Cells whose expected calibration
-count, estimated from $\mathcal D_{\rm des}$ and rescaled to $|\mathcal D_{\rm cal}|$, is below $n_{\min}=40$ are merged:
-first across strata within a cluster, then with the nearest cluster centroid. Merges are fixed before any
-calibration score is computed.
+**Frozen score (keypoint space).** For a context C with observed keypoints k^obs_t = E(o^c_t), t = 0..T−1:
+L(j; C) = Σ_{t=2}^{T−1} ‖k̂^{(j)}_t − k^obs_t‖² / σ_k², with k̂^{(j)} the rollout under φ_j from z_1, and σ_k² the mean over
+D_des of the per-coordinate squared residual of anchor replays (a scalar, frozen after D_des).
+Relative score: s(j; C) = L(j; C) − min_{j′∈S} L(j′; C). Ablation A2: absolute score L(j; C).
+Because min_{j′} attains 0, I(C) below is never empty (S-15).
 
-**Anchor of a calibration or test episode.** $j^*(i)=\arg\min_{j\in S}\|\phi^*_i-\phi_j\|$ (standardised), where
-$\phi^*_i$ is computed from episode $i$'s own identification trials. The anchor is a library member, so its replay
-score on the context is computable.
+**Predicted readout.** ŷ(j; q): the readout read from keypoints of the query rollout under φ_j (E1: x-coordinate of the
+right keypoint at query frame 8, in pixels). The true readout uses the pixel functional (§13.9). The keypoint-to-
+functional bias enters the residual and therefore δ (declared asymmetry, M-5).
 
-**Calibration.** For each calibration episode $i$ and each of its context trials $C_{i,c}$ (use one context trial per
-episode for the guarantee; the others serve the $\omega$ diagnostic below):
-- replay score $s_i=s(j^*(i);C_i)$, cell $\kappa_i=(b(j^*(i)),t(C_i))$;
-- query residual $e_i=|y_i-\hat y(j^*(i);q_i)|$, where $\hat y(j;q)$ is the readout functional applied to the
-  frames decoded from the query rollout under $\phi_j$ (vector readouts: max-normalised over components,
-  scale fixed on $\mathcal D_{\rm des}$).
+**Observable stratum t(C) = (flag(C), m(C)).** flag(C) ∈ {0, 1} is a pixel-observable event computed by a fixed
+functional on the context frames (E1: B moved, i.e. max_t |x_B(o_t) − x_B(o_0)| ≥ 0.5 px with the E1 readout
+functional; E2: a bounce, E3: torque applied and bob moved, E4: box moved; §13.7). m(C) ∈ {1, 2}: 2 if
+log|{j : s(j; C) ≤ c_0}| exceeds its median over D_des contexts with the same flag, else 1; c_0 = median anchor score on
+D_des.
 
-For each cell $k$ with $n_k$ calibration points and levels $\alpha_1=\alpha_2=\alpha/2$ ($\alpha=0.1$):
-$$\tau_k=s_{(\lceil (n_k+1)(1-\alpha_1)\rceil)}\text{ among }\{s_i:\kappa_i=k\},\qquad
-\delta_k=e_{(\lceil (n_k+1)(1-\alpha_2)\rceil)}\text{ among }\{e_i:\kappa_i=k\},$$
-the usual split-conformal order statistics, $+\infty$ if the index exceeds $n_k$.
+**Cells.** b(j) ∈ {1..K_b}: k-means of the standardised library (K_b = 6 kill test, 8 full; §13.6). Cell κ = (b, t).
+Cells with expected calibration count below n_min = 40 are merged by the algorithm in §13.8, which never merges across
+flags. The residual threshold δ is indexed by b only (the residual does not depend on the context, S-8).
 
-**Identified set (test).** $I(C)=\{j\in S:\ s(j;C)\le\tau_{(b(j),t(C))}\}$. If $I(C)=\varnothing$, return the full
-readout range of the support and flag "context not reproducible" (out of support or model failure).
+**Anchor.** j\*(i) = argmin_{j∈S} ‖φ\*_i − φ_j‖ (standardised), φ\*_i from episode i's own ID trials.
 
-**Prediction set for query $(o^q_{0:1},a^q)$.**
-$\widehat Y(C,a^q)=\bigcup_{j\in I(C)}\big[\hat y(j;q)-\delta_{(b(j),t(C))},\ \hat y(j;q)+\delta_{(b(j),t(C))}\big]$,
-reported as its convex hull interval (the primary width) and as the union. Pixel envelope: per-pixel min and max of
-the decoded query frames over $j\in I(C)$, with a frame-level radius $\delta^F_k$ calibrated in the same way from
-$\|o^q-\hat o^q(j^*)\|_2$; reported, not used in pass/fail.
+**Calibration.** For each calibration episode i: s_i = s(j\*(i); C_i), κ_i = (b(j\*(i)), t(C_i));
+e_i = |y_i − ŷ(j\*(i); q_i)|. With α = 0.1, α_1 = α_2 = 0.05 and the order-statistic quantile
+Q_α(x_1..x_n) = x_(⌈(n+1)(1−α)⌉) (+∞ if the index exceeds n):
+τ_κ = Q_{α_1}({s_i : κ_i = κ}), δ_b = Q_{α_2}({e_i : b(j\*(i)) = b}),
+and the pixel radius δ^px_b = Q_{α_2}({95th percentile over pixels of |o^q_{i,8} − D(k̂^{(j\*(i))}_8)|}).
 
-**Identification gap (hallucination-risk score).** $\mathrm{IG}(C,a^q)=\mathrm{width}\,\widehat Y/(2\delta_{\kappa})$:
-the width relative to what ISR would report if the descriptor were known. $\mathrm{IG}\ge2$ flags "this prediction
-depends on physics the clip did not reveal". For evaluation only, the direction of $I(C)$ is named by the true
-$\theta_j$ of its members (Section 7).
+**Identified set.** I(C) = {j ∈ S : s(j; C) ≤ τ_{(b(j), t(C))}}.
 
-**Diagnostic of within-cell heterogeneity.** Using the $J_c=4$ context trials per calibration episode, estimate each
-episode's coverage $\hat c_i=\frac1{J_c}\sum_c 1[s(j^*(i);C_{i,c})\le\tau_{\kappa_{i,c}}]$; report
-$\hat\omega_k=$ (90th − 10th percentile of $\hat c_i$ in cell $k$) minus its value under a binomial null
-(permutation of context trials across episodes). This estimates the $\omega_k$ of Theorem 1(iii).
+**Prediction set.** Ŷ(C, q) = ∪_{j∈I(C)} [ŷ(j; q) − δ_{b(j)}, ŷ(j; q) + δ_{b(j)}]; the reported interval is its convex
+hull (width W). **Pixel envelope** at the readout frame: per pixel [min_{j∈I(C)} D(k̂^{(j)}_8) − δ^px, max_{j∈I(C)} D(k̂^{(j)}_8) + δ^px]
+with δ^px the maximum δ^px_b over clusters present in I(C). Computed over all of I(C) at the readout frame only
+(≤ 1024 decodes ≈ 0.9 s/core at 32 px); envelopes at all frames for figures use I(C) thinned to 64 members.
 
-Variant ISR-rob (reported, not primary): choose $\tau_k$ as the smallest threshold such that the 10th percentile of
-$\hat c_i$ in cell $k$ is at least $1-\alpha_1$. No finite-sample guarantee is claimed for it.
+**Identification gap (computable, S-18).** IG(C, q) = W / (2 · median_{j∈I(C)} δ_{b(j)}).
 
-### 3.4 Probe selection (optional part d): minimax remaining width
+**Out-of-support flag.** min_j L(j; C) > τ_supp, with τ_supp the 0.99 quantile of min_j L on D_cal.
 
-Candidate probes $\mathcal B$ (finite: E1 8 push speeds × 2 start gaps; E2 8 throws; E3 8 torque pulses). For
-$b\in\mathcal B$ and $j\in I(C)$ (thinned to at most 256 members by farthest-point sampling), imagine the probe
-trial $\hat o^{b}(j)$ under $\phi_j$. Two members are *indistinguishable by $b$* if
-$d_b(j,j')=\|\hat o^b(j)-\hat o^b(j')\|^2/\hat\sigma^2\le\tau_{\rm pr}$ (with $\tau_{\rm pr}$ the median of the
-$\tau_k$). The worst-case remaining query width after probe $b$ is
-$W(b)=\max_{j\in I(C)}\big[\max_{j'\in N_b(j)}\hat y(j';q)-\min_{j'\in N_b(j)}\hat y(j';q)\big]$, with
-$N_b(j)=\{j'\in I(C): d_b(j,j')\le\tau_{\rm pr}\}$. Choose $b^*=\arg\min_b W(b)$. This is a minimax
-(version-space) experiment-design rule in the model's own pixel space; it needs no posterior. Classical relatives:
-query-by-committee (Seung et al. 1992, (verify)), model discrimination (Box and Hill 1967, (verify)).
+### 3.4 Probe selection (minimax remaining width)
 
-After executing $b^*$, the context becomes $C\oplus(b^*,o^{b^*})$ and the set is recomputed with replay loss summed
-over both trials. **Validity after probing requires that thresholds be calibrated on calibration episodes that ran
-the same probe policy** (the probe is a function of $C$, so augmented contexts are not exchangeable with
-unprobed ones). We do this in simulation: for each calibration episode, the policy chooses $b^*$ from the model and
-the simulator renders the probe trial.
+Candidate probes 𝓑 (§13.14). For b ∈ 𝓑 and j ∈ I(C) (thinned to ≤ 256 by farthest-point sampling in φ), imagine the
+probe trial's keypoint rollout k̂^b(j). Member j′ is *not excluded by b if the truth were j* when
+s_b(j′ | j) ≤ τ^pr_{b(j′)}, where s_b(j′ | j) is the relative replay score of j′ on the imagined trial of j (with
+min over I(C)) and τ^pr is a per-cluster threshold calibrated on D_cal probe trials (random probe, anchored score, α_1).
+N_b(j) = {j′ : s_b(j′ | j) ≤ τ^pr_{b(j′)}}. W(b) = max_j [max_{j′∈N_b(j)} ŷ(j′; q) − min_{j′∈N_b(j)} ŷ(j′; q)]. Choose
+b\* = argmin W(b) (ties: lowest action cost). Classical relatives: query-by-committee (Seung et al. 1992), model
+discrimination (Box and Hill 1967), both (verify).
+
+After executing b\*, the context is C ⊕ (b\*, frames), its score sums the two trials, flag = OR of the trials' flags,
+and m-cut points for augmented contexts are re-fitted on D_des with the same policy. Thresholds τ^aug are calibrated on
+D_cal episodes that ran the same policy (the policy uses the trained model; the simulator renders the probe trial).
+Validity after probing is claimed only for this policy-matched calibration.
 
 ### 3.5 Robust decisions
 
-For a finite set of query actions $\mathcal A_q$ and a target set $\mathcal G$ for the readout (E1: B ends in a
-marked zone), ISR declares $a^q$ *safe* if $\widehat Y(C,a^q)\subseteq\mathcal G$, and returns the safe action with
-the smallest cost; if none is safe it probes (if allowed) or abstains. Because the event $j^*\in I(C)$ does not
-involve $a^q$, the parameter part of the guarantee holds simultaneously over $\mathcal A_q$; the residual part is
-made simultaneous by calibrating $\delta_k$ on $\max_{a\in\mathcal A_q}|y_i(a)-\hat y(j^*(i);a)|$ (the simulator can
-branch the query trial from the same initial state; this is a simulation convenience and is stated as such).
+For A_q (§13.15) and target zone 𝒢, declare a^q safe if Ŷ(C, a^q) ⊆ 𝒢; choose the safe action of least cost; else
+probe (if allowed) or abstain. The parameter part (j\* ∈ I) holds simultaneously over A_q. In simulation δ_b is
+calibrated on max_{a∈A_q} residuals (branching the query from the same initial state); on real data this is not
+possible, and δ is calibrated on one random action with level α_2/|A_q| (Bonferroni) (S-22).
 
 ### 3.6 Pseudocode
 
 ```
-TRAIN(D_tr):
-  for step in 1..N_steps:
-    sample batch of episodes; for each: split identification trials into halves A, B
-    phi_A, phi_B, phi_F = q(A), q(B), q(A ∪ B)
-    loss = sum_{w in B} ell(w; phi_A) + sum_{w in A} ell(w; phi_B) + sum_{w in A∪B} ell(w; phi_F)
-           + lam_ag * agree(phi_A, phi_B) + lam_var * varfloor(phi) + lam_ae * autoenc
-    Adam step
-  return E, q, f, D
-
-BUILD_LIBRARY(D_tr):
-  Phi = [ q(ID trials of i) for i in D_tr ]
-  S = farthest_point_sample(standardise(Phi), n=|S|)
-  b = kmeans(S, K_b)                                   # cluster index per library member
-
-DESIGN(D_des):                                         # fixed before calibration
-  c0 = median over D_des of s(j*(i); C_i)
-  cut points of log |{j : s(j;C) <= c0}|  -> t(C)
-  cell merges from expected counts (n_min = 40)
-
-CALIBRATE(D_cal, alpha1, alpha2):
-  for each episode i:
-    j* = argmin_j || q(ID trials of i) - phi_j ||
-    C = first context trial of i;  k = (b(j*), t(C))
-    s_i = L(j*; C) - min_j L(j; C);   e_i = | y_i - yhat(j*; query_i) |
-  for each cell k: tau_k = conformal_quantile({s_i: k_i = k}, alpha1)
-                   delta_k = conformal_quantile({e_i: k_i = k}, alpha2)
-
-PREDICT(C, query):
-  Lc = [ L(j; C) for j in S ]                          # batched rollouts + decoding
-  s = Lc - min(Lc);  t = t(C)
-  I = { j : s[j] <= tau[(b(j), t)] }
-  if I empty: return SUPPORT_RANGE, flag
-  intervals = [ yhat(j; query) ± delta[(b(j), t)] for j in I ]
-  return hull(intervals), union(intervals), pixel_envelope(I), IG
-
-PROBE(C, query, B):
-  I = PREDICT(C, query).I  (thin to 256)
-  for b in B:
-    X = [ imagine(b; phi_j) for j in I ];  Dm = pairwise_sq_dist(X) / sigma2
-    W[b] = max_j range{ yhat(j'; query) : Dm[j, j'] <= tau_pr }
-  return argmin_b W[b]
+STAGE_A(D_tr):  train E, D on frames, loss ||D(E(o)) - o||^2
+CACHE:          k_obs = E(o) for every frame of every split; z_1 = (k_1, k_1 - k_0)
+STAGE_B(D_tr):  for step: episodes -> halves A, B; phi_A, phi_B, phi_F = q(A), q(B), q(A∪B)
+                loss = sum_B ell(.;phi_A) + sum_A ell(.;phi_B) + sum_all ell(.;phi_F) + ag + varfloor
+LIBRARY:        Phi = standardise([q(ID_i) for i in D_tr]); trim 10-NN outliers; S = FPS(Phi, |S|); b = kmeans(S)
+DESIGN(D_des):  sigma_k^2; c_0; m cut points per flag; expected cell counts -> merges (never across flags)
+CALIBRATE(D_cal):
+  for i: j* = argmin_j ||phi*_i - phi_j||;  s_i = L(j*;C_i) - min_j L(j;C_i);  kappa_i = (b(j*), t(C_i))
+         e_i = |y_i - yhat(j*; q_i)|;  r_i = pct95_pixels |o^q_i,8 - D(khat^(j*)_8)|
+  tau[kappa] = Q_{a1}(s in kappa);  delta[b] = Q_{a2}(e in b);  delta_px[b] = Q_{a2}(r in b)
+PREDICT(C, q):
+  L = [L(j;C) for j in S]          # one batched keypoint rollout, 33 ms at |S|=1024
+  s = L - min(L);  t = t(C);  I = {j : s[j] <= tau[(b(j), t)]}
+  Y = hull(∪_j [yhat(j;q) ± delta[b(j)]]);  envelope at readout frame over I;  IG;  OOS flag
+PROBE(C, q, B):  as in §3.4
 ```
-
-Cost: one prediction rolls out and decodes $|S|\times T$ frames ($1024\times 12$ at 32 px ≈ 1 to 2 s on one core);
-contexts are independent and run in parallel over 4 processes.
 
 ---
 
 ## 4. Theory
 
-Standing assumptions (the paper's explicit physical assumptions):
-- **A1 (episode-constant physics, fixed support).** $\theta$ is constant within an episode; the training prior $\pi$
-  and every test prior $\pi'$ satisfy $\operatorname{supp}\pi'\subseteq\operatorname{supp}\pi=\Theta$ (compact).
-- **A2 (pure prior shift).** Given $\theta$, the joint law of everything else (initial states, context and query
-  design, actions, pixel noise, identification protocol) is the same in training, calibration and test. Only the
-  law of $\theta$ changes.
-- **A3 (deterministic rigid-body dynamics).** Dynamics are deterministic given state, $\theta$ and actions (planar
-  rigid bodies, gravity, Coulomb friction, impulsive contact); pixel noise is i.i.d. Gaussian with variance
-  $\sigma^2$.
-- **A4 (appearance independent of $\theta$).** Rendering does not depend on $\theta$; fixed camera, known frame
-  rate, no motion blur; known object count.
-- **A5 (i.i.d. episodes).** Calibration episodes are i.i.d. from $\pi$; the test episode is drawn independently from
-  $\pi'$; library, model, cells and strata are fixed before calibration.
+Standing assumptions: **A1** (θ constant per episode; supp π′ ⊆ Θ = supp of the calibration prior). **A2** (pure prior
+shift: given θ, everything else — initial states, designs, actions, noise, ID protocol — has the same law in training,
+calibration and test). **A3** (deterministic rigid-body dynamics; i.i.d. Gaussian pixel noise). **A4** (appearance
+independent of θ; fixed camera; known frame rate; known object count). **A5** (calibration episodes i.i.d. from the
+calibration prior π_c; test episode independent; library, model, cells, strata fixed before calibration).
 
-Status labels: **[classical]** a known result restated; **[classical, new use]** known mechanism, our instantiation;
-**[new, easy]** new statement with a short proof; **[new]**; **[sketch]** proof not yet written in full.
+Status labels: **[classical]**, **[classical, new use]**, **[remark]** (short observation, no claim of depth).
 
-### Proposition 1 (prior dependence of amortised in-context uncertainty) [classical core; WM corollary new, easy]
+### Proposition 1 (prior dependence of amortised in-context uncertainty) [classical core; WM statement is a remark]
 
-*Setting.* Reparametrise $\theta=(u,v)$ and let $\mathcal E$ be a set of contexts (for example "A stops before B")
-such that, for contexts in $\mathcal E$, the law of $C$ given $\theta$ depends only on $u$, $P(\mathcal E\mid\theta)$
-depends only on $u$, and $u$ is a function of $C$ (exactly identified). Let the query readout be
-$y=G(u,v,q)$ with no noise (A3), with $G(u,\cdot,q)$ continuous. Let $U(C,q)$ be any fixed set-valued predictor
-(trained and calibrated under $\pi$, then frozen).
+*Setting.* θ = (u, v). Let 𝓔 be a set of contexts on which the likelihood of C depends on θ only through u, and
+P(𝓔 | θ) depends only on u (E1: "A does not reach B"; u = μ, v = r). Pixel noise is allowed: u need not be a function
+of C. The query readout is y = G(u, v, q), continuous in v. Let U(C, q) be any fixed set-valued predictor.
 
-(a) *Collapse of ensembles.* If each ensemble member is a population minimiser of squared loss over a class that
-contains $(C,q)\mapsto E_\pi[y\mid C,q]$, all members equal that function, so the member spread is zero on
-$\mathcal E$, while $Y_I(C,q)=\{G(u,v,q):v\in\operatorname{supp}\pi(\cdot\mid u)\}$ has positive width whenever
-$G$ depends on $v$. A heteroscedastic Gaussian head trained by negative log-likelihood converges to the
-$\pi$-posterior predictive variance $\operatorname{Var}_\pi(y\mid C,q)$, a functional of $\pi(\cdot\mid u)$.
+(a) *Ensembles in the population limit.* If each member minimises squared loss over a class containing
+E_π[y | C, q], all members equal it and the member spread on 𝓔 is zero, while Y_I has positive width whenever G
+depends on v. A heteroscedastic head trained by Gaussian NLL converges to Var_π(y | C, q), a functional of π(v | u).
+Finite ensembles disagree through initialisation; the empirical statement is about magnitude, not zero.
 
-(b) *Same-support priors defeat any set that misses part of $Y_I$.* Fix $C_0\in\mathcal E$ with $u_0=u(C_0)$. Let
-$V_{\rm out}(C_0)=\{v\in\operatorname{supp}\pi(\cdot\mid u_0):G(u_0,v,q)\notin U(C_0,q)\}$. If $V_{\rm out}(C_0)$
-contains a nonempty relatively open subset $V_0$ of $\operatorname{supp}\pi(\cdot\mid u_0)$, then for every
-$\varepsilon>0$ there is a prior $\pi'$ with $\operatorname{supp}\pi'=\operatorname{supp}\pi$ and the same marginal
-of $u$ such that the conditional coverage at $C_0$ is
-$P_{\pi'}(y\in U(C_0,q)\mid C=C_0)\le\varepsilon$.
-Marginal version: if there is a measurable family $V_0(u)$ of relatively open sets with
-$P_\pi\big(V_0(u)\subseteq V_{\rm out}(C)\mid C\in\mathcal E\big)\ge1-\gamma$, then a single $\pi'$ with the same
-support gives $P_{\pi'}(y\in U\mid C\in\mathcal E)\le\varepsilon+\gamma$.
+(b) *Marginal failure under a same-support prior.* Suppose there is a measurable family of relatively open, nonempty
+sets V_0(u) ⊆ supp π(· | u) such that, under π and given C ∈ 𝓔, with probability at least 1 − γ (over (u, C)) the set
+U(C, q) contains no readout G(u, v, q) with v ∈ V_0(u). Let π′(du, dv) = π_u(du)[(1 − ε) ν_u(dv) + ε π(dv | u)] with ν_u
+uniform on V_0(u). Then supp π′ = supp π and P_{π′}(y ∈ U(C, q) | C ∈ 𝓔) ≤ ε + γ.
 
-(c) *Which procedures satisfy the hypothesis.* An equal-tailed $(1-\alpha)$ credible interval of a posterior
-predictive with continuous, strictly monotone $G(u,\cdot,q)$ leaves posterior mass $\alpha/2$ in each tail, hence
-misses an open $v$-set; so do ensemble ranges in the limit of (a), heteroscedastic intervals, MC-dropout
-quantiles, and split or Mondrian conformal intervals $[\hat y_\pi\pm\delta]$ whenever $2\delta$ is smaller than the
-width of $Y_I$. Conversely, a fixed procedure whose conditional coverage on $\mathcal E$ is at least $1-\alpha$ for
-*every* same-support prior must contain $Y_I(C,q)$ up to readout values attained only on sets of $v$ with empty
-interior.
+(c) *Which procedures satisfy (b).* Equal-tailed credible intervals, ensemble ranges, heteroscedastic intervals,
+MC-dropout quantiles, split/Mondrian conformal [ŷ_π ± δ] with 2δ below the width of Y_I, and CQR at fixed interior
+levels: each leaves posterior mass in the tails of v, hence misses a relatively open v-set. This holds whether the
+calibration is on π or flattened, as long as the fixed set misses part of Y_I; flattening changes *which* part is
+missed (the extremes, under uniform calibration). A min/max (support-level) regressor contains Y_I in the population
+limit and does not satisfy (b); B6 is therefore compared empirically, not by this proposition.
 
-*Proof.* (a) The population squared-loss minimiser is the conditional mean, unique in $L^2(\pi)$. (b) On
-$\mathcal E$ the posterior of $v$ given $C$ under any prior with the stated structure is the prior conditional
-$\pi'(v\mid u)$, because the likelihood does not depend on $v$. Set
-$\pi'(du,dv)=\pi_u(du)\,[(1-\varepsilon)\nu_{u}(dv)+\varepsilon\,\pi(dv\mid u)]$ with $\nu_{u_0}$ uniform on
-$V_0$ (for the marginal version, on $V_0(u)$). Its support is that of $\pi$ (the $\varepsilon$ part keeps all of it,
-and $V_0\subset\operatorname{supp}\pi(\cdot\mid u)$). The conditional coverage at $C_0$ is
-$\pi'(V_{\rm in}(C_0)\mid u_0)\le\varepsilon$. The marginal version integrates the same bound over
-$C\in\mathcal E$ and adds $\gamma$. (c) The converse is the contrapositive of (b). ∎
+*Proof of (b).* On 𝓔 the joint law of (u, C) is the same under π and π′ (same u-marginal; likelihood and P(𝓔 | ·) free of
+v), and given (u, C) the variable v has law π′(· | u) under π′, independent of C. On the event where U misses V_0(u),
+coverage requires v ∉ V_0(u), which has π′-probability ≤ ε. Add γ for the complement. ∎
 
-*What is classical.* That Bayesian credible sets in non-identified models are prior-dependent and need not cover
-the identified set is known in econometrics: Poirier (1998), Gustafson (2015), Moon and Schorfheide (2012),
-Imbens and Manski (2004) for the frequentist side (all (verify)). *What is new.* The statement for in-context
-world-model descriptors and the list in (c), which covers every uncertainty method used for video world models in
-[74-80]. Proposition 1 does **not** cover a context-only head whose target is the conditional *range* (extreme
-quantiles): in the population limit its set contains $Y_I$. That is why B6 is a baseline, and why our claim
-against it is empirical (data efficiency in sparse regions of the prior), not a theorem.
+*Status.* Classical in econometrics: prior dependence and under-coverage of credible sets in non-identified models
+(Poirier 1998; Gustafson 2015; Moon and Schorfheide 2012), and the requirement that robust sets contain the identified
+set (Imbens and Manski 2004), all (verify). The world-model statement is a remark; it motivates the baselines.
 
-### Theorem 1 (coverage of anchored Mondrian identified sets) [classical, new use; part (iii) new, easy]
+### Theorem 1 (coverage of anchored Mondrian identified sets) [classical, new use]
 
-Let $\kappa_0=(b(j^*_0),t(C_0))$ be the test cell, $s_0=s(j^*_0;C_0)$ and $e_0=|y_0-\hat y(j^*_0;q_0)|$.
+Let κ_0 = (b(j\*_0), t(C_0)) be the test cell, s_0 = s(j\*_0; C_0), e_0 = |y_0 − ŷ(j\*_0; q_0)|.
 
-(i) *Training prior.* Under A5 with $\pi'=\pi$, for every cell $k$ with $P(\kappa_0=k)>0$:
-$$P\big(j^*_0\in I(C_0)\mid\kappa_0=k\big)\ge1-\alpha_1,\qquad
-P\big(y_0\in\widehat Y(C_0,q_0)\mid\kappa_0=k\big)\ge1-\alpha_1-\alpha_2 .$$
-The probability is over the calibration set and the test episode jointly. It is **conditional on the cell**
-(a region of descriptor space crossed with an observable stratum) and **marginal over $\theta$ within the cell, over
-the context and query design, and over noise**. It is not conditional on $\theta$, on $C_0$, or on the
-simulator-certified context type.
+(i) *Calibration prior.* If the test prior equals π_c: P(j\*_0 ∈ I(C_0) | κ_0 = κ) ≥ 1 − α_1 for every cell κ, and
+P(y_0 ∈ Ŷ(C_0, q_0) | b(j\*_0) = b) ≥ 1 − α_1 − α_2 for every cluster b. Also P(pixel-envelope event) ≥ 1 − α_1 − α_2,
+where the event is "at least 95% of the pixels of the true readout frame lie in the envelope".
 
-(ii) *Simultaneity.* The event $j^*_0\in I(C_0)$ does not depend on the query. If $\delta_k$ is calibrated on
-$\max_{a\in\mathcal A_q}$ residuals, $P(y_0(a)\in\widehat Y(C_0,a)\ \forall a\in\mathcal A_q\mid\kappa_0=k)\ge1-\alpha_1-\alpha_2$.
+(ii) *Simultaneity.* j\*_0 ∈ I(C_0) does not involve the query; with δ calibrated on max over A_q, the readout coverage
+is simultaneous over A_q.
 
-(iii) *Prior shift with the same support.* Under A1, A2 and A5 with any test prior $\pi'$, define for
-$\theta\in\Theta_k=\{\theta\in\Theta:P(\kappa=k\mid\theta)>0\}$ the within-cell score law
-$G_{\theta,k}(t)=P(s\le t\mid\theta,\kappa=k)$ and residual law $R_{\theta,k}(t)=P(e\le t\mid\theta,\kappa=k)$
-(defined by the fixed likelihood, not by a prior), and
-$\omega^{s}_k=\sup_t\sup_{\theta,\theta'\in\Theta_k}|G_{\theta,k}(t)-G_{\theta',k}(t)|$, likewise $\omega^e_k$. Then
-$$P_{\pi'}\big(j^*_0\in I(C_0)\mid\kappa_0=k\big)\ge1-\alpha_1-\omega^s_k,\qquad
-P_{\pi'}\big(y_0\in\widehat Y\mid\kappa_0=k\big)\ge1-\alpha_1-\alpha_2-\omega^s_k-\omega^e_k .$$
-In fact the bound holds conditionally on $\theta$: for every $\theta\in\Theta_k$,
-$E_{\rm cal}[G_{\theta,k}(\tau_k)]\ge1-\alpha_1-\omega^s_k$. Two exact special cases: if
-$\pi'(\cdot\mid\kappa=k)=\pi(\cdot\mid\kappa=k)$ (for example the density ratio $d\pi'/d\pi$ is constant on
-$\Theta_k$), the bound is $1-\alpha_1$; if the score is pivotal within the cell ($G_{\theta,k}$ free of $\theta$),
-$\omega^s_k=0$ for every $\pi'$.
+(iii) *Same-support prior shift (TV bound).* For a test prior π′ with supp π′ ⊆ Θ, write π_{c,κ} and π′_κ for the laws of
+θ given κ_0 = κ under π_c and π′ (well defined by A2), and g_κ(θ) = E_cal[P(s_0 ≤ τ_κ | θ, κ_0 = κ)], the θ-conditional
+anchor coverage in cell κ. Then
+P_{π′}(j\*_0 ∈ I(C_0) | κ_0 = κ) ≥ 1 − α_1 − TV(π′_κ, π_{c,κ}) · osc_κ, with osc_κ = sup_θ g_κ(θ) − inf_θ g_κ(θ) over
+θ ∈ supp π_{c,κ}, and marginally P_{π′}(j\*_0 ∈ I(C_0)) ≥ 1 − α_1 − Σ_κ P_{π′}(κ_0 = κ) TV(π′_κ, π_{c,κ}) osc_κ.
+The same holds for the residual with b in place of κ. Exact (no loss) when π′_κ = π_{c,κ} or when the score is pivotal
+within the cell (g_κ constant). In simulation g_κ is measured directly by coverage per true-θ bin (F12).
 
-(iv) *Training-conditional version.* With probability at least $1-\beta$ over the calibration set,
-$P(j^*_0\in I(C_0)\mid\text{cal},\kappa_0=k)\ge1-\alpha_1-\sqrt{\log(1/\beta)/(2n_k)}$ (Vovk 2012, (verify)).
+(iv) *Training-conditional.* With probability ≥ 1 − β over the calibration set,
+P(j\*_0 ∈ I(C_0) | cal, κ_0 = κ) ≥ 1 − α_1 − 1/(n_κ + 1) − √(log(1/β)/(2n_κ)) (DKW–Massart; Vovk 2012).
 
-*Proof.* (i) Library, model and cells are fixed (A5), so $(s_i,e_i,\kappa_i)$, $i=0..n$, are i.i.d. under $\pi$.
-Conditional on the cell labels and on $\kappa_0=k$, the scores in cell $k$ together with $s_0$ are i.i.d., hence
-exchangeable; the rank argument of split conformal prediction gives
-$P(s_0\le\tau_k\mid\kappa_0=k,n_k)\ge1-\alpha_1$, and averaging over $n_k$ keeps the bound. $s_0\le\tau_k$ is
-exactly $j^*_0\in I(C_0)$ because $j^*_0$ is tested against its own cell's threshold (the same device as
-class-conditional conformal classification, where each candidate label uses its own threshold). On
-$\{j^*_0\in I\}\cap\{e_0\le\delta_k\}$, $y_0$ lies in the interval of $j^*_0$, so a union bound gives the second
-claim. (ii) Same argument with the max residual. (iii) The thresholds are functions of calibration data drawn from
-$\pi$, independent of the test episode. By A2, $P_{\pi'}(s_0\le\tau\mid\kappa_0=k,\tau)=\int G_{\theta,k}(\tau)\,
-\pi'(d\theta\mid\kappa=k)$ with $\pi'(d\theta\mid k)\propto P(\kappa=k\mid\theta)\pi'(d\theta)$, a probability on
-$\Theta_k$ (A1). The same expression with $\pi$ has expectation at least $1-\alpha_1$ by (i). For any two
-probabilities $\mu,\nu$ on $\Theta_k$, $|\int G\,d\mu-\int G\,d\nu|\le\sup_{\theta,\theta'}|G_\theta-G_{\theta'}|$.
-Take expectations over $\tau_k$. The pointwise-in-$\theta$ version takes $\mu=\delta_\theta$. (iv) DKW bound on the
-empirical score distribution in cell $k$ (Vovk 2012). ∎
+*What the theorem is about (S-3).* The guarantee concerns a latent target (the anchor defined by q applied to the test
+episode's unobserved ID trials) and is conditional on an unobservable cell (b depends on those trials). The statement a
+user can rely on is the marginal one, Σ_κ P(κ_0 = κ) × cell coverage; under shift both the cell weights and the
+within-cell laws change, which (iii) accounts for. If q merges directions that matter, validity survives through δ
+(Remark 4) but tightness does not. Readout coverage uses a Bonferroni split; any superset (I = S) is also valid, so
+**Theorem 1 says nothing about set size. Tightness is an empirical claim** outside the exact affine model of Thm 2.
 
-*What is classical.* Mondrian and class-conditional conformal prediction (Vovk, Gammerman and Shafer 2005;
-Vovk 2012; Lei, Robins and Wasserman 2013, all (verify)); robustness of class-conditional conformal to label shift
-(Podkopaev and Ramdas 2021, (verify)); criterion-function confidence sets for partially identified parameters
-(Chernozhukov, Hong and Tamer 2007, (verify)); likelihood-free frequentist confidence sets with a calibrated
-critical-value function over $\theta$ (Dalmasso, Izbicki and Lee 2020; Dalmasso et al., LF2I, arXiv 2107.03920;
-Masserano et al. 2023, all (verify)). *What is new.* (1) The anchored score: the test episode's own anchor in a
-finite library is what is tested, which makes finite-library coverage exact with no Lipschitz or covering
-assumption; the discretisation error is absorbed into $\tau,\delta$. (2) The calibration needs neither $\theta$
-labels nor a simulator: cells live in a *learned* descriptor space and the critical-value function is per cell of
-that space, whereas LF2I needs $\theta$ and a simulator that can be sampled at any $\theta$. (3) Part (iii), the
-explicit prior-shift term $\omega$ for Mondrian cells over a continuous parameter, and its empirical estimate from
-repeated context trials of one episode. (3) is a two-line argument; we present it as such.
+*Proof.* (i) A5 makes (s_i, e_i, κ_i) i.i.d. under π_c, i = 0..n. Conditional on the cell labels and κ_0 = κ, the scores in
+κ and s_0 are exchangeable; the split-conformal rank argument gives P(s_0 ≤ τ_κ | κ_0 = κ, n_κ) ≥ 1 − α_1. The event
+s_0 ≤ τ_κ equals j\*_0 ∈ I(C_0) because j\*_0 is tested against its own cell's threshold (the device of class-conditional
+conformal classification). Residuals are exchangeable within b; union bound. The pixel statement is identical with
+δ^px. (ii) Same with the max residual. (iii) By A2, P_{π′}(s_0 ≤ τ_κ | κ_0 = κ) = ∫ g_κ dπ′_κ, and ∫ g_κ dπ_{c,κ} ≥ 1 − α_1 by
+(i). For probability measures μ, ν and a bounded g, |∫ g d(μ − ν)| ≤ TV(μ, ν)(sup g − inf g). (iv) One-sided DKW–Massart
+for the empirical score distribution in κ, plus the rank term. ∎
 
-*What Theorem 1 does not give.* Exact coverage conditional on $\theta$ or on $C$ (impossible distribution-free in
-general: Lei and Wasserman 2014; Foygel Barber et al. 2021, (verify)); coverage outside the support; coverage under a
-shift of the context *design* (actions, initial states) — this is covariate shift, and since the design is chosen by
-the experimenter its density ratio is known, so weighted conformal (Tibshirani et al. 2019, (verify)) applies, which
-we state as an extension and do not test; coverage after adaptive probing unless the calibration ran the same probe
-policy.
+*Status.* Mondrian and class-conditional conformal prediction (Vovk, Gammerman and Shafer 2005; Vovk 2012; Lei, Robins
+and Wasserman 2013); label-shift robustness of class-conditional conformal (Podkopaev and Ramdas 2021); TV- and
+f-divergence-robust conformal prediction (Barber, Candès, Ramdas and Tibshirani 2023, Ann. Stat.; Cauchois, Gupta, Ali
+and Duchi, JASA 2024), of which (iii) is the Mondrian specialisation; criterion-function sets (Chernozhukov, Hong and
+Tamer 2007); all (verify). **New in this instantiation**: the anchored score that replaces θ labels by a learned
+multi-trial descriptor and gives exact finite-library coverage without a covering argument; cells in a learned
+descriptor space; no simulator at any stage of ISR.
 
-### Theorem 2 (set geometry and the Fisher information of the context) [classical; corollary for ISR new, easy]
+*Not given.* Coverage conditional on θ or on C (impossible distribution-free in general: Lei and Wasserman 2014;
+Foygel Barber et al. 2021, (verify)); coverage per simulator-certified context type (F1b is empirical); coverage
+outside the support; coverage under a shift of the context design (covariate shift with a known design ratio, to which
+weighted conformal applies; stated, not tested); coverage after probing without policy-matched calibration.
 
-*Setting (exact local model).* Let $h:\Theta\to\mathbb R^n$ be the noise-free context map, $o=h(\theta_0)+\varepsilon$,
-$\varepsilon\sim N(0,\sigma^2I_n)$, and suppose $h$ is affine near $\theta_0$: $h(\theta)=h(\theta_0)+J(\theta-\theta_0)$
-with $J\in\mathbb R^{n\times p}$ of rank $r$. Let $\mathcal I=J^\top J/\sigma^2$ (the Fisher information of the
-context about $\theta$), and $A_c=\{\theta\in\Theta:s(\theta)\le c\}$ with the relative score
-$s(\theta)=(\|o-h(\theta)\|^2-\min_{\theta'\in\mathbb R^p}\|o-h(\theta')\|^2)/\sigma^2$. Let the readout be locally
-linear, $y=g^\top\theta$ (gradient $g$ of the readout with respect to $\theta$). Then:
+*A7 (calibration on π) is justified by (iii), not by (i)* (S-5): it is exact only where π_κ = π_{c,κ}.
 
-1. $s(\theta)=(\theta-\hat\theta)^\top\mathcal I(\theta-\hat\theta)$ with $\hat\theta=\theta_0+J^+\varepsilon$, and
-   $s(\theta_0)=\|P_J\varepsilon\|^2/\sigma^2\sim\chi^2_r$ for every $\theta_0$: the relative score at the truth is
-   pivotal, and $c=\chi^2_r(1-\alpha)$ gives exact coverage for every $\theta_0$ (when $\Theta$ does not truncate).
-   The absolute score at the truth is $\chi^2_n$, also pivotal, but its set has half-widths of order
-   $\sigma\,(2n)^{1/4}/\sqrt{\lambda}$ instead of $\sigma\sqrt{c}/\sqrt\lambda$ along an eigen-direction with eigenvalue
-   $\lambda$ of $J^\top J$ (sketch: the slack $\chi^2_n(1-\alpha)-\|\varepsilon\|^2$ is $O_p(\sqrt n)$), so the
-   relative score is the primary score.
-2. *Recession directions = Fisher null space.* $A_c=\Theta\cap\big(\hat\theta+\{x:x^\top\mathcal Ix\le c\}\big)$ is a
-   cylinder whose unbounded directions are exactly $\operatorname{null}(\mathcal I)=\operatorname{null}(J)$; on the
-   event $\theta_0\in A_c$, $A_c\supseteq\Theta\cap(\theta_0+\operatorname{null}J)$, the noise-free identified set.
-3. *Width.* If $g\in\operatorname{range}(\mathcal I)$ and $\Theta$ does not truncate, the readout width of $A_c$ is
-   $2\sqrt{c}\,\sqrt{g^\top\mathcal I^+g}=O(\sigma)$. If $g$ has a nonzero component in
-   $\operatorname{null}(\mathcal I)$, the width is at least the width of $Y_I=\{g^\top\theta:\theta\in\Theta\cap(\theta_0+\operatorname{null}J)\}$,
-   which does not shrink with $\sigma$.
-4. *Nonlinear, noise-free.* If $h$ is $C^1$ with constant rank $r$ near $\theta_0$, the noise-free identified set is,
-   near $\theta_0$, a $C^1$ manifold of dimension $p-r$ whose tangent space at $\theta_0$ is $\operatorname{null}J(\theta_0)$
-   (constant-rank theorem). Local identification holds iff $\mathcal I(\theta_0)$ is nonsingular (Rothenberg 1971,
-   (verify)).
+### Theorem 2 (set geometry and the Fisher information of the context) [classical]
 
-*Proof.* 1–3: $o-h(\theta)=\varepsilon+J(\theta_0-\theta)$; the unconstrained minimum is $\|(I-P_J)\varepsilon\|^2$;
-subtracting gives $\|P_J\varepsilon+J(\theta_0-\theta)\|^2=\|J(\hat\theta-\theta)\|^2$. $P_J\varepsilon/\sigma$ is
-standard normal on an $r$-dimensional subspace. The support function of the ellipsoidal cylinder in direction $g$ is
-$\sqrt{c\,g^\top\mathcal I^+g}$ when $g\perp\operatorname{null}\mathcal I$ and $+\infty$ otherwise; for
-$\theta_0+v$, $v\in\operatorname{null}J$: $s(\theta_0+v)=s(\theta_0)$. 4: constant-rank theorem. ∎
+*Setting.* h : Θ → ℝ^n the noise-free context observation map (here: object keypoint positions over the context frames,
+n = 2K(T−2)), o = h(θ_0) + ε, ε ~ N(0, σ² I), h affine near θ_0 with Jacobian J of rank r, 𝓘 = JᵀJ/σ², relative score
+s(θ) = (‖o − h(θ)‖² − min_{θ′∈ℝ^p}‖o − h(θ′)‖²)/σ², A_c = {θ ∈ Θ : s(θ) ≤ c}, readout y = gᵀθ.
 
-*Corollary (ISR inherits the geometry up to model error) [new, easy].* Lemma 3 below transfers 1–3 to ISR: if the
-learned replay losses are within $\eta$ of the true ones on the library, ISR's set is sandwiched between the true
-relative-score sets at thresholds $\tau\mp2\eta$ restricted to the library's true parameters. This justifies the
-two physical-validity metrics: the elongation of $I(C)$ should align with $\operatorname{null}\mathcal I_C$, and the
-width ratio ISR/oracle should be near one on identifying contexts and dominated by $Y_I$ on non-identifying ones.
+1. s(θ) = (θ − θ̂)ᵀ𝓘(θ − θ̂) with θ̂ = θ_0 + J⁺ε, and s(θ_0) = ‖P_J ε‖²/σ² ~ χ²_r for every θ_0 (pivotal);
+   c = χ²_r(1 − α) gives exact coverage for every θ_0; truncation by Θ only enlarges A_c (s_Θ ≤ s_{ℝ^p}).
+2. The recession directions of A_c are null(𝓘) = null(J); on {θ_0 ∈ A_c}, A_c ⊇ Θ ∩ (θ_0 + null J).
+3. If g ∈ range(𝓘) and Θ does not truncate, the readout width is 2√(c gᵀ𝓘⁺g) = O(σ); if g has a component in
+   null(𝓘), the width is at least that of Y_I, which does not shrink with σ.
+4. If h is C¹ with constant rank r in a neighbourhood of θ_0 (θ_0 a regular point), the noise-free identified set is
+   locally a C¹ manifold of dimension p − r tangent to null J(θ_0); at a regular point, local identification holds iff
+   𝓘(θ_0) is nonsingular (Rothenberg 1971, (verify)).
 
-*Status.* Classical (Wald/likelihood-ratio geometry, Rothenberg 1971, constant-rank theorem). We do not claim
-Theorem 2 as new; it is the reference geometry for the metrics. The non-affine, noisy case is not claimed: Wilks'
-theorem fails at non-identified points (singular Fisher information), which is why thresholds are calibrated rather
-than taken from $\chi^2_r$.
+*Remark (absolute score).* The absolute score at the truth is χ²_n; its set is empty with probability about α and has
+half-widths of order σ(2n)^{1/4}/√λ instead of σ√c/√λ. With keypoint scoring n = 40 in the E1 kill test, so the
+difference is smaller than with pixels; A2 is kept as a demonstration of the classical fact, not as an informative test.
 
-### Lemma 3 (sandwich) [new, easy]
+*Proof.* As in v1: o − h(θ) = ε + J(θ_0 − θ); subtract the unconstrained minimum; support function of the ellipsoidal
+cylinder; constant-rank theorem. ∎ This is the reference geometry for the structure metrics (§7).
 
-Let $L^\star(j;C)$ be the replay loss of the true simulator and renderer at the library member's true parameter
-$\theta_j$, and $s^\star$ its relative score. If $\max_{j\in S}|L(j;C)-L^\star(j;C)|\le\eta$, then
-$|s(j;C)-s^\star(j;C)|\le2\eta$ for all $j$, hence
-$\{j:s^\star(j;C)\le\tau-2\eta\}\subseteq I(C)\subseteq\{j:s^\star(j;C)\le\tau+2\eta\}$ (with the cell-wise $\tau$).
-*Proof.* The minimum over $S$ is 1-Lipschitz in the sup norm. ∎ (Also: the library-relative score is at most the
-continuum-relative score, since a minimum over a subset is larger; so restricting to a library only enlarges sets.)
+### Remark 3 (sandwich)
 
-### Lemma 4 (anchor merging forces uniform width) [new, easy]
+If max_{j∈S}|L(j; C) − L\*(j; C)| ≤ η, where L\* is the replay loss with the true simulator at θ_j, then
+|s − s\*| ≤ 2η and {j : s\* ≤ τ − 2η} ⊆ I(C) ⊆ {j : s\* ≤ τ + 2η}. This does **not** imply that ISR inherits the R2 set or
+that Eff ≈ 1 (S-7): R2 has its own anchors and thresholds, and η is not small. Thresholds are calibrated to the
+model's own misfit, not to noise; efficiency relative to R2 is measured, not derived.
 
-Suppose two parameter values $\theta_1,\theta_2\in\Theta$ have the same population anchor (the identification trials
-lead to the same library member $j$ with probability one, as happens when the descriptor does not resolve the
-direction $\theta_1-\theta_2$), and a query has $|y(\theta_1)-y(\theta_2)|=\Delta$. If the cell $k$ of $j$ gives
-$\pi(\cdot\mid\kappa=k)$ mass more than $\alpha_2$ to neighbourhoods of each of $\theta_1$ and $\theta_2$ on which
-the readout varies by less than $\epsilon$, then $\delta_k\ge\Delta/2-\epsilon$ (up to finite-sample effects), so
-every set that uses member $j$, including sets for contexts that identify $\theta$ exactly, has width at least
-$\Delta-2\epsilon$. If instead coverage at level $1-\alpha_2$ is required for priors concentrated near either point
-(prior robustness), the bound holds without the mass condition.
-*Proof.* Both values share $\hat y(j;q)$, so one of the two residuals is at least $\Delta/2$; a $(1-\alpha_2)$ quantile
-of a mixture giving both regions more than $\alpha_2$ mass is at least $\Delta/2-\epsilon$. ∎
+### Remark 4 (anchor merging forces width)
 
-This is the precise sense in which the anchor must be *excitation-complete*: it must resolve every direction that
-some query depends on. It says nothing about which training loss achieves that; ablation A1 decides it empirically.
+If two parameter values with readout difference Δ share their anchor cluster's predictions (same library member with
+probability one), and the calibration law of cluster b gives each a neighbourhood of mass > α_2 on which y varies by
+< ε, then δ_b ≥ Δ/2 − ε, so every set using that member has width ≥ Δ − 2ε, including on identifying contexts.
 
-### Summary of theoretical status
+### Summary of status
 
-| Result | Content | Status |
-|---|---|---|
-| Prop. 1 | amortised in-context uncertainty is a $\pi$-functional; any fixed set missing part of $Y_I$ fails under a same-support prior | classical core (Poirier, Moon–Schorfheide, Imbens–Manski); WM corollary new, easy |
-| Thm. 1 (i), (ii), (iv) | finite-sample cell-conditional coverage of anchored identified sets, simultaneous over queries | classical mechanism (Mondrian / class-conditional conformal), new instantiation (anchored score, label-free, simulator-free cells) |
-| Thm. 1 (iii) | coverage under same-support prior shift ≥ $1-\alpha-\omega$; exact when pivotal or when the shift is cell-constant | new, easy |
-| Thm. 2 | relative-score sets: pivotal $\chi^2_r$, recession = Fisher null space, width $\sqrt{g^\top\mathcal I^+g}$ vs $Y_I$ | classical |
-| Lemma 3 | model error $\eta$ ⇒ ISR sandwiched between oracle sets at $\tau\mp2\eta$ | new, easy |
-| Lemma 4 | anchor merging ⇒ width ≥ $\Delta$ on all contexts | new, easy |
-| B6 vs ISR data efficiency | inversion transfers support across context configurations; amortised range regression must see extremes per configuration | **hypothesis, not a theorem**; tested (criterion F6) |
+| Result | Status |
+|---|---|
+| Prop. 1 | classical core (Poirier; Gustafson; Moon–Schorfheide; Imbens–Manski); world-model statement is a remark |
+| Thm 1 (i), (ii), (iv) | classical mechanism (Mondrian / class-conditional conformal); new instantiation (anchored score, learned cells, label-free, simulator-free) |
+| Thm 1 (iii) | classical (TV-robust conformal, Barber et al. 2023; Cauchois et al. 2024), Mondrian specialisation |
+| Thm 2 | classical (Wald/LR geometry, constant-rank theorem, Rothenberg) |
+| Remarks 3, 4 | short observations |
+| B6 versus ISR, tightness, structure | empirical (criteria F3, F4, F6) |
 
-We claim no deep theorem. The paper's contribution is the algorithm and the identifiability-stratified evaluation,
-supported by short, correct statements.
+**Positioning (S-10).** The relative score is a criterion-function confidence set (Chernozhukov–Hong–Tamer 2007);
+finite-sample exact parameter sets in system identification exist as Sign-Perturbed Sums (Campi and Weyer 2005;
+Csáji, Campi and Weyer 2015) and set-membership identification (Milanese and Vicino 1991); calibrated critical-value
+functions over θ are LF2I/ACORE/Waldo (Dalmasso, Izbicki and Lee 2020; Dalmasso et al. 2024 (arXiv 2107.03920);
+Masserano et al. 2023), which give θ-conditional coverage but need θ and a simulator; learned likelihood surrogates and
+amortised posteriors for simulators are BayesSim (Ramos, Possas and Fox 2019) and neural posterior domain randomisation
+(Muratore et al. 2021); the scenario approach gives sample-based robust decisions (Calafiore and Campi 2006; Campi and
+Garatti 2008); all (verify). ISR is a **new combination in a new domain with modest algorithmic novelty**: the anchored
+label-free calibration, completeness training for a support anchor, and the identifiability-stratified evaluation of
+pixel world models. The paper says so.
 
 ---
 
 ## 5. Baselines and references
 
-All learned baselines share the encoder, dynamics and decoder of Section 3.1, the training episodes (every trial of
-every training episode is available to them as context or target), the number of gradient steps × batch size, the
-calibration split, $\alpha=0.1$, and a tuning budget of 4 configurations each on $\mathcal D_{\rm des}$.
+### 5.1 Methods
 
-| id | Method | What it represents | Why it is a fair comparison |
-|---|---|---|---|
-| B1 | In-context point descriptor (PhysiCalWorld-style [21]): $d=q_{\rm ctx}(C)$ from the context trial, $f$ predicts the target trial under $d$; trained on (context trial, other trial of the same episode) pairs with the test context design | the recipe ISR replaces | same backbone and data; only the descriptor's role differs. Point output: coverage is reported for B1 + conformal (B4) |
-| B2 | Deep ensemble, 5 × B1 with heteroscedastic readout heads; interval = 5%/95% quantiles of the Gaussian mixture [74,76] | ensemble epistemic uncertainty | standard in MBRL; Prop. 1(a) predicts collapse |
-| B3 | MC dropout ($p=0.1$ in $q_{\rm ctx}$ and $f$, 30 samples) and a heteroscedastic head (Gal and Ghahramani 2016, (verify)) | cheap Bayesian approximations | standard |
-| B4 | Split conformal on B1's readout residual: (a) marginal; (b) Mondrian by the **simulator-certified** context type | conformal on top of a point model | (b) is advantaged (uses oracle strata) and is the strongest conformal version |
-| B5 | CQR (Romano et al. 2019, (verify)): quantile heads (5%, 95%) on $q_{\rm ctx}$, conformalised, Mondrian by certified type | best amortised interval method | advantaged by oracle strata |
-| B6 | Range regression: quantile heads at 0.5% and 99.5% + Mondrian conformal by certified type | support-level amortised target; escapes Prop. 1 in the population | the strongest referee counter-proposal; ISR must beat it or we say so |
-| B7 | Weighted conformal (Tibshirani et al. 2019) on B5 with the **true** density ratio $\pi'/\pi$ evaluated at calibration $\theta$ labels | what knowing the shift buys | oracle-advantaged upper reference for amortised methods |
-| R1 | ABC posterior with the true simulator and renderer, (a) training prior, (b) uniform prior on $\Theta$; 90% equal-tailed credible interval of the readout | Bayesian inference with a perfect simulator | shows Prop. 1 is not about learning error: even with a perfect simulator, credible sets under-cover after a same-support shift |
-| R2 | sim-ISR: Section 3.3 with the true simulator and renderer in place of the learned model and a dense $\theta$ grid in place of the library (relative score, cells in $\theta$-space, same calibration split) | the identified-set procedure with zero model error (the LF2I-style oracle) | efficiency reference: ISR's width / R2's width isolates learning error |
-| R3 | Exact noise-free identified set $\Theta_I(C)$ from the simulator (grid; tolerance $10^{-6}$ in mean squared pixel difference) | ground truth of identifiability | structure metrics (alignment, Hausdorff distance), width floor |
+All learned methods share Stage A (the same E and D), the Stage-B optimiser and step count, D_tr, the calibration split
+and α = 0.1; each gets 4 tuning configurations selected on D_des by its own training loss (§13.11). Every calibrated
+method exists in two versions: **-π** (calibrated on a split drawn from π, same size as D_cal) and **-U** (calibrated on
+D_cal, uniform prior), so that ISR-U is compared with flattened baselines and ISR-π (A7) with π-calibrated ones.
 
-Ablations of ISR (all pre-specified): A1 no completeness (descriptor trained as B1, anchors $=$ mean of
-$q_{\rm ctx}$ over the identification trials, identical inversion and calibration); A2 absolute score; A3 one global
-threshold (no Mondrian cells); A4 no observable strata $t(C)$; A5 library size $|S|\in\{256,1024,4096\}$;
-A6 $d_\phi\in\{2,4,8\}$; A7 calibration split drawn from the uniform prior instead of $\pi$ (allowed by Theorem 1(i),
-since only within-cell laws matter); A8 ISR-rob thresholds.
+| id | Method | Notes |
+|---|---|---|
+| B1 | In-context point descriptor (PhysiCalWorld-style [21]): d = q_ctx(one trial), f predicts another trial of the same episode under d; readout from keypoints | trained on (any trial, any other trial) pairs from the 6 ID trials; point output |
+| B2 | Deep ensemble, 5 × B1 with heteroscedastic readout heads; 5%/95% quantiles of the Gaussian mixture | -π / -U conformalised versions too |
+| B3 | MC dropout (p = 0.1, 30 samples) and a heteroscedastic Gaussian head on (d, z^q_1) | -π / -U conformalised |
+| B4(a) | Split conformal on B1's readout residual, marginal | -π / -U |
+| B4(b) | Mondrian conformal on B1's residual by the **pixel-observable event flag** (same functional as ISR) | -π / -U; realisable |
+| B4(d) | Mondrian conformal on B1's residual by k-means (K = 6) clusters of B1's own in-context descriptor d | -π / -U; realisable |
+| B5 | CQR (5%/95% quantile heads on (d, z^q_1)) with Mondrian by flag (B5b) or by d-clusters (B5d) | -π / -U |
+| B6 | Range regression: quantile heads at 0.005/0.995, trained with support-flattened importance weights, then Mondrian-by-flag CQR conformalisation; B6-U uses label-free weights 1/p̂(q_ctx averaged over the episode's ID trials); B6-O uses oracle weights π_U(θ)/π(θ) | B6-O is an upper bound, not deployable |
+| B7 | Weighted conformal (Tibshirani et al. 2019) on B5b with the true density ratio π′/π evaluated at calibration θ | shift oracle |
+| B9 | Stochastic in-context model (conditional VAE: q_ctx outputs a Gaussian, KL to N(0, I), β = 1), 50 sampled rollouts → 5%/95% quantiles | -π / -U conformalised; the "VAE" comparison |
+| A9 | ISR's learned model with **θ-labelled** cells (k-means in standardised θ instead of φ, θ from the simulator), LF2I-style | measures the cost of label-freeness (S-11) |
+| R1 | ABC grid posterior with the true simulator and keypoint-level likelihood, prior π and uniform; 90% equal-tailed credible interval | effective sample size reported; degenerate (one grid point) on most identifying contexts (M-7) |
+| R2 = sim-ISR | §3.3 with the true simulator: observed keypoints = E1 readout-functional positions of both pucks, "library" = θ-grid (kill: 96 × 96 in standardised (log r, μ); 3-parameter scenes 40³), anchor = nearest grid point to θ_true, cells = k-means of the grid (same K_b) × same strata rule, residual e = |y − y_sim(anchor)|, same splits and α | positive control and efficiency reference |
+| R3 | Noise-free identified set by continuation: {θ : max_{t,k}|x_k(t; θ) − x_k(t; θ_true)| ≤ 0.05 px} evaluated on a 512 × 512 grid (3-parameter: 128³) **plus** a 2000-point line search along each null coordinate through θ_true (identified coordinates fixed at truth); R3 width = range of the noise-free readout over that set | ground truth of identifiability |
 
-ABC (R1) implementation: per test context, simulate the context on a $\theta$ grid (E1 kill: $96\times96$ in
-$(\log r,\mu)$; 3-parameter scenes: $40^3$) from the true initial state and actions, render vectorised, weight by the
-Gaussian pixel likelihood times the prior (exact grid posterior, no rejection noise).
+Ablations of ISR: A1 no completeness (descriptor trained as B1; anchors = mean of q_ctx over ID trials; identical
+inversion); A2 absolute score; A3 one global threshold; A4 no observable strata; A5 |S| ∈ {256, 1024, 4096}; A6
+d_φ ∈ {2, 4, 8}; A7 calibration on π; A7′ label-free inverse-density-weighted calibration on π; A8 the ISR-rob variant is
+removed (it depended on ω̂); A9 θ-labelled cells. Negative controls NC1, NC2 (§8.2).
+
+Out of scope on CPU (stated in the paper): a diffusion video world model baseline in the style of DIAMOND [4]; B9 is
+the stochastic generative stand-in.
+
+### 5.2 Equalisation and declared asymmetries (BL-1e)
+
+| Aspect | Rule |
+|---|---|
+| Encoder/decoder | identical Stage A for all methods (same weights per seed) |
+| Stage-B compute | 192 trial-rollouts per step for every method (ISR: 16 episodes × 12; B1/B9: 192 pairs; heads: 192 samples), 20k steps (kill: 8k); wall-clock and step counts reported |
+| B2 | 5 × B1 compute (declared) |
+| Readout supervision | B2/B3/B5/B6/B9 heads regress the pixel-functional readout of training query-type trials directly; ISR never sees y in training and pays the keypoint-to-functional bias through δ (declared) |
+| Calibration data | ISR's calibration uses the 6 ID trials of each calibration episode (privileged; declared as a data requirement). Baselines use context + query only |
+| Tuning | 4 configurations each, chosen by own loss on D_des (never by coverage) |
 
 ---
 
 ## 6. Environments
 
-All scenes are 2-D, simulated in numpy with a fixed step (dt = 1/30 s, 4 substeps), rendered as anti-aliased
-discs or segments on a uniform background, grayscale, with i.i.d. Gaussian pixel noise $\sigma=0.02$, then quantised
-to uint8. The numbers below are starting values; *step 0 of each experiment* may tune geometry and action ranges on
-$\mathcal D_{\rm des}$ only, to meet the stated design targets, before any baseline or ISR is trained. The targets are
-part of the frozen specification; the tuned values are recorded in `DEVIATIONS.md`.
+All 2-D scenes are simulated in numpy (semi-implicit Euler, 20 substeps per frame), rendered as anti-aliased discs
+(4× supersampling, `bench/e1_render.py`), Gaussian pixel noise σ = 0.02, uint8. Training prior: 0.9 π_mode + 0.1 uniform
+(log-uniform for ratios), so supp π = Θ. Calibration and design prior: uniform. Test priors: P0 = π, P1, P2 (shifted,
+same support), P3 = uniform, P_out (outside the support; limitation only).
 
-Priors: every training prior is a mixture $0.9\,\pi_{\rm mode}+0.1\,\mathrm{Unif}(\Theta)$ (log-uniform for ratios),
-so its support is all of $\Theta$. Test priors: $P_0=\pi$, $P_1$ and $P_2$ (shifted, same support), $P_3=$ uniform,
-$P_{\rm out}$ (outside the support; reported as a limitation only).
+### 6.1 E1: two pucks on a track (kill-test scene; frozen geometry from the Monte-Carlo)
 
-### E1: two pucks on a track (kill-test scene; full version adds restitution)
+- **Physics.** Collinear. A (mass 1) kicked with velocity v at t = 0; B (mass r) at rest; Coulomb deceleration μg;
+  instantaneous collision with restitution e; walls at 0 and 2.0 m with restitution 0.5. Puck radius 0.10 m.
+- **Parameters.** Kill test θ = (r, μ), r ∈ [0.25, 4], μ ∈ [0.05, 0.8], e = 0.9 known. E1-full θ = (r, μ, e),
+  e ∈ [0.5, 0.95].
+- **Frames.** dt = 1/15 s, T = 12 frames per trial; track 2.0 m → 32 px (kill) / 48 px (full).
+- **Priors.** π_mode: log r ~ N(0, 0.1²), μ ~ N(0.3, 0.03²), (full: e ~ N(0.8, 0.03²)). P1: log r uniform on
+  [log 0.25, log 0.35] ∪ [log 2.5, log 4], μ uniform. P2: μ ~ U[0.05, 0.15], r log-uniform. P_out: r ∈ [4.5, 6].
+- **Context design.** A at x = 0.15 m, gap (surface to surface) ~ U[0.06, 0.40] m, kick v ~ U[0.5, 1.8] m/s.
+- **Query design.** Gap 0.05 m, kick v_q ~ U[1.2, 2.0] m/s; collides for every θ ∈ Θ (checked on 50k draws).
+  Readout: x-position of B at query frame 8 (0.53 s).
 
-- **Physics.** Collinear motion. Puck A (mass 1) kicked with velocity $v$; puck B (mass $r$) at rest. Coulomb
-  friction deceleration $\mu g$ for any moving puck. Instantaneous collision with restitution $e$:
-  $v_A'=(1-er)v/(1+r)$, $v_B'=(1+e)v/(1+r)$. Walls at both ends with known restitution 0.5.
-- **Parameters.** Kill test: $\theta=(r,\mu)$, $r\in[0.25,4]$, $\mu\in[0.05,0.8]$, $e=0.9$ known. Full (E1-full):
-  $\theta=(r,\mu,e)$ with $e\in[0.5,0.95]$.
-- **Rendering.** Track 2.0 m mapped to 32 px (kill) or 48 px (full); puck radius 0.1 m; 12 frames per trial (kill),
-  16 (full).
-- **Training prior.** $\pi_{\rm mode}$: $\log r\sim N(0,0.1^2)$, $\mu\sim N(0.3,0.03^2)$, $e\sim N(0.8,0.03^2)$ (full),
-  truncated to $\Theta$.
-- **Test priors.** $P_1$ "extreme mass": $\log r\sim\mathrm{Unif}([\log0.25,\log0.35]\cup[\log2.9,\log4])$,
-  $\mu\sim\mathrm{Unif}[0.05,0.8]$; $P_2$ "slippery": $\mu\sim\mathrm{Unif}[0.05,0.15]$, $r$ log-uniform on
-  $[0.25,4]$; $P_3$ uniform; $P_{\rm out}$: $r\in[4.5,6]$.
-- **Context design** (fixed; same for all splits): gap $d\sim\mathrm{Unif}[0.2,0.8]$ m, kick
-  $v\sim\mathrm{Unif}[0.5,1.5]$ m/s. Certified types from the simulator: (i) *collision* (identifies $r$, $\mu$, and
-  $e$ in the full version), (ii) *stop before B* (identifies $\mu$; $r$, $e$ in the exact null), (iii) *still moving
-  at the end, no contact* ($\mu$ identified from deceleration if A moves at least 3 frames; $r$, $e$ not).
-  Design target: under $P_0$, types (i) and (ii)+(iii) each make 35–65% of contexts.
-- **Query.** A new trial: gap 0.05 m, kick $v_q\sim\mathrm{Unif}[1.2,2.0]$ m/s, which guarantees a collision for every
-  $\theta\in\Theta$. Readout $y$: horizontal centroid (pixels) of the right-most blob at frame 11 (kill) or 15
-  (full). Decision zone: an interval of 4 px (kill) / 6 px (full) placed at the $P_3$ median of $y$.
-  Design target: on type (ii) contexts the R3 readout width is at least 3× its value on type (i) contexts (median).
-- **Probes.** 8 kick speeds × 2 gaps (0.05 m, 0.4 m).
+**Monte-Carlo results (frozen geometry "G4"; `bench/e1_geometry_results.txt`; 100k contexts per prior).**
 
-### E2: bouncing ball (gravity and restitution; two-dimensional null space and graded identifiability)
+| prior | collision with ≥ 3 post-collision frames (C1) | stop before B | still moving, no contact | late collision (excluded) | no-contact contexts where A moves < 3 frames |
+|---|---|---|---|---|---|
+| π (P0) | 50.0% | 49.9% | 0.1% | 0.0% | 2.5% |
+| P1 | 41.3% | 57.9% | 0.7% | 0.2% | 21.7% |
+| P2 | 85.3% | 8.9% | 4.5% | 1.3% | 0.0% |
+| P3 | 41.3% | 58.0% | 0.6% | 0.2% | 21.3% |
 
-- **Physics.** Side view, 2 m × 2 m, ball radius 0.06 m, floor restitution $e$, gravity $g$, no drag, small rolling
-  friction fixed and known. Action: initial velocity $(v_x,v_y)$ at $t=0$ from a start height $h_0$.
-- **Parameters.** $\theta=(g,e)$, $g\in[4,16]$ m/s², $e\in[0.3,0.95]$. Optional third parameter in an ablation: frame
-  rate $\in\{10,30\}$ fps treated as known, to create weak identifiability of $e$ (bounce between frames).
-- **Training prior.** $\pi_{\rm mode}$: $g\sim N(9.8,0.3^2)$, $e\sim N(0.7,0.03^2)$.
-- **Test priors.** $P_1$ "low gravity, bouncy": $g\sim\mathrm{Unif}[4,6]$, $e\sim\mathrm{Unif}[0.85,0.95]$;
-  $P_2$ "high gravity, dead": $g\sim\mathrm{Unif}[14,16]$, $e\sim\mathrm{Unif}[0.3,0.45]$; $P_3$ uniform;
-  $P_{\rm out}$: $g\in[18,22]$.
-- **Contexts.** (i) *flight without bounce* (identifies $g$ from the parabola; $e$ in the null space); (ii) *bounce*
-  (identifies both); (iii) *at rest on the floor, no action* (identifies nothing: two-dimensional null space);
-  (iv) *low drop* ($h_0<0.1$ m, tiny bounce: $e$ weakly identified; graded Fisher information). Design mixture
-  30/40/10/20%.
-- **Query.** Throw from $h_0=1$ m with $(v_x,v_y)\sim\mathrm{Unif}([0.3,0.8]\times[0,1])$; readouts: ball centroid
-  height at frame 20 and horizontal position at the second floor contact (secondary). Decision: choose $v_x$ from 8
-  values so that the second contact lands in a 6 px bin.
-- **Probes.** 8 throws (drop heights × speeds).
+The v1 geometry gave 3.8% collisions under π (review: 5.3%); it is replaced.
 
-### E3: torque-driven pendulum (visible length, hidden mass and damping)
+Readout and resolution (32 px; v_q = 1.6 m/s; B's x in px at query frame 8):
 
-- **Physics.** $\ddot\varphi=-(g/L)\sin\varphi-b\dot\varphi+u/(mL^2)$, $g=9.81$ known. Pivot drawn as a small fixed
-  square, rod as a line, bob as a disc.
-- **Parameters.** Hidden $\theta=(m,b)$, $m\in[0.5,2]$ kg, $b\in[0.02,0.5]$ s⁻¹. Visible nuisance $L\in[0.4,0.8]$ m,
-  varying per episode and identified from any single frame. Its role: ISR must *not* widen sets for a parameter that
-  the image reveals.
-- **Training prior.** $\pi_{\rm mode}$: $\log m\sim N(0,0.1^2)$, $b\sim N(0.1,0.01^2)$.
-- **Test priors.** $P_1$ "heavy, damped": $m\in[1.6,2]$, $b\in[0.35,0.5]$; $P_2$ "light, undamped":
-  $m\in[0.5,0.6]$, $b\in[0.02,0.05]$; $P_3$ uniform; $P_{\rm out}$: $m\in[2.5,3]$.
-- **Contexts.** (i) *free swing* from a released angle, no torque ($b$ identified, $m$ not); (ii) *torque pulse*
-  from rest (both; $b$ from the decay over the window); (iii) *at rest, no torque* (neither). Mixture 40/40/20%.
-- **Query.** Torque pulse $u\sim\mathrm{Unif}[0.5,3]$ N·m for 0.2 s from rest; readout: bob angle from the pivot at
-  frame 15 (from blob centroids). Decision: choose $u$ from 8 values to reach a target angle band without exceeding
-  a limit angle.
-- **Probes.** 8 torque pulses.
+| μ \ r | 0.25 | 0.35 | 0.5 | 1 | 2 | 2.5 | 3 | 4 |
+|---|---|---|---|---|---|---|---|---|
+| 0.1 | 22.2 | 20.8 | 19.0 | 15.1 | 11.1 | 10.0 | 9.1 | 7.9 |
+| 0.3 | 17.5 | 16.1 | 14.4 | 10.6 | 7.6 | 6.9 | 6.5 | 6.0 |
+| 0.6 | 11.1 | 10.2 | 9.3 | 7.4 | 6.1 | 5.9 | 5.7 | 5.5 |
 
-### E4 (optional): MuJoCo block push with a launched striker, rendered offscreen (EGL, 64 px)
+- Y_scale (P3, v_q random): 17.7 px at 32 px, 26.6 px at 48 px.
+- R3 width on no-contact contexts over a μ grid: median 8.8 px (0.50 Y_scale), min 3.8, max 14.4.
+- State-level sim-ISR (`e1_r2_check.py`, centroid noise measured from renders: sd 0.032 px at 32 px, 0.021 px at 48 px):
+  median readout width 0.15 px on C1 (90th percentile 3.7 px) and 7.1 px on no-contact contexts (0.40 Y_scale).
+- The heavy end is compressed by physics (y ∝ 1/(1 + r) through v_B′): between r = 2.5 and 4 the readout changes by
+  0.9 px at μ = 0.3 (1.4 px at 48 px). This limits identification *within* the heavy range, not the gap between the
+  heavy range and the training mode (≈ 4 px), which is what P1 probes. Stated as a property of the scene.
+- Readout functional (frozen, §13.9) tested on 3000 renders: bias −0.13 px, sd 0.05 px, unchanged when the pucks touch.
+- Because 21.7% of no-contact contexts under P1 have A moving < 3 frames, μ is only bounded there (partial 2-D null);
+  structure metrics use only contexts with a 1-D Fisher null space (M-2).
+- **ID protocol (§13.1)** contains two query-design trials (S-20).
+- **Probes.** 8 kick speeds × 2 gaps (0.05 m, 0.40 m).
+- **Decision.** A_q = 8 kick speeds {1.2, …, 2.0}; zone = interval of width 0.15 Y_scale centred on the P3 median of y.
 
-- Box on a plane, $\theta=(m_{\rm box}\in[0.2,2]$ kg, sliding friction $\mu\in[0.1,1.0])$; a free striker sphere of
-  known mass launched at the box, or a kinematic pusher. Contexts: (i) slow kinematic push (quasi-static; neither
-  parameter identified), (ii) fast push then stop (box slides on: $\mu$), (iii) striker impact ($m$ and $\mu$).
-  Query: striker at a given speed; readout: box displacement at frame 15.
-- Oracle R2/R3 computed at the **state** level (box trajectory with an equivalent noise model), because rendering a
-  $\theta$ grid per context is too slow; reported as an approximation. Trained only after E1–E3 meet the criteria.
+### 6.2 E2: bouncing ball (two-dimensional null space, graded identifiability)
 
----
+θ = (g ∈ [4, 16] m/s², e ∈ [0.3, 0.95]); side view 2 m × 2 m, radius 0.06 m, 48 px, dt = 1/30 s, T = 16. π_mode:
+g ~ N(9.8, 0.3²), e ~ N(0.7, 0.03²). P1: g ∈ [4, 6], e ∈ [0.85, 0.95]; P2: g ∈ [14, 16], e ∈ [0.3, 0.45]; P_out:
+g ∈ [18, 22]. Contexts (design-controlled mixture 30/40/10/20%): (i) flight without bounce (g identified), (ii) bounce
+(both), (iii) at rest, no action (2-D null space), (iv) low drop h_0 < 0.1 m (e weakly identified). Query: throw from
+h_0 = 1 m, (v_x, v_y) ~ U([0.3, 0.8] × [0, 1]); readout: ball centroid height at frame 20 (functional §13.9).
+Probes: 8 throws. Decision: v_x from 8 values so that the second contact lands in a 6 px bin.
 
-## 7. Metrics of physical validity
+### 6.3 E3: torque pendulum (visible length, hidden mass and damping)
 
-Every metric is computed per test prior, per environment, per seed, and stratified by the **simulator-certified
-identifiability** of the context:
-- *identifying*: R2 readout width ≤ 10% of the readout range over $\Theta$;
-- *non-identifying*: R2 width ≥ 50% of that range;
-- *weak*: otherwise.
-Event flags (collision, slide, bounce, torque) are reported alongside.
+φ̈ = −(g/L) sin φ − bφ̇ + u/(mL²), g known. θ = (m ∈ [0.5, 2] kg, b ∈ [0.02, 0.5] s⁻¹); visible nuisance
+L ∈ [0.4, 0.8] m per episode. 48 px, dt = 1/30 s, T = 16. π_mode: log m ~ N(0, 0.1²), b ~ N(0.1, 0.01²).
+P1: m ∈ [1.6, 2], b ∈ [0.35, 0.5]; P2: m ∈ [0.5, 0.6], b ∈ [0.02, 0.05]; P_out: m ∈ [2.5, 3]. Contexts (40/40/20%):
+free swing (b identified), torque pulse from rest (both), at rest without torque (neither). Query: pulse
+u ~ U[0.5, 3] N·m for 0.2 s; readout: bob angle at frame 15. Probes: 8 pulses. Decision: u from 8 values reaching a
+target angle band without exceeding a limit.
 
-1. **Coverage.** Fraction of test contexts with $y_{\rm true}\in\widehat Y$ (convex-hull interval), nominal 0.90.
-   Also: anchor coverage $1[j^*\in I(C)]$ (nominal 0.95) and frame coverage (secondary).
-2. **Width and efficiency.** Width $W$ of the hull interval (pixels). Efficiency
-   $\mathrm{Eff}(C)=W_{\rm ISR}(C)/(W_{\rm R2}(C)+2\bar\delta)$ with $\bar\delta$ the median of $\delta_k$ over cells
-   (the width ISR would have if its identification were as sharp as the oracle's and only its model error remained).
-   Also $W/W_{\rm R3}$ on non-identifying contexts, and the identification gap IG.
-3. **Structure.** For contexts where R3 has a one-dimensional null space ($\lambda_{\min}/\lambda_{\max}<10^{-3}$ of the
-   finite-difference Fisher information $\mathcal I_C$ in standardised coordinates): the principal angle between the
-   top principal axis of $\{\theta_j:j\in I(C)\}$ (true parameters of library members, standardised; requires
-   $|I(C)|\ge5$) and the null eigenvector of $\mathcal I_C$. Two-dimensional null space (E2 type iii): the fraction of
-   the R3 set's area covered by the convex hull of $\{\theta_j\}$. Also the Hausdorff distance between
-   $\{\theta_j:j\in I(C)\}$ and $\Theta_I(C)$, relative to the diameter of $\Theta$.
-4. **Graded identifiability.** Spearman correlation across contexts between $W_{\rm ISR}$ and $W_{\rm R2}$; and, on
-   identifying contexts, between $W_{\rm ISR}$ and $\sqrt{g^\top\mathcal I_C^+g}$ (Theorem 2).
-5. **Calibration under prior shift.** Coverage range over $P_0$–$P_3$; per-cell coverage; the estimated
-   $\hat\omega_k$ compared with the observed coverage drop.
-6. **Decisions.** False-confidence rate (declared safe, and the outcome missed the zone), success rate, abstention
-   rate, and regret against the oracle that knows $\theta$.
-7. **Probing.** Number of probes needed to bring the query width to at most $1.5\times(2\bar\delta+W_{\rm R2}^{\rm id})$
-   (with $W_{\rm R2}^{\rm id}$ the R2 width on identifying contexts), against random probes, a fixed standard probe
-   and an expected-information-gain oracle (posterior variance reduction of the readout under the true simulator and
-   the uniform prior); coverage after probing (with policy-matched calibration).
-8. **Support diagnostics.** Empty-set rate; on $P_{\rm out}$, detection rate of the flag
-   $\min_jL(j;C)>\tau_{\rm supp}$ (0.99 quantile of $\min_jL$ on calibration), **reported separately for identifying and
-   non-identifying contexts** (a support violation along an unidentified direction is undetectable from the context
-   by definition; we predict near-zero detection there and say so).
+### 6.4 E4 (pre-registered): MuJoCo block push, rendered (EGL, 64 px RGB, perspective)
+
+Textured box (0.1 m cube, checker texture) on a textured plane; camera at 45° elevation, perspective; a free striker
+sphere (radius 0.03 m, 0.2 kg, red) or a kinematic pusher. θ = (m_box ∈ [0.2, 2] kg log-uniform, μ ∈ [0.1, 1.0]).
+π_mode: log m ~ N(0, 0.1²), μ ~ N(0.4, 0.04²); P1: m ∈ [1.5, 2], μ ∈ [0.1, 0.2]; P2: m ∈ [0.2, 0.3], μ ∈ [0.8, 1.0].
+Contexts (design 35/30/35%): (i) slow kinematic push 0.1 m/s for 0.5 s then stop (neither identified), (ii) fast push
+1 m/s then stop (μ from the slide), (iii) striker impact at 1–2 m/s (m and μ). Query: striker at v_q ~ U[1, 2] m/s;
+readout: x-centroid of the box mask (colour threshold, §13.9) in the image at frame 15 (dt = 1/15 s, T = 16).
+Oracles at **state level** (box pose trajectory projected through the camera matrix, keypoint noise from measured
+centroid noise): R2 on a 48 × 48 grid of MuJoCo rollouts per context, R3 by continuation; labelled "approximate" in
+the paper. Flag: box moved ≥ 0.5 px. Rendering cost 37 ms/frame (measured by the PI).
+
+### 6.5 Vision-backbone and public-data extensions (scope decided now)
+
+- **V3 frozen features (in scope, feasibility rule).** Replace E by frozen DINOv2 ViT-S/14 features
+  (`facebookresearch/dinov2`, 112 × 112 input upsampled from the frames, 8 × 8 patch grid) with a trainable 1 × 1 conv
+  to K heatmaps and soft-argmax; everything else unchanged. Run on E1-full and E4. Rule: benchmark in step 0 of the
+  full study; run if the weights download and throughput is ≥ 15 frames/s on 4 threads (E1-full needs ≈ 1.2M frames;
+  with a subset of 4000 training episodes); otherwise report as future work. Criteria: F1 and V2 only (secondary).
+- **CoPhy CollisionCF [92] (descriptive, feasibility rule).** Each example has an observed sequence and a counterfactual
+  sequence sharing mass and friction confounders: an episode with M = 2 trials, so completeness training is weak and ISR
+  is run with M = 2. In scope only if the subset downloads within 20 GB and its licence allows research use; frames
+  down-sampled to 64 px; state labels give the event flag (collision in the observed sequence). Reported descriptively
+  (coverage and width by collision flag, ISR vs B4b/B5b); no pass/fail.
+- **Out of scope (stated as limitations):** real recordings of pucks (no hardware), ComPhy [70] (QA format, charge),
+  V-JEPA 2 / LeWM features (GPU needed; Colab optional, not pre-registered).
 
 ---
 
-## 8. Kill test (pre-specified; about one CPU day)
+## 7. Metrics (frozen)
 
-Scene E1 at 32 px, $\theta=(r,\mu)$, $e=0.9$ known. Splits: $|\mathcal D_{\rm tr}|=6000$, $|\mathcal D_{\rm des}|=500$,
-$|\mathcal D_{\rm cal}|=3000$, $|\mathcal D_{\rm te}^{(P_0)}|=|\mathcal D_{\rm te}^{(P_1)}|=1500$ episodes. One training
-seed. $\alpha=0.1$ ($\alpha_1=\alpha_2=0.05$). Library $|S|=1024$, $K_b=6$, two strata. Context types are the simulator
-types (i) collision and (ii)∪(iii) no collision ("type ii" below).
+**Strata.** Certified (simulator): C1 = identifying, C0 = non-identifying. In E1 kill test: C1 = collision with ≥ 3
+post-collision frames, C0 = no contact (stop or still moving); late collisions excluded from criteria and reported.
+In the full study: by R2 width, identifying if W_R2 ≤ 0.1 Y_scale, non-identifying if ≥ 0.5 Y_scale, weak otherwise.
+Observable strata: the flag (and m) of §3.3.
 
-**Step 0 (scene check, 45 min).** Generate data; compute R2 and R3 on $\mathcal D_{\rm des}$ contexts. *Gate (not a
-kill of the idea, a scene fix):* median R3 readout width on type (ii) ≥ 3× that on type (i), each type 35–65% of
-contexts under $P_0$, objects inside the frame in ≥ 95% of frames. If the gate fails, retune only the geometry and
-action ranges (Section 6) and rerun step 0, at most twice.
+1. **Coverage.** Fraction with y ∈ hull(Ŷ), Wilson 95% interval. Anchor coverage; pixel-envelope event rate.
+2. **Width.** W (px). **Efficiency against sim-ISR:** Eff(C) = W_ISR / W_R2 on contexts with W_R2 ≥ 0.2 Y_scale;
+   excess X(C) = (W_ISR − W_R2)/Y_scale on identifying contexts. Separation Δ_M = median W_M(C0) − median W_M(C1).
+3. **Interval score** IS_α = W + (2/α)·dist(y, hull), α = 0.1 (Winkler; Gneiting and Raftery 2007, (verify)).
+4. **Structure.** Coordinates: each parameter mapped linearly to [0, 1] over Θ (log scale for r and m). On contexts
+   whose Fisher information (state-level keypoint map, central differences with step 1e-3 in these coordinates,
+   noise σ_c = measured centroid sd) has λ_min/λ_max < 10⁻³: principal angle between the top principal axis of
+   {θ_j : j ∈ I(C)} (requires |I(C)| ≥ 5) and the null eigenvector. Null-segment recovery: fraction of the R3 set's
+   extent along the null direction, in bins of 0.05, that contains at least one θ_j, j ∈ I(C). 2-D null spaces: fraction
+   of the R3 area (bins 0.05 × 0.05) covered by the convex hull of {θ_j}.
+5. **Graded identifiability.** Spearman(W_ISR, W_R2).
+6. **Prior shift.** Coverage over P0–P3; **per-θ-bin coverage** (4 × 4 bins in the unit coordinates; 4 × 4 × 3 for
+   3-parameter scenes) under P3, worst bin reported (measures g_κ of Thm 1(iii)).
+7. **Vision metrics (primary).** V1: pixel-envelope event rate (≥ 95% of true pixels in the envelope) and sharpness
+   (number of "unidentified pixels", envelope width > 0.5, at the readout frame). V2: IG as a hallucination detector:
+   AUROC of IG for H(C) = {|ŷ_B1 − y| > 0.15 Y_scale} (the standard in-context world model is wrong), under P1;
+   compared with B2 member spread and B3 predicted standard deviation as detector scores.
+8. **Decisions.** False-confidence rate FCR = P(declared safe and y ∉ zone); success; abstention; regret vs the
+   θ-informed oracle. Cost of an action = its kick speed (E1), throw speed (E2), torque (E3), striker speed (E4).
+9. **Probing.** Target width w\* = 2δ̄ + median W_R2(C1); number of probes to reach W ≤ w\*, capped at 4 (not reached
+   counts 5); random probes (uniform without replacement); EIG oracle: θ-grid posterior under the true simulator and
+   uniform prior, greedy choice of the probe with the largest expected reduction of the readout's posterior variance
+   (outcomes integrated over the grid predictive, keypoint noise σ_c). Coverage after probing (policy-matched).
+10. **Support.** Out-of-support flag detection rate on P_out, separately for C1 and C0 (predicted near zero on C0).
+11. **Model gate quantity.** δ̄ = median over clusters b of δ_b.
 
-**Step 1 (gap check, morning, about 3 h).** Train B1, B2 (5 members, run 4 at a time with one thread each), B5 and
-B6. Compute B4(a), B4(b), B5, B6 on $\mathcal D_{\rm cal}$. Evaluate on $P_0$ and $P_1$.
-- **K1 (kill: no gap).** Kill if *any* of B2, B4(b), B5 has coverage ≥ 0.80 on type (ii) under $P_1$ **and**
-  coverage ≥ 0.80 on type (i) under $P_1$ **and** median width on type (i) under $P_0$ at most 0.5× its median width
-  on type (ii) under $P_0$. (A baseline that covers under shift and already adapts its width to identifiability
-  leaves no gap.) Expected by Proposition 1: coverage on type (ii) under $P_1$ far below 0.80.
-- If B6 alone satisfies K1's three conditions, do not kill yet; it is decided by K4.
+---
 
-**Step 2 (method check, afternoon, about 4 h).** Before running it, commit the step-1 table. Train ISR (completeness
-training), build the library, calibrate, evaluate on $P_0$ and $P_1$, and compute R2.
-- *Model gate (inconclusive, not a kill):* if the median calibrated residual $\bar\delta$ exceeds 25% of the readout
-  range over $\Theta$, the world model is too weak to test the idea. Allowed fix, once: train 2× longer or use 48 px;
-  then rerun step 2.
-- **PASS** if all hold:
-  - P1: ISR coverage ≥ 0.85 on type (i) and on type (ii), under both $P_0$ and $P_1$ (four numbers);
-  - P2: median Eff on type (i) under $P_0$ ≤ 1.5;
-  - P3: median $W_{\rm ISR}$(type ii) / median $W_{\rm ISR}$(type i) ≥ 2 under $P_0$;
-  - P4: ISR coverage on type (ii) under $P_1$ exceeds the best of B2, B4(b), B5 by at least 0.10.
-- **K2 (kill: sets do not separate identifiability).** Kill if P3 fails (ratio < 2).
-- **K3 (kill: no validity).** Kill if any of the four P1 coverages is below 0.75.
-- **K4 (kill ISR as a method: amortised range regression suffices).** Kill if B6 has coverage ≥ 0.85 in all four P1
-  cells **and** B6's median Eff on type (i) is at most 1.2× ISR's **and** B6's coverage on type (ii) under $P_1$ is at
-  most 0.05 below ISR's.
-- **Inconclusive band.** If no K fires but PASS fails (some P1 coverage in [0.75, 0.85), or P2 or P4 fails), one
-  debugging iteration is allowed with only these knobs: $|S|\in\{2048\}$, $d_\phi\in\{2,6\}$, training steps ×2,
-  $n_{\min}=60$. Rerun step 2 once on fresh calibration and test sets (new seeds); apply the same rules; if PASS
-  still fails, kill.
+## 8. Kill test (pre-specified; ≈ 8 core-hours, ≈ 3 h wall on 4 cores)
 
-**What we do after each outcome.**
-- K1 fires: the gap is not real at this scale. Stop G1; run the G2 kill test (GAPS.md). Record the table as a
-  negative result.
-- K2 or K3 fires: the idea does not work with a small learned model. Stop G1, run G2. Keep R1/R2 code (useful for G3).
-- K4 fires: the problem is real (K1 did not fire) but a simple amortised range head solves it. Do not write ISR.
-  Option to consider separately: a short paper on Proposition 1 and the identifiability-stratified evaluation with
-  B6 as the method (decision by the PI, not by this document).
-- PASS: freeze the full-experiment plan (Section 9) without changes and start E1-full.
+Scene E1, 32 px, θ = (r, μ). Splits: D_tr 6000 (π), D_des 500 (uniform), D_cal 3000 (uniform), D_cal-π 3000 (π, for the
+-π variants), D_te 1500 each for P0, P1, P3. |S| = 1024, K_b = 6. Two training seeds (0, 1) for ISR and every learned
+baseline (B2: one ensemble per seed). α = 0.1. Strata C1, C0 as in §7. A cell (method × prior × stratum) enters a
+criterion only if n ≥ 300; otherwise the criterion is evaluated on the pooled P0 ∪ P3 set for that stratum and this is
+logged. "Both seeds" means the condition holds for each ISR seed separately.
 
-The kill-test outputs table (`results/kill_test.csv`) has one row per (method, prior, type) with n, coverage,
-coverage SE, median width, median Eff, and is committed before step 2 starts and again after it ends.
+### 8.1 Step 0: scene gate (not a kill)
+
+Data, R3, R2. Gate: C1 and C0 each 35–65% of contexts under π; median R3 width on C0 ≥ 0.2 Y_scale and on C1 ≤ 1 px;
+median R2 width on C0 ≥ 0.2 Y_scale. Expected from the Monte-Carlo: 50/50, 0.50 Y_scale, 0 px, 0.40 Y_scale. If the gate
+fails, a code bug is presumed (the geometry is frozen); fix and rerun.
+
+### 8.2 Step 1: controls (through the same evaluation script)
+
+- **PC (positive control, sim-ISR R2-U):** Wilson LB ≥ 0.85 in the four cells {C1, C0} × {P0, P1}; Δ_R2 ≥ 0.2 Y_scale.
+- **NC1 (shuffled anchor):** ISR-U with each calibration episode's anchor replaced by the anchor of a random other
+  calibration episode (same permutation for score and residual). Must fail the separation: Δ_NC1 < 0.5 Δ_R2.
+- **NC2 (argmin only):** ISR-U with I(C) = {argmin_j L(j; C)} and the real δ. Must fail coverage on C0: Wilson UB < 0.85
+  under P0.
+
+If any control misbehaves: "pipeline bug", no kill; fix and rerun the controls. K2 and K3 apply only after all three
+controls behave as specified.
+
+### 8.3 Step 2: model gate
+
+δ̄ ≤ 0.10 Y_scale (≈ 1.8 px). If not: inconclusive (not a kill). One allowed fix: 48 px or Stage-B steps × 2; rerun Step 2.
+
+### 8.4 Step 3: criteria (ISR-U, both seeds)
+
+- **P1 (validity):** Wilson LB ≥ 0.85 in the four cells {C1, C0} × {P0, P1}.
+- **P2 (efficiency):** median X on C1 under P0 ≤ 0.30, and median Eff on C0 under P0 ≤ 1.5.
+- **P3 (separation):** Δ_ISR ≥ 0.5 Δ_R2 under P0.
+- **P4 (gap to π-calibrated methods):** ISR coverage on C0 under P1 ≥ max over the -π set
+  {B2, B3-MCD, B3-het, B4a, B4b, B4d, B5b, B5d, B9, each -π, seed-averaged} + 0.10.
+- **S (structure):** on C0 contexts with a 1-D Fisher null space, median principal angle ≤ 20° and median null-segment
+  recovery ≥ 0.7, under P0.
+
+Kill conditions (all evaluated mechanically by the script):
+- **K1 (no gap):** some -π baseline (seed-averaged) has Wilson LB ≥ 0.80 on C0 × P1 and on C1 × P1 **and** median width
+  ratio W(C1)/W(C0) ≤ 0.5 under P0. Meaning: training-prior calibration already works; stop G1.
+- **K2 (no separation; controls passed):** Δ_ISR < 0.25 Δ_R2 for either seed.
+- **K3 (no validity; controls and gate passed):** any of the four P1 cells has Wilson UB < 0.80 for either seed.
+- **Inconclusive band:** no K fires, PASS (P1–P4) fails. One iteration with only: |S| = 2048, d_φ ∈ {2, 6}, Stage-B steps × 2,
+  n_min = 60; rerun on fresh D_cal and D_te (new data seeds); same rules; if PASS still fails, kill.
+
+### 8.5 Step 4: the flattened comparison and the claim (decided now; BL-1 item 5)
+
+Flattened set 𝓤 = {B2-U, B3-U, B4a-U, B4b-U, B4d-U, B5b-U, B5d-U, B6-U, B6-O, B7, B9-U}. A method M ∈ 𝓤
+*coverage-matches* if its seed-averaged Wilson LB ≥ 0.85 in all four P1 cells. ISR *wins efficiency* against M if, with
+ρ = mean IS_ISR / mean IS_M on (C0, P0), (C0, P1) and (C1, P0), max ρ ≤ 1.05 and min ρ ≤ 0.85, for both ISR seeds.
+
+| Outcome | Condition | Claim and action |
+|---|---|---|
+| **O-full** | PASS, no M ∈ 𝓤 coverage-matches | Full claim: validity under same-support shift that π-calibrated and flattened amortised methods lack, plus tightness and structure. Proceed to §9 unchanged. |
+| **O-R1** | PASS, some M coverage-matches, ISR wins efficiency against every coverage-matching M, S passes | Reduced claim R1: "Support-flattened calibration restores validity for any predictor (we show and credit this); ISR adds identifiability-adaptive tightness, the identified set of physical parameters, probing, decisions and pixel envelopes." Proceed; F2U becomes reporting-only; F3/F4/V1/V2 headline. |
+| **O-R2** | PASS, some M coverage-matches and ISR does not win efficiency against it, S passes | Reduced claim R2: "Coverage and width are matched by a flattened amortised method; ISR is the method that outputs which physical parameters the clip leaves undetermined, enabling model-based probing, pixel envelopes and IG hallucination detection." Proceed; F2/F2U/F3 reporting-only; F4, F8, V1, V2 primary; title without "valid"/"tight". |
+| **O-kill-flat** | PASS, some M coverage-matches, ISR does not win efficiency, S fails | Kill ISR: nothing remains that a simpler method lacks. |
+| (PASS, S fails, no coverage match) | — | Proceed with the full claim minus structure (F4 reporting-only). |
+
+B6 coverage-matching is handled by this table (K4 of v1 removed).
+
+### 8.6 Records
+
+`results/kill_test.csv`: one row per (method, variant, seed, prior, stratum) with n, coverage, Wilson LB/UB, median width,
+mean IS, Eff, X; controls and gate values in `results/kill_controls.csv`. The table of Steps 0–2 is committed before Step 3
+is evaluated; the verdict (outcome row) is committed afterwards.
 
 ---
 
 ## 9. Full experiments: pre-specified criteria and claims
 
-Setup per environment (E1-full, E2, E3): 48 px; $|\mathcal D_{\rm tr}|=10000$, $|\mathcal D_{\rm des}|=1000$,
-$|\mathcal D_{\rm cal}|=5000$, $|\mathcal D_{\rm te}^{(P)}|=1500$ for each of $P_0..P_3$ and 500 for $P_{\rm out}$;
-three training seeds (data seeds fixed); $\alpha=0.1$. A criterion "holds in an environment" if it holds on the pooled
-test sets of the three seeds **and** in at least two of the three seeds individually. Strata with fewer than 150
-contexts are reported but not used in pass/fail.
+### 9.1 Setup
 
-Primary criteria (the headline claims depend on these):
-- **F1 validity.** ISR coverage ≥ 0.87 under each of $P_0..P_3$, overall and in each certified stratum
-  (identifying, weak, non-identifying), in all three environments.
-- **F2 gap.** On non-identifying contexts under $P_1$ or $P_2$, the best of B2, B3, B4(b), B5 has coverage ≤ 0.80
-  in at least two environments, and ISR exceeds it by at least 0.10 there.
-- **F3 efficiency.** Median Eff ≤ 1.5 on identifying contexts and ≤ 1.3 on non-identifying contexts (where $Y_I$
-  dominates), under $P_0$, in at least two environments.
-- **F4 structure.** Median principal angle ≤ 20° on contexts with a one-dimensional Fisher null space, in every
-  environment that has such contexts (E2 type i, E3 type i); on contexts with a two-dimensional null space (E1-full
-  types ii–iii, E2 type iii), median hull-area coverage of the R3 set ≥ 0.7; Spearman($W_{\rm ISR}$, $W_{\rm R2}$) ≥ 0.7
-  in at least two environments. (In the kill test, E1 type ii has a one-dimensional null space; the angle is reported
-  there but is not a kill criterion.)
-- **F5 prior robustness.** Max minus min ISR coverage over $P_0..P_3$ ≤ 0.05 in every environment.
+Environments E1-full (48 px, p = 3), E2, E3, E4 (all pre-registered). Per environment: D_tr 10000 (π), D_des 1000 and
+D_cal 5000 (uniform), D_cal-π 5000, D_te 1500 for P0, P1, P3, **3000 for P2** (M-8), 500 for P_out; three training seeds
+(data seeds fixed; test sets are shared across seeds, so seeds are not independent evidence). A criterion holds in an
+environment if it holds on the pooled seeds and in ≥ 2 of 3 seeds. Cells with n < 150 are reported, not used. Wilson
+95% bounds throughout. Step-0 gates (as §8.1, with the scene's strata) and controls PC/NC1/NC2 (as §8.2) precede each
+environment; the model gate (§8.3) applies per environment.
 
-Secondary criteria (each supports one specific sentence; failure removes that sentence only):
-- **F6 inversion vs amortised range regression.** ISR beats B6 on non-identifying contexts under the shifted prior
-  that is sparsest in training ($P_1$) by ≥ 0.05 coverage, or has ≥ 20% lower median Eff at equal or higher coverage,
-  in at least two environments.
-- **F7 completeness (ablation A1).** A1 has median Eff ≥ 1.25× ISR's, or coverage ≥ 0.05 lower, in at least two
+### 9.2 Criteria
+
+Primary:
+- **F1 (validity, observable strata; guaranteed by Thm 1 under π_c).** For every prior P0–P3 and every observable flag
+  value: Wilson LB ≥ 0.85. Allowance: per environment at most one cell with LB in [0.82, 0.85) if its point estimate is
+  ≥ 0.87. The number of failing cells is reported.
+- **F1b (certified strata; empirical, no theorem).** Same rule per certified stratum (identifying, weak,
+  non-identifying).
+- **F2 (gap to π-calibrated methods).** On non-identifying contexts under P1 or P2, the best -π baseline has coverage
+  ≤ 0.80 in ≥ 3 of 4 environments, and ISR exceeds it by ≥ 0.10 there.
+- **F2U (flattened comparison).** The §8.5 outcome table applied per environment, with "S" replaced by F4; the paper's
+  claim level is the weakest outcome reached in ≥ 2 environments.
+- **F3 (efficiency).** Median Eff on non-identifying contexts ≤ 1.5 and median X on identifying contexts ≤ 0.30, under P0
+  **and** under P1 and P2 (S-14), in ≥ 3 of 4 environments (E4 against the approximate state-level R2).
+- **F4 (structure).** Median principal angle ≤ 20° on 1-D null contexts (E2 type i, E3 type i, E4 type ii; E1-full has
+  none), median 2-D null-area coverage ≥ 0.7 (E1-full no-contact, E2 type iii, E4 type i),
+  Spearman(W_ISR, W_R2) ≥ 0.7; in ≥ 3 of 4 environments.
+- **F5 (prior robustness).** Max − min ISR point coverage across P0–P3 ≤ 0.06 in every environment.
+- **V1 (pixel envelope).** Envelope event rate Wilson LB ≥ 0.85 under every prior; median unidentified-pixel count on
+  identifying contexts ≤ 0.5 × that on non-identifying contexts (P0); in ≥ 3 of 4 environments.
+- **V2 (hallucination detector).** AUROC(IG) ≥ 0.80 for H(C) under P1, and ≥ AUROC of B2 spread + 0.05 and of B3 standard
+  deviation + 0.05, in ≥ 3 of 4 environments.
+
+Secondary (each supports one sentence):
+- **F6 (B6).** ISR beats B6-U on non-identifying contexts under P1 by ≥ 0.05 coverage, or by ≥ 15% lower mean IS at
+  equal or higher coverage, in ≥ 2 environments. (If B6-U coverage-matches, §8.5 governs the claim.)
+- **F7 (completeness, A1).** A1 has mean IS ≥ 1.2 × ISR's on non-identifying contexts, or coverage ≥ 0.05 lower, in ≥ 2
   environments.
-- **F8 probing.** The minimax probe reaches the target width with ≥ 25% fewer probes on average than random probes in
-  at least two environments, and within one probe of the EIG oracle on average; coverage after probing ≥ 0.87.
-- **F9 decisions.** ISR false-confidence rate ≤ 0.13 (α plus 0.03) under every prior; B2 and B5 above 0.20 under $P_1$
-  in at least two environments.
-- **F10 visible parameters.** In E3, the median ISR width on contexts with identical certified identifiability does
-  not depend on $L$ (Spearman |ρ| ≤ 0.2 between $L$ and $W$ within strata).
-- **F11 out of support (limitation).** On $P_{\rm out}$ we report coverage and detection; we pre-state the prediction
-  that coverage fails on non-identifying contexts and that detection there is near zero.
+- **F8 (probing).** Mean probes ISR ≤ 0.75 × random and ≤ EIG oracle + 1; coverage after probing Wilson LB ≥ 0.85; in ≥ 2
+  environments (300 test contexts per environment; policy-matched calibration on 1000 episodes).
+- **F9 (decisions).** ISR FCR ≤ 0.13 under every prior; B2-π and B5b-π FCR > 0.20 under P1 in ≥ 2 environments.
+- **F10 (visible parameter, E3).** Within certified strata, Spearman |ρ| ≤ 0.2 between L and W_ISR/W_R2 (S-16).
+- **F11 (out of support).** Reported; pre-stated prediction: coverage fails on non-identifying contexts and the flag
+  detects < 20% there, ≥ 80% on identifying contexts.
+- **F12 (θ-conditional).** Under P3, worst per-θ-bin point coverage ≥ 0.80.
+- **F13 (label-freeness, A9).** Reported: mean IS of ISR / A9.
+- **V3, CoPhy.** As §6.5.
 
-What we claim, by outcome:
-- F1–F5 hold: "ISR gives prediction sets whose coverage holds across same-support shifts of the physical prior and
-  across identifiability strata, whose width tracks what the clip identifies (aligned with the Fisher null space),
-  while ensembles, MC dropout, conformal and CQR on in-context descriptors are confidently wrong on clips that do not
-  excite the parameter." Title and abstract as planned.
-- F1 and F5 hold but F3 fails: claim validity and the gap, report efficiency as the main limitation, and present the
-  efficiency gap against R2 as the cost of learning; no "tight" in the title.
-- F1 fails in a stratum: report the failure; if $\hat\omega_k$ predicted it (observed drop within 0.03 of
-  $\max_k\hat\omega_k$), present Theorem 1(iii) as the explanation and ISR-rob (A8) as the remedy if A8 passes F1;
-  otherwise the paper is not submitted in this form.
-- F2 fails (the baselines are not miscalibrated under shift at our scale): the paper loses its motivation; stop.
-- F6 fails: state that amortised range regression matches ISR on these scenes; present ISR's advantages as the
-  structured set, probing and decisions only; F6's hypothesis becomes a limitation.
-- F7 fails: drop the claim that the completeness loss matters; describe ISR with the simpler multi-trial anchor (A1)
-  and say that inversion and anchoring, not the loss, carry the result.
-- F8 or F9 fails: drop the corresponding section or report it as negative.
+### 9.3 What we claim, by outcome
+
+- F1, F2, F3, F4, F5, V1, V2 hold and F2U gives O-full: "ISR gives prediction sets and pixel envelopes whose coverage
+  holds across same-support shifts of the physical prior, whose width tracks what the clip identifies along the Fisher
+  null space, and whose identification gap detects where standard pixel world models hallucinate; π-calibrated and
+  flattened amortised uncertainty methods do not do all of this."
+- F2U gives O-R1 or O-R2: the claims of §8.5 for that outcome; title and abstract follow.
+- F1 fails: report; if per-θ-bin coverage (F12) shows the failure concentrated in bins with large TV between test and
+  calibration within cells, present Thm 1(iii) as the explanation; the paper is not submitted with a validity claim.
+- F2 fails: the motivation "π-calibrated methods are confidently wrong" is dropped; the paper proceeds only under O-R1/R2
+  logic if F3/F4/V1/V2 hold.
+- F3 fails: no "tight" claim; efficiency is the main limitation.
+- F4 fails: no structure claim.
+- V1 or V2 fails: the corresponding vision claim is dropped and reported as negative.
+- Secondary failures remove their sentence.
 
 ---
 
-## 10. Compute budget and schedule
+## 10. Compute budget (measured where stated) and schedule
 
-Hardware: 4 CPU cores, 15 GB RAM. Times are estimates to be replaced by measurements after the kill test. Data are
-stored as uint8 memmaps (E1 kill: 6000 × 6 × 12 frames × 32² ≈ 0.44 GB; full scenes at 48 px ≈ 2.5 GB each, or
-rendered on the fly).
+**Measured (`bench/isr_timing.py`, `bench/isr_timing_results.txt`; torch 2.15 CPU, one thread unless stated).**
 
-| Experiment | Item | Core-hours | Wall (4 cores) |
-|---|---|---|---|
-| Kill test (E1, 32 px) | data + R2/R3 on des/test | 1.5 | 0.5 h |
-| | B1, B5, B6 (1 seed each) | 3 | 1 h |
-| | B2 (5 members) | 5 | 1.5 h |
-| | ISR training | 2.5 | 1.5 h (2 threads) |
-| | calibration + inference (|S|=1024, 6000 contexts) | 4 | 1 h |
-| | ABC R1 | 1 | 0.3 h |
-| | **total** | **≈17** | **≈7 h** |
-| Each full scene (48 px, 3 seeds) | data, R2/R3, R1 | 6 | 2 h |
-| | ISR ×3 | 12 | 4 h |
-| | B1, B3, B5, B6 ×3; B2 5 members ×1 seed | 25 | 7 h |
-| | inference (≈ 6500 contexts × 3 seeds, |S| up to 2048) | 25 | 7 h |
-| | **total per scene** | **≈70** | **≈20 h** |
-| Ablations A1–A8 (E1-full and E3, 1 seed) | | 40 | 12 h |
-| Probing + decisions (3 scenes, 300 contexts each, policy-matched calibration on 1000 episodes) | | 20 | 6 h |
-| E4 MuJoCo (optional) | rendering ≈ 450k frames at 37 ms | 5 | 1.5 h |
-| | training + inference | 25 | 7 h |
+| Operation | 1 thread | 4 threads |
+|---|---|---|
+| Stage-A step, batch 64 frames, 32 px | 131 ms | 43 ms |
+| Stage-A step, 48 px | 299 ms | 89 ms |
+| Stage-B completeness step (16 episodes × 12 rollouts × 11 steps) | 28 ms | 20 ms |
+| Keypoint replay of one context, |S| = 512 / 1024 / 2048 | 17 / 33 / 68 ms | 8 / 16 / 25 ms |
+| Pixel replay of one context, |S| = 1024, 11 frames, 32 px (rejected design) | 10.2 s | 3.3 s |
+| Same at 48 px (rejected) | 25.2 s | 8.1 s |
+| Envelope decode, 64 members × 9 frames, 32 px | 0.53 s | 0.19 s |
+| Rendering (numpy, 4× supersampling) | 0.49 ms/frame (32 px), 1.0 ms/frame (48 px) | — |
+| State-level sim-ISR on a 96 × 96 grid, one context | ≈ 0.08 s | — |
 
-Total without E4 ≈ 290 core-hours ≈ 4 days of wall time at full load; with buffer, three weeks.
+**Kill test (one thread per process, ≤ 4 processes).**
 
-Schedule (2026–2027):
-- Dec 16: commit this file (freezes Sections 7–9). Implement simulator, renderer, R2/R3, readouts; step 0.
-- Dec 17: kill test steps 1–2. Dec 18: decision; commit results and verdict.
-- Dec 19 – Dec 31: E1-full (3 seeds), then E3.
-- Jan 2 – Jan 12: E2; ablations; probing and decisions.
-- Jan 13 – Jan 20: E4 (only if F1–F5 hold on E1–E3); figures.
-- Jan 21 – Feb 28: write-up; full proofs of Proposition 1 and Theorem 1 in the appendix; reference verification.
-- Mar – Apr 2027: internal review, optional frozen-feature transfer on Colab; draft by April 2027 (GAPS.md target).
+| Item | Core-hours |
+|---|---|
+| Rendering ≈ 1.4M frames (incl. D_cal-π) | 0.2 |
+| Stage A × 2 seeds (6000 steps) | 0.45 |
+| Encoding all frames | 0.1 |
+| Stage B: ISR × 2 (8k steps) | 0.15 |
+| Baselines × 2 seeds (B1, B2 (5), B3, B5b/d heads, B6-U, B6-O, B9) ≈ 12 model-trainings per seed at ≈ 5 min | 2.0 |
+| ISR inference: ≈ 10k contexts × 2 seeds × 33 ms, plus envelopes on 4500 contexts | 1.4 |
+| R2 (two calibrations + tests, ≈ 13k contexts × 0.08 s), R3, R1, Fisher | 0.6 |
+| Baseline calibration/inference, controls, evaluation | 0.5 |
+| **Total** | **≈ 5.5 measured-basis; budget 8 with Python/data overheads** |
+
+Wall time ≈ 2–3 h on 4 cores; the 8-hour target holds with a 3× margin.
+
+**Full study (per environment, 3 seeds).** Rendering ≈ 3M frames (1 core-h; E4: ≈ 1.2M frames × 37 ms = 12 core-h);
+Stage A 3 × 10k steps (2.5 core-h; E4 64 px RGB ≈ 5); Stage B ISR 3 × 20k (1); baselines 3 × 12 trainings (12); inference
+ISR + envelopes (8); R1/R2/R3 (3; E4 at state level with MuJoCo rollouts ≈ 6); ablations A1–A9 on one seed (8); probing
+and decisions (3). ≈ 40 core-h for E1-full, E2, E3 each, ≈ 60 for E4; V3 frozen features ≈ 20 (if feasible); CoPhy ≈ 10.
+**Total ≈ 210–250 core-hours** (≈ 3–4 days at full load; three weeks with buffer).
+
+**Schedule.** Dec 16: commit v2 with configs and the evaluation script (freeze); implement simulator, renderer, R2/R3,
+Stage A/B. Dec 17: kill test (Steps 0–4); Dec 18: verdict committed. Dec 19 – Jan 3: E1-full and E3. Jan 4 – Jan 12: E2,
+ablations, probing, decisions. Jan 13 – Jan 24: E4, V3 feasibility and run, CoPhy feasibility. Jan 25 – Feb 28: write-up,
+proofs, reference verification, re-check of [21], [82], [100], [19], [68] against full texts (M-10). Draft by April 2027.
 
 ---
 
 ## 11. Risks and referee attacks
 
-1. **"This is ABC/LF2I with a learned simulator plus Mondrian conformal."** Partly true, and the paper says so in its
-   related-work section and in the status table above. The differences that matter for computer vision: (a) no
-   simulator and no $\theta$ labels at any stage; the "simulator" is a pixel world model learned from unlabeled
-   multi-trial episodes, and calibration cells live in its descriptor space; (b) anchored scores make finite-library
-   coverage exact; (c) the identifiability-stratified evaluation against exact identified sets and Fisher null spaces,
-   which nobody reports for world models; (d) R2 *is* the ABC + Mondrian procedure with the true simulator, so the
-   paper quantifies exactly how close a learned model gets to it (Eff). R1 shows that the Bayesian version with a
-   perfect simulator still fails under shift (Proposition 1), so the frequentist set, not the simulator, is what
-   matters.
-2. **"Coverage is only within cells, not per $\theta$."** Correct; Theorem 1 says exactly that, and (iii) bounds the
-   gap by $\omega$, which we estimate and compare with observed coverage drops. Exact $\theta$-conditional coverage
-   is impossible without assumptions; the pivotal-score case shows when it holds.
-3. **"Just use range regression / CQR with extreme quantiles."** B6 is in the kill test (K4) and the full experiments
-   (F6). We pre-committed to kill or weaken our claim if it matches ISR.
-4. **"Multi-trial episodes with fixed physics are unrealistic."** Robot datasets often push the same object several
-   times, and PhysiCalWorld [21] itself uses an exploratory interaction clip. We report results with $M\in\{2,4,6\}$
-   identification trials (A1 uses the same data) and state the requirement as an assumption.
-5. **"Toy scenes."** The call asks for controllable physical conditions with explicit assumptions; three scenes with
-   exact identifiability ground truth plus MuJoCo. A frozen-feature transfer (V-JEPA 2 / LeWM features [15,16] with
-   the ISR head on Physion++ [67]) is optional and would be claimed only as a feasibility demonstration.
-6. **"Sets are wide because the model is weak."** Efficiency is reported against R2 (zero model error), and Lemma 3
-   bounds the inflation by model error.
-7. **Support mismatch.** Theorem 1 needs it; $P_{\rm out}$ shows the failure; the detection analysis states that
-   support violations along unidentified directions are undetectable from the context.
-8. **Library scaling with $\dim\theta$.** Farthest-point libraries need $O(\epsilon^{-p})$ members. We test $p=2,3$ and
-   A5; $p\ge4$ is a stated limitation.
-9. **Appearance correlated with $\theta$ in training** (violates A4): one extra E1 run where heavier pucks are darker
-   in training only; we expect ISR's anchor to use appearance and fail on decorrelated test data, and report it.
-10. **Identity of identical objects.** E1 relies on collinear motion to sort keypoints; a 2-D multi-puck scene would
-    need slot matching. Stated as a limitation.
-11. **Scoop.** PhysiCalWorld or IMPLY authors could add sets. The draft target stays April 2027.
-12. **Probing validity.** Adaptive probes break exchangeability; we calibrate with the same policy in simulation and
-    say that a real deployment needs calibration episodes run with the policy.
+1. **"LF2I / criterion-function sets with a learned simulator plus Mondrian conformal."** Correct as a description; we
+   say so (§4 positioning). R2 is that procedure with the true simulator, A9 is it with θ labels on our model, and the
+   paper measures how close label-free ISR gets.
+2. **"Just calibrate on flattened data / use range regression."** Both are baselines (𝓤) and the claim level is decided
+   by §8.5 before any run.
+3. **"Coverage only within latent cells."** Stated in Thm 1; marginal statement given; per-θ-bin coverage reported.
+4. **"Multi-trial excitation-complete episodes are unrealistic."** Stated as the data assumption; CoPhy with M = 2 shows
+   the degraded case; A1 and M ∈ {2, 4, 6} ablation on E1-full.
+5. **"Toy scenes."** E4 rendered MuJoCo with texture and perspective is pre-registered; V1/V2 are pixel-level results;
+   V3 tests a frozen foundation backbone if feasible.
+6. **"Keypoint world model, not a pixel model."** It has a pixel encoder and decoder; the score is in keypoint space for
+   compute reasons (measured 300×). Stated.
+7. **Model misfit sets thresholds** (Remark 3): sets reflect model consistency, not only noise; efficiency vs R2 is
+   measured.
+8. **Support mismatch, p ≥ 4, appearance correlated with θ, identical-object identity in 2-D**: limitations with the
+   experiments of v1 (P_out; A5; the appearance-correlation run on E1; collinear sorting).
+9. **Scoop** (PhysiCalWorld, IMPLY): draft by April 2027.
+10. **Probing validity** requires policy-matched calibration (stated).
 
 ---
 
@@ -866,25 +844,75 @@ Schedule (2026–2027):
 |---|---|---|
 | Identified object | symmetric part of a cross-action covariance kernel of a shared disturbance | per-episode physical parameters seen through pixels, and the readouts they imply |
 | Data | one factual action per episode; second moments | multi-trial episodes of rendered frames; one context clip at test time |
-| Model | linear random-coefficient model, known action basis | nonlinear learned pixel world model with contact |
-| Output | minimax / regret linear predictors, risk intervals, SDP certificates | conformal identified sets, set-valued rollouts, probes, robust decisions |
-| Theorems | kernel split, identified spectrahedron, minimax structure, plug-in guarantees | Prop. 1, Thm. 1 (Mondrian anchored coverage under prior shift), Thm. 2 (classical Fisher geometry), Lemmas 3–4 |
+| Model | linear random-coefficient model | nonlinear learned keypoint world model with contact |
+| Output | minimax/regret linear predictors, risk intervals, SDP certificates | conformal identified sets, set-valued rollouts, pixel envelopes, probes, robust decisions |
+| Results | kernel split, identified spectrahedron, minimax structure, plug-in guarantees | Prop. 1, Thm 1 (anchored Mondrian coverage; classical mechanism), Thm 2 (classical geometry), Remarks |
 
-The ML manuscript is cited once, for the partial-identification viewpoint. No result, figure, estimator or
-experiment is reused. The counterfactual transport extension sketched as G5 is out of scope.
+The ML manuscript is cited once, for the partial-identification viewpoint; nothing is reused.
 
 ---
 
-## 13. Frozen hyperparameters and implementation notes
+## 13. Implementation specification (answers to the review's ambiguities 1–20, frozen)
 
-- Optimiser Adam, learning rate 1e-3 with cosine decay, batch 16 episodes, 20k steps (kill test 8k), gradient clip 1.0.
-- $\lambda_{kp}=0.1$, $\lambda_{\rm ae}=1$, $\lambda_{\rm ag}=0.1$, $\lambda_{\rm var}=0.1$; rollout length = full trial;
-  first 2k steps with teacher forcing ratio decaying from 1 to 0.
-- B-baselines: same optimiser and steps; quantile heads are 2-layer MLPs on the descriptor and the query's first-frame
-  state; dropout 0.1 for B3.
-- Torch with `torch.set_num_threads(1)` per process for parallel runs, 2 threads for single long runs.
-- Random seeds: data seeds 0–4 per split fixed in the config; training seeds 0, 1, 2.
-- All results are written to `paper_ijcv/results/` as CSV with the config hash; figures are generated only from those
-  files.
-- Before any run, commit: this file, the config files with the values above, and the evaluation script that computes
-  the criteria of Sections 8–9 mechanically from the CSVs (so pass/fail is a script output, not a judgement).
+1. **ID protocols (contain the query design, S-20).** E1: two slide trials (gap 1.0 m, v ~ U[0.5, 0.9]: no contact for
+   every θ since v²/(2μ_min g) ≤ 0.83 m), two query-design trials (gap 0.05 m, v ~ U[1.2, 2.0]), two context-design
+   trials. Halves A/B each get one of each. E2: two flights ending before the bounce, two bounce throws (query design), two
+   context-design. E3: two free swings, two torque pulses (query design), two context-design. E4: two fast push-and-stop,
+   two striker impacts (query design), two context-design. ISR and all baselines train on these same trials.
+2. **Actions.** E1/E2: the kick/throw is applied at t = 0 and is visible in (o_0, o_1); the rollout starts at z_1, so f
+   receives a_t = 0 for t ≥ 1; the per-trial action (velocity / 2 m/s) is an input to q and q_ctx. E3: torque u_t / 3 N·m at
+   every step. E4: kinematic pusher velocity (m/s) per step, 0 for striker trials after launch; striker launch speed / 2 as
+   a trial input to q.
+3. **Time indices.** Frames o_0..o_{T−1}; z_1 from (o_0, o_1); predictions for t = 2..T−1; E1 readout at query frame 8
+   (7 rollout steps); E2 frame 20; E3 and E4 frame 15.
+4. **Keypoints.** Temperature learned (init 1); heatmap width exp(learned), init 1.5 px; background learned, init 0.
+   Identity: E1 sorted by x; E2 single; E3 pivot = keypoint nearer the fixed pivot pixel; E4 fixed channels (striker red,
+   box textured; channel identity learned). Keypoints in pixel units.
+5. **Standardisation of φ.** Per coordinate, mean and sd of φ\* over D_tr (before trimming); used for trimming, FPS,
+   k-means and anchors.
+6. **FPS / k-means.** FPS starts at the point nearest the mean, Euclidean in standardised φ; trimming: drop points whose
+   10th-NN distance exceeds the 99th percentile; k-means++ initialisation, 10 restarts, seed 0, best inertia.
+7. **Flags and t(C).** E1 flag: B moved ≥ 0.5 px (E1 readout functional at each frame vs frame 0). E2: the vertical
+   centroid (row) reaches a local maximum followed by ≥ 2 frames of decrease of ≥ 0.5 px/frame. E3: torque ≠ 0 in the trial
+   and bob centroid moved ≥ 0.5 px. E4: box-mask centroid moved ≥ 0.5 px. m(C) = 2 iff log|{j : s ≤ c_0}| is strictly
+   greater than the D_des median for the same flag (the count includes the argmin, so ≥ 1).
+8. **Cell merging.** Expected count of a cell = its D_des count × |D_cal|/|D_des| (same prior). Loop: while some cell
+   has expected count < n_min, take the smallest (ties: lowest (b, flag, m) index); if its m-sibling with the same
+   (b, flag) exists, merge the two m-levels; otherwise merge its cluster b with the nearest remaining cluster centroid
+   (Euclidean, standardised φ) for that flag only. Never merge across flags. δ_b clusters follow cluster merges made for
+   flag 0 and flag 1 jointly (a cluster merge for δ happens if made for either flag).
+9. **Readout functionals.** E1 (`bench/e1_render.py::readout_B`, tested): profile p = mean of the two rows straddling
+   the track centre, values ≤ 0.15 set to 0; c_hi = right-most column with p > 0.5; k = c_hi − ⌈R_px⌉ + 1;
+   x_B = k + Σ_{x≥k} p(x) − R_px + 0.13 (bias correction measured at 32 px; 0.10 at 48 px). E2: intensity-weighted
+   centroid row of pixels > 0.15 in the largest connected component (> 0.5). E3: bob angle = atan2 of the bob centroid
+   (component farther from the pivot pixel) relative to the pivot pixel. E4: x-centroid of pixels within a fixed RGB
+   distance of the box texture colours, largest component. Only scalar readouts enter criteria.
+10. **σ_k².** One scalar from D_des (anchor replays), frozen; not a per-pixel map.
+11. **Baseline heads.** Inputs (d, z^q_1/H); MLP 2 × 128 (or 256); pinball loss for quantiles; heteroscedastic head:
+   Gaussian NLL with log-variance output; dropout after every hidden layer of q_ctx head and f (B3); tuning grid:
+   learning rate {1e-3, 3e-4} × hidden {128, 256}; selection by own loss on D_des.
+12. **R2 and R3.** As §5.1. R2's prediction set includes its own δ_b (grid discretisation and functional bias). R3 tolerance
+   0.05 px, grids and line search as §5.1.
+13. **Y_scale.** 1st–99th percentile of y under P3 with the query design, computed on D_des-sized fresh draws in step 0
+   (E1 32 px: 17.7 px; 48 px: 26.6 px from the Monte-Carlo).
+14. **Probe policy for calibration.** The trained ISR model (same seed) chooses b\* for each calibration episode's context;
+   the simulator renders the probe trial; augmented flag = OR; m cut points re-fitted on D_des augmented contexts; τ^aug per
+   cell; probe-trial thresholds τ^pr calibrated on D_cal with one uniformly random probe per episode. Probe candidates:
+   E1, 16 = kicks {0.6, 0.9, 1.2, 1.5, 1.8, 2.0, 2.2, 2.4} m/s × gaps {0.05, 0.40} m, all scored; E2–E4, 8 actions on a
+   uniform grid of the query design range.
+15. **EIG and decisions.** §7.8–7.9. |A_q| = 8. Abstention counts as not successful and not false-confident.
+16. **Fisher.** §7.4: state-level keypoint map, central differences, step 1e-3 in unit coordinates, σ_c measured; no
+   quantisation.
+17. **Teacher forcing.** For every Stage-B method: during the first 20% of steps, each rollout step uses the observed
+   state with probability decaying linearly from 1 to 0; open loop afterwards.
+18. **Kill-test strata.** C1 = collision with ≥ 3 post-collision frames; C0 = no contact (stop or still moving); late
+   collisions excluded from criteria.
+19. **Context trials.** Each calibration and test episode has exactly one context trial from the context design (never an
+   ID trial) and one query trial; the J_c = 4 design of v1 is removed with ω̂.
+20. **Parallelism.** At most 4 single-threaded processes at once, as a job queue; Stage-A runs may use 4 threads when
+   nothing else runs.
+
+Other frozen values: Adam 1e-3 with cosine decay, gradient clip 1.0, λ_ag = 0.1, λ_var = 0.1; Stage A 6000/10000 steps;
+Stage B 8000 (kill) / 20000 (full) steps; seeds 0, 1 (kill), 0, 1, 2 (full); data seeds per split in the config. Results
+as CSV with config hash in `paper_ijcv/results/`; figures only from those files; pass/fail is the output of the frozen
+evaluation script.

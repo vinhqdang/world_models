@@ -1,0 +1,48 @@
+== draft (Sec.6 v1): {'gap': (0.2, 0.8), 'v': (0.5, 1.5), 'dt': 0.03333333333333333, 'T': 12, 'vq': 1.6, 'qgap': 0.05, 'Hq': 11}
+  train {'i': np.float64(0.038), 'ii': np.float64(0.501), 'iii': np.float64(0.446), 'iv_late': np.float64(0.015), 'min_moving_frames_nocontact': 2, 'frac_nocontact_A_moves_lt3_frames': 0.0, 'frac_frames_inside': 1.0}
+  P1    {'i': np.float64(0.033), 'ii': np.float64(0.662), 'iii': np.float64(0.289), 'iv_late': np.float64(0.015), 'min_moving_frames_nocontact': 2, 'frac_nocontact_A_moves_lt3_frames': 0.002, 'frac_frames_inside': 1.0}
+  P2    {'i': np.float64(0.118), 'ii': np.float64(0.0), 'iii': np.float64(0.815), 'iv_late': np.float64(0.067), 'min_moving_frames_nocontact': 11, 'frac_nocontact_A_moves_lt3_frames': 0.0, 'frac_frames_inside': 1.0}
+  P3    {'i': np.float64(0.033), 'ii': np.float64(0.657), 'iii': np.float64(0.294), 'iv_late': np.float64(0.016), 'min_moving_frames_nocontact': 2, 'frac_nocontact_A_moves_lt3_frames': 0.002, 'frac_frames_inside': 1.0}
+  H=32 B x[px] at r=[np.float64(0.25), np.float64(0.35), np.float64(0.5), np.float64(1.0), np.float64(2.0), np.float64(2.5), np.float64(3.0), np.float64(4.0)]
+    mu=0.1:  17.0  16.1  14.9  12.2   9.6   8.8   8.2   7.4
+    mu=0.3:  14.7  13.8  12.6  10.1   7.6   6.9   6.5   6.0
+    mu=0.6:  11.2  10.3   9.3   7.5   6.2   5.9   5.7   5.5
+  H=48 B x[px] at r=[np.float64(0.25), np.float64(0.35), np.float64(0.5), np.float64(1.0), np.float64(2.0), np.float64(2.5), np.float64(3.0), np.float64(4.0)]
+    mu=0.1:  25.5  24.1  22.3  18.3  14.3  13.2  12.3  11.1
+    mu=0.3:  22.0  20.6  19.0  15.2  11.4  10.4   9.7   9.0
+    mu=0.6:  16.7  15.5  14.0  11.2   9.3   8.8   8.6   8.2
+  H=32 R3 width on no-contact contexts (px), over mu grid: min 3.9 median 7.5 max 9.7; readout range over Theta (px): 12.2
+== G4 (frozen): {'gap': (0.06, 0.4), 'v': (0.5, 1.8), 'dt': 0.06666666666666667, 'T': 12, 'vq': 1.6, 'qgap': 0.05, 'Hq': 8, 'R': 0.1}
+  train {'i': np.float64(0.5), 'ii': np.float64(0.499), 'iii': np.float64(0.001), 'iv_late': np.float64(0.0), 'min_moving_frames_nocontact': 1, 'frac_nocontact_A_moves_lt3_frames': 0.025, 'frac_frames_inside': 1.0}
+  P1    {'i': np.float64(0.413), 'ii': np.float64(0.579), 'iii': np.float64(0.007), 'iv_late': np.float64(0.002), 'min_moving_frames_nocontact': 1, 'frac_nocontact_A_moves_lt3_frames': 0.217, 'frac_frames_inside': 1.0}
+  P2    {'i': np.float64(0.853), 'ii': np.float64(0.089), 'iii': np.float64(0.045), 'iv_late': np.float64(0.013), 'min_moving_frames_nocontact': 6, 'frac_nocontact_A_moves_lt3_frames': 0.0, 'frac_frames_inside': 1.0}
+  P3    {'i': np.float64(0.413), 'ii': np.float64(0.58), 'iii': np.float64(0.006), 'iv_late': np.float64(0.002), 'min_moving_frames_nocontact': 1, 'frac_nocontact_A_moves_lt3_frames': 0.213, 'frac_frames_inside': 1.0}
+  H=32 B x[px] at r=[np.float64(0.25), np.float64(0.35), np.float64(0.5), np.float64(1.0), np.float64(2.0), np.float64(2.5), np.float64(3.0), np.float64(4.0)]
+    mu=0.1:  23.5  22.1  20.3  16.3  12.4  11.2  10.4   9.2
+    mu=0.3:  18.7  17.4  15.7  11.9   8.8   8.2   7.8   7.3
+    mu=0.6:  12.4  11.5  10.5   8.7   7.4   7.1   7.0   6.8
+  H=48 B x[px] at r=[np.float64(0.25), np.float64(0.35), np.float64(0.5), np.float64(1.0), np.float64(2.0), np.float64(2.5), np.float64(3.0), np.float64(4.0)]
+    mu=0.1:  35.2  33.1  30.5  24.5  18.5  16.8  15.6  13.8
+    mu=0.3:  28.1  26.1  23.5  17.8  13.3  12.3  11.6  10.9
+    mu=0.6:  18.5  17.3  15.8  13.1  11.1  10.7  10.5  10.1
+  H=32 R3 width on no-contact contexts (px), over mu grid: min 3.8 median 8.8 max 14.4; readout range over Theta (px): 18.0
+== G5: {'gap': (0.06, 0.45), 'v': (0.5, 1.8), 'dt': 0.06666666666666667, 'T': 12, 'vq': 1.6, 'qgap': 0.05, 'Hq': 8, 'R': 0.1}
+  train {'i': np.float64(0.46), 'ii': np.float64(0.539), 'iii': np.float64(0.001), 'iv_late': np.float64(0.0), 'min_moving_frames_nocontact': 1, 'frac_nocontact_A_moves_lt3_frames': 0.023, 'frac_frames_inside': 1.0}
+  P1    {'i': np.float64(0.377), 'ii': np.float64(0.611), 'iii': np.float64(0.009), 'iv_late': np.float64(0.003), 'min_moving_frames_nocontact': 1, 'frac_nocontact_A_moves_lt3_frames': 0.202, 'frac_frames_inside': 1.0}
+  P2    {'i': np.float64(0.823), 'ii': np.float64(0.094), 'iii': np.float64(0.066), 'iv_late': np.float64(0.017), 'min_moving_frames_nocontact': 6, 'frac_nocontact_A_moves_lt3_frames': 0.0, 'frac_frames_inside': 1.0}
+  P3    {'i': np.float64(0.382), 'ii': np.float64(0.606), 'iii': np.float64(0.009), 'iv_late': np.float64(0.003), 'min_moving_frames_nocontact': 1, 'frac_nocontact_A_moves_lt3_frames': 0.203, 'frac_frames_inside': 1.0}
+  H=32 B x[px] at r=[np.float64(0.25), np.float64(0.35), np.float64(0.5), np.float64(1.0), np.float64(2.0), np.float64(2.5), np.float64(3.0), np.float64(4.0)]
+    mu=0.1:  23.5  22.1  20.3  16.3  12.4  11.2  10.4   9.2
+    mu=0.3:  18.7  17.4  15.7  11.9   8.8   8.2   7.8   7.3
+    mu=0.6:  12.4  11.5  10.5   8.7   7.4   7.1   7.0   6.8
+  H=48 B x[px] at r=[np.float64(0.25), np.float64(0.35), np.float64(0.5), np.float64(1.0), np.float64(2.0), np.float64(2.5), np.float64(3.0), np.float64(4.0)]
+    mu=0.1:  35.2  33.1  30.5  24.5  18.5  16.8  15.6  13.8
+    mu=0.3:  28.1  26.1  23.5  17.8  13.3  12.3  11.6  10.9
+    mu=0.6:  18.5  17.3  15.8  13.1  11.1  10.7  10.5  10.1
+  H=32 R3 width on no-contact contexts (px), over mu grid: min 3.8 median 8.8 max 14.4; readout range over Theta (px): 18.0
+H=32: centroid error mean -0.000 px, sd 0.032 px (puck radius 1.6 px)
+  type i: n=119 R2 readout width median 0.15 px, 90th pct 3.67 px, fraction of readout range median 0.01 (range 18.0 px)
+  type nc: n=181 R2 readout width median 7.13 px, 90th pct 12.69 px, fraction of readout range median 0.40 (range 18.0 px)
+H=48: centroid error mean +0.002 px, sd 0.021 px (puck radius 2.4 px)
+  type i: n=131 R2 readout width median 0.20 px, 90th pct 2.39 px, fraction of readout range median 0.01 (range 27.0 px)
+  type nc: n=169 R2 readout width median 10.18 px, 90th pct 18.84 px, fraction of readout range median 0.38 (range 27.0 px)
