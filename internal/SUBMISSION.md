@@ -33,7 +33,7 @@ Positive: candid about what is classical and about failed predictions.
 - Keywords: counterfactual prediction; partial identification; minimax regret; random-coefficient models; semidefinite programming; world models
 - Submitted files: `paper_ml/submission/` at commit 8eef6f0 (Manuscript.pdf, Supplementary_material.pdf, LaTeX_source.zip, Figure_1-8.pdf, Cover_letter.txt)
 - Prior submission declared: yes (IJAR, desk rejected; manuscript substantially rewritten)
-- Manuscript number: (pending; add when received)
+- Manuscript ID: c868a834-b27f-4436-a858-4b12b92411b9 v1.0
 - Status: submitted, awaiting editorial decision.
 
 ## Changes relative to the IJAR version (response to the editor's four points)
@@ -47,3 +47,6 @@ Positive: candid about what is classical and about failed predictions.
 - On eleven earlier cells the new rules at best tie the Hildreth-Houck predictor; per seed HH wins 8 of 20 pairs on the fresh cells.
 - Certificates: strict coverage 0.79-0.94; noise-aware rule adopted after strict failure; V1, V4, V7 failed.
 - Code-availability statement points to the GitHub repository; check its visibility and contents.
+
+## Technical check (2026-12-15)
+- Request: Figure 7 was not cited in the text. Fix: added "(Figure 7)" at the description of the gain-rotation cells in Section 6.1; nothing else changed. Resubmit Manuscript.pdf and LaTeX_source.zip.
