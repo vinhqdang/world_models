@@ -50,3 +50,5 @@ Positive: candid about what is classical and about failed predictions.
 
 ## Technical check (2026-12-15)
 - Request: Figure 7 was not cited in the text. Fix: added "(Figure 7)" at the description of the gain-rotation cells in Section 6.1; nothing else changed. Resubmit Manuscript.pdf and LaTeX_source.zip.
+- Resubmitted 2026-12-15 with the amended Manuscript.pdf and LaTeX_source.zip (commit 71946e2); figures, supplementary material and cover letter unchanged.
+- Status: resubmitted after technical check, awaiting editorial assessment.
