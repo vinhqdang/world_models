@@ -1,0 +1,9 @@
+/home/user/world_models/paper_ijcv/research/bench_g3/ar.py:74: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  print(it, float(loss), time.time() - t0, flush=True)
+0 0.518605649471283 0.021262645721435547
+4000 -14.116847038269043 32.629528284072876
+8000 -20.803001403808594 63.85952162742615
+12000 -24.666980743408203 95.38595914840698
+16000 -29.508834838867188 128.1743369102478
+{"tag": "ar_s1_n80000_t20000", "onestep_px": 0.5197770595550537, "time": 212.95856738090515}

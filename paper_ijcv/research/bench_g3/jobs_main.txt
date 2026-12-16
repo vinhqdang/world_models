@@ -1,0 +1,21 @@
+models.py es 0 80000 8000
+models.py mdn 0 80000 8000
+models.py cvae 0 80000 8000
+models.py gauss 0 80000 8000
+models.py es 1 80000 8000
+models.py mdn 1 80000 8000
+models.py cvae 1 80000 8000
+models.py gauss 1 80000 8000
+models.py es 2 80000 8000
+models.py mdn 2 80000 8000
+models.py cvae 2 80000 8000
+models.py gauss 2 80000 8000
+models.py gauss 3 80000 8000
+models.py gauss 4 80000 8000
+models.py mse 0 80000 8000
+models.py mse 1 80000 8000
+models.py mse 2 80000 8000
+ar.py 0 80000 20000
+ar.py 1 80000 20000
+ar.py 2 80000 20000
+jac_sim.py

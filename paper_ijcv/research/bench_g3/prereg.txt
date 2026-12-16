@@ -1,0 +1,25 @@
+G3 GO/NO-GO pre-registration (written 2026-12-16 before any model number was seen)
+
+Scene: 3 distinguishable discs (one per colour channel), r = 3 px, 48x48 box, elastic, no friction.
+Binary rendering (pixel on iff its centre is within r of the disc centre). Context K = 3 frames, no
+collision in context. Horizon H = 30 future frames.
+Oracle P3: exact uniform posterior over initial states whose rendered context equals the observed one
+(flat prior; per-ball factorised rejection sampling), pushed through the same simulator. 1000 samples/scene.
+
+Spread s_h(scene) = sqrt(trace Cov[6-D ball positions at horizon h]).
+Primary ratio R_h = mean_scenes s_h(model) / mean_scenes s_h(oracle), each seed separately.
+Valid horizons: those where mean oracle spread >= 0.5 px (sub-half-pixel spread is invisible at 48 px).
+Scene-level diagnostics: median over scenes of s_h(model)/s_h(oracle); Spearman across scenes.
+
+Oracle sanity: mean oracle spread must grow by >= 10x from h=1 to h=30 and stay <= 0.6x of the
+uniform-over-box spread at h=30; otherwise retune speed (this is the only allowed retune).
+
+NO-GO (method claim dead) if ANY of:
+ N1: at least one properly scored baseline (MDN, Gaussian NLL ensemble, energy-score generator, CVAE)
+     has |R_h - 1| <= 0.2 at all valid horizons for every seed;
+ N2: a trivial fix (per-horizon temperature tuned on a validation set by energy score against the single
+     observed future, no oracle) brings every under/over-dispersed model of the list to |R_h-1| <= 0.2
+     at all valid horizons for every seed;
+ N3: the Jacobian spread estimator (best case: oracle t=0 covariance, true-simulator Jacobian) is off
+     from the oracle by more than 2x at any valid horizon (aggregate), or the learned-model Jacobian is.
+GO only if none of N1-N3 holds.
