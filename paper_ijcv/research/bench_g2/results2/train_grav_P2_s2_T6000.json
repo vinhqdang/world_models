@@ -1,0 +1,11 @@
+{
+ "method": "P2",
+ "kind": "pix",
+ "aug": "aug",
+ "steps": 6000,
+ "seed": 2,
+ "scene": "grav",
+ "lr": 0.001,
+ "ms_per_step": 30.07695933183034,
+ "final_loss": 2.131656721830368
+}

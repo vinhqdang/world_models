@@ -1,0 +1,8 @@
+ID: r_px=3.70 T*=2.50 g_px=0.593 | track err 0.015px | ok 1.000 | median |dg/g| 0.0023 p95 0.015 | |dr/r| med 0.0047 p95 0.0062 | |dT/T| med 0.0027 p95 0.008 frac>0.2 0.000 | 0.042 ms/frame
+Z-: r_px=1.48 T*=2.50 g_px=0.237 | track err 0.030px | ok 0.998 | median |dg/g| 0.0168 p95 0.087 | |dr/r| med 0.0074 p95 0.0131 | |dT/T| med 0.0094 p95 0.046 frac>0.2 0.000 | 0.026 ms/frame
+Z+: r_px=9.25 T*=2.50 g_px=1.482 | track err 0.010px | ok 1.000 | median |dg/g| 0.0006 p95 0.003 | |dr/r| med 0.0043 p95 0.0047 | |dT/T| med 0.0021 p95 0.003 frac>0.2 0.000 | 0.120 ms/frame
+F-: r_px=3.70 T*=1.00 g_px=3.704 | track err 0.016px | ok 0.840 | median |dg/g| 0.0013 p95 0.010 | |dr/r| med 0.0047 p95 0.0062 | |dT/T| med 0.0024 p95 0.006 frac>0.2 0.000 | 0.026 ms/frame
+F+: r_px=3.70 T*=6.25 g_px=0.095 | track err 0.015px | ok 1.000 | median |dg/g| 0.0060 p95 0.034 | |dr/r| med 0.0046 p95 0.0062 | |dT/T| med 0.0036 p95 0.018 frac>0.2 0.000 | 0.034 ms/frame
+L-: r_px=1.48 T*=1.58 g_px=0.593 | track err 0.030px | ok 0.995 | median |dg/g| 0.0096 p95 0.048 | |dr/r| med 0.0069 p95 0.0131 | |dT/T| med 0.0053 p95 0.025 frac>0.2 0.000 | 0.018 ms/frame
+L+: r_px=9.25 T*=3.95 g_px=0.593 | track err 0.010px | ok 1.000 | median |dg/g| 0.0011 p95 0.005 | |dr/r| med 0.0043 p95 0.0047 | |dT/T| med 0.0022 p95 0.004 frac>0.2 0.000 | 0.091 ms/frame
+L-(0.25): r_px=0.93 T*=1.25 g_px=0.593 | track err 0.057px | ok 0.777 | median |dg/g| 0.0439 p95 0.242 | |dr/r| med 0.0099 p95 0.0202 | |dT/T| med 0.0231 p95 0.122 frac>0.2 0.013 | 0.020 ms/frame

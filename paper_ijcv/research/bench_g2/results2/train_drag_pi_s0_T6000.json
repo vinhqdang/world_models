@@ -1,0 +1,11 @@
+{
+ "method": "pi",
+ "kind": "pi_est",
+ "aug": null,
+ "steps": 6000,
+ "seed": 0,
+ "scene": "drag",
+ "lr": 0.001,
+ "ms_per_step": 154.85992948214212,
+ "final_loss": 0.5084496638178826
+}

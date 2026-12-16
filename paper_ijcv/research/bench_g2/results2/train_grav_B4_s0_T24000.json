@@ -1,0 +1,11 @@
+{
+ "method": "B4",
+ "kind": "metric",
+ "aug": null,
+ "steps": 24000,
+ "seed": 0,
+ "scene": "grav",
+ "lr": 0.001,
+ "ms_per_step": 148.30688435832658,
+ "final_loss": NaN
+}

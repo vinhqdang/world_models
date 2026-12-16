@@ -1,0 +1,4 @@
+piG 0 6000 grav
+piG 1 6000 grav
+piG 2 6000 grav
+A2G 0 6000 grav

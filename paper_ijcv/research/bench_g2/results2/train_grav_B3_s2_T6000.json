@@ -1,0 +1,11 @@
+{
+ "method": "B3",
+ "kind": "rawc",
+ "aug": "aug",
+ "steps": 6000,
+ "seed": 2,
+ "scene": "grav",
+ "lr": 0.001,
+ "ms_per_step": 115.02304287751515,
+ "final_loss": 1.332237823009491
+}

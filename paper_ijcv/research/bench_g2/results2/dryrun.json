@@ -1,0 +1,99 @@
+{
+ "pi": {
+  "vector": {
+   "gates": true,
+   "controls": false,
+   "model": false,
+   "K2": false,
+   "K3": false,
+   "P1": "INC",
+   "P4": "FAIL",
+   "P2": "FAIL",
+   "P3": "FAIL",
+   "P3b": "INC",
+   "P5": "FAIL",
+   "P6": "INC",
+   "NC2": "FAIL",
+   "V": "PASS",
+   "R": "FAIL"
+  },
+  "assumed": [
+   "G1 (B0 15.3 radii, ref_grav)",
+   "G4 (v1)",
+   "G5 (not implemented)",
+   "NC1 (not computed)",
+   "SC (0 violations, sod_zoo)",
+   "NC2 from analysis_drag (O on E1d, seed 0)"
+  ],
+  "outcomes": [
+   [
+    "as measured",
+    {
+     "headline": "INVALID",
+     "claim": "Pipeline fault: fix and rerun every step (gates, controls, models, criteria) on the same pre-registration.",
+     "modifiers": []
+    }
+   ],
+   [
+    "controls waived",
+    {
+     "headline": "INCONCLUSIVE",
+     "claim": "Model gate failed: no claim; G2 is shelved unless re-pre-registered.",
+     "modifiers": []
+    }
+   ],
+   [
+    "controls and model gate waived",
+    {
+     "headline": "KILL",
+     "claim": "G2 is killed: no method claim and no metric claim survive.",
+     "modifiers": []
+    }
+   ]
+  ]
+ },
+ "piV1": {
+  "vector": {
+   "gates": true,
+   "controls": true,
+   "model": true,
+   "K2": false,
+   "K3": false,
+   "P1": "PASS",
+   "P4": "PASS",
+   "P2": "PASS",
+   "P3": "PASS",
+   "P3b": "PASS",
+   "P5": "FAIL",
+   "P6": "INC",
+   "NC2": "FAIL",
+   "V": "PASS",
+   "R": "PASS"
+  },
+  "assumed": [
+   "G1 (B0 15.3 radii, ref_grav)",
+   "G4 (v1)",
+   "G5 (not implemented)",
+   "NC1 (not computed)",
+   "SC (0 violations, sod_zoo)",
+   "NC2 from analysis_drag (O on E1d, seed 0)"
+  ],
+  "outcomes": [
+   [
+    "as measured",
+    {
+     "headline": "M3",
+     "claim": "pi-WM extrapolates across zoom, frame rate and physical size where augmentation, test-time striding, gauge conditioning and SI-unit calibration do not, without calibration.",
+     "modifiers": [
+      "SOD reported as a diagnostic only (P5 not passed)",
+      "calibrated Froude B5: parity claimed",
+      "not attributed to similarity: drag control did not behave (NC2 FAIL)",
+      "holds at 3x tracker noise",
+      "E2 does not replicate: claims restricted to E1",
+      "pixel gate passes (visual claim: learned localisation + classical physical fit)"
+     ]
+    }
+   ]
+  ]
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "method": "A2L",
+ "kind": "rawg",
+ "aug": "aug",
+ "steps": 6000,
+ "seed": 0,
+ "scene": "grav",
+ "lr": 0.0003,
+ "ms_per_step": 274.89636782805127,
+ "final_loss": 2.730230052471161
+}

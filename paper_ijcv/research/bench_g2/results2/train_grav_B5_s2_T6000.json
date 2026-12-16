@@ -1,0 +1,11 @@
+{
+ "method": "B5",
+ "kind": "calfr",
+ "aug": null,
+ "steps": 6000,
+ "seed": 2,
+ "scene": "grav",
+ "lr": 0.001,
+ "ms_per_step": 153.3500726222992,
+ "final_loss": 1.8007317614555358
+}

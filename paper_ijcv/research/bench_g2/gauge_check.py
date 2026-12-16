@@ -4,7 +4,11 @@ import box2d as B
 
 CONDS = {  # name: (lam, s-factor, f-factor)
     "ID": (1, 1, 1), "Z-": (1, .4, 1), "Z+": (1, 2.5, 1), "F-": (1, 1, .4), "F+": (1, 1, 2.5),
-    "L-": (.25, 1, 1), "L+": (2.5, 1, 1)}
+    "L-": (.4, 1, 1), "L+": (2.5, 1, 1),
+    # provenance (DEVIATIONS_G2.md D-1): the first design used lam = 0.25 for L-; that condition failed the 2% gauge gate
+    # (median |dT/T| 2.2%, ok 0.81) and L- was moved to lam = 0.4 (= the 2.5x shift of every other condition). Kept as a
+    # reported row so that the change is reproducible.
+    "L-(0.25)": (.25, 1, 1)}
 
 def px_actions(ep):
     a = ep["act"] * (ep["r_px"] * ep["hf"])[:, None, None]

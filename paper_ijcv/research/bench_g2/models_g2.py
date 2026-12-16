@@ -27,11 +27,15 @@ class SubstepWM(nn.Module):
     (hard-coded when known_g). Used for pi-WM (L = r_hat, T = sqrt(r_hat / g_hat)), its oracle, and B4 (L, T fixed
     by the camera calibration)."""
 
-    def __init__(s, hidden=128, known_g=True, ctx=0, cond=0):
+    def __init__(s, hidden=128, known_g=True, ctx=0, cond=0, gate=False):
         super().__init__()
         s.f = mlp(12 + ctx + cond, 2, hidden)
         s.known_g = known_g
         s.ctx = ctx
+        s.gate = gate
+        if gate and not known_g:   # v2 'gated' variant: ungated free-flight acceleration head (gravity in model units)
+            s.g_head = nn.Linear(ctx + cond, 2) if ctx + cond else None
+            s.g_const = nn.Parameter(torch.zeros(2))
         if ctx:   # context encoder for gauges in which gravity is not fixed (baselines A0 raw, A1 length-only)
             s.gru = nn.GRU(6, ctx, batch_first=True)
         nn.init.zeros_(s.f[-1].weight); nn.init.zeros_(s.f[-1].bias)
@@ -60,6 +64,12 @@ class SubstepWM(nn.Module):
                 x = torch.cat([p / 10, v / 3, (W / 10).unsqueeze(-1), (Hb / 10).unsqueeze(-1), rad.unsqueeze(-1),
                                (h * 10).unsqueeze(-1), dist] + ([e] if e is not None else []), -1)
                 dv = s.f(x)
+                if s.gate:   # contact residual only near a wall (distance of the ball surface < ~1.5 units, smooth)
+                    w = torch.sigmoid((1.5 - dist.min(-1).values / rad) / 0.25).unsqueeze(-1)   # in ball radii
+                    dv = w * dv
+                    if not s.known_g:
+                        acc = s.g_const + (s.g_head(e) if s.g_head is not None else 0.0)
+                        dv = dv + h.unsqueeze(-1) * acc
                 if s.known_g:
                     dv = dv + torch.stack([torch.zeros_like(h), -h], -1)
                 v = v + m * dv

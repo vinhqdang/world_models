@@ -1,0 +1,11 @@
+{
+ "method": "A0aug",
+ "kind": "raw",
+ "aug": "aug",
+ "steps": 6000,
+ "seed": 2,
+ "scene": "grav",
+ "lr": 0.001,
+ "ms_per_step": 124.01274621486664,
+ "final_loss": 1.648750205039978
+}

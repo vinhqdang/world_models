@@ -30,7 +30,8 @@ def derived(lam, s, f, drag=False):
     return r_px, T, pic
 
 
-def sample_episodes(n, rng, lam, s, f, drag=False, n_ctx=K_CTX, tau_h=TAU_H, extra_frames_factor=1.0):
+def sample_episodes(n, rng, lam, s, f, drag=False, n_ctx=K_CTX, tau_h=TAU_H, extra_frames_factor=1.0,
+                    ctx_imp_frames=None):
     """lam, s, f: arrays (n,). Returns dict with dimensionless trajectories sampled at frame times, actions, gauge
     truth. extra_frames_factor > 1 simulates longer episodes (used for temporal-stride augmentation)."""
     r_px, T, pic = derived(lam, s, f, drag)
@@ -48,7 +49,8 @@ def sample_episodes(n, rng, lam, s, f, drag=False, n_ctx=K_CTX, tau_h=TAU_H, ext
     # actions: velocity impulses applied right after frame k (dimensionless); one in context, two in the future
     act = np.zeros((n, NF, 2))
     for i in range(n):
-        ks = [rng.integers(2, n_ctx - 2)] + list(rng.integers(n_ctx, n_tot[i] - 1, size=2))
+        k0 = rng.integers(2, n_ctx - 2) if ctx_imp_frames is None else rng.choice(ctx_imp_frames)   # v2 test: fixed set
+        ks = [k0] + list(rng.integers(n_ctx, n_tot[i] - 1, size=2))
         for k in ks:
             k = int(k) - int(k) % 2          # even frames only, so that stride-2 resampling is exact
             a = rng.uniform(0, 2 * np.pi)

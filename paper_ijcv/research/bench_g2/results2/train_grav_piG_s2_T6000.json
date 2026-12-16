@@ -1,0 +1,11 @@
+{
+ "method": "piG",
+ "kind": "pi_est",
+ "aug": null,
+ "steps": 6000,
+ "seed": 2,
+ "scene": "grav",
+ "lr": 0.001,
+ "ms_per_step": 152.35753393173218,
+ "final_loss": 1.995525496006012
+}

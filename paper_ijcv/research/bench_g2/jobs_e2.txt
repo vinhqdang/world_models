@@ -1,0 +1,5 @@
+pi 0 6000 mjr
+A0aug 0 6000 mjr
+B4 0 6000 mjr
+A2 0 6000 mjr
+O 0 6000 mjr

@@ -1,0 +1,11 @@
+{
+ "method": "A3",
+ "kind": "pi_noG",
+ "aug": null,
+ "steps": 6000,
+ "seed": 0,
+ "scene": "grav",
+ "lr": 0.001,
+ "ms_per_step": 235.74365091323853,
+ "final_loss": 1.676107065677643
+}

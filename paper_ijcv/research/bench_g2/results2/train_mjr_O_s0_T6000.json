@@ -1,0 +1,11 @@
+{
+ "method": "O",
+ "kind": "pi_orc",
+ "aug": null,
+ "steps": 6000,
+ "seed": 0,
+ "scene": "mjr",
+ "lr": 0.001,
+ "ms_per_step": 126.06518232822418,
+ "final_loss": 1.0248133915662765
+}

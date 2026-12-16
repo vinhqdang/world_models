@@ -1,0 +1,11 @@
+{
+ "method": "A1",
+ "kind": "len",
+ "aug": null,
+ "steps": 6000,
+ "seed": 0,
+ "scene": "grav",
+ "lr": 0.001,
+ "ms_per_step": 186.19327624638876,
+ "final_loss": 1.702842915058136
+}

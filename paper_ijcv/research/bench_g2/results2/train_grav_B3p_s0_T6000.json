@@ -1,0 +1,11 @@
+{
+ "method": "B3p",
+ "kind": "rawc",
+ "aug": "augp",
+ "steps": 6000,
+ "seed": 0,
+ "scene": "grav",
+ "lr": 0.001,
+ "ms_per_step": 298.4583589235942,
+ "final_loss": 3.002010052204132
+}
