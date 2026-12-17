@@ -1,4 +1,7 @@
-"""Software tests T0(a)-(h) for genkd.py (PREREG_v4_1.md, section 2.1). They test code, not hypotheses.
+"""Software tests T0(a)-(k) for genkd.py (PREREG_v4_2.md, section 2.1). They test code, not hypotheses.
+v4.2 additions: T0(d) also pins the q = 1 unknown-noise minimax rule for N_lb > 0 (L = I/2 iff N_lb <= M/2, else
+(1 - n_lb/m) I in the scalar case; review 2b); T0(j) tests zc against pid's zero-skew completion (N-7); T0(k) tests the
+tau-centre (N-3); T0(l) tests the inaccurate-solve accounting (N-8).
 
 Run: python3 strengthen/scripts/test_genkd.py            (full: 50 instances per test, 200 extremisers in (b))
      GENKD_QUICK=1 python3 strengthen/scripts/test_genkd.py   (5 instances, 20 extremisers; development only)
@@ -193,6 +196,27 @@ class T0(unittest.TestCase):
             self.assertGreater(hi_blind, val * 1.5)                   # blind is strictly worse in the worst case
         TIMES["d"] = time.time() - t0
 
+    # (d2) q = 1, unknown noise, N_lb > 0 (review 2b): scalar case M = m I, N_lb = c m I, eta = 0:
+    #      minimax L = I/2 if c <= 1/2, else (1 - c) I. Matrix case: N_lb <= M/2 (random) gives I/2.
+    def test_d2_q1_unknown_noise_nlb(self):
+        sup = np.ones((100, 1))
+        for c, expect in ((0.0, 0.5), (0.3, 0.5), (0.5, 0.5), (0.6, 0.4), (0.8, 0.2)):
+            mm = 0.9
+            m = GK.GenKD(sup, d, "unknown", N_lb=c * mm * np.eye(d))
+            m.set((mm * np.eye(d))[None], 0.0)
+            Lm, _ = m.minimax([1.0], [1.0])
+            self.assertLess(np.abs(Lm - expect * np.eye(d)).max(), 1e-4, (c, Lm))
+        rng = np.random.default_rng(41)
+        for i in range(5 if QUICK else 20):
+            A = rng.standard_normal((d, d)); Mm = A @ A.T + 0.2 * np.eye(d)
+            B = rng.standard_normal((d, d)); Nl = B @ B.T
+            w = np.linalg.eigvalsh(np.linalg.solve(np.linalg.cholesky(Mm / 2), np.linalg.solve(np.linalg.cholesky(Mm / 2), Nl).T))
+            Nl = Nl * (0.95 / w.max())                                     # N_lb <= 0.95 M/2 in the Loewner order
+            m = GK.GenKD(sup, d, "unknown", N_lb=Nl)
+            m.set(Mm[None], 0.0)
+            Lm, _ = m.minimax([1.0], [1.0])
+            self.assertLess(np.abs(Lm - np.eye(d) / 2).max(), 1e-4, (i, Lm))
+
     # (e) the minimax SDP value equals max_S R(L*) (interval SDP at the returned rule), 1e-5 relative
     def test_e_minimax_value(self):
         t0 = time.time()
@@ -252,6 +276,60 @@ class T0(unittest.TestCase):
         for _ in range(20):
             u, v = sup[rng.integers(len(sup))], sup[rng.integers(len(sup))]
             self.assertFalse(m.L_id(u, v)[1])
+
+
+    # (j) zc (N-7): under A1 and A2 with exact moments, zc equals pid's zero-skew completion V T_c U^T (U T_c U^T + N)^-1,
+    #     T_c the tau-even part of Gamma; it does not depend on the statistical radius eta_n (tau-centre, N-3).
+    def test_j_zc_equals_pid_zero_skew(self):
+        rng = np.random.default_rng(10)
+        worst, worst_eta = 0.0, 0.0
+        for i in range(NI):
+            sup = lin2_support(rng)
+            q = 3; n = q * d
+            N0 = 0.1 * np.eye(d) + 0.02 * np.ones((d, d))
+            m = GK.GenKD(sup, d, "known", N0=N0)
+            G = rand_gamma(rng, n)
+            Gs, _ = pid.split(G, q, d)
+            u, v = sup[rng.integers(len(sup))], sup[rng.integers(len(sup))]
+            U, V = GK.UV(u, d), GK.UV(v, d)
+            ref = V @ Gs @ U.T @ np.linalg.inv(U @ Gs @ U.T + N0)
+            m.set(m.D(G, N0), 0.0)
+            Lz = m.zc(u, v)
+            worst = max(worst, np.abs(Lz - ref).max())
+            m.set(m.D(G, N0), 0.3)                                    # large statistical radius: zc unchanged
+            worst_eta = max(worst_eta, np.abs(m.zc(u, v) - Lz).max())
+        print(f"  T0(j) zc vs pid zero-skew: {worst:.2e}; change with eta_n: {worst_eta:.2e}", file=sys.stderr)
+        self.assertLess(worst, 1e-5)
+        self.assertLess(worst_eta, 1e-5)
+
+    # (k) tau-centre (N-3): the centre (minimum-norm point) lies in the ball of radius eta_c = max(1.05 tau, 1e-8) around
+    #     t_hat, does not move with eta_n, and is at least as close to t_hat as the v4.1 eta-centre
+    def test_k_tau_centre(self):
+        rng = np.random.default_rng(11)
+        for i in range(max(3, NI // 5)):
+            sup = [binary_support, lin2_support, poly2_support][i % 3](rng)
+            q = sup.shape[1]; n = q * d
+            noise = "unknown" if i % 2 else "known"
+            N0 = 0.1 * np.eye(d)
+            m = GK.GenKD(sup, d, noise, N0=N0, N_lb=0.5 * N0)
+            t = m.D(rand_gamma(rng, n), N0) + 0.05 * rng.standard_normal((m.r, d, d))
+            m.set(t, 0.0)
+            Gc, Nc = m.centre()
+            r_tau = m.wnorm(m.D(Gc, Nc) - m.t_hat)
+            self.assertLessEqual(r_tau, m.eta_c_val * (1 + 1e-4) + 1e-7)
+            m.set(t, 0.5)
+            self.assertAlmostEqual(m.eta_c_val, max(1.05 * m.tau, m.tau + 1e-7 * (1 + m.wnorm(m.t_hat)), GK.ETA_FLOOR), delta=1e-9)
+            Gc2, Nc2 = m.centre()
+            self.assertLess(np.abs(Gc2 - Gc).max(), 1e-4)
+            Ge, Ne = m.centre("eta")
+            self.assertLessEqual(r_tau, m.wnorm(m.D(Ge, Ne) - m.t_hat) + 1e-7)
+
+    # (l) inaccurate-solve accounting (N-8): counters exist and every inaccurate solve is either confirmed or failed
+    def test_l_inaccurate_accounting(self):
+        for k in ("inaccurate", "inaccurate_ok", "inaccurate_fail"):
+            self.assertIn(k, GK.STATS)
+        self.assertEqual(GK.STATS["inaccurate"], GK.STATS["inaccurate_ok"] + GK.STATS["inaccurate_fail"])
+        print(f"  T0(l) solver stats: {GK.STATS}", file=sys.stderr)
 
     # (g) dimension of ker D matches the theory
     def test_g_kernel_dimensions(self):

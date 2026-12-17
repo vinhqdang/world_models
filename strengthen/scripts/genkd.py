@@ -11,6 +11,20 @@ matrix T of cwk.pid (off-diagonal blocks S_jk / 2), so the two codes agree (soft
 
 Risk of the rule T_L = mu(a') + L rho:  R(L; Gamma, N) = <Q_L, Gamma> + tr(L N L^T),  Q_L = (V - L U)^T (V - L U).
 All SDPs are DPP-parameterised (compiled once per model, re-solved per pair). Solver CLARABEL, fallback SCS.
+
+v4.2 changes (PREREG_v4_2.md, section 2.1):
+- N-3: the point estimate ("centre") used by L_id, zc and the identified risk is the minimum-norm point of the small ball
+  S_{eta_c}, eta_c = max(1.05 tau, ETA_FLOOR) around t_hat (the "tau-centre"), not the max-min-eigenvalue point of the
+  statistical set S_eta. (The max-min-eigenvalue point is not unique and is unstable when D is ill-conditioned, e.g. poly4
+  and rff6 in W1; the minimum-norm point is unique.) eta = max(1.05 tau, eta_n) is kept for the minimax rule, the intervals
+  and the certificates. centre("eta") is the v4.1 point and is kept only for reporting.
+- N-8: CLARABEL "optimal_inaccurate" (AlmostSolved: relative duality gap <= 5e-5, feasibility <= 1e-4) is counted and accepted
+  only if no constraint is violated by more than VIOL_TOL (1 + |value|); SCS "optimal_inaccurate" is never accepted; SCS runs
+  at eps 1e-8 with at most SCS_MAX_ITERS iterations. Failures are counted. Callers give a failed pair the blind rule and
+  count it (section 2.1 item 6).
+- N-13: the weights w_l (1 for a selected square product, 1/2 otherwise) depend on the greedy selection order when A1 fails
+  (e.g. poly2 selects a^2 as the product (0, 2)); they only rescale the eta-ball geometry, in which eta_n is computed too.
+  They are not canonical.
 """
 import warnings
 
@@ -19,29 +33,55 @@ import cvxpy as cp
 
 warnings.filterwarnings("ignore", category=UserWarning, module="cvxpy")
 ETA_FLOOR = 1e-8
-STATS = {"scs": 0, "fail": 0, "solves": 0}
+VIOL_TOL = 1e-5
+SCS_MAX_ITERS = 20000     # v4.1: 200 000 (11 s per failing W1 rff6 pair); the cross-check needs agreement, not more iterations
+STATS = {"scs": 0, "fail": 0, "solves": 0, "inaccurate": 0, "inaccurate_ok": 0, "inaccurate_fail": 0}
 
 
 def UV(u, d):
     return np.kron(np.asarray(u, float)[None, :], np.eye(d))
 
 
+def _max_violation(prob):
+    v = 0.0
+    for c in prob.constraints:
+        try:
+            v = max(v, float(np.max(np.atleast_1d(c.violation()))))
+        except Exception:                      # noqa: a constraint without a value cannot be checked
+            return np.inf
+    return v
+
+
 def _solve(prob):
+    """CLARABEL, then SCS. 'optimal' is accepted. 'optimal_inaccurate' (CLARABEL's AlmostSolved: its reduced tolerances,
+    relative duality gap <= 5e-5 and feasibility <= 1e-4, are met) is counted and accepted only if the returned point violates
+    no constraint by more than VIOL_TOL (1 + |value|); otherwise the next solver is tried. SCS 'optimal_inaccurate' is never
+    accepted. A solve with no accepted status fails (RuntimeError, counted)."""
     last = None
     for s in ("CLARABEL", "SCS"):
         try:
             STATS["solves"] += 1
             if s == "SCS":
                 STATS["scs"] += 1
-                prob.solve(solver=cp.SCS, eps=1e-9, max_iters=200000)
+                prob.solve(solver=cp.SCS, eps=1e-8, max_iters=SCS_MAX_ITERS)
             else:
                 prob.solve(solver=cp.CLARABEL)
-            if prob.status in ("optimal", "optimal_inaccurate") and prob.value is not None and np.isfinite(prob.value):
-                return float(prob.value)
         except BaseException as e:   # noqa: Clarabel may raise a pyo3 PanicException (a BaseException)
             if isinstance(e, (KeyboardInterrupt, SystemExit)):
                 raise
             last = e
+            continue
+        ok = prob.value is not None and np.isfinite(prob.value)
+        if ok and prob.status == "optimal":
+            return float(prob.value)
+        if ok and prob.status == "optimal_inaccurate":
+            STATS["inaccurate"] += 1
+            viol = _max_violation(prob)
+            if s == "CLARABEL" and viol <= VIOL_TOL * (1 + abs(prob.value)):
+                STATS["inaccurate_ok"] += 1
+                return float(prob.value)
+            STATS["inaccurate_fail"] += 1
+            last = RuntimeError(f"{s} optimal_inaccurate rejected (violation {viol:.2e})")
     STATS["fail"] += 1
     raise RuntimeError(f"SDP failed: status {getattr(prob, 'status', None)} {last}")
 
@@ -112,6 +152,7 @@ class GenKD:
             self.c[:, k, j] = self.C[:, col]
         self.tp = [cp.Parameter((d, d), symmetric=True) for _ in range(self.r)]   # t_hat - [l = 0] Nfix
         self.eta = cp.Parameter(nonneg=True)
+        self.eta_c = cp.Parameter(nonneg=True)        # tau-ball radius for the centre (N-3)
         self._cache = {}
         self.t_hat = None
 
@@ -215,7 +256,9 @@ class GenKD:
         self.tau = self.completability()
         self.eta_val = max(inflate * self.tau, float(eta_n), ETA_FLOOR)
         self.eta.value = self.eta_val
-        self._centre = None
+        self.eta_c_val = max(inflate * self.tau, self.tau + 1e-7 * (1 + self.wnorm(t_hat)), ETA_FLOOR)
+        self.eta_c.value = self.eta_c_val
+        self._centre = {}
         return self.eta_val
 
     def _get(self, key, build):
@@ -252,26 +295,58 @@ class GenKD:
             G, Np = self._vars()
             return dict(G=G, prob=cp.Problem(cp.Minimize(cp.norm(self._resid(G, Np), 2))))
         p = self._get("comp", build)
-        return max(_solve(p["prob"]), 0.0)
+        try:
+            return max(_solve(p["prob"]), 0.0)
+        except RuntimeError:
+            # fallback (counted): an UPPER bound on tau from a feasible point, the PSD clip of the minimum-norm solution of
+            # D(Gamma) = t_hat - D(0, N_fix) with N' = 0. A larger tau only enlarges eta and eta_c (conservative).
+            STATS["tau_fallback"] = STATS.get("tau_fallback", 0) + 1
+            Bg = sym_basis(self.n)
+            A = np.stack([np.concatenate([np.sqrt(self.w[l]) * x.ravel() for l, x in enumerate(self.D(E))]) for E in Bg], 1)
+            tt = np.concatenate([np.sqrt(self.w[l]) * self.tp[l].value.ravel() for l in range(self.r)])
+            coef = np.linalg.lstsq(A, tt, rcond=None)[0]
+            G = sum(c * E for c, E in zip(coef, Bg))
+            w_, V_ = np.linalg.eigh((G + G.T) / 2)
+            G = (V_ * np.maximum(w_, 0)) @ V_.T
+            tfix = self.t_hat.copy(); tfix[0] = tfix[0] - self.Nfix
+            return float(self.wnorm(self.D(G) - tfix))
 
-    def centre(self):
-        """max-min-eigenvalue point (Gamma_c, N_c) of S_eta."""
-        if self._centre is not None:
-            return self._centre
+    def centre(self, kind="tau"):
+        """Point estimate (Gamma_c, N_c).
+        kind 'tau' (v4.2, N-3): the minimum joint-Frobenius-norm point (||Gamma||^2 + ||N - N_lb||^2) of S_{eta_c},
+          eta_c = max(1.05 tau, ETA_FLOOR). Unique (strictly convex objective) and stable when D is ill-conditioned.
+        kind 'eta' (v4.1, reported only): the max-min-eigenvalue point of S_eta."""
+        if kind in self._centre:
+            return self._centre[kind]
 
-        def build():
+        def build_tau():
+            G, Np = self._vars()
+            obj = cp.sum_squares(G) + (cp.sum_squares(Np) if Np is not None else 0)
+            return dict(G=G, Np=Np, prob=cp.Problem(cp.Minimize(obj), [cp.norm(self._resid(G, Np), 2) <= self.eta_c]))
+
+        def build_eta():
             G, Np = self._vars()
             t = cp.Variable()
             cons = [cp.norm(self._resid(G, Np), 2) <= self.eta, G >> t * np.eye(self.n), t <= 1e6]
             if Np is not None:
                 cons.append(Np >> t * np.eye(self.d))
             return dict(G=G, Np=Np, prob=cp.Problem(cp.Maximize(t), cons))
-        p = self._get("centre", build)
-        _solve(p["prob"])
+        p = self._get("centre_" + kind, build_tau if kind == "tau" else build_eta)
+        for attempt in range(6):
+            try:
+                _solve(p["prob"])
+                break
+            except RuntimeError:
+                # tau is itself an SDP value; if the eta_c-ball is numerically empty, enlarge it (counted, reported)
+                if kind != "tau" or attempt == 5:
+                    raise
+                STATS["centre_retry"] = STATS.get("centre_retry", 0) + 1
+                self.eta_c_val = max(2 * self.eta_c_val, 1e-6 * (1 + self.wnorm(self.t_hat)))
+                self.eta_c.value = self.eta_c_val
         G = (p["G"].value + p["G"].value.T) / 2
         N = self.Nfix + ((p["Np"].value + p["Np"].value.T) / 2 if p["Np"] is not None else 0)
-        self._centre = (G, N)
-        return self._centre
+        self._centre[kind] = (G, N)
+        return self._centre[kind]
 
     # ---------------------------------------------------------------- risk
     def risk(self, L, G, N, u, v):

@@ -1,0 +1,49 @@
+Written 2026-12-17, BEFORE g2f_prefreeze_v42.py was written or run (review round 2, items N-1 and N-2).
+SHA-256 of this file is recorded in strengthen/FREEZE_MANIFEST.txt. This session may not commit; the first commit that
+contains this file is its timestamp of record, and the file mtime precedes the mtime of g2f_prefreeze_v42.json.
+
+Status: the check is INFORMATIONAL with one exception (UNWINNABLE, below). Thresholds of decide_v4_2 are never lowered by it.
+
+Data: repetition 0, fold 0 of the primary cross-fitting (seed 5100), TRAINING environments only (173 environments), pair 1.
+Comparator: shrunk reuse EXACTLY as pre-registered: L_sr = G00 (G00 + N_rep)^-1, G00 = PSD-clip(m0_hat - N_rep) (N-1).
+Shares use the corrected denominator R_blind - R_floor = <Qbar_blind, Gamma> + tr(N - N_rep) (N-12).
+
+(A) Recomputation of the v4.1 table with the pre-registered SR (old SR and new SR both reported). Informational.
+(B) Plug-in points (informational): gains of PI-UN over SR / blind / PI-UN q=1 at
+    (B1) the A2 point: tau-centre of the known-noise (1, m) model, N = N_rep;
+    (B2) the oracle point: Gamma = free-Gamma LS on cross-hybrid training pairs (PSD-clipped on the full 4x4),
+         N = N_rep + PSD-clip(t0_hat - Gamma_00 - N_rep).
+(C) Environment-resampling simulation of the confirmatory decision (model-based):
+    - 20 pseudo-studies; pseudo-study b uses a two-way (location x year) pigeonhole bootstrap resample of the 173 training
+      environments (seed 5950 + b; copies of one environment are kept in the same pseudo-fold); pseudo-study "0" uses the
+      173 environments unresampled (reported separately, not part of P_hat).
+    - each pseudo-study: 5 repetitions x 5-fold partitions of its environments (25 pseudo-folds); in each pseudo-fold all
+      rules are fitted on the pseudo-training environments exactly as the confirmatory runner does (g2f_core.Fold);
+      per pseudo-test environment e, the "truth" is (Gamma_e, N_e): Gamma_e = unclipped free-Gamma LS on up to 3000 random
+      cross-hybrid plot pairs of e; N_e = t0_e - Gamma_e,00 (factual intercept of e). 40 query pairs per environment,
+      environment weight min(500, #ordered pairs)/500. Model-based per-environment risk differences are linear in
+      (Gamma_e, N_e), i.e. unbiased for the expected realised loss differences of e given its disturbance.
+    - the pseudo-study's G_primary = G_R1 & G_P1 & G_P2 & Holm{H_G1, H_G2} with the decide_v4_2 thresholds (20/25 folds,
+      mean gain >= 2, share >= 5, oracle >= 10, alpha 0.05), the same two-way pigeonhole bootstrap (2000 resamples,
+      p = max over the 5 repetitions). Also computed: the pre-declared redesign gate (below) and G_FEAT.
+    - P_hat = fraction of the 20 resampled pseudo-studies whose G_primary passes.
+
+Verdict rule:
+    UNWINNABLE iff P_hat < 0.10 (at most 1 of 20 pseudo-studies pass);
+    WEAK       iff 0.10 <= P_hat < 0.50;
+    ADEQUATE   iff P_hat >= 0.50.
+Consequences:
+    ADEQUATE or WEAK: the primary is unchanged; P_hat is reported in PREREG_v4_2 section 0.2 as a model-based estimate.
+    UNWINNABLE: the G2F gate is redesigned honestly, in this pre-declared form, and the change is disclosed in section 0
+      and section 11 as a post-power-check design change. Thresholds are not lowered:
+      G_primary_R := G_R1 & G_GUAR & Holm{H_NI, H_G2}, where
+        H_NI  (non-inferiority to shrunk reuse, margin 2 share points of the fold denominator):
+              R(PI-UN) < R(SR) + 0.02 (R_blind - R_floor), two-way bootstrap, one-sided;
+        G_GUAR (the minimax guarantee holds out of sample): the observed fold mean loss of PI-UN is <= its training-side
+              worst-case expected loss sup_S [<Qbar, Gamma> + tr(Wbar N) + tr(N - N_rep) + tr(N_rep) mean(1/n_b)]
+              in >= 20 of 25 folds;
+        superiority over SR (H_G1, G_P1) becomes a claim-only secondary.
+      If P_hat for G_primary_R is also < 0.10: no real-data test gates FULL; G2F becomes descriptive and the labels FULL,
+      FULL_LOOSE_CERT and FULL_NO_FS_CERT become unreachable via G2F (the v4.1 order (ii)).
+    In every case H_NI is added as the claim-only secondary G_NONINF (review section 3 recommendation; decided here, before
+    the run).

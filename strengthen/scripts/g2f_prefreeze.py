@@ -1,4 +1,8 @@
-"""Pre-freeze checks for PREREG_v4_1.md (section 0.2): G2F model-based worst-case power check and SDP timing.
+"""SUPERSEDED (PREREG_v4_2, review round 2 item N-1): its "shrunk reuse" used the max-min-eigenvalue centre of the q = 1
+eta-ball instead of the pre-registered PSD-clip(m0_hat - N_rep), and its verdict rule could not fail (N-2). Kept unchanged
+below as the record of the v4.1 check; the v4.2 check is g2f_prefreeze_v42.py.
+
+Pre-freeze checks for PREREG_v4_1.md (section 0.2): G2F model-based worst-case power check and SDP timing.
 
 TRAINING DATA ONLY. Repetition 0 of the primary cross-fitting (fold-assignment seed 5100), fold 0: the 80 % training
 environments. No test-environment outcome is read. No rule is evaluated against an observed outcome: every risk printed here is
