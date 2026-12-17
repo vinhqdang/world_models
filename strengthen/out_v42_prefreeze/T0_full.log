@@ -1,0 +1,39 @@
+test_a_reproduces_pid (__main__.T0.test_a_reproduces_pid) ...   T0(a) worst: {'lid': np.float64(1.614038104280624e-07), 'iv': np.float64(2.985841459472104e-08), 'cert': 2.3120331724159818e-08}
+ok
+test_b_poly2_constant_risk (__main__.T0.test_b_poly2_constant_risk) ... /home/user/world_models/strengthen/scripts/genkd.py:68: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=cp.CLARABEL)
+  T0(b) worst relative spread of R(L_id): 4.48e-08; reuse spread median 7.18e-01
+ok
+test_c_endpoints_feasible (__main__.T0.test_c_endpoints_feasible) ... ok
+test_d2_q1_unknown_noise_nlb (__main__.T0.test_d2_q1_unknown_noise_nlb) ... ok
+test_d_q1_unknown_noise (__main__.T0.test_d_q1_unknown_noise) ... ok
+test_e_minimax_value (__main__.T0.test_e_minimax_value) ...   T0(e) worst relative gap minimax value vs interval max: 6.91e-08
+ok
+test_f_exact_moments (__main__.T0.test_f_exact_moments) ...   T0(f) worst relative error of the identified risk: 1.78e-07
+ok
+test_g_kernel_dimensions (__main__.T0.test_g_kernel_dimensions) ... ok
+test_h_binary_unknown_noise_constant_risk (__main__.T0.test_h_binary_unknown_noise_constant_risk)
+(h) G2F-like basis (1, m, s), s in {-1, 1}, unknown noise with a lower bound. ...   T0(h) worst relative spread of R(L_id): 4.43e-08; reuse spread median 8.19e-01
+ok
+test_i_binary_unknown_noise_empty_lid (__main__.T0.test_i_binary_unknown_noise_empty_lid) ... ok
+test_j_zc_equals_pid_zero_skew (__main__.T0.test_j_zc_equals_pid_zero_skew) ...   T0(j) zc vs pid zero-skew: 2.04e-07; change with eta_n: 5.52e-12
+ok
+test_k_tau_centre (__main__.T0.test_k_tau_centre) ... ok
+test_l_inaccurate_accounting (__main__.T0.test_l_inaccurate_accounting) ...   T0(l) solver stats: {'scs': 0, 'fail': 0, 'solves': 21506, 'inaccurate': 73, 'inaccurate_ok': 73, 'inaccurate_fail': 0}
+ok
+  [a] 11.5 s
+  [b] 36.1 s
+  [c] 6.7 s
+  [d] 3.4 s
+  [e] 7.8 s
+  [f] 6.0 s
+  [h] 38.6 s
+
+----------------------------------------------------------------------
+Ran 13 tests in 119.146s
+
+OK
+
+real	2m0.257s
+user	2m44.453s
+sys	0m0.167s

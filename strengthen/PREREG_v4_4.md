@@ -2,7 +2,8 @@
 
 Written 2026-12-17, **before any confirmatory v4/v4.1/v4.2/v4.3/v4.4 run**. It replaces `PREREG_v4_3.md` (never frozen; kept
 as the record) and answers every item of the round-4 report `REVIEW_prereg_v4_3.md` and every code / statement finding of
-the proof review `PROOF_REVIEW.md` (commit 220557c, verdict PROOFS-FIXED) (changelog, section 12). This file is
+the proof review `PROOF_REVIEW.md` (commit 220557c, verdict PROOFS-FIXED) (changelog, section 12), and the round-5 report
+`REVIEW_prereg_v4_4.md` (S-1, S-2 and the minor items; section 12.1). This file is
 **self-contained**: every design choice, criterion and threshold of the confirmatory run is written here. Mechanical details
 (world formulas, random streams) are also in the hashed runners named in each section, which are authoritative for code.
 
@@ -198,12 +199,15 @@ a′ = 2), re-run on the frozen commit as run step 1.
 
 `strengthen/PROOF_REVIEW.md` exists (commit 220557c) with verdict line `VERDICT: PROOFS-FIXED`. `decide_v4_4.parse_proof_review`
 reads the distinct `PROOFS-OK / PROOFS-FIXED / PROOFS-BROKEN` tokens on lines containing "verdict"; exactly one is required.
-**theory_proof_ok = (verdict = PROOFS-OK) or (verdict = PROOFS-FIXED and every fix is applied)**; `decide_v4_4.PROOF_FIXES_APPLIED
-= True` records that the code fixes are applied (section 12 lists them; `test_decide_v4_4.test_proof_fixes_present` checks
+**theory_proof_ok = (verdict = PROOFS-OK) or (verdict = PROOFS-FIXED and its code fixes are applied)**; `decide_v4_4.PROOF_FIXES_APPLIED
+= True` records the state at the freeze: **code fixes applied; manuscript fixes pending** (an author task before submission;
+they change no criterion; round-5 M-4). It records that the code fixes are applied (section 12 lists them; `test_decide_v4_4.test_proof_fixes_present` checks
 each in the frozen code). A PROOFS-BROKEN, missing or ambiguous verdict makes the label HOLD, and the run script refuses to
 start. Under PROOFS-FIXED the core claim states that the proofs were corrected after internal review. The text fixes for the
 paper (Appendix C replacement, G2(3c) proposition, G5 theorem and wording, Prop. `stable`(c) analytic proof, the per-bin
-pooling remark of `w3_unit.py`) are applied in the manuscript, not here; they change no criterion.
+pooling remark of `w3_unit.py`) are applied in the manuscript, not here, and are still pending at the freeze; they change no
+criterion. The PROOFS-FIXED core claim says so ("code fixes applied; manuscript fixes pending at the freeze, to be applied and
+listed in the paper"). theory_proof_ok is therefore a constant plus a verdict string: it passes by construction (section 6).
 
 ## 3. W1: numerical checks (`w42_worlds.py`, `w44_w1_pop.py`, `w42_w1.py`)
 
@@ -325,13 +329,23 @@ counts (review N-5). The KNCOV criteria are computed and reported, not used by t
   | C (U / 4, reported) | 10 | 8 | 0.80 [0.44, 0.97] | 0.041 [0.035, 0.047] (0.004) | ≈ 0.04 | 0.0051 (0.0038 / 0.0051) | 0.060 | 0.036 | 0.005 |
 
   **Consequence (pre-declared, applied mechanically):** TRU is adopted; `decide_v4_4.TRU_ADOPTED = True` (pinned to the recorded
-  verdict by a test); TRU_reject is the case-label gate (A2_EXCESS_DETECTED / A2_EXCESS_NOT_DETECTED). The κ correction removed
+  verdict by a test); TRU_reject is the case-label gate (A2_EXCESS_DETECTED / A2_EXCESS_NOT_DETECTED; CASE_DROPPED under THEORY_NOTE). The κ correction removed
   the scenario-A bias of the uncorrected statistic (0.017 → −0.001) as intended; the two-way bootstrap se was the larger in every
   scenario and exceeds the between-study sd of T (conservative). With 20 studies the size estimate is coarse (0/20 is
   compatible with a true size up to 0.17). The generator has about 63 environments per hybrid; on G2F hybrids with few
   training environments make κ larger and noisier (rule section 4), which the synthetic check does not cover.
 - Stated limits (rule section 4): κ uses location clusters; Γ_c's training error is not resampled; real G2F hybrids can have
   as few as 3 training environments (κ larger and noisier than in the generator, which has about 63 environments per hybrid).
+- **Meaning of a rejection (round-5 S-1; the wording `decide_v4_4._blk_tru` emits).** TRU_reject means: realised reuse loss
+  on G2F exceeds the A2 centre prediction, corrected for main-effect error, by more than 2Δ = 0.06 (T, the half-excess and
+  estimate of tr U, has its one-sided 95 % lower bound above Δ = 0.03). This is **consistent with unshared variance and/or
+  misfit** of the model (year effects or hybrid × location interaction in μ̂, error of Γ_c, nonlinearity in m; rule section 4);
+  **it does not isolate unshared variance**, since the synthetic generator contains only U. Known-noise (A2) identified-risk
+  statements are then not supported on G2F. A rejection **does not validate the unknown-noise statements either**: their
+  guarantee is conditional on equal noise across actions, which G_HOMOSK examines (a pre-known fail, section 6), so the
+  emitted claims say that the unknown-noise guarantee is conditional on an assumption the data contradict. The two sentences
+  are consistent and are tested together for the expected G2F outcome (section 7). Not rejecting: no excess larger than Δ was
+  detected at the power shown above.
 - Pair 2 is reported only. The real-data computation runs only in the confirmatory run.
 
 ### 4.5 SC: synthetic SDP scalability study (confirmatory computational component; claims only)
@@ -345,6 +359,8 @@ pair L_id, the sharp interval (2 SDPs), the dual certificate (1 SDP) and the min
 replicate. Pre-stated claims (constants in `decide_v4_4.py`, CLARABEL cells only):
 - **SC_solve:** failed SDP solves ≤ 1 % of solves in every cell;
 - **SC_valid:** R_true ∈ [lo, hi] (tolerance 1e-6 (1 + |hi|)) in ≥ 99.9 % of query pairs (a failed pair counts as invalid);
+  the truth lies in the identified set by construction, so this checks solver accuracy, and the emitted claim says so
+  (round-5 M-3);
 - **SC_dual:** −1e-5 ≤ (certificate − hi)/(1 + |hi|) ≤ 1e-3 in ≥ 99 % of pairs;
 - **SC_time:** median seconds per pair (interval + certificate + minimax) at n = 64 ≤ SC_TIME_MAX = 120 s (one thread).
 Reported: SCS success and agreement, time by n and its log-log slope, setup times (ker D, completability, centre), the pairs
@@ -368,7 +384,9 @@ event: UCB ≥ measured (population) risk **and no g exceedance** (section 2.2 i
   smoke unit); the empirical-Bernstein variant, valid but much looser, had 3.46 and 3.92 and would fail. The guard rules out
   a valid-but-vacuous certificate; it is not a tightness claim.
 - C1_dm (claim): pooled EX-BET coverage at n_C = 4 000 ≥ 0.90 in each of R-MD, R-GO, F-MD, F-GO (outside the theorem's
-  assumptions: μ error). C1_misspec (claim): synthetic misspec ≥ 0.94 in every (n, rule) and R-NL at n_C = 4 000 ≥ 0.90.
+  assumptions: μ error). **A failed dm_control certificate (dual solve failure, `failed=True`) counts as not covered (a miss)
+  in C1_dm, C2's pooled dm coverage and R-NL; it is not dropped from the denominator** (`w44_analyze_extra.py w3x`, round-5
+  M-11; the number of failed certificates is reported as `failed_cert_dm`). C1_misspec (claim): synthetic misspec ≥ 0.94 in every (n, rule) and R-NL at n_C = 4 000 ≥ 0.90.
   C2 (claim): median UCB / measured for L_id ≤ 2.0 on the 4 dm_control cells at n_C = 4 000 and pooled dm coverage ≥ 0.90.
   C3 (claim): EX-CLT pooled over GROT ≥ 0.93. I3_adopt (claim): the range-penalised certificate (one SDP, κ = 1, constraints on
   a 21 × 21 grid, range on 41 × 41) adopted iff its coverage over GROT is ≥ 0.95 pooled, ≥ 0.90 per rule and per cell, and its
@@ -397,11 +415,20 @@ certificate state; only FINITE_N (and, if adopted, TRU) carry real uncertainty:
 
 | gate | pre-freeze evidence | expected |
 |---|---|---|
-| theory_exact = T0 ∧ N1_pop ∧ N4_pop | T0: 14/14 pass (13 before v4.4 + T0(m)). Independent-truth pilots (seed 960): NL3b-lin2 signed relative error +0.018 (seed 960; se_signed 0.008), −0.011 (961; 0.012), −0.013 (962; 0.008): mean −0.002, tolerance max(0.01, 3 · 0.0055) = 0.017, pass; mean absolute relerr 0.015 (would fail the v4.2 absolute metric, 0.0105, on noise). NL3-poly2 (seed 960): signed +0.0011 (se_signed 0.0014), relerr 0.0016, pass. First NL3b / NL3 pilot JSONs without se_signed kept as `*_v1_nosignedse.json`. CRN record (v4.2 timing, NL3b seed 950): relerr 0.0074, se 0.0029 against tol 0.01. | pass; with no bias, the mean signed error over 5 seeds has sd about 0.006 against a tolerance of about 0.013-0.017, so a false failure has a probability of a few per cent (NL3b); a population bias of about 1.5 % or more would fail. NL3-poly2 is far inside. A failure is a HOLD to diagnose |
-| theory_proof_ok | PROOF_REVIEW.md: PROOFS-FIXED; fixes applied | pass (known now) |
+| theory_exact = T0 ∧ N1_pop ∧ N4_pop | T0: 14/14 pass (13 before v4.4 + T0(m)). Independent-truth pilots (seed 960): NL3b-lin2 signed relative error +0.018 (seed 960; se_signed 0.008), −0.011 (961; 0.012), −0.013 (962; 0.008): mean −0.002, tolerance max(0.01, 3 · 0.0055) = 0.017, pass; mean absolute relerr 0.015 (would fail the v4.2 absolute metric, 0.0105, on noise). NL3-poly2 (seed 960): signed +0.0011 (se_signed 0.0014), relerr 0.0016, pass. First NL3b / NL3 pilot JSONs without se_signed kept as `*_v1_nosignedse.json`. CRN record (v4.2 timing, NL3b seed 950): relerr 0.0074, se 0.0029 against tol 0.01. | pass; with no bias, the tolerance is max(0.01, 3·√(Σ se²)/5) ≈ 0.0123 and the mean signed error over 5 seeds has sd between 0.004 (if the batch se is right) and 0.007 (per-seed sd 0.016 seen in the pilots; the batch se omits the pair-set variance), so **a false failure (a noise HOLD) has an estimated probability of about 2-8 %** (0.2 % to 8.5 % over that range; round-5 M-2); a population bias of about 1.5 % or more would fail. The tolerance is **not** changed after the pilots; this risk is accepted and disclosed. A mean of signed pair errors can cancel opposite-sign errors; the mean absolute relerr is reported. NL3-poly2 is far inside (near-tautological: L_id = I/2, risk constant). A failure is a HOLD to diagnose |
+| theory_proof_ok | PROOF_REVIEW.md: PROOFS-FIXED; code fixes applied, manuscript fixes pending | pass by construction (a constant plus a verdict string; known now) |
 | C1_strict | W3 go/no-go 280/280 on the same GROT evaluation populations (only fit seeds new); median ratios 1.74-1.93 ≤ 3.0 | near-certain pass; failure would need ≥ 3 misses in a cell's about 20 (unit, rule) pairs, or a g exceedance pattern |
-| FINITE_N | 3.8 % at n = 20 000 vs 3 %; rescue needs the 320k error ≤ 0.01 (3.8 %/4 ≈ 0.95 % + population bias ≈ 0.6 %) and a slope bound from 5 seeds | genuinely uncertain |
-| TRU_reject (case label, only if adopted) | model-based tr(N_or − N_rep) = 0.23 raw; synthetic power 20/20 at a G2F-sized U (scenario B), size 0/20 | reject (expected) |
+| FINITE_N | 3.8 % at n = 20 000 vs 3 %; rescue needs the 320k error ≤ 0.01 (3.8 %/4 ≈ 0.95 % + population bias ≈ 0.6 % ≈ 1.6 %) and a slope bound from 5 seeds | genuinely uncertain; more likely fail than pass |
+| TRU_reject (case label, only if adopted) | model-based tr(N_or − N_rep) = 0.23 raw; synthetic power 20/20 at a G2F-sized U (scenario B), size 0/20 | reject (expected; a rejection is likely under any misfit, section 4.4) |
+
+**Which gates and claims are near-certain (round-5 M-3).** Pass by construction or near-certain: theory_proof_ok (constant);
+T0 (deterministic, passes now); N4_pop (near-tautological); C1_strict (pre-known pass on the same evaluation populations;
+exceedance and vacuity channels checked, empty in synthetic worlds); TRU_reject (expected rejection; moves only the case part);
+the claim-level SC_valid (truth in the identified set by construction), SC_dual (strong duality) and SC_time (120 s against
+about 37 s seen). Real uncertainty: FINITE_N (more likely fail) and, at the 2-8 % noise level, N1_pop (a HOLD).
+**Family dropping (round-5 M-7, a deliberate conservative choice):** a failed FINITE_N drops all of family F, including the
+dm_control simulated-cell claims that do not depend on NL3b; THEORY_NOTE also drops the SC scalability claims, which depend on
+no gate. This is kept as pre-registered.
 
 ## 7. Decision table (`decide_v4_4.label_of`, `decide_v4_4.decide`)
 
@@ -418,11 +445,15 @@ the vacuity guard, section 5); FINITE_N (section 3); TRU_reject (section 4.4; it
 | yes | yes | no | **COMP_POP_ONLY** |
 | yes | no | no | **THEORY_NOTE** |
 
-| TRU_ADOPTED | TRU_reject | case label |
-|---|---|---|
-| no | any | **CASE_DESCRIPTIVE** |
-| yes | yes | A2_EXCESS_DETECTED |
-| yes | no | A2_EXCESS_NOT_DETECTED |
+| core label | TRU_ADOPTED | TRU_reject | case label |
+|---|---|---|---|
+| THEORY_NOTE (family R dropped) | any | any | **CASE_DROPPED** (round-5 S-2: the label never advertises a TRU result whose claims are dropped) |
+| COMP_* | no | any | **CASE_DESCRIPTIVE** |
+| COMP_* | yes | yes | A2_EXCESS_DETECTED |
+| COMP_* | yes | no | A2_EXCESS_NOT_DETECTED |
+
+Reachable labels: HOLD; COMP_FULL, COMP_NO_CERT, COMP_POP_ONLY each with A2_EXCESS_DETECTED / A2_EXCESS_NOT_DETECTED (or
+CASE_DESCRIPTIVE if TRU is not adopted); THEORY_NOTE/CASE_DROPPED.
 
 **Claim scope by label (review N-1; the decision function emits exactly this, tested for every label).** Every claim block
 belongs to one family: **T** theory, population check, software (always, if not HOLD); **F** finite-n empirical (finite-n
@@ -445,7 +476,7 @@ real uncertainty, and TRU (if adopted) is the only real-data statement that can 
 
 **Venue:** not a function of the label; `decide` returns the constant VENUE_NOTE.
 
-**Unit test (`test_decide_v4_4.py`, 33 tests):** the label over all 2^5 gate combinations × both TRU_ADOPTED values against an
+**Unit test (`test_decide_v4_4.py`, 36 tests):** the label over all 2^5 gate combinations × both TRU_ADOPTED values against an
 independent table; the label reads the gates only; monotonicity of the core label; TRU never moves the core label; every gate
 changes the label; **the label → claim mapping**: an independent copy of the claim-scope table rebuilds decide's output for
 every outcome of the guarded block enumeration (every block × all gate combinations × all values of its own criteria × both
@@ -456,6 +487,13 @@ criterion is consequential; no claim without its criterion; HOLD has no claim an
 (vacuity guard at 3.0, TRU at T − 1.645 se = Δ, NaN, proof verdicts, independent-truth flag, SC thresholds, C1 on
 non-trivial rules, FINITE_N, the theory gate, G2F does not gate); decide's TRU rule equals the runner's; KNCOV counts equal
 v4.3's; TRU_ADOPTED and KNCOV_ADOPTED equal the recorded verdicts; every proof-review code fix is present in the frozen code.
+**Round 5:** in every enumerated outcome no emitted claim set contains a pair of mutually contradictory statements (a fixed
+list: HOMOSK pass vs fail, TRU reject vs not, superiority met vs not, and every other pass / fail sentence pair), no
+forbidden over-reach phrase ("only the unknown-noise ... valid", "attributable to unshared variance") and no claim together
+with its own exclusion; the case part of the label agrees with the emitted TRU sentence (CASE_DROPPED ⇔ no TRU claim); a
+dedicated test runs the expected G2F outcome (G_primary, G_FEAT, G_NONINF, G_HOMOSK false) over every core label × TRU_reject ×
+adoption × the 16 combinations of the other G2F secondaries; THEORY_NOTE is labelled CASE_DROPPED; `w42_cert.repair_dual` is
+checked numerically (min eigenvalue of D*λ − Q and of λ_0 − W ≥ 0 after repair; M-6).
 
 ## 8. Pipeline, runners and freeze manifest
 
@@ -475,7 +513,7 @@ Runners print status and timing only. **In confirmatory mode every runner refuse
 skipping it** (review N-6; smoke / timing modes overwrite).
 
 **`FREEZE_MANIFEST_v4_4.txt`** (`make_manifest_v4_4.sh`; check from the repository root `sha256sum -c
-strengthen/FREEZE_MANIFEST_v4_4.txt`) hashes: this file, PREREG_v4_3 / v4_2, REVIEW_prereg_v4_2 / v4_3, PROOF_REVIEW.md,
+strengthen/FREEZE_MANIFEST_v4_4.txt`) hashes: this file, PREREG_v4_3 / v4_2, REVIEW_prereg_v4_2 / v4_3 / v4_4, PROOF_REVIEW.md,
 FREEZE_LOCAL_ONLY_v4_4.txt; every rule file and recorded pre-freeze output (`out_v42_prefreeze/*`, `out_v42_perm/g2f/*.json`,
 `out_v5_gonogo/*`, `out_v43_prefreeze/` rule, environment, pin, synthetic JSONs and log, `out_v44_prefreeze/` TRU rule, TRU
 synthetic JSONs, verdict and log, population pilots and log, scalability timings and log, ENV_VERSIONS / ENV_BUILD / ENV_CPU,
@@ -503,8 +541,9 @@ and PROOF_REVIEW.md are re-checked at the end.
 Measured basis (single thread; v4.2 timing table, the v4.3 KNCOV timing and the v4.4 timings): T0 0.03 CPU-h; W1 population
 check 10 × ≈ 1 100 s ≈ 3.1 CPU-h (independent truth adds one draw array; the pilots took 860-940 s per unit under 4-process contention); W1 finite-n 1.4; W3
 synthetic 1.5; GROT 4.9; dm_control 3.3; G2F pair 1 2.8, pair 2 2.8, LOYO 0.6, LOLO 1.0, cold-start 1.3; KNCOV 0.3; TRU
-50 folds × ≈ 6 s ≈ 0.1; SC 2; analyses 0.5. **Total ≈ 26 CPU-h nominal; plan for one and a half days on 4
-workers.** Cost-only reductions as v4.2 (G2F `--pairs 200`, dm `DM_NEV=4000`, GROT `I3_GRID=11`, W3 synthetic 500 replications,
+50 folds × ≈ 6 s ≈ 0.1; SC 2; analyses 0.5. **Total ≈ 26 CPU-h (25.6 by the parts listed) single-thread; on 4 CPUs the ideal
+wall time is about 6.4 h and waves and the sequential G2F barriers add 25-50 %, so plan for about 8-10 h wall on 4 CPUs**
+(round-5 M-9; the earlier "one and a half days" overstated it). Cost-only reductions as v4.2 (G2F `--pairs 200`, dm `DM_NEV=4000`, GROT `I3_GRID=11`, W3 synthetic 500 replications,
 W1 `W1_NPAIR=150`; the population check, TRU and SC are never reduced), each logged in DEVIATIONS.md.
 
 **Run order (`w44_run_all.sh`):** 0 refusals and records; 0c optional power-check rerun; 1 T0 and decide tests; 2 W1 population
@@ -574,16 +613,35 @@ reported with the pre-registered result first. **Recorded now, before any confir
 | PROOF 3.10 (3b) | 𝓛_id = {I/2} needs φ(a) ≠ φ(a′) | added (section 2.1) (applied in this text) |
 | PROOF 3.9, stable(c), App. C, per-bin pooling remark | paper text | applied in the manuscript (not a pre-registration item); open item below |
 
+### 12.1 Round 5 (`REVIEW_prereg_v4_4.md`, verdict ANOTHER ROUND, short) → this version
+
+| ID | Item | Resolution |
+|---|---|---|
+| S-1 | the expected G2F outcome emitted two contradictory claims (TRU: "only the unknown-noise statements are valid there"; HOMOSK: "the unknown-noise guarantee is conditional on an assumption the data contradict"); TRU over-reach | `_blk_tru` rejection sentence rewritten: realised reuse loss exceeds the A2 centre prediction (main-effect corrected) by more than 2Δ (T > Δ = 0.03 at one-sided 95 %), "consistent with unshared variance and/or misfit; it does not isolate unshared variance"; known-noise statements not supported; "does not validate the unknown-noise statements either: their guarantee is conditional on equal noise across actions, which G_HOMOSK examines". Added exclusion "attribution of the TRU excess to unshared variance". Section 4.4 "meaning of a rejection". Tests: a contradiction / forbidden-phrase / claim-vs-own-exclusion check in every enumerated outcome, and a dedicated test of the expected G2F outcome over every core label × case suffix × adoption × G2F secondaries; `CLAIM_NEEDS` key phrase now "exceeds the A2 centre prediction" |
+| S-2 | THEORY_NOTE/A2_EXCESS_DETECTED advertised a TRU result whose family R is dropped | `case_label` returns **CASE_DROPPED** when the core label excludes family R (THEORY_NOTE); `all_labels`, the test's independent `expected_label`, the label count test, `FAMILY_EXCL["R"]` and section 7 updated; check that the case part agrees with the emitted TRU sentence (CASE_DROPPED ⇔ no TRU / KNCOV claim) in every enumerated outcome |
+| M-1 | fresh-clone check | done post-freeze by the orchestrator; exact command in section 13 item 6. The run is bound to the absolute path `/home/user/world_models` (M-10), so the clone check verifies content (manifest hashes, clean tree), not a run from the clone |
+| M-2 | population-check tolerance; noise HOLD risk | threshold **not** changed after the pilots; the estimated 2-8 % false-failure (noise HOLD) probability and the signed-error cancellation are disclosed in section 6 |
+| M-3 | gates / claims passing by construction | section 6 paragraph listing the near-certain gates and claims; SC_valid claim sentence and section 4.5 say "the truth lies in the identified set by construction; this checks solver accuracy" |
+| M-4 | theory_proof_ok wording | section 2.3, the comment at `PROOF_FIXES_APPLIED` and the PROOFS-FIXED core claim: "code fixes applied; manuscript fixes pending" |
+| M-5 | G2F_CASE overstated the power-check anchoring | `G2F_CASE`: "pre-freeze power checks (rules written before the runs, anchored by file times only; the v5 check also scored observed outcomes of training environments)"; the KNCOV and TRU rules are git-anchored (header) |
+| M-6 | proof-fix test is string presence | numerical test `test_repair_dual_numerical` (linear / quadratic bases, d = 1-3, known / unknown noise, both binding cases) |
+| M-7 | family dropping across unrelated claims; FINITE_N odds | kept as pre-registered (conservative), now stated as a deliberate choice in section 6; FINITE_N "more likely fail than pass" |
+| M-8 | κ, Δ, C_VAC, SC_TIME_MAX | no change (reviewer: defensible, disclosed) |
+| M-9 | compute text | section 9: ≈ 26 CPU-h, ≈ 8-10 h wall on 4 CPUs |
+| M-10 | absolute paths | stated in section 13 (run bound to `/home/user/world_models`); the paper's reproducibility statement will say so |
+| M-11 | failed dm_control certificates dropped from C1_dm | counted as misses (`w44_analyze_extra.py w3x`, `dm_cov`); `failed_cert_dm` reported (section 5) |
+| — | manifest | `REVIEW_prereg_v4_4.md` added to `make_manifest_v4_4.sh`; manifest regenerated after these edits |
+
 ## 13. Freeze status and checklist
 
 **Done before this file was finalised:**
 - TRU rule committed and pushed alone (7986111) before `w44_tru.py`; TRU synthetic check run and applied mechanically:
   ADOPTED (size 0/20, power 20/20).
 - Proof-review code fixes applied; `test_genkd.py` 14 tests pass (14 passed, 105 s).
-- `test_decide_v4_4.py` 33 passed (21 s); `test_decide_v4_3.py` 23 passed (12 s) (unchanged file).
+- `test_decide_v4_4.py` 36 passed after the round-5 edits; `test_decide_v4_3.py` 23 passed (unchanged file).
 - Population-check pilots with independent truth (seed 960), scalability timing (5 units).
-- `FREEZE_MANIFEST_v4_4.txt` generated after the last edit of every listed file; `sha256sum -c` from the repository root:
-  all 229 files OK.
+- `FREEZE_MANIFEST_v4_4.txt` regenerated after the round-5 edits (the last edit of every listed file); `sha256sum -c` from
+  the repository root: all files OK.
 
 **Freeze checklist (in this order):**
 1. `bash strengthen/scripts/make_manifest_v4_4.sh` (only if any listed file changed since the manifest was written).
@@ -597,6 +655,19 @@ reported with the pre-registered result first. **Recorded now, before any confir
    reproducibility not verified).
 4. Commit (author and committer Vinh) and push to main; `git ls-remote origin refs/heads/main` must equal the commit.
 5. `W44_CHECK_ONLY=1 bash strengthen/scripts/w44_run_all.sh` must print "all refusal checks passed".
+6. **Fresh-clone content check (round-5 M-1; run post-freeze by the orchestrator, after step 4).** Every runner, test and
+   the run script are bound to the absolute path `/home/user/world_models` (M-10), so the clone check verifies content, not
+   a run from the clone:
+   ```
+   T=$(mktemp -d) && git clone -q https://github.com/vinhqdang/world_models "$T/wm" && cd "$T/wm" && \
+   [ "$(git rev-parse HEAD)" = "$(git -C /home/user/world_models rev-parse HEAD)" ] && \
+   mkdir -p strengthen/ext/g2f results/cwk/data && \
+   cp /home/user/world_models/strengthen/ext/g2f/trait.csv strengthen/ext/g2f/ && \
+   cp /home/user/world_models/results/cwk/data/GROT_*.npz results/cwk/data/ && \
+   sha256sum -c --quiet strengthen/FREEZE_MANIFEST_v4_4.txt && [ -z "$(git status --porcelain)" ] && \
+   echo "fresh clone: manifest OK, tree clean"; cd /; rm -rf "$T"
+   ```
+   It must print "fresh clone: manifest OK, tree clean" (the local-only files are gitignored, so they do not dirty the tree).
 Not part of the freeze: `out_v44_smoke/`, `out_v43_smoke/` (plumbing only; delete or commit before running, since the run
 script needs a clean tree).
 

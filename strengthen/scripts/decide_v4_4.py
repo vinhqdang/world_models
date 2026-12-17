@@ -105,7 +105,8 @@ SC_DUAL_LO = -1e-5
 SC_TIME_MAX = 120.0        # median seconds per pair (interval + certificate + minimax), CLARABEL, n = q d = 64 cells
 
 PROOF_VERDICTS = ("PROOFS-OK", "PROOFS-FIXED", "PROOFS-BROKEN")
-# PROOF_REVIEW.md (commit 220557c) verdict PROOFS-FIXED. Its code fixes are applied in the frozen code (PREREG_v4_4 section 12;
+# PROOF_REVIEW.md (commit 220557c) verdict PROOFS-FIXED. Code fixes applied; manuscript fixes pending (an author task before
+# submission; they change no criterion). The code fixes are in the frozen code (PREREG_v4_4 section 12;
 # test_decide_v4_4.test_proof_fixes_present checks each one); w44_merge.py copies this constant into the summary.
 PROOF_FIXES_APPLIED = True
 
@@ -116,7 +117,9 @@ GATES = ["theory_exact", "theory_proof_ok", "C1_strict", "FINITE_N", "TRU_reject
 CORE_LABELS = ["COMP_FULL", "COMP_NO_CERT", "COMP_POP_ONLY", "THEORY_NOTE", "HOLD"]
 CORE_BETTER = {("COMP_FULL", x) for x in ("COMP_NO_CERT", "COMP_POP_ONLY", "THEORY_NOTE", "HOLD")} | \
               {(x, y) for x in ("COMP_NO_CERT", "COMP_POP_ONLY") for y in ("THEORY_NOTE", "HOLD")} | {("THEORY_NOTE", "HOLD")}
-CASE_LABELS = ["A2_EXCESS_DETECTED", "A2_EXCESS_NOT_DETECTED", "CASE_DESCRIPTIVE"]
+CASE_LABELS = ["A2_EXCESS_DETECTED", "A2_EXCESS_NOT_DETECTED", "CASE_DESCRIPTIVE", "CASE_DROPPED"]
+# review round 5, S-2: a core label whose allowed families exclude R (THEORY_NOTE) carries the case part CASE_DROPPED, so the
+# label never advertises a TRU result whose claims are dropped
 FAMILIES = ("T", "F", "C", "X", "R")
 ALLOWED = {"COMP_FULL": {"T", "F", "C", "X", "R"}, "COMP_NO_CERT": {"T", "F", "X", "R"},
            "COMP_POP_ONLY": {"T", "C", "X", "R"}, "THEORY_NOTE": {"T"}, "HOLD": set()}
@@ -126,14 +129,15 @@ FAMILY_EXCL = {
     "C": "every certificate claim (validity, tightness, I3, dm_control and misspecified coverage, asymptotic calibration): "
          "dropped because C1_strict failed",
     "X": "computational scalability claims: dropped by the label THEORY_NOTE (empirical claims dropped)",
-    "R": "real-data case-study results (G2F arms, KNCOV, TRU, ceiling diagnostic): dropped by the label THEORY_NOTE; only "
-         "the case-study disclosure is kept",
+    "R": "real-data case-study results (G2F arms, KNCOV, TRU, ceiling diagnostic): dropped by the label THEORY_NOTE "
+         "(case part CASE_DROPPED); only the case-study disclosure is kept",
 }
 VENUE_NOTE = ("venue: a human decision recorded in PREREG_v4_4 section 10 (Statistics and Computing); not a function of the "
               "label")
 G2F_CASE = ("G2F is a negative / descriptive real-data case study (pre-specified design, post hoc interpretation): both "
-            "pre-declared superiority designs (basis (1, m) in v4.2, genomic basis in v5) were found unwinnable by power "
-            "checks whose rules were fixed before they ran (0 of 20 pseudo-studies each); no superiority or "
+            "pre-declared superiority designs (basis (1, m) in v4.2, genomic basis in v5) were found unwinnable by "
+            "pre-freeze power checks (rules written before the runs, anchored by file times only; the v5 check also scored "
+            "observed outcomes of training environments) (0 of 20 pseudo-studies each); no superiority or "
             "non-inferiority claim on G2F is gated, and every G2F environment had been used in pre-freeze looks "
             "(disclosed in the abstract)")
 G2F_SCOPE = ("scope of the negative G2F finding: superiority / non-inferiority of factual-only rules over calibrated shrinkage "
@@ -167,6 +171,8 @@ def core_label(g):
 
 def case_label(g, adopted=None):
     adopted = TRU_ADOPTED if adopted is None else adopted
+    if "R" not in ALLOWED[core_label(g)]:
+        return "CASE_DROPPED"
     if not adopted:
         return "CASE_DESCRIPTIVE"
     return "A2_EXCESS_DETECTED" if g["TRU_reject"] else "A2_EXCESS_NOT_DETECTED"
@@ -180,7 +186,8 @@ def label_of(g, adopted=None):
 def all_labels(adopted=None):
     adopted = TRU_ADOPTED if adopted is None else adopted
     cases = ["A2_EXCESS_DETECTED", "A2_EXCESS_NOT_DETECTED"] if adopted else ["CASE_DESCRIPTIVE"]
-    return {"HOLD"} | {f"{c}/{k}" for c in CORE_LABELS if c != "HOLD" for k in cases}
+    return ({"HOLD"} | {f"{c}/{k}" for c in CORE_LABELS if c != "HOLD" and "R" in ALLOWED[c] for k in cases}
+            | {f"{c}/CASE_DROPPED" for c in CORE_LABELS if c != "HOLD" and "R" not in ALLOWED[c]})
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -445,8 +452,9 @@ def criteria(s):
 # blocks: each reads the gates and its own keys only
 # ----------------------------------------------------------------------------------------------------------------------
 def _blk_core(c):
-    proof = ("proofs checked by an internal review and corrected where it found errors (PROOF_REVIEW.md: PROOFS-FIXED; the "
-             "corrections are listed in the paper)" if c["proofs_fixed"] else
+    proof = ("proofs checked by an internal review and corrected where it found errors (PROOF_REVIEW.md: PROOFS-FIXED; code "
+             "fixes applied; manuscript fixes pending at the freeze, to be applied and listed in the paper)"
+             if c["proofs_fixed"] else
              "proofs checked by an internal review (PROOF_REVIEW.md: PROOFS-OK)")
     return (["general identification theory for an arbitrary finite feature basis: factual map, kernel of D (including "
              "A1 failure and the unknown-noise null space), identified-risk subspace and rule (known noise), minimax rule "
@@ -554,7 +562,7 @@ def _blk_scale(c):
         cl.append("SDP scalability (synthetic): more than 1 % of the SDPs failed in at least one cell (reported by cell)")
     if c["SC_valid"]:
         cl.append("SDP scalability (synthetic): the true risk lay inside the computed sharp interval in >= 99.9 % of query "
-                  "pairs")
+                  "pairs (the truth lies in the identified set by construction; this checks solver accuracy)")
     else:
         ex.append("numerical validity of the sharp interval at scale")
     if c["SC_dual"]:
@@ -644,11 +652,15 @@ def _blk_tru(c, adopted=None):
                  "estimate of the A2 excess tr U is reported with its cluster-bootstrap interval; no test statement"],
                 ["any tested statement about the A2 excess on G2F"])
     if c["TRU_reject"]:
-        return (["TRU: the A2 excess tr U on G2F exceeds the margin 0.03 (one-sided 95 %, cluster bootstrap "
-                 "max(two-way location x year, location)); known-noise identified-risk statements do not transfer to G2F "
-                 "and only the unknown-noise (bounded, not identified) statements are valid there; the estimate and its "
-                 "interval quantify the violation"],
-                ["validity of known-noise identified-risk statements on G2F"])
+        return (["TRU: realised reuse loss on G2F exceeds the A2 centre prediction, corrected for main-effect error, by "
+                 "more than 2 Delta = 0.06 (the half-excess T, the estimate of tr U, exceeds the margin Delta = 0.03: "
+                 "T - 1.645 se > 0.03, one-sided 95 %, cluster bootstrap max(two-way location x year, location)); consistent with unshared variance and/or misfit of the model "
+                 "(year effects, hybrid x location interaction in the main effect, error of the centre Gamma_c); it does "
+                 "not isolate unshared variance; known-noise (A2) identified-risk statements are not supported on G2F; this "
+                 "does not validate the unknown-noise statements either: their guarantee is conditional on equal noise "
+                 "across actions, which G_HOMOSK examines; T and its interval are reported"],
+                ["validity of known-noise identified-risk statements on G2F",
+                 "attribution of the TRU excess to unshared variance (not isolated from model misfit)"])
     return (["TRU: no A2 excess larger than 0.03 detected on G2F (the test had power >= 0.8 against a G2F-sized violation "
              "in its pre-freeze synthetic check); contrary to the pre-registered expectation"], [])
 

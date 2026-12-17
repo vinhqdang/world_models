@@ -93,11 +93,13 @@ def w3x(root42, partial):
     out["synthetic_min_cover"] = float(min(inm))
     out["misspec_min_cover"] = float(min(mis))
     U, seeds, cells = A42.dm_units(root42, partial)
-    nmax = max(U[next(iter(U))]["cert"]["L_id"]["by_n"], key=int)
+    nmax = max(next(e["by_n"] for r in U.values() for e in r["cert"].values() if "by_n" in e), key=int)
 
     def dm_cov(cs):
-        v = [e["by_n"][nmax]["BET"] >= e["measured"] and e.get("g_exceed", 1) == 0
-             for (c, s), r in U.items() if c in cs for e in r["cert"].values() if "by_n" in e]
+        # review round 5, M-11: a failed certificate (no "by_n", failed=True) counts as NOT covered (a miss); it is not
+        # dropped from the denominator
+        v = [("by_n" in e and e["by_n"][nmax]["BET"] >= e["measured"] and e.get("g_exceed", 1) == 0)
+             for (c, s), r in U.items() if c in cs for e in r["cert"].values()]
         return float(np.mean(v)) if v else float("nan")
     out["dm_cover_4000"] = dm_cov(DEC.D_CELLS)
     out["dm_cover_by_cell"] = {c: dm_cov([c]) for c in DEC.D_CELLS}
@@ -112,7 +114,8 @@ def w3x(root42, partial):
     rep = dict(rep, all_rule_bet_pooled=float(np.mean([c[2] for c in allr])),
                g_exceed_units_grot=int(sum(e["g_exceed"] > 0 for r in G for e in r["rules"].values())),
                g_exceed_reps_synth={f"{w}|{n}|{rule}": v.get("g_exceed_reps") for (w, n, rule), v in S.items()},
-               g_exceed_dm=int(sum(e.get("g_exceed", 0) > 0 for r in U.values() for e in r["cert"].values())))
+               g_exceed_dm=int(sum(e.get("g_exceed", 0) > 0 for r in U.values() for e in r["cert"].values())),
+               failed_cert_dm=int(sum(bool(e.get("failed")) for r in U.values() for e in r["cert"].values())))
     return dict(summary=out, reported=rep)
 
 

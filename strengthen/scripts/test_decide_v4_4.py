@@ -48,7 +48,9 @@ def expected_label(g, adopted):
         return "HOLD"
     core = {(True, True): "COMP_FULL", (False, True): "COMP_NO_CERT", (True, False): "COMP_POP_ONLY",
             (False, False): "THEORY_NOTE"}[(g["C1_strict"], g["FINITE_N"])]
-    if not adopted:
+    if "R" not in EXPECTED_FAMILIES[core]:                                  # round 5, S-2: no case result without family R
+        case = "CASE_DROPPED"
+    elif not adopted:
         case = "CASE_DESCRIPTIVE"
     else:
         case = "A2_EXCESS_DETECTED" if g["TRU_reject"] else "A2_EXCESS_NOT_DETECTED"
@@ -119,14 +121,79 @@ CLAIM_NEEDS = [
     ("beats the q = 1 unknown-noise rule", "G_FEAT"), ("non-inferior to shrunk reuse", "G_NONINF"),
     ("assumption is not contradicted", "G_HOMOSK"), ("coverage also held on the simulated dm_control", "C1_dm"),
     ("solved >= 99 %", "SC_solve"), ("inside the computed sharp interval", "SC_valid"), ("matched the primal", "SC_dual"),
-    ("median <= 120 s", "SC_time"), ("exceeds the margin 0.03", "TRU_reject"), ("PROOFS-FIXED", "proofs_fixed"),
+    ("median <= 120 s", "SC_time"), ("exceeds the A2 centre prediction", "TRU_reject"), ("PROOFS-FIXED", "proofs_fixed"),
 ]
+
+# Round 5, S-1: pairs of statements that must never be emitted together (claims x claims), and statements that must never
+# be emitted at all (the round-4 over-reach). A pair (a, b) is violated if one claim contains a and one (other or the
+# same) claim contains b.
+CONTRADICTORY = [
+    ("assumption is not contradicted", "assumption the data contradict"),
+    ("no A2 excess larger", "exceeds the A2 centre prediction"),
+    ("beats shrunk reuse and the blind rule", "superiority criterion not met"),
+    ("beats the q = 1 unknown-noise rule", "the features did not beat the q = 1 rule"),
+    ("A1-failing basis (1, m, s) also beats", "A1-failing basis (1, m, s) does not beat"),
+    ("coverage also held on the simulated dm_control", "undercovers on at least one simulated dm_control"),
+    ("coverage held in the misspecified", "undercovers in the misspecified"),
+    ("not worse than the zero-skew completion", "is worse than the zero-skew completion"),
+    ("solved >= 99 %", "more than 1 % of the SDPs failed"),
+    ("transport beats reuse in at least 3 of 4", "transport does not beat reuse"),
+    ("transport beats reuse in at least 3 of 4", "reported as a negative case"),
+    ("accurate at n = 20 000", "exceeds 3 %"),
+]
+FORBIDDEN = [
+    "only the unknown-noise",                      # round 5, S-1: unconditional validity of unknown-noise statements
+    "statements are valid there",
+    "do not transfer to G2F and only",
+    "attributable to unshared variance",           # TRU does not isolate unshared variance
+    "guarantee holds",
+]
+# claim phrase -> exclusion phrase that contradicts it (a claim must not be emitted together with an exclusion of itself)
+CLAIM_VS_EXCL = [
+    ("non-inferior to shrunk reuse", "non-inferiority of the unknown-noise rule to shrunk reuse"),
+    ("non-inferior to Hildreth-Houck", "parity with Hildreth-Houck on real data"),
+    ("beats shrunk reuse and the blind rule", "real-data superiority of the unknown-noise rule"),
+    ("beats the q = 1 unknown-noise rule", "the features help on real data"),
+    ("exceeds the A2 centre prediction", "any tested statement about the A2 excess"),
+    ("no A2 excess larger", "validity of known-noise identified-risk statements on G2F"),
+]
+
+
+def check_consistency(tc, label, claims, excl):
+    """S-1 (round 5): no emitted claim set contains mutually contradictory statements; S-2: the case part of the label
+    agrees with the TRU claim actually emitted."""
+    for a, b in CONTRADICTORY:
+        tc.assertFalse(any(a in x for x in claims) and any(b in x for x in claims), (label, a, b))
+    for f in FORBIDDEN:
+        for x in claims:
+            tc.assertNotIn(f, x, (label, f))
+    for a, b in CLAIM_VS_EXCL:
+        tc.assertFalse(any(a in x for x in claims) and any(b in x for x in excl), (label, a, b))
+    if label == "HOLD":
+        return
+    case = label.split("/")[1]
+    tru = [x for x in claims if x.startswith("TRU")]
+    if case == "CASE_DROPPED":
+        tc.assertEqual(tru, [])
+        tc.assertIn(D.FAMILY_EXCL["R"], excl)
+        tc.assertFalse(any("KNCOV" in x for x in claims))
+    else:
+        tc.assertEqual(len(tru), 1)
+        need = {"A2_EXCESS_DETECTED": "exceeds the A2 centre prediction", "A2_EXCESS_NOT_DETECTED": "no A2 excess larger",
+                "CASE_DESCRIPTIVE": "no test statement"}[case]
+        tc.assertIn(need, tru[0])
+    if any("exceeds the A2 centre prediction" in x for x in claims):
+        x = tru[0]
+        for must in ("consistent with unshared variance and/or misfit", "does not isolate unshared variance",
+                     "does not validate the unknown-noise statements", "conditional on equal noise"):
+            tc.assertIn(must, x)
 
 
 def check_invariants(tc, c, label, claims, excl, venue, adopted):
     tc.assertEqual(label, expected_label(c, adopted))
     tc.assertIn(label, D.all_labels(adopted))
     tc.assertEqual(venue, D.VENUE_NOTE)
+    check_consistency(tc, label, claims, excl)
     if label == "HOLD":
         tc.assertEqual(claims, [])
         return
@@ -152,7 +219,7 @@ def check_invariants(tc, c, label, claims, excl, venue, adopted):
         if not c[k]:
             tc.assertNotIn(s, txt, (s, k))
     if not adopted:
-        tc.assertNotIn("exceeds the margin 0.03", txt)
+        tc.assertNotIn("exceeds the A2 centre prediction", txt)
         tc.assertNotIn("no A2 excess larger", txt)
     for s in ("rules beat the zero-skew completion", "rank-aware rule", "rich / universal feature spaces are supported"):
         tc.assertIn(s, excl)
@@ -203,7 +270,9 @@ class TestLabels(unittest.TestCase):
                 self.assertEqual(lab, expected_label(g, adopted))
                 seen.add(lab)
             self.assertEqual(seen, D.all_labels(adopted))
-            self.assertEqual(len(seen), 1 + 4 * (2 if adopted else 1))
+            self.assertEqual(len(seen), 1 + 3 * (2 if adopted else 1) + 1)          # + THEORY_NOTE/CASE_DROPPED
+            self.assertNotIn("THEORY_NOTE/A2_EXCESS_DETECTED", seen)               # round 5, S-2
+            self.assertIn("THEORY_NOTE/CASE_DROPPED", seen)
 
     def test_label_reads_gates_only(self):
         for adopted in ADOPT:
@@ -275,6 +344,43 @@ class TestEnumeration(unittest.TestCase):
             self.assertEqual(claims, D._blk_core(c)[0] + [D.G2F_CASE, D.G2F_SCOPE])
             for f in ("F", "C", "X", "R"):
                 self.assertIn(D.FAMILY_EXCL[f], excl)
+
+    def test_expected_g2f_outcome_consistent(self):
+        """Round 5, S-1: the expected G2F outcome (G_primary, G_FEAT, G_NONINF, G_HOMOSK false; TRU rejects) and every
+        case-suffix combination (every core label x both TRU_reject values x both adoption values x the G2F secondaries
+        G_COLD, G_SEC, G_R1_oracle, G_KN_secondary in all combinations; other keys all true / all false / random) never
+        emit contradictory statements, and the TRU and HOMOSK sentences are both present where family R is allowed."""
+        rnd = random.Random(11)
+        n = 0
+        for adopted in ADOPT:
+            for g in gate_combos():
+                if not (g["theory_exact"] and g["theory_proof_ok"]):
+                    continue
+                for sec in itertools.product([False, True], repeat=4):
+                    for fill in (True, False, None):
+                        c = dict(g, G_primary=False, G_FEAT=False, G_NONINF=False, G_HOMOSK=False,
+                                 **dict(zip(("G_COLD", "G_SEC", "G_R1_oracle", "G_KN_secondary"), sec)))
+                        for k in D.KEYS:
+                            c.setdefault(k, rnd.random() < 0.5 if fill is None else fill)
+                        label, claims, excl, venue = D.decide(c, adopted)
+                        check_invariants(self, c, label, claims, excl, venue, adopted)
+                        if "R" in EXPECTED_FAMILIES[label.split("/")[0]]:
+                            txt = " | ".join(claims)
+                            self.assertIn("assumption the data contradict", txt)
+                            if adopted and c["TRU_reject"]:
+                                self.assertIn("exceeds the A2 centre prediction", txt)
+                        n += 1
+        self.assertEqual(n, 2 * 8 * 16 * 3)
+
+    def test_theory_note_label_has_no_case_result(self):
+        """Round 5, S-2: THEORY_NOTE drops family R, so its label is THEORY_NOTE/CASE_DROPPED whatever TRU says."""
+        c = {k: True for k in D.KEYS}
+        c.update(C1_strict=False, FINITE_N=False)
+        for adopted in ADOPT:
+            for tr in (False, True):
+                lab, claims, _, _ = D.decide(dict(c, TRU_reject=tr), adopted)
+                self.assertEqual(lab, "THEORY_NOTE/CASE_DROPPED")
+                self.assertFalse(any(x.startswith("TRU") for x in claims))
 
     def test_decide_is_composition(self):
         rnd = random.Random(1)
@@ -396,6 +502,33 @@ class TestCriteria(unittest.TestCase):
             self.assertIn("g_exceed", src[f])
         self.assertNotIn("hedged-capital", src["bounds.py"])                                       # 3.12 rename
         self.assertIn("One-sided-capital", src["bounds.py"])
+
+    def test_repair_dual_numerical(self):
+        """Round 5, M-6: w42_cert.repair_dual gives exact dual feasibility (min eig(D* lambda - Q) >= 0 and, under unknown
+        noise, lambda_0 - W >= 0) from an infeasible lambda, for linear and quadratic bases, d = 1..3, both noise models."""
+        import numpy as np
+        import genkd as GK
+        import w42_cert as CE
+        rng = np.random.default_rng(0)
+        a = np.linspace(-1, 1, 21)
+        for noise in ("known", "unknown"):
+            for d in (1, 2, 3):
+                for sup in (np.stack([np.ones_like(a), a], 1), np.stack([np.ones_like(a), a, a ** 2], 1)):
+                    m = GK.GenKD(sup, d, noise, N0=0.1 * np.eye(d), N_lb=0.05 * np.eye(d))
+                    Eh = m.h_of(sup).mean(0)
+                    for qscale, wscale in ((1.0, 1.0), (0.0, 50.0)):
+                        lam = [(lambda X: (X + X.T) / 2)(rng.normal(size=(d, d))) for _ in range(m.r)]
+                        Q = rng.normal(size=(m.n, m.n))
+                        Q = qscale * Q @ Q.T
+                        W = rng.normal(size=(d, d))
+                        W = wscale * W @ W.T
+                        lam2, s = CE.repair_dual(m, lam, Q, W, Eh)
+                        self.assertGreaterEqual(s, 0.0)
+                        Y = m.Dstar_np(lam2) - (Q + Q.T) / 2
+                        self.assertGreaterEqual(np.linalg.eigvalsh((Y + Y.T) / 2).min(), -1e-9 * (1 + abs(s)))
+                        if noise == "unknown":
+                            Z = lam2[0] - (W + W.T) / 2
+                            self.assertGreaterEqual(np.linalg.eigvalsh(Z).min(), -1e-9 * (1 + abs(s)))
 
     def test_c1_nonvacuous(self):
         self.s["w3"]["median_ratio_nt"]["pi_centre"] = 3.0

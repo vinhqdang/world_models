@@ -11,7 +11,7 @@ F=strengthen/FREEZE_MANIFEST_v4_4.txt
 EC=strengthen/ext/g2f/6_Training_EC_Data_2014_2021.csv
 files=(
   strengthen/PREREG_v4_4.md strengthen/PREREG_v4_3.md strengthen/PREREG_v4_2.md
-  strengthen/REVIEW_prereg_v4_2.md strengthen/REVIEW_prereg_v4_3.md strengthen/PROOF_REVIEW.md
+  strengthen/REVIEW_prereg_v4_2.md strengthen/REVIEW_prereg_v4_3.md strengthen/REVIEW_prereg_v4_4.md strengthen/PROOF_REVIEW.md
   strengthen/FREEZE_LOCAL_ONLY_v4_4.txt
   strengthen/out_v42_prefreeze/*
   strengthen/out_v42_perm/g2f/*.json
