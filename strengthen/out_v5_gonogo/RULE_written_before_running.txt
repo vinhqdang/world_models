@@ -1,0 +1,90 @@
+v5 GO/NO-GO for a G2F design whose feature basis can carry cross-hybrid structure (hybrid genomic features)
+Written 2026-12-17, BEFORE g2f_prefreeze_v5.py / g2f_core_v5.py were written and BEFORE any yield or grain-moisture value was
+read for this design. SHA-256 of this file goes into out_v5_gonogo/RULE_SHA256.txt and (if a v5 freeze happens) into
+FREEZE_MANIFEST_v5.txt. This session may not commit; the first commit containing this file is its timestamp of record, and its
+mtime precedes every output file in out_v5_gonogo/.
+
+What was looked at before writing this file (no trait outcome among it):
+ - The release inventory and COMPETITION_DATA_README.docx (licence terms: DATA_LICENCE.md).
+ - The genotype file only: 5_Genotype_Data_All_Years.vcf (4 928 hybrids, 437 214 variants), thinned to every 20th variant
+   (21 860), MAF >= 0.05 and missingness <= 0.2 among hybrids that appear in trait.csv (16 145 kept). 4 423 of the 4 683
+   trait.csv hybrids are genotyped (96.6 % of plots). PC variance shares 10.7, 9.9, 7.4, 6.7, 4.6 %; the tester (Hybrid_Parent2)
+   explains 87-93 % of the variance of each of PCs 1-6; corr(PC1, hybrid mean Silk_DAP) = 0.51.
+ - A1 / ker D check with genkd (reduce_products, kerD_basis) on the hybrids with >= 3 environments and silking present
+   (feature-only; m uses Silk_DAP as in v4.2): for (1, m, z1, z2): all 10 products independent (min singular value of the
+   column-normalised product matrix 0.33, condition 5.4), dim ker D = 9 = 6 tau-odd + 3 unknown-noise directions, exactly as
+   G2(3b) predicts. So A1 holds and, under unknown noise, the identified rule subspace is {I/2} (G2(3b)); PI-UN is the
+   feature-using rule and its risk is bounded, not identified. (Same check for (1, z1, z2): r 6, ker 6; (1, m, z1, z2, z3): r 15,
+   ker 13; all as predicted.) Each fold re-checks r and dim ker D and records them.
+
+1. Design (the candidate v5 primary)
+ - Data, pair, mapping, filters, mu, N_rep, shrunk reuse, folds, pairs: exactly v4.2 section 4.1 (pair 1: yield x grain
+   moisture; unit = environment; action = hybrid), with ONE added filter: hybrids without a genotype are dropped before the fold
+   is fitted (3.4 % of plots); every arm, including the comparators, uses the same filtered data.
+ - Genomic features (genotype data only, never an outcome): z1, z2 = the first two principal components of the standardised
+   dosage matrix (thinned VCF as above, missing dosage -> SNP mean, column scale sqrt(2p(1-p))) of all genotyped hybrids that
+   appear in trait.csv. Computed once; they use no trait value and no fold information. Per fold, z1 and z2 (like m) are
+   standardised to mean 0, sd 1 over the fold's filtered TRAINING hybrids.
+ - Primary basis B5 = (1, m, z1, z2) (q = 4, n = 8, r = 10). Rule PI-UN(B5): genkd minimax, unknown noise, N_lb = N_rep,
+   eta = max(1.05 tau, eta_n(0.05)) with environment-cluster covariance, exactly as v4.2 PI-UN.
+ - Comparators: shrunk reuse exactly as pre-registered (L_sr = G00 (G00 + N_rep)^-1, G00 = PSD-clip(m0_hat - N_rep));
+   PI-UN q = 1 (basis (1)); PI-UN (1, m) (the v4.2 primary, informational); KN L_id(B5) (informational); blind; and the
+   privileged FA/BLUP-type oracle in B5: free-Gamma least squares on cross-hybrid training plot pairs (300 per environment,
+   seed 6000 + fold seed), eigenvalue-clipped on the full 8 x 8, with its own N_or = N_rep + PSD-clip(t0_hat - Gamma_or,00 - N_rep).
+
+2. Power check (same structure as the v4.2 rule; only training environments are used)
+ Data: repetition 0, fold 0 of the primary cross-fitting (seed 5100); the 44 test environments of that fold are dropped first;
+ the 173 training environments remain. No outcome of a real fold-0 test environment is read.
+ (B) Plug-in points (informational, model-based, on all 173 environments): at the B5 oracle point and at a richer ceiling
+     point (oracle in (1, m, z1..z10), q = 12, same LS on cross-hybrid pairs), shares of PI-UN(B5), SR, q = 1, PI-UN(1, m), the
+     B5 oracle and the rich oracle, with the corrected denominator <Qbar_blind, Gamma> + tr(N - N_rep). The rich-oracle gain over
+     SR is the diagnostic "can ANY linear genomic transport beat shrinkage here".
+ (C) Environment-resampling simulation of the confirmatory decision:
+   - 20 pseudo-studies: two-way (location x year) pigeonhole bootstrap resample of the 173 training environments (seed 5950 + b;
+     copies of one environment stay in one pseudo-fold); pseudo-study 0 = unresampled (reported, not in P_hat). These seeds
+     equal v4.2's, on purpose (same pseudo-environment sets).
+   - each: 5 repetitions x 5 pseudo-folds (25), all rules fitted on the pseudo-training environments (g2f_core.Fold for the
+     v4.2 parts + the B5 models); per pseudo-test environment 40 random ordered distinct-hybrid pairs (a -> a'), input = one
+     random plot of a, target = mean of the plots of a' (as the confirmatory runner).
+   - Two evaluations of the SAME pairs, both computed:
+       MODEL: per environment e, (Gamma_e, N_e) = unclipped free-Gamma LS in B5 on up to 3000 cross-hybrid plot pairs of e,
+              N_e = t0_e - Gamma_e,00; risk = <Q_L, Gamma_e> + tr(L N_e L^T) (v4.2 part C, basis B5); denominator
+              risk_blind + tr(N_e - N_rep).
+       REAL:  realised losses ||rho_target - L rho_input||^2 on the pairs; per-environment floor sum tr(N_rep)/n_b; fold share
+              100 (L_blind - L)/(L_blind - floor) pooled over environments with weight min(500, #ordered pairs)/500.
+   - Per pseudo-study, G_primary_v5 = G_R1 & G_P1 & G_P2 & Holm{H_G1, H_G2} with PI-UN(B5) and the decide_v4_2 constants
+     (oracle share >= 10 in >= 20/25 folds; PI-UN beats SR in >= 20/25 folds AND mean share gain >= 2; PI-UN share >= 5 in
+     >= 20/25 folds; Holm at 0.05 over H_G1 (vs SR) and H_G2 (vs blind); recentred two-way pigeonhole bootstrap, 2000
+     resamples, p = max over the 5 repetitions). Computed separately under MODEL and REAL.
+   - P_model, P_real = fraction of the 20 resampled pseudo-studies whose G_primary_v5 passes.
+
+3. Verdict rule (primary design)
+     P = min(P_model, P_real)       (a design is declared winnable only if both evaluations agree)
+     UNWINNABLE iff P < 0.10;  WEAK iff 0.10 <= P < 0.50;  ADEQUATE iff P >= 0.50.  WINNABLE = WEAK or ADEQUATE.
+   No threshold of decide_v4_2 is changed by this check. Basis, features, comparators and constants above are fixed now; no
+   second basis is tried as a primary after seeing this result (the secondaries below are reported only).
+   Consequences:
+     WINNABLE: draft PREREG_v5.md as a delta on v4.2 with B5 as the G2F primary basis, P disclosed (WEAK disclosed as low power),
+       decide_v5.py + exhaustive tests, runners, FREEZE_MANIFEST_v5.txt, smoke tests on synthetic data.
+     UNWINNABLE: write out_v5_gonogo/NOGO.md; the alternative gate below is then assessed under ITS OWN pre-declared rule.
+
+4. Alternative gate, pre-declared here (evaluated in the same run; it decides nothing unless the primary is UNWINNABLE)
+   G_alt = G_R1 & G_GUAR & Holm{H_NI, H_G2} for PI-UN(B5): the v4.2 redesign (non-inferiority to SR with margin 2 share points of
+   the fold denominator, one-sided two-way bootstrap; G_GUAR = observed fold mean loss of PI-UN <= its training-side worst case
+   sup_S[<Qbar, Gamma> + tr((Wbar + I) N)] - tr N_rep + tr N_rep mean(1/n_b) in >= 20/25 folds).
+   P_alt = min over MODEL/REAL of the fraction of 20 pseudo-studies passing; same UNWINNABLE / WEAK / ADEQUATE cut points.
+   Anti-construction check (pre-declared): G_alt is computed also with PI-UN(B5) replaced by the feature-free placebo PI-UN q = 1
+   (= I/2 when N_lb <= M/2; for it, G_GUAR uses the same sup with its own Qbar, Wbar). (SR itself is not a useful placebo: it
+   passes a non-inferiority test against itself trivially.) If the placebo passes G_alt in >= 50 % of pseudo-studies, G_alt does
+   not distinguish the feature rule from feature-free shrinkage and is NOT adopted as a Statistics and Computing primary,
+   whatever P_alt is. G_alt is adoptable only if P_alt >= 0.10 AND P_placebo < 0.50 (both under MODEL and REAL).
+
+5. Reported, not gating: G_FEAT_v5 (PI-UN(B5) beats PI-UN q = 1 in >= 20/25 folds and p <= 0.05); PI-UN(B5) vs PI-UN(1, m)
+   (fold count and p); mean shares of all arms; oracle(B5) - SR gain; per-fold r and dim ker D; solver counts.
+
+6. Cost-only rule: if one pseudo-study takes > 3 h single-thread, pairs per environment drop to 25 for all studies (logged).
+   Processes: single-thread (OMP/MKL/OPENBLAS = 1), at most 4 in parallel.
+
+Edit log (before any code of this check was written or run): the first draft of section 4 also named SR as a placebo; that
+placebo passes non-inferiority to itself trivially, which would have made G_alt unadoptable by construction. It was replaced by
+the feature-free placebo PI-UN q = 1 alone. No other change.
