@@ -1,0 +1,106 @@
+KNCOV RULE (PREREG v4.3): failable real-data validity test of the known-noise identified-risk interval on G2F
+=========================================================================================================
+Written 2026-12-17, BEFORE any code for this test exists. Process (round-3 review S-1): this file is committed and pushed to
+main ALONE; only after that commit exists is the script that evaluates it written. Its git commit is the timestamp of record.
+Any later edit of this file is a deviation and is visible in git history.
+
+0. What this is, and what it is not
+-----------------------------------
+- It is NOT a superiority or non-inferiority test. Both G2F superiority designs (v4.2 basis (1, m); v5 genomic basis) were
+  found UNWINNABLE by pre-declared power checks; G2F is a pre-specified negative/descriptive case study in v4.3.
+- It IS a validity test of the identification theory's known-noise branch (A2: replicate noise = all unshared variance) on
+  real data: does the A2 interval for the risk of the identified-risk rule cover the realised transported loss on held-out
+  environments?
+- Expected outcome, stated before the test exists: FAILURE. The v4.2 power check (model-based, training environments of
+  fold 0) put the oracle's unshared variance above replicate noise, tr(N_or - N_rep) = 0.23 against tr N_rep = 0.43.
+  Theory (below) predicts that the realised loss of a rule L then exceeds the A2 prediction by 2 tr(L U), U = N - N_rep.
+  The test is chosen because it can fail and because its failure is informative (it quantifies the A2 violation and shows
+  why only the unknown-noise bound is a valid statement on G2F), not because its outcome is known. A pass would be a
+  surprise and would be reported as such.
+- Derivation fixed here. Model rho(a) = U(a) xi + e, e = u + eps, Var(u) = U (unshared hybrid x environment, NOT averaged
+  by plot replicates), Var(eps) = N_rep (replicate noise). Input: one plot of a; target: mean of n_b plots of a'.
+  True risk: <Q_L, Gamma> + tr(L (N_rep + U) L^T) + tr U + tr N_rep / n_b.
+  A2 fit absorbs U into the constant block: Gamma_hat_00 = Gamma_00 + U. A2 prediction:
+  <Q_L, Gamma> + tr((I - L) U (I - L)^T) + tr(L N_rep L^T) + tr N_rep / n_b.
+  Difference true - A2 = 2 tr(L U) (symmetrised). For L = 0 (blind) the difference is 0 whatever U is: the blind rule is a
+  POSITIVE CONTROL of the machinery (interval + sampling error). For L = I (reuse) it is 2 tr U: reuse quantifies U.
+
+1. Data, folds, pairs (identical to the primary G2F design)
+----------------------------------------------------------
+- Pair 1 (Yield_Mg_ha x Grain_Moisture), basis (1, m), the 25 cross-fitting folds of the primary
+  (g2f_core.cf_test_envs: repetition idx // 5, fold seed 5100 + rep, fold idx % 5). Pair 2: same procedure, reported only.
+- Per fold: g2f_core.Fold(df, test, with_hh=False, with_oracle=False, with_ec=False, light=True, seed=idx) for
+  standardisation, hybrid filter, mu, residuals and N_rep (training environments only, as the primary).
+- Pairs: for e in sorted(test): g2f_core.sample_pairs(F, e, rng, 500), one rng = numpy default_rng(5200 + idx) per fold.
+  These are the primary's pairs (same seed, same order, same consumption of the rng).
+- Location = Field_Location ("loc"), year = Year, environment = Env.
+
+2. Known-noise model and radius (review S-3)
+--------------------------------------------
+- genkd.GenKD(support = (1, m) of the fold's warm hybrids, d = 2, noise "known", N0 = N_rep); t_hat = fit_moments(phi1, rho)
+  on training plots (t_hat does not depend on the clustering).
+- Radius: eta_n = max(eta_2w, eta_loc), where eta_loc uses location clusters and eta_2w the two-way location x year
+  cluster-robust covariance V = V_loc + V_year - V_env (Cameron, Gelbach and Miller 2011), each turned into a radius exactly
+  as genkd.fit_moments does: sqrt(chi2_{k, 0.95} * lambda_max(W^1/2 V W^1/2)), same k and W. eta_env (environment
+  clusters, the v4.2 choice) is reported only. Then M.set(t_hat, eta_n): eta = max(1.05 tau, eta_n, 1e-8).
+- eta_n is NOT claimed to be a calibrated 95 % radius (a ball circumscribing an asymptotic Wald ellipsoid with 45 location
+  and 8 year clusters). The calibration of the whole test is checked only on synthetic data (section 5).
+
+3. Rules, interval, realised loss, coverage event (per fold f, per rule r)
+-----------------------------------------------------------------------
+- Rules: KN L_id = M.L_id(u, v, ker = M.kerD_basis()) at the tau-centre (PRIMARY rule of this test); shrunk reuse
+  L_sr = F.L_sr (secondary); blind L = 0 (positive control); reuse L = I (quantifies U).
+- Over the P test pairs p of the fold: Qbar = mean_p Q_{L_p}(u_p, v_p) (genkd.GenKD.Q_of),
+  c_r = mean_p tr(L_p N_rep L_p^T) + tr(N_rep) mean_p (1 / n_b,p).
+  lo = min over S_eta of <Qbar, Gamma> + c_r, hi = max over S_eta of <Qbar, Gamma> + c_r (M.support(Qbar, None, -1 / +1)).
+- Realised: lhat = mean_p || rho_b,p - L_p rho_a,p ||^2.
+- se = location-cluster standard error of lhat over the fold's test pairs: S_g = sum over pairs in location g of
+  (loss_p - lhat), se^2 = G / (G - 1) * sum_g S_g^2 / P^2, G = number of test locations of the fold.
+- covered iff lo - Z se <= lhat <= hi + Z se, Z = 1.96. above iff lhat > hi + Z se. below iff lhat < lo - Z se.
+- An SDP failure of lo or hi for a (fold, rule): not covered, neither above nor below, counted and reported. No fallback.
+- Reported per fold (descriptive): lhat, lo, hi, se, all also in share points of the fold denominator
+  (realised blind loss - tr N_rep mean(1/n_b)); implied tr U = (lhat_reuse - (lo_reuse + hi_reuse) / 2) / 2; implied excess
+  of L_id; eta_env, eta_loc, eta_2w, tau; solver counts.
+
+4. Criteria (pair 1, 25 folds; thresholds are constants of decide_v4_3.py)
+-------------------------------------------------------------------------
+- KNCOV_valid (positive control): blind covered in >= 20 of 25 folds. If it fails, the test machinery is miscalibrated
+  on G2F and KNCOV_pass is NOT interpreted (case study "uninterpretable").
+- KNCOV_pass: KN L_id covered in >= 20 of 25 folds.
+- KNCOV_sr (claim only): shrunk reuse covered in >= 20 of 25 folds.
+- KNCOV_above (direction, read only when KNCOV_pass fails): number of folds with L_id "above" > number "below".
+- Meaning. valid and pass: the A2 interval for the identified-risk rule is compatible with realised transported loss on
+  G2F at this resolution (A2 not contradicted). valid and not pass and above: realised loss exceeds what A2 allows;
+  unshared variance is not averaged by replicates; known-noise identified-risk statements do not transfer to G2F and only
+  the unknown-noise (bounded, not identified) statements are valid there; magnitude = implied tr U. valid and not pass and
+  not above: an anomaly not explained by an A2 violation; reported as unexplained.
+
+5. Pre-freeze failability / power / ceiling check (SYNTHETIC DATA ONLY; no G2F outcome is read)
+-----------------------------------------------------------------------------------------------
+- Generator (G2F-shaped): 217 environments = distinct (location, year) draws from 45 locations x 8 years; 900 hybrids,
+  m = standardised maturity, Silk_DAP = 70 + 5 m + N(0, 1); tester LH195 with probability 0.2; 260 hybrids per
+  environment, 2 plots each except 15 % of the hybrids of an environment with 1 plot; hybrid main effect N(0, 0.5 I).
+  Shared effect through (1, m): Gamma_00 = [[0.554, 0.167], [0.167, 0.651]], Gamma_11 = [[0.006, 0.002], [0.002, 0.035]],
+  Gamma_01 = 0 (the oracle blocks already disclosed in PREREG_v4_2 0.2(b)), each split location 50 %, year 10 %,
+  environment 40 %. Replicate noise N_rep = [[0.320, -0.008], [-0.008, 0.113]].
+  Scenario A (A2 holds): U = 0. Scenario B (G2F magnitude): U = N_or - N_rep = [[0.084, -0.006], [-0.006, 0.142]].
+  Scenario C (reported only): U / 4.
+- 10 synthetic studies per scenario (generator seeds 4300 + k (A), 4400 + k (B), 4500 + k (C), k = 0..9), each the full
+  25-fold test above with the confirmatory function (500 pairs per environment, same thresholds, same Z).
+- ADOPTION RULE (applied mechanically, no re-tuning):
+  the test is adopted as specified iff
+    (i)  scenario A: KNCOV_valid and KNCOV_pass in >= 8 of 10 studies (it can pass when A2 holds: ceiling/size), and
+    (ii) scenario B: KNCOV_valid and not KNCOV_pass and KNCOV_above in >= 8 of 10 studies (it detects a G2F-sized A2
+         violation in the predicted direction: power), and
+    (iii) KNCOV_valid in >= 8 of 10 studies in each of A and B (the positive control works).
+  If adopted: KNCOV_valid and KNCOV_pass are gates of the case-study label in decide_v4_3.py.
+  If not adopted: the test is reported descriptively only (case label CASE_DESCRIPTIVE); no threshold, Z, radius or rule
+  is changed and no second variant is tried.
+- No resampling of real environments is used (review S-2 does not arise); no G2F outcome, real or permuted, is read
+  before the freeze.
+
+6. Order of work
+----------------
+1 this file, committed and pushed alone; 2 the script (one function used by both the confirmatory runner and the
+synthetic check); 3 smoke run on synthetic data; 4 the synthetic check of section 5 and its verdict; 5 decide_v4_3.py
+with the verdict encoded; 6 freeze manifest. The real-data test runs only in the confirmatory run, after the freeze.
