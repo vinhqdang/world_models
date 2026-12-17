@@ -1,0 +1,13 @@
+Written 2026-12-17T14:24:32Z, while g2f_prefreeze.py is running and before any of its output was read.
+
+Power-check verdict rule for the G2F primary (PREREG_v4_1 section 0.2):
+- Primary candidate: PI-UN, basis (1, m), unknown noise N >= N_rep. Comparators: blind, reuse, shrunk_reuse (H_G1 now vs shrunk_reuse).
+- Over the unknown-noise identified set S of (1, m) (aggregate over the training pair sample):
+  UNWINNABLE iff  max_S share[pi_un] < 5  OR  max_S gain[pi_un - shrunk_reuse] < 2  OR  max_S gain[pi_un - blind] <= 0.
+  (criterion cannot pass at ANY point of the identified set, so the label would be decided by the design, not the data)
+  WEAK iff not unwinnable and the value at the centre fails any of those thresholds (reported as low expected power; no change).
+- If UNWINNABLE: thresholds are NOT lowered. Redesign in this pre-declared order:
+  (i) primary = KN L_id (1, m) under A2 (unshared variance = replicate noise), claim stated as conditional on A2; same thresholds,
+      checked on the known-noise set; PI-UN becomes a reported secondary whose failure is disclosed.
+  (ii) if (i) is also unwinnable: no real-data primary can gate FULL; G2F becomes descriptive and the label table loses the
+      FULL branch via G2F (FULL requires a pre-declared real-data test that is winnable).
