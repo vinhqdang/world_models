@@ -1,0 +1,3 @@
+CWM_UPSTREAM=/home/user/cwm_upstream
+commit=5c84bba92b2ff19d41175070a61238fa1396d10d
+porcelain_lines=0

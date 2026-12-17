@@ -1,0 +1,13 @@
+{
+ "bet_per_cell_nt": {
+  "GROT_E2o": 1.0,
+  "GROT_E2o_off": 1.0,
+  "GROT_E2o_weak": 1.0,
+  "GROT_E1o": 1.0,
+  "GROT_E2o_rep": 1.0,
+  "GROT_E2o_off_rep": 1.0,
+  "GROT_E2o_weak_rep": 1.0,
+  "GROT_E1o_rep": 1.0
+ },
+ "bet_pooled_nt": 1.0
+}

@@ -42,10 +42,15 @@ _CAL = "/home/user/world_models/results/cwk/CALIBRATION.json"
 
 
 def _cal(key, default):
+    """Calibrated parameters of a cell. A missing or unreadable CALIBRATION.json raises (it used to fall back silently to
+    the defaults; PREREG_v4_3 B-1). A key that is absent from the file keeps the documented per-cell default (the
+    equilibrium starting value), as before. GROT cells read no key."""
     try:
-        return json.load(open(_CAL))[key]
-    except Exception:
-        return default
+        with open(_CAL) as fh:
+            cal = json.load(fh)
+    except (OSError, ValueError) as exc:
+        raise RuntimeError(f"cannot read the calibration file {_CAL}: {exc}") from exc
+    return cal.get(key, default)
 
 
 def e1_cell(nu, profile="gain", iid=0.5, tag=None, sigma=None, seed_offset=7_000_000):

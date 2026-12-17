@@ -1,5 +1,16 @@
 # PREREG v4.2: the strengthened counterfactual-transport paper
 
+> **Superseded by `PREREG_v4_3.md` (never frozen).** Kept unchanged below as the record, except for this note. Statements
+> that later events made false (round-3 review B-2, M-5, M-7), corrected in v4.3:
+> - section 0.2 (opening paragraph) and section 0.3 (second bullet) ("No rule was scored against an unpermuted / an observed confirmatory test outcome"): false since the
+>   v5 go/no-go (commit 8f4fff1) scored PI-UN (1, m), shrunk reuse, PI-UN q = 1 and the blind rule on realised losses of
+>   the 173 fold-0 training environments (REAL mode); see PREREG_v4_3 section 0.2(i);
+> - section 6 ("G_HOMOSK ... no data seen on it"): contradicted by section 0.2(b) (0.58 > 0.25 on fold-0 training environments);
+>   G_HOMOSK, G_primary, G_FEAT and G_NONINF are pre-known fails (PREREG_v4_3 section 6);
+> - "technically ready to freeze" (status line and section 13) should have read "ready after the round-3 blockers B-1 to B-3";
+> - the venue coupling of `decide_v4_2.VENUE` and section 13's open choice: the author chose option 2 (PREREG_v4_3 sections
+>   10 and 11).
+
 Written 2026-12-17, **before any confirmatory v4/v4.1/v4.2 run**. It replaces `PREREG_v4_1.md` (kept unchanged for history,
 as is `PREREG_v4.md`) and answers every item of the round-2 report `REVIEW_prereg_v4_1.md` (changelog, section 12). The
 decision is computed by `strengthen/scripts/decide_v4_2.py`; its unit test `strengthen/scripts/test_decide_v4_2.py`

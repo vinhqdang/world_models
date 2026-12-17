@@ -1,0 +1,136 @@
+{
+ "adopted": false,
+ "i_A_valid_and_pass": 10,
+ "ii_B_valid_fail_above": 0,
+ "iii_valid_A": 10,
+ "iii_valid_B": 10,
+ "studies": 10,
+ "per_scenario": {
+  "A": {
+   "valid": 10,
+   "passed": 10,
+   "sr_passed": 10,
+   "above": 0,
+   "lid_covered_folds": [
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25
+   ],
+   "blind_covered_folds": [
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25
+   ],
+   "lid_above_folds": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "B": {
+   "valid": 10,
+   "passed": 10,
+   "sr_passed": 10,
+   "above": 0,
+   "lid_covered_folds": [
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25
+   ],
+   "blind_covered_folds": [
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25
+   ],
+   "lid_above_folds": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "C": {
+   "valid": 10,
+   "passed": 10,
+   "sr_passed": 10,
+   "above": 0,
+   "lid_covered_folds": [
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25
+   ],
+   "blind_covered_folds": [
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25
+   ],
+   "lid_above_folds": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ }
+}

@@ -134,3 +134,30 @@ What remains honest (decisions for the author; none adopted here):
   `g2f_geno_thin.py`, `g2f_core_v5.py`, `g2f_prefreeze_v5.py`, `g2f_prefreeze_v5_summary.py`, `g2f_v5_posthoc_cert.py` and
   `g2f_v5_preflight_geno.py`.
 - PREREG_v5.md, decide_v5.py and FREEZE_MANIFEST_v5.txt were **not** written, because the verdict is UNWINNABLE.
+
+## Correction (PREREG v4.3, after the round-3 review; the text above is kept unchanged as the record)
+
+- **Scope of the conclusion (review B4).** "No S&C-worthy confirmatory real-data design exists" and "no pre-registerable
+  real-data primary that is both failable and informative" over-reach. What this check supports is narrower: **no
+  superiority or non-inferiority primary on G2F that a factual-only rule must win** (against calibrated shrinkage, at the
+  pre-registered margins) is winnable, for basis (1, m) or the genomic basis B5. It says nothing against real-data claims
+  of other kinds; PREREG v4.3 pre-registers one (the KNCOV validity test of the known-noise interval) and re-scopes the
+  paper to a computational / identification paper with G2F as a negative case study.
+- **EC covariates.** "Weather / soil / EC covariates as features: not applicable" should read **untested**: the EC arms
+  were pre-registered in v4.2 and never run (the EC file is absent). The mechanism argument (constant within an
+  environment, so they cannot structure cross-hybrid transport beyond context) makes a gain unlikely; it is not a test.
+- **P(G_alt) = 0** is a statement about the margin of 2 share points, which is below the fold-to-fold standard error of
+  the pooled difference (about 3 share points in the reviewer's own re-run), i.e. a power fact.
+- **0/20 resolution (M-6).** P = 0/20 pseudo-studies is compatible with a true pass probability up to about 0.14
+  (one-sided 95 %), so "UNWINNABLE" means P < 0.15, not P = 0.
+- **Rule-before-result (S-1).** "Written 17:42 UTC, before ..." rests on file modification times only. They are consistent
+  with the narrative (rule 17:42:08, hash 4 ms later, core 17:43:00, smoke 17:44:22, run start about 17:44:36, result
+  18:32:36), but they are **not independently anchored**: the first commit containing the rule file (8f4fff1) also contains
+  its result. From v4.3 on, every new rule file is committed and pushed alone before its script exists (first instance:
+  `out_v43_prefreeze/KNCOV_RULE_v43.txt`, commit b4e3e71).
+- **Resampling bias (S-2).** As in v4.2, resampled environments were copied into the training set as separate environments
+  (leave-one-environment-out hybrid means include the exact copy; copies are separate clusters). Both effects favour
+  PI-UN, so P is over-estimated; the unresampled pseudo-study already fails, so the verdict cannot flip. Not rerun (no
+  further G2F outcome looks before the v4.3 freeze).
+- **Decision taken by the author (v4.3).** Option 2 above: the S-10 venue commitment is revoked as a disclosed post hoc
+  deviation and the paper goes to Statistics and Computing as a computational / identification paper.
