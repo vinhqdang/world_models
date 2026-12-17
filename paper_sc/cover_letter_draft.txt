@@ -1,0 +1,50 @@
+DRAFT cover letter, Statistics and Computing. Edit before sending; fill the bracketed items after the verdict.
+
+Dear Editor,
+
+Please consider the manuscript "Identification and semidefinite certificates for counterfactual prediction from factual
+second moments" for publication in Statistics and Computing.
+
+What the paper is. When a unit is observed under one action only, predicting its outcome under another action needs the
+cross-action covariance of its disturbance, which factual data identify only in part. The paper computes, for any finite
+feature basis, the null space of the factual second-moment map; derives the identified set (a spectrahedron), the rules
+whose risk is identified, sharp risk intervals and the minimax rule as conic programs; and turns any feasible dual point
+into a held-out risk certificate, with a finite-sample betting version whose validity uses weak duality only. We present
+it as identification and certification theory with open software, together with a diagnostic that tells the analyst,
+before transport is attempted, when factual data cannot help.
+
+Computational contribution. At the identified set the risk of every rule is affine along the null space and the residual
+covariance is constant there, so every per-pair program becomes a program over one fixed spectrahedron in dim ker D
+coordinates shared by all query pairs and rules, the minimax program becomes a concave quadratic program over it, and the
+certificates come from the duals of the programs already solved. When the null space is a line, intervals, minimax rules and
+certificates are closed-form. For estimated moments the reduction gives inner bounds and a valid outer certificate. The
+fibre solver, including a path with matrix-free iterations that returns certified brackets, was designed after the
+protocol was frozen. Its set-up is not matrix-free (dense null-space basis, generic set-up programs), so its benchmark stops
+at nbar = 96; the benchmark is labelled exploratory in the paper and was run after the confirmatory run [fill: measured
+result].
+
+Evidence. Pre-registered studies (protocol frozen in a public commit before the run) check the software, the population
+identities, finite-sample accuracy, certificate coverage and the cost of the programs [fill: label and one-line result].
+The real-data case study on the Genomes to Fields maize trials is negative, and the paper says so in the abstract; power
+checks before the run found the registered superiority criterion unattainable, and the paper reports the pre-transport
+ceiling that explains this.
+
+Submission history (for the editor; not in the manuscript). An earlier version of this work, restricted to the case of
+linearly independent feature products and known noise (A1-A2) with simulator evidence only, was submitted to two other
+journals and declined at the editorial stage without review. The present paper is a re-scoped rewrite: it adds the
+general-basis null space, the unknown-noise analysis, the certificates, the fibre solver and the case study. The manuscript is not under consideration elsewhere.
+
+Generative AI. As stated in the Methods and in Statements and Declarations, generative AI tools were used to support the
+writing of the manuscript. [Author: decide whether the declaration should also cover assistance with code, proof checking
+or analysis; see README_internal.md.]
+
+Data and code are public (Genomes to Fields release on CyVerse, DOI 10.25739/tq5e-ak26; code in the GitHub
+repository https://github.com/vinhqdang/world_models: frozen confirmatory commit d2cef6f, later commit adding the
+exploratory fibre solver [fill hash], archived release DOI [fill]).
+
+Suggested reviewers / reviewers to avoid: [fill or delete].
+
+Sincerely,
+Quang-Vinh Dang
+British University Vietnam, Hung Yen, Vietnam
+vinh.dq4@buv.edu.vn, ORCID 0000-0002-3877-8024

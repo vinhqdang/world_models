@@ -1,0 +1,40 @@
+% Figure 3: the method as one pipeline over three folds (Algorithms 1-4).
+\begin{tikzpicture}[x=1cm,y=1cm,node distance=4mm,
+  every node/.style={font=\fontsize{8.2}{9.6}\selectfont},
+  st/.style={draw=black!70,rounded corners=2pt,line width=0.5pt,fill=white,align=center,inner sep=3pt,text width=#1},
+  st/.default=3.0cm]
+% fold backgrounds
+\fill[cFoldA] (-0.2,0.1) rectangle (3.4,-5.9);
+\fill[cFoldB] (3.6,0.1) rectangle (10.4,-5.9);
+\fill[cFoldC] (10.6,0.1) rectangle (13.9,-5.9);
+\node[anchor=north west,font=\fontsize{8.6}{10}\selectfont\bfseries] at (-0.1,0.05) {fold A};
+\node[anchor=north west,font=\fontsize{8.6}{10}\selectfont\bfseries] at (3.7,0.05) {fold B};
+\node[anchor=north west,font=\fontsize{8.6}{10}\selectfont\bfseries] at (10.7,0.05) {fold C};
+% fold A
+\node[st=2.9cm] (mu) at (1.6,-1.2) {mean model $\hat\mu(H,a)$};
+\node[st=2.9cm] (res) at (1.6,-3.0) {residuals\\ $\tilde\varrho=\mathbf y(a)-\hat\mu(H,a)$\\ on folds B and C};
+% fold B: Algorithm 1
+\node[st=2.9cm] (red) at (5.3,-1.0) {product reduction\\ $h_l$, $c^l_{jk}$};
+\node[st=2.9cm] (mom) at (5.3,-2.5) {moment regression\\ $\hat t$, radius $\eta$};
+\node[st=2.9cm] (ker) at (5.3,-4.0) {null space $\ker D$,\\ centre $(\Gamma_c,N_c)$};
+\node[font=\fontsize{7.6}{9}\selectfont,black!65] at (5.3,-5.35) {\begin{tabular}{@{}c@{}}Algorithm 1\\ (once per model)\end{tabular}};
+% fold B: Algorithms 2 and 4
+\node[st=3.0cm] (pair) at (8.7,-1.0) {query pair $(a,a')$};
+\node[st=3.0cm] (sdp) at (8.7,-2.6) {$\Lidr$; minimax $\Lo$;\\ interval $[\lo,\hi]$;\\ dual point $\lambda$};
+\node[st=3.0cm] (rep) at (8.7,-4.1) {repair: $\lambda$ exactly\\ feasible; range $g_{\hi}$};
+\node[font=\fontsize{7.6}{9}\selectfont,black!65] at (8.7,-5.35) {\begin{tabular}{@{}c@{}}Algorithm 2 or 3\\ (per query pair)\end{tabular}};
+% fold C
+\node[st=2.9cm] (g) at (12.25,-1.4) {$g_i=\tilde\varrho_i^\top\Lambda(a_i)\tilde\varrho_i$};
+\node[st=2.9cm] (bet) at (12.25,-3.2) {betting bound\\ $\mathrm{UCB}_n+c_N\ge R(L)$\\ w.p. $\ge1-\delta$};
+\node[font=\fontsize{7.6}{9}\selectfont,black!65] at (12.25,-5.35) {Algorithm 4};
+% arrows
+\draw[arr] (mu) -- (res);
+\draw[arr] (res.east) -- ++(0.25,0) |- (mom.west);
+\draw[arr] (red) -- (mom);
+\draw[arr] (mom) -- (ker);
+\draw[arr] (ker.east) -- ++(0.35,0) |- (sdp.west);
+\draw[arr] (pair) -- (sdp);
+\draw[arr] (sdp) -- (rep);
+\draw[arr] (rep.east) -- ++(0.3,0) |- (g.west);
+\draw[arr] (g) -- (bet);
+\end{tikzpicture}

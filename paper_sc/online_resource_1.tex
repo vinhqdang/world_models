@@ -1,0 +1,96 @@
+%% Online Resource 1 for "Identification and semidefinite certificates for counterfactual prediction from factual second
+%% moments" (Statistics and Computing). Pre-registered gates, thresholds, world and cell definitions, case-study criteria,
+%% pre-freeze history. Moved here from the main text in revision r1. Red boxes are filled after the verdict.
+\documentclass[11pt]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\setlist{itemsep=1pt,topsep=3pt}
+\newcommand{\RESULT}[2]{\par\smallskip\noindent\fcolorbox{red}{red!6}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small\textcolor{red}{\textbf{RESULT [\texttt{\detokenize{#1}}]}}: #2}}\par\smallskip}
+\newcommand{\todo}[1]{\textcolor{red}{[\textbf{TODO}: #1]}}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+
+\title{Online Resource 1\\[4pt]\large Identification and semidefinite certificates for counterfactual prediction from factual second moments}
+\author{Quang-Vinh Dang\\ British University Vietnam, Hung Yen, Vietnam\\ \texttt{vinh.dq4@buv.edu.vn}}
+\date{}
+
+\begin{document}
+\sloppy
+\maketitle
+
+The protocol is \texttt{strengthen/PREREG\_v4\_4.md} at commit \texttt{d2cef6f} of \url{https://github.com/vinhqdang/world_models}; the decision code is \texttt{decide\_v4\_4.py}. This document restates the parts of the protocol that the main text summarises. Where the two differ, the frozen protocol governs.
+
+\section{Gates and the label}\label{s:gates}
+\begin{itemize}
+\item \textbf{theory\_exact}: the 14 software tests pass (T0), and the population checks N1\_pop and N4\_pop pass.
+\item \textbf{theory\_proof\_ok}: the corrections of the pre-freeze review of the proofs are applied in code and text.
+\item \textbf{C1\_strict} (certificate coverage, Section~\ref{s:w3}).
+\item \textbf{FINITE\_N} (finite-sample accuracy, Section~\ref{s:w1}).
+\item \textbf{TRU} (case study, Section~\ref{s:g2f}): moves only the case label.
+\end{itemize}
+Families of claims: theory and software always; finite-sample claims only if FINITE\_N passes; certificate claims only if C1\_strict passes; scalability and the case study unless both empirical gates fail (then they are disclosure only). Labels: COMP\_FULL, COMP\_NO\_CERT, COMP\_POP\_ONLY, THEORY\_NOTE (with CASE\_DROPPED), HOLD (no manuscript); case label A2\_EXCESS\_DETECTED or A2\_EXCESS\_NOT\_DETECTED. CASE\_DESCRIPTIVE (TRU not adopted) cannot occur, because the TRU rule was adopted by its synthetic check before the run. Several gates were expected to pass from pre-freeze evidence; FINITE\_N was the one with real uncertainty.
+
+\section{Software tests (T0)}
+Fourteen exact-arithmetic tests check \texttt{genkd}: (a) agreement with the closed forms under A1--A2 on random instances; (b, h) constancy of the risk of $L_{\mathrm{id}}$ over extreme points of the identified set when A1 fails (quadratic basis; binary code with unknown noise); (c) attainment of interval ends; (d, d2) the $q=1$ unknown-noise minimax rule, including $N_{\mathrm{lb}}>0$; (e) minimax value against the interval at the returned rule; (f) exact-moment recovery; (g) null-space dimensions; (i) empty $\mathcal L_{\mathrm{id}}$ for a binary code queried across codes under unknown noise; (j) the zero-skew completion; (k) the centre; (l) the accounting of inaccurate solves; (m) the general right-hand side $\operatorname{tr}(VXV^\top)$ for a query outside the support (support $\{0,1\}$, $a'=2$). The exploratory fibre solver has its own tests (\texttt{test\_fastsdp.py}), which are not part of T0.
+
+\section{Population check and finite-sample accuracy}\label{s:w1}
+\paragraph{Worlds.} Five two-dimensional worlds ($d=2$, three drivers, known $N=0.02I$): NL1 (a rotation by $1.2\tanh(2a)$ with action-dependent gains), NL2 (a random-Fourier loading), NL3 (a quadratic loading with a driver interaction), NL3b (a two-dimensional action, loading linear in the action, $\tanh$ drivers and a product term, so A0, A1 and A2 hold) and NL4 (a two-dimensional action, rotation by $0.8x_1x_2$). Bases: linear, polynomial of degree 2--4 and six random Fourier features (and their two-dimensional analogues), selected by two-fold cross-validation of the held-out squared error of $\mathrm{vech}(\varrho\varrho^\top)$. Factual sample $n=20\,000$, 300 query pairs, truth from $2\times10^5$ Monte Carlo draws per pair, seeds 10--14.
+\paragraph{Population check.} NL3b with the linear basis and NL3 with the quadratic basis; population moments from $2\times10^6$ draws; truth from $2\times10^6$ independent draws. Pass: the mean over five seeds of the signed relative error is at most $\max(0.01,3\sqrt{\sum\mathrm{se}^2}/5)$ in absolute value, with batch-means standard errors.
+\paragraph{FINITE\_N.} On NL3b, nested prefixes $n\in\{20\,000,80\,000,320\,000\}$ share pairs and truth. Pass if the identified-risk error at $n=20\,000$ is at most 3\% (N1\_n), or if the error decreases with $n$ (upper 97.5\% seed-bootstrap bound of the log--log slope at most $-0.25$) and is within the population tolerance at $n=320\,000$ (N1\_noise\_not\_bias).
+\paragraph{Claims.} N1\_acc: accuracy parity of $L_{\mathrm{id}}$ with the zero-skew completion and single Hildreth--Houck restarts on NL3b (one share point). N4\_n: A1-failing basis error at $20\,000$ at most 5\%; N4\_acc: $L_{\mathrm{id}}$ not worse than the zero-skew completion. N2: cross-validated bases gain at least five share points over the linear basis in one world and over $\max(\text{reuse},0)$ in all three of NL1, NL2, NL4. Share is $100(R_{\mathrm{blind}}-R)/R_{\mathrm{blind}}$.
+
+\section{Scalability}
+Cells: $d\in\{2,4,8,16\}$, $q\in\{2,3,4\}$, linear basis ($\varphi=(1,a_1,\dots,a_{q-1})$, Gaussian actions) and polynomial basis ($\varphi=(1,a,\dots,a^{q-1})$), known and unknown noise; 48 Clarabel cells, an SCS cross-check on the 28 cells with $\bar n\le16$, and a sweep over 1, 10 and 40 query pairs; two replicate problems per cell (158 units). Each problem has a random rank-$\bar n/2$ truth, $\hat t=D(\Gamma,N)+E$ with $\|E\|_W=\eta/2$ and $\eta=0.05\|D(\Gamma,N)\|_W$, and ten query pairs. Claims (Clarabel cells): SC\_solve, failed solves at most 1\% in every cell; SC\_valid, truth inside the interval in at least 99.9\% of pairs (a solver check); SC\_dual, dual value within $[-10^{-5},10^{-3}]$ relative of the upper end in at least 99\% of pairs; SC\_time, median time per pair at $\bar n=64$ at most 120\,s on one thread (about three times the per-pair cost seen in pre-freeze timing runs).
+
+\paragraph{Exploratory fibre-solver benchmark (not pre-registered).} The SC cells extended to $d\in\{2,4,8,16,32\}$ and $\bar n\le96$, plus an exact-moment variant. The cap is set by the set-up, which is not matrix-free (generic completability and centre programs, dense null-space basis): its estimated peak memory (including the SVD workspace) is 0.7\,GB at $\bar n=64$ and 3.0\,GB at $\bar n=96$, before solver overhead; the one excluded grid cell at $\bar n=128$ ($d=32$, $q=4$) is estimated at 6.3--8.5\,GB. Every cell is checked against a 4\,GiB budget before it is built; per pair the interval and certificate of a random rule and the minimax rule, timed on one thread for Algorithm~2 (generic programs, $\bar n\le64$), the same programs built from scratch per pair in plain CVXPY with Clarabel ($\bar n\le32$), and Algorithm~3 in its conic ($\bar n\le64$) and matrix-free ($\bar n\le96$) forms; set-up times (generic and fibre) reported separately; agreement at exact moments, certified gaps and iteration counts of the matrix-free path, sandwich gap at the SC radius, and the ratio of the set-free certificate to the fibre certificate; total time for 1 to 1000 query pairs. Script \texttt{bench\_fastsdp.py}, run only after the confirmatory run has ended.
+\RESULT{FAST_speedup}{exploratory table and figure \texttt{figS\_fast} (from \texttt{plot\_sc\_results.py})}
+
+\section{Certificates}\label{s:w3}
+\paragraph{Units.} (i) Eight gain--rotation cells (four cell definitions on the ball-in-cup and hand-reach tasks, each with an original and a replicate data set), linear basis in the two action coordinates, known $N=0$, fit seeds 5--9 on fixed evaluation populations. (ii) Synthetic worlds: Gaussian, uniform and clipped-$t_3$ drivers (in model) and a misspecified world whose loading has an $a^2$ term outside the fitted basis; $n\in\{200,1\,000,5\,000,20\,000\}$; 1\,000 replications. (iii) Five dm\_control cells: reacher and finger with per-episode perturbations of link mass, inertia and damping (MD) or actuator gear and bias (GO), and a cell with a 50-step horizon (R-NL); constant command for 10 steps; outcome the fingertip position; residuals scaled by the workspace radius, so $\|\varrho\|\le2$; folds A/B/C of 8\,000/8\,000/4\,000 episodes; seeds 0--4.
+\paragraph{Certificates.} Primary: betting ($\delta=0.05$). Secondary: asymptotic, bootstrap, empirical Bernstein, Hoeffding, and a range-penalised variant.
+\paragraph{C1\_strict} (non-trivial rules $L_{\mathrm{id}}$, minimax-regret, minimax, zero-skew): pooled coverage at least 0.95 over gain--rotation units; at least 0.90 for every rule and every cell; at least 0.94 in every in-model synthetic (world, $n$, rule); non-vacuity, a median ratio of bound to measured risk at most 3 for every rule.
+\paragraph{Claims.} dm\_control coverage at least 0.90 per cell (outside the theorem: mean-model error); misspecified coverage; tightness (median ratio at most 2 for $L_{\mathrm{id}}$ on dm\_control at $n_C=4\,000$); calibration of the asymptotic bound (pooled 0.93); adoption of the range-penalised variant.
+
+\section{Simulated parameter-shift cells}
+Cells R-MD, R-GO, F-MD, F-GO (and R-NL); bases linear, linear with interaction and quadratic, selected by two-fold cross-validation on fold B; known $N=0$. Evaluation: $10\,000\times3$ query pairs; oracle from 4\,000 two-action episodes. Claims: D1\_oracle, oracle share at least 10 in at least three of four cells; D2\_gain, $L_{\mathrm{id}}$ beats $\max(\text{reuse},0)$ by five share points in at least three of four cells, and D\_NL on R-NL; D3\_vs\_hh, mean share within two points of single Hildreth--Houck restarts; D3\_determinism, seed spread below that of the best-of-four restarts in at least three cells.
+
+\section{Case study}\label{s:g2f}
+\paragraph{Design.} Five repetitions of five-fold cross-fitting over environments (500 pairs per test environment), leave-one-year-out (8 folds), leave-one-location-out (45 folds) and cold start. Two-way pigeonhole bootstrap, 2\,000 resamples; Holm-gatekept one-sided tests. Criteria (descriptive; none gates the label): G\_primary (superiority of PI-UN over shrunk reuse and the blind rule: a gain of two share points in 20 of 25 folds), G\_LOYO, G\_LOLO, G2\_primary (trait pair 2), G\_KN\_secondary, G\_COLD, G\_SEC (basis $(1,m,z)$), G\_FEAT (PI-UN with $(1,m)$ against $q=1$), G\_NONINF (margin two share points), G\_HOMOSK (relative variation of $\operatorname{tr}\hat N(a)$ over maturity at most 25\% in 20 of 25 folds), G\_R1 (oracle share at least 10 in 20 of 25 folds).
+\paragraph{TRU.} $\hat\Xi$ averages over the test pairs of the 25 primary folds half the excess of realised reuse loss over the known-noise centre prediction, corrected by a location-cluster-robust estimate of main-effect error; se is the larger of a location-cluster and a two-way bootstrap se (1\,999 resamples each); reject ``$\operatorname{tr}N_{\mathrm{un}}\le\Delta=0.03$'' if $\hat\Xi-1.645\,\mathrm{se}>\Delta$. The rule was committed before its script was written.
+
+\begin{table}[h]
+\caption{Criteria on the case-study data whose outcome was known before the confirmatory run}\label{tab:preknown}
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Criterion & Seen before the freeze & Expected \\
+\midrule
+G\_primary & 0/20 pseudo-studies pass (both power checks) & fail \\
+G\_FEAT & 0/20 & fail \\
+G\_NONINF (margin 2) & never rejects ($p\ge0.19$) & fail \\
+G\_HOMOSK & 0.58 against 0.25 on training environments of one fold & fail \\
+Interval coverage (KNCOV) & synthetic check: no power & uninformative \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Pre-freeze history and changes before the run}
+\begin{itemize}
+\item The protocol went through versions v4 to v4.4 with five rounds of protocol review before it was frozen (commit \texttt{d2cef6f}).
+\item Re-scoping after power checks: the earlier protocol made real-data superiority of the transport rule over calibrated shrinkage the primary claim. Two pre-freeze power checks (rules written before the runs, anchored by file times only) found it unattainable (0 of 20 pseudo-studies each); the second scored rules on observed outcomes of training environments. The paper was then re-scoped. This is a post hoc change of the scientific question.
+\item Looks at the real data: a go/no-go that scored reuse, the symmetric rule and an oracle on test-split outcomes; the two power checks (basis $(1,m)$, model-based; a genomic basis, also scoring observed outcomes of training environments); and a look at realised losses during protocol review.
+\item The population check's truth was changed to independent draws and its metric from the mean absolute to the mean signed relative error after a pilot on non-confirmatory seeds showed that the absolute metric fails on Monte Carlo noise; the tolerance was not changed afterwards.
+\item A known-noise interval-coverage check on the case-study data was not adopted after its synthetic check showed no power and is reported descriptively. The TRU rule was committed before its script and adopted by a synthetic check (0/20 rejections at $N_{\mathrm{un}}=0$, 20/20 at a case-study-sized $N_{\mathrm{un}}$).
+\item Thresholds set near values seen before the freeze: certificate vacuity guard 3.0, TRU margin 0.03, scalability time limit, asymptotic coverage 0.93.
+\item The pre-freeze review of the proofs found that an earlier statement on unknown noise (the blind rule as minimax for a single feature) and an intermediate step of the protocol (a worst case at a vertex) were false; it also supplied the analytic proof of Proposition 6(c), the exact-feasibility repair, the general constraint of the identified-risk subspace and the wording of the betting theorem. The corresponding code was fixed before the freeze.
+\end{itemize}
+\RESULT{deviations}{contents of DEVIATIONS.md, or ``none''}
+
+\section{Per-cell tables and figures}
+\todo{assemble from the confirmatory outputs after the verdict}
+
+\end{document}

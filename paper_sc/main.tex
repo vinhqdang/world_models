@@ -1,0 +1,938 @@
+%% Manuscript for Statistics and Computing (Springer). Class: sn-jnl, author-year references (sn-mathphys-ay).
+%% Two columns ([iicol], journal recommendation). Table 1 spans both columns (table*); Appendices C-D are set on one-column
+%% pages (\onecolumn) so that their headings stay with their tables, and the references return to two columns; long displays
+%% are broken for the 84 mm column. Removing iicol gives the single-column version without other changes.
+%%
+%% RESULT PLACEHOLDERS. Every number of the confirmatory run (blinded until the run ends) is a red box
+%% \RESULT{key}{description}; the key is the criterion name used in strengthen/scripts/decide_v4_4.py. Keys starting with
+%% FIG_ are planned result figures (plotting stubs in strengthen/scripts/plot_sc_results.py). FAST_speedup is EXPLORATORY:
+%% it is not part of the frozen pre-registration and is filled from strengthen/scripts/bench_fastsdp.py, which is run only
+%% after the confirmatory run has ended.
+%%
+%% LABEL VARIANTS. Where the text depends on the decision label of PREREG_v4_4.md section 7, the variants are LaTeX comments
+%% headed "% [LABEL]" placed directly after the paragraph they replace; keep the variant that matches out_v44/verdict.json and
+%% delete the others. Places with variants: abstract; Introduction (evidence paragraph, contribution list); 5.1; 5.3; 5.4;
+%% 5.5; 5.6; 5.7 (case study: every paragraph); Discussion (limitations, conclusion, last sentence).
+%% Reachable labels. Core label: COMP_FULL, COMP_NO_CERT, COMP_POP_ONLY or THEORY_NOTE. Case label (TRU adopted by its
+%% synthetic check before the run): A2_EXCESS_DETECTED or A2_EXCESS_NOT_DETECTED, and CASE_DROPPED, which always goes with
+%% THEORY_NOTE. CASE_DESCRIPTIVE (TRU not adopted) is UNREACHABLE because TRU_ADOPTED is already recorded; no variant is kept.
+%% HOLD (theory_exact or theory_proof_ok fails: a failure of T0_software, N1_pop or N4_pop) means NO MANUSCRIPT, so no box of
+%% Section 5.2 has a failure variant.
+\documentclass[pdflatex,sn-mathphys-ay,iicol]{sn-jnl}
+
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsthm}
+\usepackage{mathrsfs}
+\usepackage[title]{appendix}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage{manyfoot}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algorithmicx}
+\usepackage{algpseudocode}
+\usepackage{adjustbox}
+\usepackage{enumitem}
+\usepackage{orcidlink}
+\AtBeginDocument{\hypersetup{hypertexnames=false}}
+\setlist{itemsep=1pt,topsep=3pt,parsep=0pt,partopsep=0pt}
+\input{figs/tikz/tikzpkgs.tex}
+\input{figs/tikz/tikzpre.tex}
+\newcommand{\figin}[1]{\adjustbox{max width=\linewidth}{\input{figs/tikz/#1.tex}}}
+
+\theoremstyle{thmstyleone}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{thmstyletwo}
+\newtheorem{example}{Example}
+\newtheorem{remark}{Remark}
+\theoremstyle{thmstylethree}
+\newtheorem{definition}{Definition}
+\raggedbottom
+
+% ---------------- placeholders (red) ----------------
+\newcommand{\RESULT}[2]{\par\smallskip\noindent\fcolorbox{red}{red!6}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small\textcolor{red}{\textbf{RESULT [\texttt{\detokenize{#1}}]}}: #2}}\par\smallskip}
+\newcommand{\RESULTi}[2]{\textcolor{red}{[\textbf{RESULT \texttt{\detokenize{#1}}}: #2]}}
+\newcommand{\todo}[1]{\textcolor{red}{[\textbf{TODO}: #1]}}
+
+% ---------------- notation ----------------
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\calS}{\mathcal{S}}
+\newcommand{\calD}{\mathcal{D}}
+\newcommand{\calE}{\mathcal{E}}
+\newcommand{\calN}{\mathcal{N}}
+\newcommand{\calL}{\mathcal{L}}
+\newcommand{\calF}{\mathcal{F}}
+\newcommand{\Lid}{\calL_{\mathrm{id}}}
+\newcommand{\Gs}{\Gamma_{\mathrm{S}}}
+\newcommand{\Ks}{K_{\mathrm{s}}}
+\newcommand{\Lsym}{L_{\mathrm{sym}}}
+\newcommand{\Lidr}{L_{\mathrm{id}}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\skw}{\operatorname{skew}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\Lo}{L^{\circ}}
+\newcommand{\Lc}{L_{\mathrm{c}}}
+\newcommand{\Rplus}{R_{+}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\Reg}{\operatorname{Reg}}
+\newcommand{\Nfix}{N_{\mathrm{fix}}}
+\newcommand{\Nlb}{N_{\mathrm{lb}}}
+\newcommand{\hi}{\mathrm{hi}}
+\newcommand{\lo}{\mathrm{lo}}
+\newcommand{\glo}{g_{\mathrm{lo}}}
+\newcommand{\ghi}{g_{\mathrm{hi}}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Act}{\mathbb A}
+\newcommand{\UCB}{\mathrm{UCB}}
+\newcommand{\yhat}{\hat{\mathbf y}}
+
+\begin{document}
+
+\title[Identification and semidefinite certificates for counterfactual prediction]{Identification and semidefinite certificates for counterfactual prediction from factual second moments}
+
+\author*[1]{\fnm{Quang-Vinh} \sur{Dang}\,\orcidlink{0000-0002-3877-8024}}\email{vinh.dq4@buv.edu.vn}
+\affil*[1]{\orgname{British University Vietnam}, \orgaddress{\city{Hung Yen}, \postcode{160000}, \country{Vietnam}}}
+
+% ---------------- abstract: 150-250 words. Counts (LaTeX stripped, a math expression = 1 word) are in README_internal.md.
+\abstract{When a unit is observed under one action only, predicting its outcome under another action requires knowing how its unobserved disturbance would have acted there. In random-coefficient models this is the cross-action covariance of the disturbance, and factual data identify only part of it. For an arbitrary finite feature basis we compute the null space of the linear map from covariances to factual second moments. It determines the identified set, a spectrahedron, and the affine subspace of linear rules whose risk is identified. With known noise this gives the best identified-risk rule and sharp risk intervals, each a semidefinite program. With noise unknown but equal across actions, every identified-risk rule has symmetric part $I/2$, and the minimax rule is one conic program over the identified set. Any feasible dual point bounds the risk linearly in factual moments, and a betting construction turns it into a finite-sample certificate whose validity does not depend on the identified set. At the identified set all per-pair programs reduce to one spectrahedron in $\dim\ker D$ coordinates, closed-form when that dimension is one; for estimated moments the reduction brackets the statistical programs. We provide open software with exact tests and report pre-registered studies\RESULTi{label}{core-label clause; see the comment below}. On maize field trials, factual moments carry little transportable structure beyond a common environment effect, and a ceiling computable before transport explains why.}
+% [COMP_FULL]     "...pre-registered studies; all pre-registered gates passed."
+% [COMP_NO_CERT]  "...pre-registered studies; the certificate-coverage gate failed, so no certificate claim is made."
+% [COMP_POP_ONLY] "...pre-registered studies; the finite-sample gate failed, so only population and certificate claims are made."
+% [THEORY_NOTE / CASE_DROPPED] "...pre-registered studies; both empirical gates failed, so only the theory, software and
+%                 population check are claimed." and replace the last sentence by "A planned real-data case study was dropped
+%                 by the same rule."
+% [A2_EXCESS_DETECTED]     add after the last sentence: "Realised losses there exceed the known-noise prediction."
+% [A2_EXCESS_NOT_DETECTED] add after the last sentence: "No excess over the known-noise prediction was detected."
+% (The A2 sentence is kept in the abstract and in the conclusion together, or in neither.)
+
+\keywords{partial identification, semidefinite programming, minimax linear prediction, random-coefficient models, counterfactual prediction, betting confidence bounds}
+
+\maketitle
+
+%=====================================================================================================================
+\section{Introduction}\label{sec:intro}
+%=====================================================================================================================
+
+A plant breeder has grown one maize hybrid in a field trial and asks how a different hybrid would have yielded in the same environment. An engineer has pushed a perturbed robot arm with one command and asks what the same perturbation would have done under another command. In both cases the unit, with everything about it that was not observed, is held fixed and only the action changes. A model of the average outcome of each action does not answer such questions. The answer depends on how the unit's own disturbance, the part of the outcome that the average misses, would have acted under the other action. This paper gives the identification and certification theory for linear predictions of this kind, software that computes them, and a diagnostic that tells the analyst, before transport is attempted, when factual data cannot help.
+
+A random-coefficient model makes the question precise. The outcome of action $a$ is $\mathbf y(a)=\mu(a)+U(a)b+\nu$, where $\mu$ is the mean, $b$ is the unit's random coefficient vector shared by all actions, $U(a)$ applies known features of the action to it, and $\nu$ is fresh noise. After seeing the residual $\varrho=\mathbf y(a)-\mu(a)$, the best linear prediction of the outcome under $a'$ is the best linear unbiased predictor (BLUP) of \citet{goldberger1962}, and it needs the cross-covariance between $U(a)b$ and $U(a')b$. The object is therefore a second-moment prediction of a unit-level latent shared across actions, in the BLUP sense; it is not an individual counterfactual in the structural sense of \citet{pearl2009}. Moment estimators of random-coefficient models \citep{hildreth1968,swamy1970} estimate what the factual data show and complete the rest. The data, however, contain each unit under one action only. They identify the second moments of $\varrho$ at every action, and these do not in general pin down the cross-covariance. Figure~\ref{fig:two-worlds} shows two worlds with the same factual law and opposite counterfactuals: a predictor that is exact in one of them has 3.2 times the risk of simply reusing the observed residual in the other.
+
+\begin{figure}[!t]
+\centering
+\figin{fig1_two_worlds}
+\caption{Same factual data, opposite counterfactuals (Example~\ref{ex:rotation}). (a) One unit: the disturbance $\xi$ (here $b=(\xi,\pm J\xi)$) is shared by both actions; $\mathbf y(a)$ is observed and $\mathbf y(a')$ is not. (b) World A has loading $I+aJ$ and World B has $I-aJ$, with $J$ a quarter turn; in both, $\mathbf y(a)\sim\mathcal N(0,(1+a^2)I)$ for every $a$. For the residual $\varrho=(1,0)$ at $a=-0.5$, the counterfactual at $a'=0.5$ is $(0.60,\pm0.80)$. In World A the risk (expected squared error) is $2.00$ for reuse, $1.60$ for the symmetric rule and $6.40$ for the prediction that is exact in World B; for the displayed residual the squared errors are $0.80$, $0.64$ and $2.56$}\label{fig:two-worlds}
+\end{figure}
+
+The map from the coefficient covariance and the noise covariance to the factual moment function is linear. Its null space is a finite linear-algebra object for any finite feature basis, and it describes exactly what the data leave free: the identified set is the intersection of an affine fibre of the map with the positive semidefinite (PSD) cone, a spectrahedron (Fig.~\ref{fig:identified-set}a). A linear rule has an identified risk exactly when its risk functional is orthogonal to the null space. For every other rule the risk ranges over an interval whose ends are semidefinite programs (SDPs), and the rule with the smallest worst-case risk solves one conic program (Fig.~\ref{fig:identified-set}b). A dual-feasible point of the worst-case program turns factual moments into an upper bound on the risk, so, evaluated on held-out data, it certifies a deployed rule.
+
+\begin{figure}[!t]
+\centering
+\figin{fig2_identified_set}
+\caption{The identified set and what it implies for risk. (a) Schematic: the compatible pairs $(\Gamma,N)$ are the points of the affine fibre $\{D(\Gamma,N)=\mathsf m\}$, a translate of $\ker D$, inside the convex set $\{\Gamma\succeq0,\,N\in\calN\}$; the statistical relaxation $\calS_\eta$ thickens the fibre. The risk of a rule is a linear functional with gradient $Q_L$. It is constant on $\calS$ when $Q_L\perp\ker D$ (identified risk, Theorem~\ref{thm:lid}); otherwise its range is an interval whose upper end is a supporting hyperplane, the dual certificate (Theorem~\ref{thm:dual}). (b) Exact values in Example~\ref{ex:rotation} for the rules $\Lsym+\ell J$: the shaded band is the set of risks compatible with the factual data. Only $\ell=0$ has an identified risk; it is also the minimax rule. The best linear predictor of World A ($\ell=0.8$) has risk $0$ there and $6.4$ in World B}\label{fig:identified-set}
+\end{figure}
+
+We compute the null space for an arbitrary basis, including bases with dependent products and unknown noise. When the noise is unknown but equal across actions, every rule with an identified risk shrinks the residual by one half in its symmetric part (Proposition~\ref{prop:unknown}). Sharp intervals, dual certificates and the minimax rule are single conic programs. At the identified set they share more structure: the risk of every rule is affine along the null space and the residual covariance is constant there, so all per-pair programs become programs over one fixed spectrahedron in $\dim\ker D$ coordinates, the minimax program becomes a concave quadratic program over it, and the certificate of a rule comes from the dual of its own interval program (Proposition~\ref{prop:fibre}, Algorithm~\ref{alg:fibre}). This roughly halves the number of variables for large bases and needs no conic solver when the null space is a line. For estimated moments the same computation gives inner bounds on the statistical programs and a valid outer certificate.
+
+The finite-sample betting certificate uses weak duality only, so its validity does not depend on the identified set or on the radius of its statistical relaxation; the set only makes it tight. Figure~\ref{fig:pipeline} shows the resulting pipeline. Pre-registered studies check the population identities, finite-sample accuracy, certificate coverage and the cost of the programs (Section~\ref{sec:methods}). On maize field trials the transport rule does not beat calibrated shrinkage, and a ceiling that can be computed before any transport accounts for this (Section~\ref{sec:g2f}).
+% [COMP_FULL / COMP_NO_CERT / COMP_POP_ONLY]: keep the last two sentences; under COMP_NO_CERT replace "certificate coverage" by
+%   "certificate coverage (the coverage gate failed; coverage is reported descriptively)"; under COMP_POP_ONLY replace
+%   "finite-sample accuracy" by "finite-sample accuracy (the gate failed; numbers are reported without claims)".
+% [THEORY_NOTE / CASE_DROPPED]: replace the last two sentences by "Pre-registered studies check the software and the
+%   population identities (Section 5); the planned finite-sample, certificate and real-data studies were reduced to their
+%   designs by a pre-registered rule."
+
+\subsection{Related work}\label{sec:related}
+
+The closest statistical relative is statistical matching, or data fusion, where two files are never observed jointly and the cross-covariance of their variables is not identified \citep{rubin1986,rassler2002,dorazio2006}. There the unidentified block is bounded by requiring the joint covariance to be PSD, which is a PSD-completion problem \citep{grone1984,bakonyi2011}. Our setting has the same structure along a continuum of actions linked by a feature basis, and the object bounded is the risk of a predictor rather than a correlation. In multi-output Gaussian processes and the linear model of coregionalisation \citep{wackernagel2003,alvarez2012}, a cross-covariance across outputs is specified through shared latent processes, and in factor analysis the loadings are identified only up to rotation \citep{browne2001}. Example~\ref{ex:rotation} below is such a rotation indeterminacy, but between actions rather than variables, and we ask what follows for prediction instead of fixing the rotation by a criterion.
+
+Partial identification \citep{manski2003,tamer2010,molinari2020} studies sets of parameters compatible with the data, and decision rules on such sets \citep{manski2004,stoye2012}; our sets are spectrahedra, so support functions and minimax rules are SDPs. Bounds on the joint distribution of potential outcomes \citep{heckman1997,fanpark2010,aronow2014} and on individual-level effects \citep{kallus2019} address the same cross-world gap for a binary treatment and a scalar outcome. Random-coefficient models are identified nonparametrically from variation in the regressors \citep{beran1992,hoderlein2010}; here only second moments and a finite basis are used, and the part that variation in the actions cannot reveal is made explicit.
+
+Minimax linear estimation under convex uncertainty \citep{poor1980,donoho1994,bental1998,eldar2005,juditsky2009} and distributionally robust optimisation with moment ambiguity \citep{delage2010,wiesemann2014} supply the saddle-point and conic-duality arguments. In both, the analyst chooses the uncertainty set; here it is the identified set and is computed from the factual moments. Transportability and generalisation from a trial to a target population \citep{pearl2014,dahabreh2020}, and domain adaptation \citep{bendavid2010}, assume invariance or overlap and return point predictions; sensitivity analysis \citep{rosenbaum2002} varies an unidentified parameter by hand. In our setting the cross-action link is partly unidentified, the output is a bound, and the unidentified directions are computed rather than posited. The finite-sample certificate uses the betting confidence bounds of \citet{waudbysmith2024} and Ville's inequality \citep{ville1939}. Table~\ref{tab:positioning} summarises the comparison.
+
+\begin{table*}[!t]
+\caption{Positioning. \checkmark: the method provides the property; $\circ$: partly (see the text); --: it does not or it does not apply}\label{tab:positioning}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{5.6cm}ccccc@{}}
+\toprule
+ & \parbox{1.85cm}{\centering cross-action\\ structure} & \parbox{1.85cm}{\centering set derived\\ from data} & \parbox{1.85cm}{\centering risk interval\\ of any rule} & \parbox{1.85cm}{\centering minimax rule\\ by SDP} & \parbox{1.85cm}{\centering held-out\\ certificate} \\
+\midrule
+Random-coefficient BLUP \citep{goldberger1962,hildreth1968,swamy1970} & \checkmark & -- & -- & -- & -- \\
+Statistical matching, PSD-completion bounds \citep{rassler2002,dorazio2006} & -- & \checkmark & -- & -- & -- \\
+Bounds on joint potential outcomes \citep{heckman1997,fanpark2010,aronow2014} & -- & \checkmark & -- & -- & -- \\
+Partial-identification decision rules \citep{manski2004,stoye2012} & -- & \checkmark & \checkmark & -- & -- \\
+Robust minimax linear estimation \citep{eldar2005,juditsky2009} & -- & -- & \checkmark & \checkmark & -- \\
+DRO with moment ambiguity \citep{delage2010,wiesemann2014} & -- & $\circ$ & \checkmark & \checkmark & -- \\
+This paper & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table*}
+%% Table note: for DRO the ambiguity set is a confidence region for moments chosen by the analyst, not an identified set.
+
+\begin{figure*}[!t]
+\centering
+\figin{fig3_pipeline}
+\caption{The method as one pipeline. Fold A fits the mean model; fold B computes the identification objects once per model (Algorithm~\ref{alg:genkd}) and the rules, intervals and an exactly feasible dual point per query pair (Algorithm~\ref{alg:minimax}, or the fibre solver of Algorithm~\ref{alg:fibre}); fold C turns the dual point into a finite-sample certificate (Algorithm~\ref{alg:bet}). Sections~\ref{sec:model}--\ref{sec:comp} follow the same order}\label{fig:pipeline}
+\end{figure*}
+
+%=====================================================================================================================
+\section{Model and the factual map}\label{sec:model}
+%=====================================================================================================================
+
+\subsection{Model}\label{sec:setting}
+A unit has a context $H$, and actions $a$ lie in a set $\Act$. Within a context bin the executed action has law $P_A$ and $a'$ is a query action. Features $\varphi(a)=(\varphi_0(a),\dots,\varphi_{q-1}(a))^\top\in\R^q$ with $\varphi_0\equiv1$ are known. Let $d$ be the outcome dimension, $\bar n=qd$, $U(a)=\varphi(a)^\top\otimes I_d\in\R^{d\times\bar n}$, and write $u=\varphi(a)$, $v=\varphi(a')$, $U=U(a)$, $V=U(a')$. We study
+\begin{equation}\label{eq:model}
+\begin{gathered}
+\mathbf y(a)=\mu(H,a)+U(a)\,b+\nu,\\
+\E[b\mid H]=0,\qquad \Gamma=\E[bb^\top]\succeq0 ,
+\end{gathered}
+\end{equation}
+where $b=b(H,\xi)\in\R^{\bar n}$ is any square-integrable function of the context and of a hidden disturbance $\xi$, shared by all actions, and $\nu$ is fresh noise with $\E[\nu\mid H,a,b]=0$ and $\mathrm{Cov}(\nu\mid H,a,b)=N$, \emph{the same matrix for every context and every action} (equal noise across actions). The target is $\varsigma(a')=\mu(H,a')+U(a')b$, the factual residual is $\varrho=\mathbf y(a)-\mu(H,a)=Ub+\nu$, and a linear rule predicts $\yhat_L=\mu(H,a')+L\varrho$ with $L\in\R^{d\times d}$. Reuse is $L=I$ and the blind rule is $L=0$. Block $b=(b_0;\dots;b_{q-1})$ with $b_j\in\R^d$, so the shared part of the outcome is $\sum_j\varphi_j(a)b_j$; when $b=B\xi$ with $\mathrm{Cov}(\xi)=I$ this is the loading $G(a)\xi=\sum_j\varphi_j(a)B_j\xi$ of a random-coefficient model. Write $\Gamma_{jk}=\E[b_jb_k^\top]$ for the $d\times d$ blocks. The assumptions are:
+\begin{description}[leftmargin=2.2em,style=sameline]
+\item[A0] (basis) The shared part of the outcome lies in the span of the known features, as in (\ref{eq:model}), with equal noise across actions.
+\item[A1] The products $\varphi_j\varphi_k$, $0\le j\le k\le q-1$, are linearly independent on $\supp P_A$.
+\item[A2] The noise covariance $N=N_0$ is known.
+\item[A3] $M(a)=U\Gamma U^\top+N\succ0$ for the executed action.
+\item[A4] Within a bin, the actions are independent of $(H,b,\nu)$, and the executed action lies in $\supp P_A$.
+\end{description}
+A0, A3 and A4 are used throughout; A1 and A2 only where stated.
+
+\paragraph{Risk.} Expanding the square gives
+\begin{equation}\label{eq:risk}
+\begin{gathered}
+R(L;\Gamma,N)=\E\norm{\yhat_L-\varsigma(a')}^2\\
+=\ip{Q_L}{\Gamma}+\tr(LNL^\top),\\ Q_L=(V-LU)^\top(V-LU),
+\end{gathered}
+\end{equation}
+with $\ip{X}{Y}=\tr(X^\top Y)$. The risk is linear in $(\Gamma,N)$ and convex quadratic in $L$; every result below uses only this. The signal covariance, the cross-covariance and the residual covariance are $C(a')=V\Gamma V^\top$, $K(a',a)=V\Gamma U^\top$ and $M(a)=U\Gamma U^\top+N$, and the best linear predictor is $L^*=KM^{-1}$ \citep{goldberger1962,robinson1991}.
+
+\paragraph{The factual map.} Let $h_0\equiv1,h_1,\dots,h_{p-1}$ be a basis of $\mathrm{span}\{\varphi_j\varphi_k\}$ on $\supp P_A$, with $\varphi_j\varphi_k=\sum_lc^l_{jk}h_l$ there. Under A0 and A4,
+\begin{equation}\label{eq:moments}
+\begin{aligned}
+m(a)&:=\E[\varrho\varrho^\top\mid a]=U(a)\Gamma U(a)^\top+N\\
+&=\textstyle\sum_{l=0}^{p-1}h_l(a)\,D_l(\Gamma,N),\\
+D_l(\Gamma,N)&=\sum_{j,k}c^l_{jk}\Gamma_{jk}+[l=0]\,N ,
+\end{aligned}
+\end{equation}
+because $\varphi_0^2=h_0$ and $N$ is the same at every action. Since the $h_l$ are linearly independent on the support, the factual second moments identify exactly the coefficient vector $\mathsf m=D(\Gamma,N)\in\mathrm{Sym}(d)^p$. We call $D$ the \emph{factual map}. Under A1, $p=q(q+1)/2$ and $D(\Gamma,N)$ lists the symmetrised blocks $\Gamma_{jj}$ and $\Gamma_{jk}+\Gamma_{jk}^\top$ ($j<k$), with $N$ added to the constant block. The noise model is $\calN=\{N_0\}$ under A2 and $\calN=\{\Nlb+N':N'\succeq0\}$ with a known lower bound $\Nlb$ (zero, or from replicates) otherwise; $\Nfix$ denotes $N_0$ or $\Nlb$. Moment coefficients are measured in the weighted norm $\norm{X}_W^2=\sum_lw_l\norm{X_l}_F^2$, with $w_l=1$ for a square product and $w_l=1/2$ otherwise; under A1 this is the Frobenius norm of the corresponding block matrix.
+
+\paragraph{Partial transpose.} Let $\tau$ act on $\bar n\times\bar n$ block matrices by $(X^\tau)_{jk}=X_{jk}^\top$, let $\Pi_\pm=(\mathrm{id}\pm\tau)/2$ and let $\mathcal V_\pm$ be the ranges of $\Pi_\pm$ on symmetric matrices. A symmetric matrix is $\tau$-odd if all its blocks are skew (so its diagonal blocks vanish). Write $\Gs=\Pi_+\Gamma$ (the symmetric part) and $\Pi_-\Gamma$ (the skew part, with blocks $\Upsilon_{jk}=\tfrac12(\Gamma_{jk}-\Gamma_{jk}^\top)$). For $\tau$-odd $X$, $UXU^\top=\sum_{j,k}u_ju_kX_{jk}=0$ at every action, so $D(X,0)=0$ for every basis.
+
+\begin{example}[rotation]\label{ex:rotation}
+Let $d=2$, $\varphi(a)=(1,a)$, $\xi\sim\mathcal N(0,I_2)$ and $b=(\xi;\,J\xi)$ with $J$ a quarter turn, so that the shared part is $(I+aJ)\xi$ (World A); World B has $b=(\xi;-J\xi)$. Then $\Gamma_{00}=\Gamma_{11}=I$ and $\Gamma_{01}=\mp J$ is skew, so $\Gs=I_4$ in both worlds and $m(a)=(1+a^2)I$ for $N=0$. For $a=-0.5$ and $a'=0.5$ the risks are $2(a'-a)^2=2.0$ for reuse, $2(a'-a)^2/(1+a^2)=1.6$ for the symmetric rule $\Lsym=\tfrac{1+aa'}{1+a^2}I$, and $8(a'-a)^2/(1+a^2)=6.4$ for the best linear predictor of World B used in World A (Fig.~\ref{fig:two-worlds}).
+\end{example}
+
+\subsection{Context bins and a fitted mean}\label{sec:target}
+In practice $\Gamma$ depends on $H$ and the mean is estimated. Rules are constant on a partition of contexts into bins $\omega$, and the deployed predictor is $\hat\mu(H,a')+L\tilde\varrho$ with $\tilde\varrho=\mathbf y(a)-\hat\mu(H,a)$, where $\hat\mu$ is fitted on an independent split and held fixed. Let $e(H,a)=\mu(H,a)-\hat\mu(H,a)$ and $R_\omega(L)=\E[\norm{e(H,a')+U(a')b-L\tilde\varrho}^2\mid H\in\omega]$.
+
+\begin{lemma}[exactness of the bin-level model]\label{lem:bin}
+Assume A4, $\E[\nu\mid H,a,b]=0$, $\mathrm{Cov}(\nu\mid H,a,b)=N$ independent of $H$ and $a$, and that the mean error lies in the span of the features on the bin, $e(H,a)=U(a)\theta(H)$. Then for every bin-constant $L$, $R_\omega(L)=R(L;\tilde\Gamma_\omega,N)$ with $\tilde\Gamma_\omega=\E[bb^\top+\theta\theta^\top\mid H\in\omega]$, and $\E[\tilde\varrho\tilde\varrho^\top\mid a,\omega]=U\tilde\Gamma_\omega U^\top+N$. Under A1 and A2, the coefficient matching of (\ref{eq:moments}) identifies $\Pi_+\tilde\Gamma_\omega$.
+\end{lemma}
+
+The mean error is a disturbance shared by $a$ and $a'$ and is transported like any other. A certified bound is therefore a bound on the risk of the deployed predictor under the context law of the data on which it is computed; the part of $e$ outside the span of the features is a misspecification of the basis (Appendix~\ref{app:robust}).
+
+%=====================================================================================================================
+\section{What factual second moments identify}\label{sec:ident}
+%=====================================================================================================================
+
+\subsection{The null space of the factual map and the identified set}
+
+\begin{theorem}[identified set]\label{thm:set}
+Assume A0 and A4, and let $\mathsf m=D(\Gamma_0,N_0)$ be the true moment coefficients.
+\begin{enumerate}[label=(\arabic*)]
+\item The pairs compatible with the factual second moments form $\calS=\{(\Gamma,N):\Gamma\succeq0,\ N\in\calN,\ D(\Gamma,N)=\mathsf m\}$, a spectrahedron. It is contained in the affine space $(\Gamma_0,N_0)+\ker D$, whose dimension is $\dim\ker D$; $\calS$ itself can have lower dimension. If $(b,\nu)$ are jointly Gaussian given the action the factual laws coincide on $\calS$, so $\calS$ is sharp for the laws; otherwise it is sharp for second moments and an outer set for the laws.
+\item $\ker D=\{(X,Z):\sum_{j,k}c^l_{jk}X_{jk}+[l=0]Z=0\ \forall l\}$, with $Z=0$ under A2. It always contains $\mathcal V_-\times\{0\}$, and it equals $\mathcal V_-\times\{0\}$ if and only if A1 and A2 hold. Without A2 it contains $(-E_{00}\otimes Z,Z)$ for every symmetric $Z$, where $E_{00}$ selects the $(0,0)$ block.
+\item A linear functional $(\Gamma,N)\mapsto\ip{Q}{\Gamma}+\ip{P}{N}$ is constant on $\calS$ if $(Q,P)\perp\ker D$. Conversely, if it is constant on $\calS$ and $\calS$ contains a strictly feasible point ($\Gamma\succ0$ and, without A2, $N-\Nlb\succ0$), then $(Q,P)\perp\ker D$.
+\end{enumerate}
+\end{theorem}
+
+When A1 fails the null space is larger than $\mathcal V_-\times\{0\}$. For a scalar action with $\varphi=(1,a,a^2)$, $a^2=\varphi_0\varphi_2$, and $\ker D$ contains the $\tau$-even direction with $X_{11}=2E$ and $X_{02}=X_{20}=-E$ for every symmetric $E$. For a binary code $z\in\{\pm1\}$ with $\varphi=(1,z)$, $z^2=1$ and $\ker D$ contains $(E_{00}-E_{11})\otimes E$. In general the null space is computed by a singular value decomposition of the matrix of $D$, after a product reduction that selects the $h_l$ (Algorithm~\ref{alg:genkd}).
+
+\subsection{Rules with an identified risk}\label{sec:lid}
+
+\begin{theorem}[identified-risk rules]\label{thm:lid}
+Assume A0, A3 and A4. For $(\Gamma,N)$ and $(\Gamma+tX,N+tZ)$ with $(X,Z)\in\ker D$,
+\begin{equation}\label{eq:riskchange}
+\begin{aligned}
+&R(L;\Gamma+tX,N+tZ)-R(L;\Gamma,N)\\
+&\qquad=t\,\big[\tr(VXV^\top)-2\ip{L}{VXU^\top}\big].
+\end{aligned}
+\end{equation}
+Hence the set of rules whose risk is constant on $\calS$ contains
+\begin{equation}\label{eq:Lid}
+\begin{aligned}
+\Lid=\{L:\ &2\ip{L}{VXU^\top}=\tr(VXV^\top)\\
+&\text{for all }(X,Z)\in\ker D\},
+\end{aligned}
+\end{equation}
+with equality under the strict feasibility condition of Theorem~\ref{thm:set}(3). $\Lid$ is affine for every $a'$ and may be empty. When the product relations used by $D$ also hold at $a'$ (in particular when $a'\in\supp P_A$), $\tr(VXV^\top)=-\tr Z$. If $\Lid\neq\emptyset$, the best identified-risk rule
+\[
+\Lidr=\arg\min_{L\in\Lid}R(L;\Gamma_c,N_c)
+\]
+does not depend on the point $(\Gamma_c,N_c)\in\calS$, is unique, and solves a linear (KKT) system; its risk is identified.
+\end{theorem}
+
+$\Lidr$ is the best rule among those whose risk is identified, not the optimal rule, which depends on the unidentified part of $\calS$. Under A1 and A2 the theorem takes a familiar form.
+
+\begin{corollary}[symmetric and skew parts; A1 and A2]\label{cor:split}
+Assume A1--A4 and $d\ge2$. Every $\Gamma\in\calS$ has $\Pi_+\Gamma=\Gs$, and the cross-covariance splits as $K(a',a)=\Ks+\Delta_\Gamma$ with $\Ks=V\Gs U^\top$ symmetric and identified and $\Delta_\Gamma=\sum_{j<k}w_{jk}\Upsilon_{jk}$ skew, where $w_{jk}=v_ju_k-v_ku_j$. The skew part ranges over the compact convex set $\calD(a',a)=\{\sum_{j<k}w_{jk}\Upsilon_{jk}:\Gs+\mathcal O(\Upsilon)\succeq0\}$, where $\mathcal O(\Upsilon)$ is the $\tau$-odd matrix with blocks $\Upsilon_{jk}$ ($j<k$), and
+\[
+\begin{gathered}
+R(L;\Gamma)=\Rplus(L)-2\ip{\skw L}{\Delta_\Gamma},\\
+\Rplus(L)=\tr C(a')-2\ip{\sym L}{\Ks}+\tr(LML^\top).
+\end{gathered}
+\]
+If $\varphi(a)\neq\varphi(a')$, then $\Lid=\mathrm{Sym}(d)$ and $\Lidr=\Lsym$, the unique symmetric solution of $LM+ML=2\Ks$, with identified risk $\Rplus(\Lsym)=\tr C(a')-\ip{\Lsym}{\Ks}$. The risk of a general $L$ ranges over $[\Rplus(L)-2h_\calD(\skw L),\ \Rplus(L)+2h_\calD(-\skw L)]$, with $h_\calD$ the support function; for $d=2$, $\calD=[\delta_-,\delta_+]J$.
+\end{corollary}
+
+\begin{proposition}[unknown noise, equal across actions]\label{prop:unknown}
+Assume A0, A3, A4 without A2. Every $L\in\Lid$ has $\sym L=I/2$. Under A1, for any $d$: $\Lid=\{I/2\}$ when $\varphi(a)\neq\varphi(a')$; when $\varphi(a)=\varphi(a')$ (in particular $q=1$), $\Lid=\{I/2+S:S\text{ skew}\}$ and $\Lidr=I/2$, with identified risk $\tr M/4$ at $S=0$. If $\ker D$ contains a $\tau$-even direction that forces $\sym L=0$, then $\Lid=\emptyset$: this happens for $\varphi=(1,a,a^2)$ with $a\neq a'$ and for a binary code queried across codes. If $N$ varies with the action, none of these statements applies.
+\end{proposition}
+
+Proposition~\ref{prop:unknown} is a quantitative form of the classical indeterminacy between shared and fresh variation: without knowledge of the noise, the only rules whose risk the data fix shrink the residual by one half. Under known noise, the scalar quadratic basis gives $\Lid=\{0\}$ for $a\neq a'$: the $\tau$-even direction forces $\sym L=0$ and the $\tau$-odd directions force $\skw L=0$, so only the blind rule has an identified risk. Failure of A1 can therefore remove every non-trivial identified-risk rule, and the minimax rule of Section~\ref{sec:comp} is then the relevant one.
+
+\begin{figure}[!t]
+\centering
+\figin{fig4_geometry}
+\caption{Example~\ref{ex:rotation} in a two-dimensional slice of the cone. Writing the off-diagonal block as $\sigma I+\alpha J$, the PSD constraint is the disc $\sigma^2+\alpha^2\le1$. The data fix the symmetric coordinate $\sigma=0$; the identified set is the vertical segment, whose ends are the rank-two Worlds A and B. Low-rank factorisations land on the ends. The symmetric, minimax-regret and minimax rules use the centre. Reuse is exact only at $(1,0)$, which the data exclude}\label{fig:geometry}
+\end{figure}
+
+\subsection{When the identified set is a point}\label{sec:stable}
+
+Under A1 and A2 let $\Gamma_0=BB^\top$, assume $\ker\Gamma_0\neq\{0\}$, let $P_0$ be the orthogonal projector onto $\ker\Gamma_0$, and let $\mathcal T=\{W\text{ symmetric}:P_0WP_0\succeq0\}$ be the tangent cone of the PSD cone at $\Gamma_0$. Consider
+\begin{description}[leftmargin=2.8em,style=sameline]
+\item[(C1)] there is a $\tau$-even $\Omega\succeq0$ with $\Omega\Gamma_0=0$ that is positive definite on $\ker\Gamma_0$;
+\item[(C2)] $\{X\in\mathcal V_-:X\,\ker\Gamma_0=0\}=\{0\}$;
+\item[(C2$'$)] $\{X\in\mathcal V_-:P_0XP_0=0\}=\{0\}$ (which implies (C2)).
+\end{description}
+
+\begin{proposition}[point identification and its stability]\label{prop:stable}
+Let $\calS_\eta(\Gs)=\{\Gamma\succeq0:\norm{\Pi_+\Gamma-\Gs}_F\le\eta\}$.
+\begin{enumerate}[label=(\alph*)]
+\item If (C1) and (C2) hold, $\calS=\{\Gamma_0\}$.
+\item $\mathcal T\cap\mathcal V_-=\{0\}$ if and only if (C1) and (C2$'$) hold. Then, with $\kappa=\min\{\norm{\Pi_+W}_F:W\in\mathcal T,\norm{W}_F=1\}>0$, $\calS_\eta(\Gs)\subset\Gamma_0+(\eta/\kappa)\mathrm{Ball}_F$ for all $\eta\ge0$.
+\item If (C2$'$) fails, the relaxed set is wide at rate $\eta^{1/2}$: let $X\in\mathcal V_-\setminus\{0\}$ with $P_0XP_0=0$, let $e_+$ be the smallest positive eigenvalue of $\Gamma_0$ and $c_X=2\norm{X}_{\mathrm{op}}^2/e_+$. Then for $0\le\eta\le c_X\sqrt{\bar n}\,t_0^2$, $t_0=e_+/(2\norm{X}_{\mathrm{op}})$,
+\[
+\begin{aligned}
+&\sup\{\norm{\Gamma-\Gamma_0}_F:\Gamma\in\calS_\eta(\Gs)\}\\
+&\qquad\ge\ \norm{X}_F\,\big(\eta/(c_X\sqrt{\bar n})\big)^{1/2}.
+\end{aligned}
+\]
+In particular, if (C1) and (C2) hold and (C2$'$) fails, $\calS=\{\Gamma_0\}$ but the relaxed set has width at least of order $\eta^{1/2}$; together with (b), under (C1) the linear rate holds if and only if (C2$'$) holds.
+\end{enumerate}
+\end{proposition}
+
+Part (c) matters for computation: an exactly identified world can be numerically fragile, and the plug-in guarantees of Section~\ref{sec:plugin} then hold only at a H\"older rate \citep{sturm2000}.
+
+\paragraph{When the basis is in doubt.} A0 cannot be dropped: if the loadings at two actions are otherwise unrestricted, worlds that differ by a rotation of the drivers have the same factual laws, their cross-covariances average to zero, and the blind rule is minimax among all measurable rules (Theorem~\ref{thm:necessity} in Appendix~\ref{app:robust}). Some restriction linking the actions is therefore an assumption that factual laws cannot supply. Appendix~\ref{app:robust} also gives the minimax rule over a union of candidate bases (Proposition~\ref{prop:union}) and a bound on the risk under a misspecified basis with its breakdown value (Proposition~\ref{prop:misfit}).
+
+%=====================================================================================================================
+\section{Computation and certification}\label{sec:comp}
+%=====================================================================================================================
+
+Data give an estimate $\hat t$ of the moment coefficients and a radius $\eta$. The statistical identified set is $\calS_\eta=\{(\Gamma,N):\Gamma\succeq0,\ N\in\calN,\ \norm{D(\Gamma,N)-\hat t}_W\le\eta\}$; $\eta=0$ and $\hat t=\mathsf m$ give $\calS$. Write $D^*_\Gamma(\lambda)$ for the adjoint of $\Gamma\mapsto D(\Gamma,0)$, the block matrix with blocks $\sum_lc^l_{jk}\lambda_l$, for $\lambda=(\lambda_0,\dots,\lambda_{p-1})\in\mathrm{Sym}(d)^p$, $\ip{\lambda}{x}=\sum_l\ip{\lambda_l}{x_l}$ and $\norm{\lambda}_{W^{-1}}^2=\sum_l\norm{\lambda_l}_F^2/w_l$. Let $\Phi_\pi=\E_\pi[\varphi\varphi^\top]\otimes I_d$ for the action law $\pi=P_A$; $\Phi_\pi\succ0$ when the features are linearly independent on the support, which we assume, and then $\calS_\eta$ is compact.
+
+\subsection{Sharp intervals and dual certificates}
+
+\begin{theorem}[risk interval and dual certificate]\label{thm:dual}
+For fixed $L$, the range of $R(L;\cdot)$ over $\calS_\eta$ is the interval between $\min_{\calS_\eta}R$ and $\max_{\calS_\eta}R$, each one SDP with a second-order-cone constraint, and every value in it is attained. Moreover
+\begin{equation}\label{eq:dual}
+\begin{aligned}
+\max_{\calS_\eta}R(L;\cdot)=\inf_\lambda\Big\{&\ip{\lambda}{\hat t-D(0,\Nfix)}+\eta\norm{\lambda}_{W^{-1}}\\
+&+\tr(L\Nfix L^\top):\ D^*_\Gamma(\lambda)\succeq Q_L,\\
+&[\text{no A2}]\ \lambda_0\succeq L^\top L\Big\},
+\end{aligned}
+\end{equation}
+with no duality gap. Every feasible $\lambda$ gives an upper bound on $R(L;\Gamma,N)$ for every $(\Gamma,N)\in\calS_\eta$, whatever further structure the true world has (a rank cap, non-Gaussian drivers).
+\end{theorem}
+
+Under A1 and A2, $D^*_\Gamma(\lambda)$ ranges over the $\tau$-even matrices and (\ref{eq:dual}) becomes $\inf\{\ip{Y}{\hat T}+\eta\norm{Y}_F:Y\succeq Q_L,\ Y=Y^\tau\}+\tr(LN_0L^\top)$, where $\hat T$ is the $\tau$-even matrix of the moment coefficients. Weak duality needs $D^*_\Gamma(\lambda)\succeq Q_L$ \emph{exactly}, and a solver output satisfies it only to a tolerance. The following repair makes any approximate dual point exactly feasible at a small, computable cost.
+
+\begin{lemma}[exact dual feasibility]\label{lem:repair}
+Given $\hat\lambda$, put $\lambda_l=\hat\lambda_l+\gamma\,\E_\pi[h_l(a)]\,I_d$ with
+\[
+\begin{aligned}
+\gamma=\max\Big\{&0,\ -\lambda_{\min}\big(\Phi_\pi^{-1/2}(D^*_\Gamma\hat\lambda-Q_L)\Phi_\pi^{-1/2}\big),\\
+&[\text{no A2}]\ -\lambda_{\min}(\hat\lambda_0-L^\top L)\Big\}.
+\end{aligned}
+\]
+Then $D^*_\Gamma(\lambda)=D^*_\Gamma(\hat\lambda)+\gamma\Phi_\pi\succeq Q_L$ and $\lambda_0=\hat\lambda_0+\gamma I\succeq L^\top L$ hold exactly. Under A1 and A2 the same is achieved by $Y\leftarrow\Pi_+Y+\gamma I$ with $\gamma=\max\{0,-\lambda_{\min}(\Pi_+Y-Q_L)\}$.
+\end{lemma}
+
+In floating point the repaired point is feasible to rounding error: the implementations add to $\gamma$ a relative margin of order $\bar n\epsilon_{\mathrm{mach}}$ times the norm of the matrix whose smallest eigenvalue is computed.
+
+\subsection{The minimax rule}
+
+\begin{theorem}[minimax rule as one conic program]\label{thm:minimax}
+$\min_L\max_{\calS_\eta}R(L;\cdot)$ is attained at a unique $\Lo$, and $(\Lo,\lambda^\circ)$ solves
+\begin{equation}\label{eq:sdp}
+\begin{aligned}
+\min_{L,\lambda}\ &\ip{\lambda}{\hat t-D(0,\Nfix)}+\eta\norm{\lambda}_{W^{-1}}+\tr(L\Nfix L^\top)\\
+\text{s.t. }&\begin{pmatrix}D^*_\Gamma(\lambda)&(V-LU)^\top\\ V-LU&I_d\end{pmatrix}\succeq0,\\
+&[\text{no A2}]\ \begin{pmatrix}\lambda_0&L^\top\\ L&I_d\end{pmatrix}\succeq0 .
+\end{aligned}
+\end{equation}
+The program has two linear matrix inequalities, a second-order-cone term $\eta\norm{\lambda}_{W^{-1}}$ and a convex quadratic $\tr(L\Nfix L^\top)=\norm{L\Nfix^{1/2}}_F^2$; with epigraph variables $s\ge\eta\norm{\lambda}_{W^{-1}}$ (a second-order cone) and $r\ge\norm{L\Nfix^{1/2}}_F^2$ (a rotated second-order cone) it is a standard conic program over PSD and second-order cones. The min and max can be exchanged, and $\Lo$ is the best linear predictor of a least favourable point of $\calS_\eta$. If $\eta=0$ and the drivers and the noise are Gaussian, $\Lo\varrho$ is minimax among all measurable functions of $\varrho$. For $\eta>0$ the least favourable point need not be consistent with the factual moments, and the statement holds among linear rules.
+\end{theorem}
+
+Under A1 and A2 on the exact set the minimax rule has an explicit structure. Define the virtual skew term $\Delta^\star=\Lsym M-\Ks$, which is skew because $\sym(\Lsym M)=\Ks$, and $\norm{X}_M^2=\tr(XM^{-1}X^\top)$.
+
+\begin{theorem}[structure under A1--A2]\label{thm:structure}
+Assume A1--A4 and $\eta=0$.
+\begin{enumerate}[label=(\arabic*)]
+\item (Pythagoras.) For all skew $\Delta$ and all $L$, $R(L;\Delta)=\Rplus(\Lsym)-\norm{\Delta-\Delta^\star}_M^2+\norm{LM-\Ks-\Delta}_M^2$.
+\item (Projection.) $\Lo=(\Ks+\Delta^\circ)M^{-1}$ with $\Delta^\circ$ the $M$-projection of $\Delta^\star$ onto $\calD(a',a)$, and $\min_L\max_\calS R=\Rplus(\Lsym)-\mathrm{dist}_M(\Delta^\star,\calD)^2$.
+\item (Dichotomy.) $\Lo$ is symmetric if and only if $\Delta^\star\in\calD$; then $\Lo=\Lsym$, whose risk is the same in every admissible world. Otherwise $\Lo$ is the best linear predictor of a boundary (rank-deficient) world. If $\calS$ is a point, $\Lo$ is the oracle predictor.
+\item (Classical rules.) Reuse is minimax if and only if $\Ks=M$ and $0\in\calD$; the blind rule if and only if $\Ks=0$ and $0\in\calD$.
+\item ($d=2$.) With $X=\Ks M^{-1}$, $\delta^*=(X_{12}-X_{21})/\tr M^{-1}$ and $\delta^\circ=\mathrm{clip}(\delta^*,\delta_-,\delta_+)$, $\Lo=(\Ks+\delta^\circ J)M^{-1}$ with minimax risk $\Rplus(\Lsym)-(\delta^*-\delta^\circ)^2\tr M^{-1}$.
+\end{enumerate}
+\end{theorem}
+
+Minimax regret leads to the Chebyshev centre of $\calD$. With $\Reg(L;\Delta)=R(L;\Delta)-\min_{L'}R(L';\Delta)=\norm{LM-\Ks-\Delta}_M^2$, the minimax-regret rule is $\Lc=(\Ks+\Delta_c)M^{-1}$ with $\Delta_c$ the Chebyshev centre of $\calD$ in $\norm{\cdot}_M$ and value $r_M(\calD)^2$. In Gaussian worlds no measurable rule has a smaller worst-case regret, and the best linear predictor of an arbitrary point of $\calS$ (what a random restart of a low-rank factorisation \citep{burer2003} returns) can have regret up to $\diam_M(\calD)^2$, between $2(k_\calD+1)/k_\calD$ and $4$ times the minimax regret for $k_\calD=\dim\calD$ (Jung's theorem, \citealp{jung1901}). These statements are classical in form (Lemmas~\ref{lem:p1}--\ref{lem:p2} in Appendix~\ref{app:proofs}).
+
+\paragraph{One feature, unknown noise.} When $q=1$ ($\varphi\equiv1$, no action dependence) and $N$ is unknown with lower bound $\Nlb$, the problem reduces to the classical indeterminacy between shared and fresh variation. Let $M$ be the identified residual covariance and $G=\Gamma_{00}$ the shared covariance.
+
+\begin{proposition}[$q=1$, unknown noise]\label{prop:q1}
+Let $M\succ0$, $0\preceq\Nlb\preceq M$, $\mathcal G=\{0\preceq G\preceq M-\Nlb\}$ and $R(L;G)=\tr G-2\tr(LG)+\tr(LML^\top)$ (exact set). The minimax rule is unique and equals $G^\circ M^{-1}$, where $G^\circ$ is the unique maximiser of $f(G)=\tr G-\tr(GM^{-1}G)$ on $\mathcal G$. It equals $I/2$ if and only if $\Nlb\preceq M/2$, in particular always when $\Nlb=0$, and then its risk is $\tr M/4$ for every $G\in\mathcal G$. For $d=1$ it is $\min\{1/2,\,1-n_{\mathrm{lb}}/m\}$. The blind rule has worst-case risk $\tr(M-\Nlb)$ and is minimax only if $M=\Nlb$.
+\end{proposition}
+
+Without a lower bound on the fresh noise, the minimax rule therefore shrinks the observed residual by half. For $d\ge2$ the worst case over $\mathcal G$ is in general not attained at $G\in\{0,M-\Nlb\}$: for fixed $L$, $\max_{\mathcal G}\tr(GS_L)$ with $S_L=I-L-L^\top$ equals $\tr((G_{\max}^{1/2}S_LG_{\max}^{1/2})_+)$, $G_{\max}=M-\Nlb$, which is attained at a vertex only when $S_L$ is semidefinite (with $L=\mathrm{diag}(0.2,0.8)$ and $G_{\max}=I$ the maximum $0.6$ is at $\mathrm{diag}(1,0)$, while both vertices give $0$). The proof therefore uses Sion's minimax theorem \citep{sion1958}. Under the relaxation $\eta>0$, $M$ also varies, and the condition $\Nlb\preceq M/2$ is checked on the computed rule.
+
+\subsection{From estimated moments: plug-in guarantees}\label{sec:plugin}
+
+\begin{theorem}[plug-in guarantee; A1--A4]\label{thm:plugin}
+Let $\calE_n=\{\norm{\hat T-\Gs}_F\le\eta\}$, $\bar R(L)=\max_\calS R(L)$, $\bar R_n(L)=\max_{\calS_\eta}R(L)$, $\hat L=\arg\min\bar R_n$ and $\hat{\mathsf v}=\bar R_n(\hat L)$.
+\begin{enumerate}[label=(\arabic*)]
+\item On $\calE_n$, $\calS\subset\calS_\eta$, so $R(L;\Gamma_0)\le\bar R(L)\le\bar R_n(L)$ for all $L$, and the true risk of $\hat L$ is at most $\hat{\mathsf v}$.
+\item If $\calS$ contains a positive definite matrix, with $Y^*_L$ an optimal certificate, $0\le\bar R_n(L)-\bar R(L)\le2\eta\norm{Y^*_L}_F$, $\bar R(\hat L)\le\hat{\mathsf v}\le\mathsf v+2\eta\norm{Y^*_{\Lo}}_F$ and $\norm{(\hat L-\Lo)M^{1/2}}_F^2\le2\eta\norm{Y^*_{\Lo}}_F$.
+\item Under (C1) and (C2$'$), with $L^*$ the oracle predictor, $R(\hat L;\Gamma_0)\le\hat{\mathsf v}\le R(L^*;\Gamma_0)+2\eta\norm{Q_{L^*}}_F/\kappa$ and $\norm{(\hat L-L^*)M^{1/2}}_F^2\le2\eta\norm{Q_{L^*}}_F/\kappa$.
+\item In general $\hat{\mathsf v}\to\mathsf v$ as $\eta\to0$ on $\calE_n$, at a H\"older rate $O(\eta^{2^{-\varkappa}})$ with $\varkappa$ the singularity degree \citep{sturm2000}. By Proposition~\ref{prop:stable}(c) the relaxed set itself can be as wide as order $\eta^{1/2}$; a value gap of that order additionally needs $Q_L$ to have a component along the wide direction, and we do not claim that the exponent is attained for the value.
+\item With independent units, finite fourth moments and $\E[\phi\phi^\top]\succ0$ for the product features $\phi$, $\sqrt n(\hat T-T)\to\mathcal N(0,\Sigma)$ with a cluster-robust $\Sigma$, and $\eta_n(\delta)=\sqrt{\chi^2_{f,1-\delta}\lambda_{\max}(\hat\Sigma)/n}$, $f$ the number of free coefficients, gives $\liminf\Pr(\calE_n)\ge1-\delta$. Under the hypotheses of Lemma~\ref{lem:bin} (mean error in the span of the features), the target of $\hat T$ is the moment matrix of the augmented model, and no further condition on $\hat\mu$ is needed.
+\end{enumerate}
+\end{theorem}
+
+Under A1 the $W$-weighted norm of Algorithm~\ref{alg:genkd} and the Frobenius norm of $\hat T-\Gs$ coincide, so the radius of Theorem~\ref{thm:plugin} is the radius $\eta$ of the algorithm; without A1 the algorithm uses the $W$-norm. The radius of (5) circumscribes the Wald ellipsoid by a ball (through $\lambda_{\max}$), so it is conservative for the Frobenius ball, and with cluster-robust covariances \citep{cameron2011} on few clusters it is only approximately calibrated. On real data we therefore call $\eta_n$ a heuristic radius, not a calibrated 95\% radius.
+
+\subsection{Algorithms}\label{sec:alg}
+
+Algorithm~\ref{alg:genkd} computes the identification objects once per model and Algorithm~\ref{alg:minimax} the rules and bounds for a query pair with the generic programs. Both are implemented in the open-source module \texttt{genkd} on top of CVXPY \citep{diamond2016} with the interior-point solver Clarabel \citep{goulart2024} and the first-order solver SCS \citep{odonoghue2016}; see \citet{vandenberghe1996} for background on SDPs. The acceptance rules for solver output are part of the software (Section~\ref{sec:design}). Algorithm~\ref{alg:fibre} in Section~\ref{sec:fibre} is an alternative for many query pairs, implemented in the module \texttt{fastsdp}.
+
+\begin{algorithm}[!t]
+\caption{Identification (set-up once per model)}\label{alg:genkd}
+\small
+\begin{algorithmic}[1]
+\Require features $\varphi$ on a support sample (or the finite support itself); residuals $(a_i,\varrho_i)$ with cluster labels; noise model ($N_0$, or $\Nlb$); level $\delta$
+\Ensure product basis $h$, coefficients $c$; $\hat t$, $\eta$; basis of $\ker D$; centre $(\Gamma_c,N_c)$
+\State \textbf{Product reduction.} Evaluate $\varphi_j\varphi_k$ on the support sample; greedy Gram--Schmidt with the constant first selects $h_0\equiv1,h_1,\dots,h_{p-1}$ and gives $c^l_{jk}$ (exact on the sample; use the support itself or a large sample to avoid spurious relations); weights $w_l$.
+\State \textbf{Moment regression.} Least squares of $\varrho_i\varrho_i^\top$ on $h(a_i)$ gives $\hat t$; cluster-robust covariance $\hat\Sigma$; $W$-weighted radius $\eta_n(\delta)=\big(\chi^2_{f,1-\delta}\lambda_{\max}(W^{1/2}\hat\Sigma W^{1/2})\big)^{1/2}$ (the $1/\sqrt n$ scaling is in $\hat\Sigma$; equal to the Frobenius radius of Theorem~\ref{thm:plugin} under A1).
+\State \textbf{Null space.} SVD of the matrix of $(X,Z)\mapsto D(X,Z)$ on symmetric pairs; orthonormal basis of $\ker D$ (joint Frobenius norm).
+\State \textbf{Completability.} $\vartheta=\min\{\norm{D(\Gamma,N)-\hat t}_W:\Gamma\succeq0,N\in\calN\}$ (one SDP); $\eta=\max(1.05\vartheta,\eta_n,10^{-8})$.
+\State \textbf{Centre.} $(\Gamma_c,N_c)$ = the point of $\calS_{\eta_c}$ of minimum joint Frobenius norm $\norm{\Gamma}_F^2+\norm{N-\Nfix}_F^2$, $\eta_c=\max(1.05\vartheta,\vartheta+10^{-7}(1+\norm{\hat t}_W),10^{-8})$; if numerically empty, double $\eta_c$ (at most five times) and count it.
+\Statex \textit{Cost:} one SVD of a $pd^2\times\bar n^2$ matrix and two conic programs with one PSD block of order $\bar n$.
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[!t]
+\caption{Rules and bounds for a query pair $(a,a')$, generic programs}\label{alg:minimax}
+\small
+\begin{algorithmic}[1]
+\Require output of Algorithm~\ref{alg:genkd}; $u=\varphi(a)$, $v=\varphi(a')$; a candidate rule $L$ (optional)
+\Ensure $\Lidr$ (or ``empty''); minimax rule $\Lo$ and its worst-case value; interval $[\lo,\hi]$ for $L$; exactly feasible dual $\lambda$
+\State \textbf{Identified-risk rule.} Rows $2\,\mathrm{vec}(VXU^\top)$ and right-hand sides $\tr(VXV^\top)$ for each null-space basis element (\ref{eq:Lid}); if the system is inconsistent, report $\Lid=\emptyset$; otherwise solve the KKT system of $\min\{R(L;\Gamma_c,N_c):L\in\Lid\}$.
+\State \textbf{Minimax rule.} Solve (\ref{eq:sdp}) for $(\Lo,\lambda^\circ)$.
+\State \textbf{Interval.} $\lo=\min_{\calS_\eta}R(L)$ and $\hi=\max_{\calS_\eta}R(L)$ (two SDPs).
+\State \textbf{Dual certificate.} Solve (\ref{eq:dual}) for $\hat\lambda$ (one SDP), then repair it by Lemma~\ref{lem:repair}; the repaired value is an upper bound on $\hi$.
+\Statex \textit{Cost:} a linear solve of order $d^2+\dim\ker D$ and four conic programs with a PSD block of order $\bar n$ (order $\bar n+d$ for the minimax rule).
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{A fibre-reduced solver}\label{sec:fibre}
+
+The generic programs of Algorithm~\ref{alg:minimax} carry a PSD variable with $\bar n(\bar n+1)/2$ entries for every query pair. Eliminating the equality constraints $D(\Gamma,N)=\mathsf m$ through a basis of $\ker D$ is a textbook step \citep{vandenberghe1996}; what is specific to this problem is what happens to the risk and to the minimax program on the resulting fibre. Fix the centre $(\Gamma_c,N_c)$ and a basis $(X_k,Z_k)_{k\le p_0}$ of $\ker D$, orthonormal in the joint Frobenius norm, $p_0=\dim\ker D$, and put $\Gamma(x)=\Gamma_c+\sum_kx_kX_k$, $N(x)=N_c+\sum_kx_kZ_k$ and
+\[
+\calF=\{x\in\R^{p_0}:\ \Gamma(x)\succeq0,\ N(x)\in\calN\}.
+\]
+Its linear matrix inequality is $S_0+\sum_kx_k\mathfrak B_k\succeq0$ with $S_0=\mathrm{diag}(\Gamma_c,N_c-\Nlb)$ and $\mathfrak B_k=\mathrm{diag}(X_k,Z_k)$ (only the first blocks under A2), of order $\bar n$, or $\bar n+d$ without A2. Neither $\calF$ nor the inequality depends on the query pair or on the rule. Let $h_\calF(\zeta)=\max_{x\in\calF}\zeta^\top x$ and $r_c=\norm{D(\Gamma_c,N_c)-\hat t}_W$.
+
+\begin{proposition}[fibre reduction]\label{prop:fibre}
+Assume A0, A3 and A4, let $L$ be a rule and $(a,a')$ a pair, and let $\calS_c=\{(\Gamma(x),N(x)):x\in\calF\}$ be the fibre through the centre.
+\begin{enumerate}[label=(\arabic*)]
+\item On $\calS_c$, $R(L;\Gamma(x),N(x))=R_c(L)+\zeta(L)^\top x$ with $R_c(L)=R(L;\Gamma_c,N_c)$ and $\zeta_k(L)=\ip{Q_L}{X_k}+\ip{L^\top L}{Z_k}$; its range is $R_c(L)+[-h_\calF(-\zeta),\,h_\calF(\zeta)]$.
+\item For the executed action $a\in\supp P_A$, $M=U\Gamma(x)U^\top+N(x)$ does not depend on $x$. If $M\succ0$, then $\min_L\max_{\calS_c}R=\max_{x\in\calF}f(x)$ with the concave quadratic $f(x)=\tr(V\Gamma(x)V^\top)-\norm{V\Gamma(x)U^\top}_M^2$; the minimax rule over $\calS_c$ is $V\Gamma(x^\circ)U^\top M^{-1}$ with $x^\circ$ a maximiser.
+\item Suppose that $\calF$ has a Slater point, some $x$ with $S_0+\sum_kx_k\mathfrak B_k\succ0$ (for instance $x=0$ when $\Gamma_c\succ0$ and, without A2, $N_c\succ\Nlb$). Then the program $\max_{x\in\calF}\zeta^\top x$ has a dual matrix $\mathcal Z=\mathrm{diag}(\mathcal Z_\Gamma,\mathcal Z_N)\succeq0$ with $\ip{\mathcal Z}{\mathfrak B_k}=-\zeta_k$ for all $k$; for $\zeta=\zeta(L)$, $(Q_L+\mathcal Z_\Gamma,\,L^\top L+\mathcal Z_N)\perp\ker D$, hence $Q_L+\mathcal Z_\Gamma=D^*_\Gamma(\lambda)$ and $L^\top L+\mathcal Z_N=\lambda_0$ for some $\lambda$, which is feasible for (\ref{eq:dual}) (with A2 only the first identity is needed). If $M\succ0$, a dual matrix of the inequality at a maximiser $x^\circ$ of $f$ is such a matrix for $\zeta(\Lo)$, $\Lo$ the rule of (2).
+\item If $r_c\le\eta$, then $\calS_c\subset\calS_\eta$, the fibre interval lies inside the interval of Theorem~\ref{thm:dual}, and $\max_{x\in\calF}f\le\min_L\max_{\calS_\eta}R$. For the $\lambda$ of (3) after the repair of Lemma~\ref{lem:repair},
+\[
+\begin{aligned}
+R_c(L)+h_\calF(\zeta)\ &\le\ \max_{\calS_\eta}R(L)\\
+&\le\ \ip{\lambda}{\hat t-D(0,\Nfix)}\\
+&\quad\ +\eta\norm{\lambda}_{W^{-1}}+\tr(L\Nfix L^\top),
+\end{aligned}
+\]
+The left inequality needs $r_c\le\eta$; the right-hand one holds whether or not $r_c\le\eta$ and whether or not a Slater point exists. The gap is at most $(r_c+\eta)\norm{\lambda}_{W^{-1}}$ plus the cost of the repair. If $\eta=0$ and $\hat t=\mathsf m$, then $\calS_c=\calS$, and for the unrepaired $\lambda$ of an exact dual matrix both inequalities are equalities; after the repair they hold up to its cost.
+\end{enumerate}
+\end{proposition}
+
+Without a Slater point a dual matrix need not exist. With $d=2$, $\varphi=(1,a)$, known $N_0\succ0$ and $\Gamma_0=\mathrm{diag}(I_2,0)$, the identified set is the single point $\Gamma_0$ (Proposition~\ref{prop:stable}(a)) and $\calF=\{0\}$; a dual optimum is supported on $\ker\Gamma_0$, so $\ip{\mathcal Z}{\mathfrak B_1}=0\neq-\zeta_1$ for any rule with a non-zero skew part. This is the point-identified case of Proposition~\ref{prop:stable} in which (C2$'$) fails. The weak-duality bound is unaffected, but its infimum is not attained. Algorithm~\ref{alg:fibre} therefore computes a fibre point with a positive minimum eigenvalue, which certifies the Slater condition, and if it finds none it returns the smaller of the repaired fibre certificate and the set-free certificate of Section~\ref{sec:cert}; both are valid, and the bound may be loose. The hypothesis $r_c\le\eta$ of (4) is not guaranteed either, because Algorithm~\ref{alg:genkd} takes the centre in a ball of radius $\eta_c$, which can exceed $\eta$; the solver reports whether it holds, and only the inner bounds depend on it.
+
+Part (2) generalises the clipping formula of Theorem~\ref{thm:structure}(5) to any basis and either noise model. By (3) the certificate of a rule comes from the dual of its own upper-risk program, and the certificate of the minimax rule from the dual of the minimax program (by the Karush--Kuhn--Tucker conditions at $x^\circ$ and the identity $\nabla f(x^\circ)=\zeta(\Lo)$), so no separate dual program is solved. Algorithm~\ref{alg:fibre} collects the steps.
+
+\begin{algorithm}[!t]
+\caption{Fibre-reduced solver for many query pairs}\label{alg:fibre}
+\small
+\begin{algorithmic}[1]
+\Require output of Algorithm~\ref{alg:genkd}; query pairs $(a_i,a'_i)$, $i\le m$; rules $L_i$ (optional)
+\Ensure per pair: minimax rule over the fibre, its value and certificate; interval and certificate of $L_i$; whether $r_c\le\eta$
+\State \textbf{Set-up (once).} Build $S_0$ and $\mathfrak B_1,\dots,\mathfrak B_{p_0}$. Form the $p\times p$ matrix $G$ with $DD^*=G\otimes I_d$ ($G_{ll'}=\sum_{j,k}c^l_{jk}c^{l'}_{jk}$, plus $1$ in the $(0,0)$ entry without A2) and invert it. Find a fibre point with $\lambda_{\min}(S_0+\sum_kx_k\mathfrak B_k)>0$ (Slater check). If $p_0=1$: compute the extreme generalised eigenvalues $e_{\min}<0<e_{\max}$ of the pencil $(\mathfrak B_1,S_0)$ with $S_0$-normalised eigenvectors $\upsilon_{\min},\upsilon_{\max}$, so that $\calF=[-1/e_{\max},-1/e_{\min}]$. Otherwise compile the support and minimax programs in $x$ once, with $\zeta$ and the pair data as parameters.
+\For{$i=1,\dots,m$}
+\State $\zeta\gets\zeta(L_i)$; interval $R_c(L_i)+[-h_\calF(-\zeta),h_\calF(\zeta)]$ (for $p_0=1$, $h_\calF(\zeta)=\max\{-\zeta/e_{\max},-\zeta/e_{\min}\}$).
+\State Dual matrix $\mathcal Z$ of the upper-end program (for $p_0=1$: $\mathcal Z=-(\zeta/e)\upsilon\upsilon^\top$ with $(e,\upsilon)=(e_{\min},\upsilon_{\min})$ if $\zeta>0$ and $(e_{\max},\upsilon_{\max})$ otherwise; any eigenvector of a multiple eigenvalue will do); $\lambda\gets(G^{-1}\otimes I_d)\,D(Q_{L_i}+\mathcal Z_\Gamma,\,L_i^\top L_i+\mathcal Z_N)$, the least-squares solution of Proposition~\ref{prop:fibre}(3); repair (Lemma~\ref{lem:repair}); certificate value; without a Slater point, the smaller of this and the set-free certificate.
+\State Minimax: maximise $f$ over $\calF$ (for $p_0=1$: clip the stationary point of a scalar quadratic to $\calF$); $\Lo_i=V\Gamma(x^\circ)U^\top M^{-1}$; its certificate as in the previous step, with the dual matrix of the minimax program.
+\EndFor
+\Statex \textit{Cost:} set-up as in the text; per pair $O(p\bar n^2+\bar n^3)$ arithmetic (plus $O(p_0\bar n^2)$ for $\zeta$) and, for $p_0>1$, three conic programs in $p_0$ variables when a rule $L_i$ is given (one otherwise) with one inequality of order $\bar n$ (or $\bar n+d$); no conic program for $p_0=1$.
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Cost.} The elimination replaces the $\bar n(\bar n+1)/2$ entries of $\Gamma$ (and $d(d+1)/2$ of $N$) by $p_0$ coordinates. With $m_\lambda=p\,d(d+1)/2$ dual coordinates, $p_0+m_\lambda=\bar n(\bar n+1)/2$ under A2; under A1 and A2, $p_0=q(q-1)d(d-1)/4$ and $m_\lambda=q(q+1)d(d+1)/4$. So $p_0=1$ for $q=d=2$, but $p_0$ approaches $\bar n^2/4$ for large $q$ and $d$: the fibre is low-dimensional only for small bases, and in general it halves the number of variables. For the interior-point solver used here (Clarabel through CVXPY) this need not change the order of the cost: both formulations have one PSD cone of order $\bar n$ (or $\bar n+d$), whose block in the linear system of each iteration has $\bar n(\bar n+1)/2$ rows in both. If that block were factored densely, an iteration would cost $O(\bar n^6)$ operations in either formulation; we have not measured how the solver's sparse factorisation behaves on it. Per pair, the fibre solver saves one conic program for $p_0>1$ (three instead of four) and all of them for $p_0=1$; both solvers compile their parametrised programs once per model. Recovering $\lambda$ through $G$ costs $O(p\bar n^2)$ per certificate, against $O(\bar n^2m_\lambda)$ for a dense pseudo-inverse of the matrix of $D^*$, and the repair one eigendecomposition of order $\bar n$. Whether these savings show in wall-clock time is an empirical question, and we make no speed-up claim before the exploratory benchmark of Section~\ref{sec:sc} has been run.
+
+\paragraph{A matrix-free path.} The iterations of the fibre programs can also avoid any system of order $\bar n^2$. The alternating direction method of multipliers \citep{boyd2011admm,wen2010admm}, applied to $\max\{\ip{C}{Y}:Y\in S_0+\ker D,\ Y\succeq0\}$, needs per iteration one projection onto $\ker D$, which costs $O(p\bar n^2)$ through $G$, and one eigendecomposition of order $\bar n$ (and $d$). Each output is a bracket. The upper end is the repaired certificate built from the current multiplier. It is a valid upper bound for $\calS_\eta$ at every iteration whatever the multiplier is (Lemma~\ref{lem:repair} and weak duality); the multiplier only sets its tightness. The lower end is the value at a fibre point, the iterate projected onto the fibre and shrunk towards a certified Slater point $X_{\mathrm{int}}$, with the step computed from Cholesky factors of $S_0+X_{\mathrm{int}}$. It bounds the fibre program from below, and the program over $\calS_\eta$ only when $r_c\le\eta$. In floating point the solver works with $S_0+\sigma I$, where the shift $\sigma$ is $10^{-14}$ relative, and larger when the centre returned by Algorithm~\ref{alg:genkd} is infeasible at solver tolerance. The conic path of Algorithm~\ref{alg:fibre} uses the same shifted matrix $S_0+\sigma I$ in its fibre programs, so its inner bounds hold up to $\sigma$ as well. When the certified margin $\lambda_{\min}(S_0+X_{\mathrm{int}})$ exceeds $\sigma$, which the solver checks and reports, the factors are those of the unshifted matrix and the lower end is attained on the true fibre. Otherwise (no Slater point, or a margin below $\sigma$) it is attained only on the fibre of $S_0+\sigma I$ and, near a degenerate fibre, can be off by $O(\sigma^{1/2})$. The iteration stops when the bracket is narrow or the residuals are small. In the second case the bracket can stay wide (for $\eta>0$ it keeps the gap of Proposition~\ref{prop:fibre}(4)), and its width is always reported. The minimax program is solved in the same way. Its quadratic step reduces to a $d^2\times d^2$ system per pair, whose formation costs $O(d^2(p+d)\bar n^2)$ operations per pair ($d^2$ adjoint applications projected onto $\ker D$) plus an eigendecomposition of order $d^2$; its upper end is the smaller of the repaired and the set-free certificate of the current rule. An iteration costs $O(\bar n^3+p\bar n^2)$ operations, plus $O(d^2\bar n^2)$ for the minimax step, and needs memory $O(\bar n^2)$, or $O(d^2\bar n^2)$ for the minimax program. We have no useful bound on the number of iterations, which the benchmark records.
+
+The set-up is not matrix-free. The completability and centre programs of Algorithm~\ref{alg:genkd} are generic semidefinite programs with an $\bar n\times\bar n$ PSD variable, and the basis of $\ker D$ comes from a dense singular value decomposition with $\bar n(\bar n+1)/2$ columns, followed by the assembly of $p_0=O(\bar n^2)$ basis matrices of order $\bar n$. Set-up time therefore grows like $\bar n^6$ and set-up memory like $\bar n^4$. Counting the dense arrays of the implementation, the copy of the matrix, $U$, $V^\top$ and LAPACK's SVD workspace (\texttt{setup\_memory\_bytes} in \texttt{fastsdp}), the peak set-up memory is about 0.7\,GB at $\bar n=64$ and 3.0\,GB at $\bar n=96$, the largest over the benchmark cells of each size, before solver overhead. The estimate is conservative in the one check made: the measured increase of memory in the basis step for an $\bar n=96$ design ($d=32$, $q=3$, known noise) was 1.7\,GB against 2.4\,GB estimated. For illustration only, the one further cell of the design, $d=32$ with $\bar n=128$, is estimated at 6.3--8.5\,GB. The benchmark of Section~\ref{sec:sc} stops at $\bar n=96$ because its cells must fit a 4\,GiB budget, which every cell with $\bar n\le 96$ does and the $\bar n=128$ cell does not. A set-up without the dense basis ($p_0$ from the rank of the $p\times p$ matrix $G$, the centre by a projection onto the fibre, the Slater point and all fibre programs through projections with $G$) would remove this limit; we leave it to future work. Both paths are in the module \texttt{fastsdp} (Section~\ref{sec:sc}).
+
+\subsection{Certifying the risk of a deployed rule}\label{sec:cert}
+
+The dual certificate of Theorem~\ref{thm:dual} is a linear functional of the moment coefficients. Fixing the rule and the dual point on one part of the data and evaluating the functional on another gives a bound on the risk of the deployed rule. We use three folds (Fig.~\ref{fig:pipeline}): fold A fits $\hat\mu$, fold B gives the moments, the set, the rule and the dual point, fold C certifies.
+
+\begin{proposition}[split-sample asymptotic certificate]\label{prop:cert}
+On fold B fix a rule $L$ and a dual point $\lambda$ that is exactly feasible (Lemma~\ref{lem:repair}; under A1 and A2 an exactly $\tau$-even $Y\succeq Q_L$). On fold C let $\tilde t$ be the moment regression without subtracting the noise, and $\hat\theta=\ip{\lambda}{\tilde t}-\ip{\lambda_0}{\Nfix}+\tr(L\Nfix L^\top)$, with a cluster-robust standard error $\widehat{\mathrm{se}}$. Under A0, A4 and Lemma~\ref{lem:bin}, $\liminf\Pr\big(R(L)\le\hat\theta+z_{1-\delta}\widehat{\mathrm{se}}\big)\ge1-\delta$, with no condition on the rank of $\Gamma_0$ or on the interior of $\calS$.
+\end{proposition}
+
+\begin{remark}[target of the certificate]\label{rem:target}
+The bound targets the risk under the context law of fold C. When certificates are computed per context bin and pooled with the fold-C bin frequencies, the certified quantity is the risk under the fold-C context law, whereas a measured risk on an evaluation population weights bins by that population. A different context law $\mathbb Q$ can be targeted by weighting fold C by $w=d\mathbb Q_\omega/d\mathbb P_\omega$; this needs $\mathbb Q_\omega\ll\mathbb P_\omega$, A4 under both laws and $\E_{\mathbb P}[w^2\norm{\varrho}^4]<\infty$ for the central limit theorem, and with estimated, clipped weights it is approximate. The studies below do not use weights.
+\end{remark}
+
+The asymptotic bound can undercover with few units or heavy tails. A finite-sample alternative uses that the certificate is the mean of a per-unit statistic. Let $\Psi_\pi=\E_\pi[h(a)h(a)^\top]\succ0$ be the design matrix of the action law.
+
+\begin{theorem}[betting certificate]\label{thm:bet}
+Let $(H_i,a_i,\varrho_i)_{i\le n}$ be i.i.d., with $a_i\sim\pi$ independent of $(H_i,b_i,\nu_i)$ (A4) and $\Psi_\pi$ known. Assume the model is correct (A0, including equal noise across actions). Let $(L,\lambda)$ be fixed independently of these data with $D^*_\Gamma(\lambda)\succeq Q_L$ exactly (and $\lambda_0\succeq L^\top L$ without A2). Put
+\[
+\begin{gathered}
+\Lambda(a)=\textstyle\sum_l\big(\Psi_\pi^{-1}h(a)\big)_l\lambda_l,\qquad g_i=\varrho_i^\top\Lambda(a_i)\varrho_i,\\
+c_N=-\ip{\lambda_0}{\Nfix}+\tr(L\Nfix L^\top),
+\end{gathered}
+\]
+and assume $g_i\le\ghi$ almost surely. Let $\UCB_n$ be the one-sided predictable-plug-in betting bound at level $\delta$ computed from $g_1,\dots,g_n$ with range $[\glo,\ghi]$ (Algorithm~\ref{alg:bet}), with $\UCB_n=\ghi$ if no $m\in[0,1)$ is rejected ($\inf\emptyset=1$). Then $\Pr\{R(L;\Gamma_0,N_0)>\UCB_n+c_N\}\le\delta$ for every $n$.
+\end{theorem}
+
+\begin{algorithm}[!t]
+\caption{Betting certificate (one-sided capital)}\label{alg:bet}
+\small
+\begin{algorithmic}[1]
+\Require $g_1,\dots,g_n$ from fold C; range $[\glo,\ghi]$ fixed on fold B; level $\delta$; cap $\bar\beta<1$ ($0.5$ in the studies)
+\Ensure upper confidence bound $\UCB_n$ for $\E g$; exceedance count
+\State $x_i\gets\max\{0,(g_i-\glo)/(\ghi-\glo)\}$; record the number of $i$ with $g_i>\ghi$ (exceedances).
+\State In a fixed random order, predictable bets $\tilde\beta_i=\{2\log(1/\delta)/(n\hat\sigma_{i-1}^2)\}^{1/2}$ with $\hat\sigma_{i-1}^2=\{1/4+\sum_{j<i}(x_j-\hat\mu_j)^2\}/i$ and $\hat\mu_j=(1/2+\sum_{k\le j}x_k)/(j+1)$ (the fixed-$n$ predictable plug-in of \citealp{waudbysmith2024}).
+\State For $m\in[0,1)$: $K_t(m)=\prod_{i\le t}\{1+\beta_i(m)(m-x_i)\}$ with $\beta_i(m)=\min\{\tilde\beta_i,\bar\beta/(1-m)\}$.
+\State $\UCB_n\gets\glo+(\ghi-\glo)\inf\{m:\max_{t\le n}K_t(m)\ge1/\delta\}$ by bisection, $\inf\emptyset=1$ (the tolerance only increases $\UCB_n$).
+\State Certificate for the risk: $\UCB_n+c_N$; report the exceedances.
+\Statex \textit{Cost:} $O(n\log(1/\epsilon))$ for bisection tolerance $\epsilon$.
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{What validity rests on.} The proofs of Proposition~\ref{prop:cert} and Theorem~\ref{thm:bet} use weak duality for an exactly feasible $\lambda$ and nothing else about $\calS_\eta$: the identified set, the radius $\eta$ and the solver that produced $\lambda$ do not enter the validity of the certificate. They enter its tightness, through the choice of $\lambda$; a wrong $\eta$ gives a loose but valid bound. The simplest set-free choice is $\lambda_l=\gamma\E_\pi[h_l]I$ with the smallest feasible $\gamma$ (Lemma~\ref{lem:repair} applied to $\hat\lambda=0$); the exploratory benchmark of Section~\ref{sec:sc} reports how much tighter the minimax dual point is. The design matrix $\Psi_\pi$ is a property of the action law: it is known when the analyst draws the actions, as in the simulator cells and the synthetic worlds. When $\Psi_\pi$ is estimated, Theorem~\ref{thm:bet} does not apply as stated; a plug-in adds an error of order $n^{-1/2}$ that the bound does not cover.
+
+Validity also rests on $g_i\le\ghi$ almost surely. In dm\_control-type simulators with a clipped mean predictor the residual is bounded deterministically ($\norm{\varrho}\le\bar\rho=2$ in Section~\ref{sec:methods}). In the gain--rotation simulator cells and the synthetic worlds no deterministic bound exists: \emph{the certificate is valid under the assumption $\norm{\varrho}\le\bar\rho$ almost surely, with $\bar\rho$ fixed on fold B; exceedances on fold C are reported as evidence against this assumption and do not turn the bound into a guarantee.} Counting a certificate with an exceedance as not covered is a reporting convention: with $g\in\{0,500\}$, $\Pr(g=500)=0.002$, $\ghi=1$, $n=200$ and $\delta=0.05$, the clipped bound misses with probability one, and in 67\% of samples it misses without any exceedance. The lower end $\glo$ does not matter for validity: since $\max\{0,y\}\ge y$, the mean of $x_i$ is at least $(\E g-\glo)/(\ghi-\glo)$ whatever $\glo$ is, and a poor $\glo$ only loosens the bound. The range $\ghi$ is computed as $\bar\rho^2\max_a\lambda_{\max}\Lambda(a)$ over a $41\times41$ grid of the action box, which can be below the supremum over the box; we therefore count every $g_i>\ghi$ as an exceedance. A valid alternative adds a Lipschitz margin, $\ghi=\bar\rho^2\max\{0,\max_\iota\lambda_{\max}\Lambda(a_\iota)+\tfrac12\varpi\sqrt{k_a}\sum_l\mathrm{Lip}(r_l)\norm{\lambda_l}_{\mathrm{op}}\}$ with $r(a)=\Psi_\pi^{-1}h(a)$, grid points $a_\iota$ with spacing $\varpi$ and action dimension $k_a$. The capital is one-sided; the two-sided hedged capital of \citet{waudbysmith2024} would also be valid.
+
+%=====================================================================================================================
+\section{Numerical studies and a case study}\label{sec:methods}
+%=====================================================================================================================
+
+\subsection{Design, pre-registration and software}\label{sec:design}
+All confirmatory studies follow a protocol fixed in a time-stamped commit of the public repository before the run (commit \texttt{d2cef6f}, file \texttt{strengthen/PREREG\_v4\_4.md}); every input is hashed in a manifest that the run script verifies, and the run refuses to start on a mismatch, a dirty tree or non-empty output folders. This is pre-registration in a version history controlled by the author, not registration with an independent registry. The decision rule is code (\texttt{decide\_v4\_4.py}) with an exhaustive unit test of its outcome-to-claim mapping. It computes gates for the software and population check, for the proofs, for certificate coverage (C1\_strict) and for finite-sample accuracy (FINITE\_N), and a test on the real data (TRU) that moves only the case-study part of the label. The label determines which families of claims are reported here. Online Resource~1 gives every gate, threshold, world and cell definition, and the full list of pre-registered criteria; this section reports one paragraph per study and the headline numbers.
+
+\RESULT{label}{decision label from \texttt{out\_v44/verdict.json} (core label / case label) and the list of excluded families with their fixed exclusion sentences (\texttt{FAMILY\_EXCL})}
+% [COMP_FULL]     "All gates passed; every family of claims is reported below."
+% [COMP_NO_CERT]  "The certificate gate C1_strict failed. Section 5.5 reports coverage descriptively and makes no certificate
+%                  claim (exclusion: every certificate claim ... dropped because C1_strict failed)."
+% [COMP_POP_ONLY] "The finite-sample gate FINITE_N failed. Sections 5.3 (finite-n part) and 5.6 report numbers without claims
+%                  (exclusion: finite-n empirical claims ... dropped because FINITE_N failed)."
+% [THEORY_NOTE / CASE_DROPPED] "Both empirical gates failed. Only the theory, the software tests and the population check are
+%                  claimed; Sections 5.3-5.7 are reduced to their designs and the fixed exclusion sentences; the scalability
+%                  numbers are disclosure only."
+% [HOLD]          no manuscript.
+
+\paragraph{History of the protocol.} The protocol went through versions v4 to v4.4 before it was frozen. An earlier version made real-data superiority of the transport rule over calibrated shrinkage the primary claim; two pre-freeze power checks found that criterion unattainable (0 of 20 pseudo-studies each), and the paper was re-scoped to identification, computation and certification with the case study as a secondary, descriptive part. This is a post hoc change of the scientific question. Every case-study environment was used in pre-freeze looks (Section~\ref{sec:g2f}), so the case-study interpretation is post hoc although its design was fixed in advance. Before the freeze a review of the proofs found two false statements in an earlier version (a single-feature unknown-noise claim and a vertex step of the protocol), now replaced by Proposition~\ref{prop:q1} and the remark after it; it is a check by the author's own process, not an independent peer review. Online Resource~1 lists the changes made before the run and thresholds set near values seen before the freeze.
+\RESULTi{deviations}{contents of DEVIATIONS.md (crash fixes, cost-only reductions, CPU model), or ``none''}
+% [THEORY_NOTE / CASE_DROPPED]: replace "Every case-study environment ... fixed in advance." by "The planned case study, whose
+%   environments had all been used in pre-freeze looks, was dropped by the label; its design is in Online Resource 1."
+
+\paragraph{Use of generative AI.} Generative AI tools were used to support the writing of this manuscript; see Statements and Declarations.
+
+\paragraph{Software and environment.} All computations use Python 3.11 with NumPy, SciPy, CVXPY 1.9, Clarabel 0.11 and SCS 3.3 on one thread per process (Intel Xeon, 2.1\,GHz); versions and the BLAS build are recorded in the repository and checked by the run script. A Clarabel solve is accepted if it is optimal, or ``almost solved'' with no constraint violated by more than $10^{-5}(1+|\text{value}|)$; otherwise SCS is run (accuracy $10^{-8}$, at most 20\,000 iterations; an inaccurate SCS result is never accepted), and a pair with no accepted solve gets the blind rule and is counted as a failure. Simulators use MuJoCo \citep{todorov2012} through dm\_control \citep{tunyasuvunakool2020} and the counterfactual world-model environments of \citet{balestriero2026cwm}.
+
+\subsection{Software tests and population check}\label{sec:t0}
+Fourteen exact-arithmetic tests check \texttt{genkd} against independent formulas, among them the closed forms under A1--A2, constancy of the risk of $\Lidr$ over extreme points of $\calS$ when A1 fails, the unknown-noise statements of Propositions~\ref{prop:unknown} and~\ref{prop:q1}, and the general right-hand side of (\ref{eq:Lid}) for a query outside the support. For the population check, five two-dimensional worlds with smooth nonlinear loadings and known noise are built so that the assumptions hold; population moments from $2\times10^6$ draws are passed to \texttt{genkd}, and the identified risk of $\Lidr$ is compared with a truth from $2\times10^6$ independent draws, for a basis where A1 holds (world NL3b, linear basis) and one where it fails (NL3, quadratic basis, where $\Lidr$ is the blind rule by the remark after Proposition~\ref{prop:unknown}). The check has an estimated 2--8\% probability of failing on Monte Carlo noise alone.
+\RESULT{T0_software}{14/14 tests pass on the frozen commit (runtime)}
+\RESULT{N1_pop}{NL3b, linear basis: mean signed relative error (and mean absolute error) over seeds 10--14 with tolerance}
+\RESULT{N4_pop}{NL3, quadratic basis (A1 fails): mean signed relative error with tolerance}
+\RESULT{theory_exact}{gate value (T0 and N1\_pop and N4\_pop)}
+% No variants: a failure of any box in this subsection makes the label HOLD, and HOLD means no manuscript.
+
+\subsection{Finite-sample accuracy}\label{sec:w1}
+On NL3b the factual sample size runs over nested prefixes $n\in\{20\,000,80\,000,320\,000\}$ with shared query pairs and truth. The gate asks that the identified-risk error is small at the smallest $n$ or decreases with $n$ to the population tolerance. Further criteria compare $\Lidr$ with the zero-skew completion and single restarts of the Hildreth--Houck predictor, check the A1-failing basis, and ask whether cross-validated feature bases help on the worlds NL1, NL2 and NL4; shares are $100(R_{\mathrm{blind}}-R)/R_{\mathrm{blind}}$.
+\RESULT{FINITE_N}{N1\_n: error at $n=20\,000$; N1\_noise\_not\_bias: slope bound and error at $320\,000$; gate value}
+\RESULT{FIG_finite_n}{FIGURE (Fig.~5): identified-risk relative error against $n$, log--log, NL3b and NL3-poly2, seed-bootstrap 95\% intervals, thresholds as lines (\texttt{plot\_sc\_results.py}, \texttt{fig5\_finite\_n})}
+\RESULT{N1_acc}{NL3b shares of $\Lidr$, zero-skew completion, HH single restart (mean of 20), reuse, blind, oracle}
+\RESULT{N4_n}{NL3-poly2 error at $n=20\,000$; N4\_acc shares}
+\RESULT{N2}{CV-selected basis vs linear basis and reuse in NL1, NL2, NL4 (shares)}
+% [COMP_FULL / COMP_NO_CERT]: state the claims emitted by _blk_finite, _blk_w1_acc, _blk_w1_n2 in prose, e.g.
+%   N1_n true:  "The identified risk is accurate at n = 20 000 (error at most 3 % on NL3b)."
+%   N1_n false: "At n = 20 000 the error exceeds 3 %, but it decreases with n and is within the population tolerance at 320 000."
+%   N4_acc false: "Under the A1-failing basis the identified-risk rule is worse than the zero-skew completion (a limitation)."
+% [COMP_POP_ONLY / THEORY_NOTE]: replace the second and third sentences of the paragraph by "The comparisons with the
+%   zero-skew completion, Hildreth--Houck restarts and cross-validated bases are reported in Online Resource 1 without
+%   claims.", keep the boxes as numbers, and add "Finite-n empirical claims are not made: the pre-registered gate FINITE_N
+%   failed." Under THEORY_NOTE keep FIG_finite_n as a descriptive figure.
+
+\subsection{Scalability of the programs}\label{sec:sc}
+Synthetic problems span $d\in\{2,4,8,16\}$ outcomes, $q\in\{2,3,4\}$ features, a linear basis (A1 holds) and a polynomial basis (A1 fails for $q\ge3$), and known and unknown noise, up to $\bar n=64$; each problem has a random rank-$\bar n/2$ truth placed inside $\calS_\eta$ by construction, so the check that the truth lies in the computed interval tests solver accuracy, not statistics. For ten query pairs per problem Algorithm~\ref{alg:minimax} is run, and we report failure rates, agreement of the dual value with the interval's upper end, an SCS cross-check, and the time per pair against $\bar n$ and against the number of query pairs.
+\RESULT{SC_solve}{failure rate by cell (max over cells); SCS agreement on $\bar n\le16$}
+\RESULT{SC_valid}{fraction of pairs with truth inside the interval}
+\RESULT{SC_dual}{fraction of pairs with relative gap in $[-10^{-5},10^{-3}]$; median gap}
+\RESULT{SC_time}{median seconds per pair at $\bar n=64$ (pre-registered limit 120\,s on one thread); set-up times (null space, completability, centre); log--log slope of time in $\bar n$; time against 1, 10 and 40 query pairs. FIGURE: time per pair and set-up time against $\bar n$ by noise model and basis (log scale)}
+% [COMP_FULL / COMP_NO_CERT / COMP_POP_ONLY]: claims of _blk_scale, stated as measured: "the median time per pair at n = 64
+%   was ... s (limit 120 s)", not "the SDPs scale".
+% [THEORY_NOTE]: "Computational scalability claims are not made (dropped by the label THEORY_NOTE)." Keep the design; the
+%   numbers may be given as disclosure.
+
+\paragraph{Fibre-reduced solver (exploratory).} The comparison of Algorithm~\ref{alg:fibre} with Algorithm~\ref{alg:minimax} is \emph{not} part of the frozen pre-registration: the solver was designed after the protocol was frozen, and its benchmark (\texttt{bench\_fastsdp.py}) is run after the confirmatory run, on the same synthetic design extended to $d=32$ and $\bar n=96$, the largest size whose set-up fits the memory budget of Section~\ref{sec:fibre} (3.0\,GB estimated at $\bar n=96$ against a 4\,GiB budget; 6.3\,GB or more from $\bar n=128$). It reports the time per pair of the generic programs, of the same programs built from scratch for every pair in plain CVXPY with Clarabel (an external baseline, for $\bar n\le32$), and of the conic and matrix-free fibre paths; $p_0$ against $\bar n(\bar n+1)/2$; agreement at exact moments; the certified gap and iteration counts of the matrix-free path; the gap of Proposition~\ref{prop:fibre}(4) at the pre-registered radius; the ratio of the set-free certificate to the fibre certificate; the set-up time and memory estimate; and the total time for 1 to 1000 query pairs.
+
+Correctness is checked by unit tests (\texttt{test\_fastsdp.py}, 20 tests, about 9\,s on one thread). Against \texttt{genkd}, on problems with $\bar n\le16$ at exact moments and known or unknown noise, the largest relative differences were $3\times10^{-7}$ (interval ends), $3\times10^{-8}$ (certificates), $1.4\times10^{-7}$ (minimax values) and $5\times10^{-5}$ (entries of the minimax rule). Without any solver, the tests reproduce the closed forms of Example~\ref{ex:rotation} (to $10^{-10}$; the ends of $\calF$ there have a two-dimensional null space) and of Theorem~\ref{thm:structure}(5) on random $d=q=2$ instances (to $10^{-6}$), and check that feasible fibre points sampled at random give risks inside the computed interval and below the certificate. In the point-identified example above, with no Slater point, the solver flags the failure and its certificates remain valid. The matrix-free brackets contained the conic values and closed to within $10^{-6}$ of them, also for $p_0=1$ (where they reproduce Example~\ref{ex:rotation}); without a Slater point their upper ends remained valid. With a centre made infeasible by $10^{-3}$, so that the shift of $S_0$ is visible, the lower-end points were feasible for the unshifted $S_0$ to $10^{-12}$; with factors of the shifted matrix they violated it by $10^{-3}$. All certificates are feasible to rounding error, with a relative margin added in the repair.
+\RESULT{FAST_speedup}{EXPLORATORY, not pre-registered: median time per pair by cell and $\bar n$ for generic, plain CVXPY/Clarabel, fibre (conic) and fibre (matrix-free), up to $\bar n=96$ (generic and conic only to 64, plain only to 32); set-up time per problem (generic, fibre); speed-up ratios; $p_0$; agreement at exact moments; matrix-free certified gaps and ADMM iterations; sandwich gap at the SC radius; set-free/fibre certificate ratio; total time against 1--1000 query pairs. Write one sentence on the measured scaling in $\bar n$ of each path; if the fibre paths are not faster, say so and keep Section~\ref{sec:fibre} as a structural result. FIGURE (Online Resource~1): \texttt{figS\_fast}}
+
+\subsection{Certificate reliability}\label{sec:w3}
+Certificates are evaluated on three unit families: eight gain--rotation simulator cells built on the ball-in-cup and hand-reach tasks of \citet{balestriero2026cwm} (A1 holds, known $N=0$); synthetic worlds with Gaussian, uniform and clipped heavy-tailed drivers in model, and a world whose loading has a term outside the fitted basis; and five dm\_control cells on the reacher and finger tasks with per-episode perturbations of link mass, inertia and damping (MD) or actuator gear and bias (GO), and a cell with a nonlinear loading (R-NL), in which the residual is bounded by $\bar\rho=2$ deterministically. The primary certificate is the betting bound ($\delta=0.05$); the asymptotic bound and three other bounds are secondary. The rules certified are $\Lidr$, the minimax-regret rule $\Lc$, the minimax rule $\Lo$, the zero-skew completion, reuse, the blind rule and a Hildreth--Houck lift. A certificate covers if its upper bound is at least the measured population risk and no $g_i$ exceeds $\ghi$. The 40 gain--rotation units per rule are five fit seeds times eight cells on fixed evaluation populations, not independent draws, so no binomial interval is given.
+\RESULT{C1_strict}{pooled coverage (non-trivial rules), per rule, per cell, synthetic minimum, exceedance counts; gate value}
+\RESULT{FIG_coverage}{FIGURE (Fig.~6): coverage by rule and unit family, betting and asymptotic bounds, nominal 0.95 line, exceedance counts; median bound/risk ratio (\texttt{fig6\_coverage})}
+\RESULT{C1_nonvacuous}{median bound/measured ratio per non-trivial rule on gain--rotation units}
+\RESULT{C1_dm}{dm\_control coverage per cell at $n_C=4\,000$ (failed dual solves counted as misses; \texttt{failed\_cert\_dm})}
+\RESULT{C1_misspec}{coverage in the misspecified world by $n$ and rule; R-NL coverage}
+\RESULT{C2_tight_lid}{median ratio for $\Lidr$ on dm\_control at $n_C=4\,000$; pooled dm coverage}
+\RESULT{C3_clt}{pooled strict coverage of the asymptotic bound}
+\RESULT{I3_adopt}{range-penalised certificate: pooled, per-rule, per-cell coverage and dm median ratio}
+\RESULT{table_cert}{TABLE: coverage and median ratio by certificate type, rule and unit family}
+% [COMP_FULL / COMP_POP_ONLY]: claims of _blk_cert in CERT_ASSUMPTIONS wording: "met the pre-registered coverage criteria
+%   (minimum ... over cells); valid under ||rho|| <= rho_bar almost surely; exceedances counted as non-coverage by
+%   convention, they do not make the bound a guarantee". Do not write "covered in every unit family".
+% [COMP_NO_CERT / THEORY_NOTE]: "Every certificate claim is dropped because the pre-registered gate C1_strict failed."
+%   Report coverage descriptively and name the channel that failed (pooled, per rule, per cell, synthetic, vacuity).
+
+\subsection{Simulated parameter-shift cells}\label{sec:w2b}
+On the dm\_control cells R-MD, R-GO, F-MD, F-GO (and R-NL), with known $N=0$ so that calibrated shrinkage equals reuse, the bases linear, linear with interaction and quadratic are selected by two-fold cross-validation, and $\Lidr$ is compared with reuse, the blind rule, single and best-of-four Hildreth--Houck restarts and a privileged oracle fitted on two-action episodes.
+\RESULT{D1_oracle}{oracle shares per cell}
+\RESULT{D2_gain}{shares of $\Lidr$, reuse, blind, HH single and best-of-4, oracle per cell; D\_NL on R-NL}
+\RESULT{D3_vs_hh}{mean difference $\Lidr$ minus HH single restart; D3\_determinism seed sd}
+\RESULT{FIG_dm_shares}{FIGURE (Fig.~7): shares by arm and cell with seed ranges (\texttt{fig7\_dm\_shares})}
+% [COMP_FULL / COMP_NO_CERT]: claims of _blk_sim (negative-case wording if D1_oracle fails).
+% [COMP_POP_ONLY / THEORY_NOTE]: add "These comparisons are reported without claims: the family was dropped because
+%   FINITE_N failed." Numbers and the figure are kept as description.
+
+\subsection{Case study: maize hybrids across environments}\label{sec:g2f}
+
+\paragraph{Question and data.} In multi-environment field trials each hybrid is grown in some environments, and a breeder may ask how a hybrid would have performed in an environment where a different hybrid was grown. We use the Genomes to Fields 2014--2021 training trait data \citep{g2f2023data,lima2023}: 217 environments (45 locations, 8 years), unit = environment, action = hybrid, outcome $d=2$ (grain yield with grain moisture, or with plant height). Features are $m$, the standardised training-mean days to silking of the hybrid, and $z\in\{\pm1\}$, a tester code; the primary basis is $(1,m)$ (A1 holds), the secondary $(1,m,z)$ (A1 fails because $z^2=1$). The mean is a leave-one-environment-out hybrid main effect. One plot of hybrid $a$ is observed; the target is the mean of the $n_{a'}$ plots of $a'$ in the same environment.
+
+\paragraph{Assumptions on these data.} Which hybrids are grown in which environment is not random; what is random is the analyst's draw of the observed plot and the query hybrid among the hybrids present. A4 therefore holds conditionally on the set of hybrids present in an environment, and every statement below is conditional on that set. Equal noise across actions (A0) is contradicted on these data before the run (relative variation of the estimated noise over maturity about 0.58 against a pre-registered 0.25). The headline arm is the unknown-noise minimax rule (PI-UN; by Proposition~\ref{prop:unknown} no non-trivial identified-risk rule exists under unknown noise with A1 and $\varphi(a)\neq\varphi(a')$); its guarantee rests on equal noise, so it is reported as a rule, not as a guaranteed bound.
+
+\paragraph{Design.} Five repetitions of five-fold cross-fitting over environments, leave-one-year-out, leave-one-location-out and a cold-start design compare PI-UN with the known-noise $\Lidr$ and minimax rule, the $q=1$ unknown-noise rule, shrunk reuse $L_{\mathrm{sr}}=\hat G_{00}(\hat G_{00}+N_{\mathrm{rep}})^{-1}$ (calibrated shrinkage with the replicate noise $N_{\mathrm{rep}}$), reuse, blind, the zero-skew completion, Hildreth--Houck restarts and a privileged oracle fitted on all four traits. Inference uses per-pair loss differences and a two-way (location $\times$ year) pigeonhole bootstrap \citep{cameron2011} with Holm-gatekept one-sided tests. All case-study criteria are descriptive and none gates the label. Several were known to fail before the run, from the pre-freeze looks: a go/no-go that scored rules on test-split outcomes, two power checks, and a look at realised losses during protocol review. Online Resource~1 lists them; they are computed as pre-registered and reported as pre-known fails.
+
+\paragraph{A pre-transport ceiling diagnostic.} Three training-side quantities indicate, before any transport is attempted, whether a factual-only rule can beat calibrated shrinkage: (i) the headroom, privileged oracle minus shrunk reuse; (ii) $\min\tr\Gamma_{00}$ over the identified set, which is zero when ``no shared disturbance'' is compatible with the factual moments; and (iii) the known-noise excess estimated by the test below. From the pre-freeze looks, the headroom was about 0.8--1.3 share points in resampled studies (2.2--3.1 unresampled), against a fold-to-fold standard deviation of about 5, and $\min\tr\Gamma_{00}=0$ in the basis $(1,m)$ and in a genomic basis (a post hoc diagnostic). The registered superiority criterion asked for a gain of two share points in 20 of 25 folds, which this ceiling rules out. The diagnostic was not pre-registered as a method; the confirmatory run adds the fold-level oracle shares and the excess estimate.
+
+\paragraph{Testing the known-noise prediction (TRU).} Under A2 the realised loss of reuse should match its identified-risk prediction. With unshared variance $N_{\mathrm{un}}=N-N_{\mathrm{rep}}$, the true risk of a rule $L$ exceeds the known-noise prediction by exactly $2\tr(LN_{\mathrm{un}})$ (symmetrised): zero for the blind rule and $2\tr N_{\mathrm{un}}$ for reuse. The statistic $\hat\Xi$ averages, over the test pairs of the 25 primary folds, half the excess of the realised reuse loss over the known-noise centre prediction, corrected for main-effect estimation error; its standard error is the larger of a location-cluster and a two-way bootstrap standard error. The test rejects ``$\tr N_{\mathrm{un}}\le0.03$'' if $\hat\Xi-1.645\,\mathrm{se}>0.03$. A synthetic check on new seeds adopted this rule before the run (0/20 rejections at $N_{\mathrm{un}}=0$, 20/20 at a case-study-sized $N_{\mathrm{un}}$). A rejection is consistent with unshared variance and/or misfit of the model (year effects, hybrid $\times$ location interaction, error of the centre) and does not isolate unshared variance.
+
+\RESULT{G_R1_oracle}{fold-level oracle shares (G\_R1: share at least 10 in 20 of 25 folds); headroom oracle minus shrunk reuse per fold}
+\RESULT{FIG_g2f_ceiling}{FIGURE (Fig.~8): per fold, oracle share against shrunk-reuse share, the diagonal and the $+2$ line, PI-UN as a second marker; headroom histogram (\texttt{fig8\_g2f\_ceiling})}
+\RESULT{G_primary}{per-fold shares of PI-UN, shrunk reuse, blind, oracle; mean gain; Holm-gatekept $p$-values (H\_G1 vs shrunk reuse, H\_G2 vs blind, H\_G3 HH non-inferiority); pre-known fail}
+\RESULT{G_secondaries}{G\_LOYO, G\_LOLO, G2\_primary, G\_KN\_secondary, G\_COLD, G\_SEC, G\_FEAT, G\_NONINF, G\_HOMOSK: values, each with the power-check prediction next to it}
+\RESULT{table_g2f}{TABLE: every arm, pair 1 and pair 2, mean share and fold range; interval widths}
+\RESULT{KNCOV_counts_pair1}{coverage counts of the known-noise intervals (and pair 2); centre-based implied $\tr N_{\mathrm{un}}$ --- one descriptive sentence: interval coverage is not informative about A2 at this size of violation (width about 0.8 loss units against an excess of about 0.28), and no statement about A2 is drawn from it}
+\RESULT{TRU_reject}{$\hat\Xi$, se (location and two-way), $\hat\Xi-1.645\,\mathrm{se}$ against $0.03$; pair 2 reported only (TRU\_pair2\_reject)}
+% [A2_EXCESS_DETECTED] (expected): "Realised reuse loss exceeds the known-noise centre prediction, corrected for main-effect
+%   error, by more than 0.06 (Xi = ..., one-sided 95 % lower bound above 0.03). This is consistent with unshared variance
+%   and/or misfit; it does not isolate unshared variance. Known-noise identified-risk statements are therefore not supported
+%   on these data. It does not validate the unknown-noise statements either: their guarantee is conditional on equal noise
+%   across actions, which G_HOMOSK examines."  [never write "only the unknown-noise statements are valid" or
+%   "attributable to unshared variance"]
+% [A2_EXCESS_NOT_DETECTED]: "No excess larger than 0.03 was detected (the test had power >= 0.8 against a case-study-sized
+%   violation in its synthetic check); this is contrary to the pre-registered expectation."
+% G_primary false (expected): "The pre-registered superiority criterion was not met (a pre-known fail: 0 of 20 pseudo-studies
+%   in the power check); every arm is reported." If G_R1_oracle false: "Even the privileged oracle transports little."
+% G_FEAT false (expected): "The unknown-noise rule performs as calibrated shrinkage; the features did not beat the q = 1 rule."
+% G_HOMOSK false (expected): "Unshared variance varies with maturity, so the unknown-noise rule's guarantee is conditional on
+%   an assumption these data contradict (limitation)."
+% G_primary true (unexpected): use the _blk_g2f wording "against the power check's prediction the pre-registered superiority
+%   criterion was met; not a gate", descriptive only.
+
+\paragraph{Scope.} The finding concerns superiority and non-inferiority of factual-only rules over calibrated shrinkage on these data. Environmental covariates (weather, soil) as transport features were not tested, and other data with richer cross-action structure may behave differently.
+
+% ---- [THEORY_NOTE / CASE_DROPPED]: what Section 5.7 becomes (Section 7 in the earlier draft). Keep, in this order:
+%   (1) "Question and data" unchanged;
+%   (2) "Design" reduced to its first sentence and the sentence "All case-study criteria are descriptive and none gates the label.";
+%   (3) the fixed disclosure sentences G2F_CASE and G2F_SCOPE of decide_v4_4.py, and "Real-data case-study results are
+%       dropped by the label THEORY_NOTE.";
+%   DELETE: "Assumptions on these data" (its empirical sentence on equal noise; keep only the A4 sentence if (1) needs it),
+%   "A pre-transport ceiling diagnostic" (its numbers are pre-freeze looks presented as a finding), "Testing the known-noise
+%   prediction (TRU)", every RESULT box of this subsection, and "Scope".
+
+%=====================================================================================================================
+\section{Discussion}\label{sec:discussion}
+%=====================================================================================================================
+
+\paragraph{What is new and what is classical.} The saddle-point, duality and Chebyshev-centre arguments are classical \citep{poor1980,eldar2005,bental1998,juditsky2009,sion1958}, as is the use of PSD completion to bound an unidentified cross-covariance \citep{grone1984,bakonyi2011,rassler2002}. The paper removes the analyst's choice of uncertainty set by computing it: the null space of the factual map for any finite basis, the identified-risk subspace with its general constraint (\ref{eq:Lid}), and its collapse to $I/2$ under unknown equal noise. On the computational side, eliminating the null space is standard; the new observations are that on the fibre the risk is affine and the residual covariance constant, so that the minimax program is a concave quadratic program over one fixed spectrahedron and certificates come from the duals of the programs already solved. At estimated moments the fibre gives inner bounds and a valid outer certificate, not the statistical programs themselves. The repair that makes any dual point feasible costs one eigenvalue computation.
+
+\paragraph{Limitations.} The theory covers second moments and linear rules; without Gaussianity the sets are outer sets for the laws and nonlinear rules can do better. The feature basis is an assumption that cannot be avoided (Theorem~\ref{thm:necessity}) and can only be partly tested; Proposition~\ref{prop:misfit} quantifies its failure. Equal noise across actions is needed for the unknown-noise null direction, and it was contradicted on the case-study data before the run. The finite-sample certificate needs an almost-sure range, which holds deterministically only in bounded simulators, and a known design matrix $\Psi_\pi$, which holds when the analyst draws the actions. The statistical radius $\eta_n$ is a heuristic on few clusters. Rich or universal feature spaces are not supported: the null space grows with the basis and, in the limit, Theorem~\ref{thm:necessity} applies. The fibre solver is exact only at $\eta=0$; for $\eta>0$ it gives inner bounds when $r_c\le\eta$ and a valid outer certificate, without a Slater point its certificates can be loose, and any speed-up is exploratory and unmeasured at the time of writing; its set-up uses a dense null-space basis, which limits it to $\bar n\le96$ in our memory budget. The simulator cells are constructed, and the evidence that structured transport helps comes from simulators only.
+% [CASE_DROPPED]: replace "and it was contradicted on the case-study data before the run" by "and it is not testable from
+%   factual data alone".
+% [COMP_POP_ONLY / THEORY_NOTE]: replace the last sentence by "The simulator cells are constructed, and no finite-sample claim
+%   that structured transport helps is made, because the finite-sample gate failed."
+
+\paragraph{Conclusion.} Factual second moments identify a linear image of the cross-action covariance. The null space of that image is computable for any finite basis. It tells which rules have a risk the data fix and how far the risk of any other rule can range, and it turns held-out moments into a bound on the risk of a deployed rule. At exact moments all of these are programs over one spectrahedron in $\dim\ker D$ coordinates. The certificate remains valid when the set is estimated badly. When the null space is large, as with unknown noise or dependent products, the bounds can show that little can be transported.
+\RESULT{label}{one sentence per label on what the studies support}
+% [COMP_FULL]     "In the pre-registered studies the software passed its exact tests, the identified risk matched an independent
+%                  truth in model and was accurate at moderate sample sizes, the certificates met the pre-registered coverage
+%                  criteria (minimum ... over cells, under the almost-sure range assumption), and the median time per query
+%                  pair at n = 64 was ... s."
+% [COMP_NO_CERT]  as above without the certificate clause; add "the certificate did not meet its pre-registered coverage gate".
+% [COMP_POP_ONLY] as above without the accuracy clause; add "finite-sample accuracy did not meet its gate".
+% [THEORY_NOTE]   "The studies support the population identities only; the finite-sample and certificate gates failed."
+% [A2_EXCESS_DETECTED]     add "On the maize data, realised losses exceed the known-noise prediction."
+% [A2_EXCESS_NOT_DETECTED] add "On the maize data, no excess over the known-noise prediction was detected."
+On the maize data, a privileged oracle barely beats calibrated shrinkage and ``no shared disturbance'' lies in the identified set; both can be checked before transport is attempted, and when both hold a factual-only rule is unlikely to beat shrinkage by much on these data.
+% [CASE_DROPPED]: delete this last sentence.
+
+\backmatter
+
+\bmhead{Supplementary information}
+Online Resource~1 (\texttt{online\_resource\_1.pdf}) gives the pre-registered gates and thresholds, the world and cell definitions, the case-study criteria with the pre-known fails, the changes made before the run, the exploratory speed-up figure and per-cell tables. \todo{add the per-cell tables and figures from the confirmatory outputs after the verdict}
+
+\section*{Statements and Declarations}
+\begin{itemize}
+\item \textbf{Funding.} This research received no funding.
+\item \textbf{Competing interests.} The author declares no competing interests.
+\item \textbf{Ethics approval and consent to participate.} Not applicable.
+\item \textbf{Consent for publication.} Not applicable.
+\item \textbf{Data availability.} The maize field-trial data are the Genomes to Fields 2022 Maize Genotype by Environment Prediction Competition release \citep{g2f2023data}, CyVerse Data Commons, \url{https://doi.org/10.25739/tq5e-ak26}, described by \citet{lima2023} and released under the Open Data Commons Public Domain Dedication and License; we used the training trait file (2014--2021). All other data are simulator outputs generated by the code below; the generated outputs will be in the archived release.
+\item \textbf{Code availability.} All code is in the GitHub repository \url{https://github.com/vinhqdang/world_models}. The \texttt{genkd} module, all runners, the frozen protocol, its manifest, the decision code and its tests are in the frozen commit \texttt{d2cef6f}, to which the confirmatory run is bound. The exploratory fibre solver (\texttt{fastsdp}), its tests and its benchmark were added after the freeze, in commit \todo{hash of the commit adding \texttt{fastsdp}, to be filled at submission}. The repository includes a script that downloads the case-study file and checks its hash. \todo{add the archived release DOI (e.g.\ Zenodo) after the verdict}
+\item \textbf{ORCID.} Quang-Vinh Dang: 0000-0002-3877-8024.
+\item \textbf{Author contribution.} Q.-V.\ D.\ is the sole author.
+\item \textbf{Use of generative AI.} During the preparation of this work the author used generative AI tools to support the writing of the manuscript. All research ideas are the author's own. After using these tools, the author reviewed and edited the content as needed and takes full responsibility for the content of the published article.
+\end{itemize}
+
+\begin{appendices}
+
+%=====================================================================================================================
+\section{Robustness to the basis}\label{app:robust}
+%=====================================================================================================================
+
+\begin{theorem}[a cross-action restriction is necessary]\label{thm:necessity}
+Let the loadings at two actions $a\neq a'$ be otherwise unrestricted, with $r\ge2$ drivers, $\varrho=G(a)\xi$, $\xi\sim\mathcal N(0,I_r)$. The worlds $G(\cdot)\mathcal R(\cdot)$, with $\mathcal R$ a continuous $SO(r)$-valued field, have the same factual laws and cross-covariances $\{G(a')\mathcal QG(a)^\top:\mathcal Q\in SO(r)\}$, whose convex hull contains $0$. Hence for every $d$ the blind rule is minimax among all measurable rules with risk $\tr C(a')$, and every linear rule that uses the factual outcome has a strictly larger worst-case risk. Over the rotated worlds, the minimax regret is the squared Chebyshev radius of $\mathrm{conv}\{G(a')\mathcal QG(a)^\top:\mathcal Q\in SO(r)\}$; over all worlds with the same factual laws (which include $O(r)$ rotations and worlds with extra drivers) it is at least this, and no data reduce it.
+\end{theorem}
+
+\begin{proposition}[union of candidate bases]\label{prop:union}
+Let $\psi^1,\dots,\psi^m$ be candidate bases, each satisfying A1 and A2, and let the query action lie in the factual support, $a'\in\supp P_A$. Then $M(a)$ and $\tr C(a')$ are the same for all candidates, and the cross-covariances compatible with the factual moments and with some candidate form $\bigcup_i(\Ks^i+\calD^i(a',a))$.
+\begin{enumerate}[label=(\arabic*)]
+\item The worst-case risk of $\yhat_L$ is $\max_i\bar R^i(L)$, and the minimax rule solves one convex program, $\min_{L,t,Y^i}t$ subject to $\ip{Y^i}{\Gs^i}+\tr LN_0L^\top\le t$, $Y^i\succeq Q^i_L$, $Y^i=(Y^i)^\tau$.
+\item The minimax regret is at least $\tfrac14\max_{i,j}\mathrm{dist}_M(\Ks^i+\calD^i,\Ks^j+\calD^j)^2$.
+\item For nested candidates $\psi\subset\psi^+$, both satisfying A1, the zero-padded embedding of $\calS^\psi$ into the coefficient space of $\psi^+$ is contained in $\calS^{\psi^+}$; hence $\Ks^{\psi}+\calD^\psi\subset\Ks^{\psi^+}+\calD^{\psi^+}$ and every risk interval and minimax value is non-decreasing from $\psi$ to $\psi^+$.
+\end{enumerate}
+Without A2 the same holds with the noise block of Theorem~\ref{thm:dual}: the constraint $\lambda_0\succeq L^\top L$ is added for each candidate and $\tr LN_0L^\top$ is replaced by $\tr L\Nlb L^\top$.
+\end{proposition}
+
+\begin{proposition}[misspecification]\label{prop:misfit}
+Let the true shared part be $[G_\psi(a)+E(a)]\xi$ with $G_\psi(a)=\sum_j\psi_j(a)B_j$ for the same disturbance $\xi$, $\Gamma_\psi=BB^\top$ the coefficient covariance of the basis part, and $\varepsilon(a)=\norm{E(a)}_F$. Let $R_{\mathrm{sig}}=R-\tr LNL^\top$ and let $\tilde R_{\mathrm{sig}}(L)$ be the true signal risk. Then for every $L$
+\begin{equation}\label{eq:misfit1}
+\big|\sqrt{\tilde R_{\mathrm{sig}}(L)}-\sqrt{R_{\mathrm{sig}}(L;\Gamma_\psi)}\big|\le\varepsilon(a')+\norm{L}_{\mathrm{op}}\varepsilon(a).
+\end{equation}
+Let $\tilde T$ be the population limit of the moment regression, $\iota_\phi=\lambda_{\min}(\E[\phi\phi^\top])$ for the product features $\phi$, $\bar\varepsilon=\sup_a\varepsilon(a)$ and $\bar g=\sup_a\norm{G_\psi(a)}_F$. Then $\norm{\Pi_+\Gamma_\psi-\tilde T}_F\le\eta_{\mathrm{basis}}(\bar\varepsilon):=\iota_\phi^{-1/2}(2\bar g\bar\varepsilon+\bar\varepsilon^2)$ and
+\begin{equation}\label{eq:misfit2}
+\begin{aligned}
+\tilde R(L)&\le B_\varepsilon(L)\\
+&:=\Big(\sqrt{\bar R_{\eta_{\mathrm{basis}}(\bar\varepsilon)}(L)-\tr LNL^\top}+\varepsilon(a')\\
+&\qquad+\norm{L}_{\mathrm{op}}\varepsilon(a)\Big)^2+\tr LNL^\top,
+\end{aligned}
+\end{equation}
+with $\bar R_\eta(L)=\max_{\calS_\eta(\tilde T)}R(L;\cdot)$.
+\end{proposition}
+
+\paragraph{Breakdown value.} With $N=0$ and $L=I$, (\ref{eq:misfit1}) gives $\sqrt{\tilde R_{\mathrm{reuse}}}\ge\sqrt{R(I;\Gamma_\psi)}-2\varepsilon$, and $R(I;\Gamma_\psi)\ge R^-_{\mathrm{reuse}}(\varepsilon):=\min_{\calS_{\eta_{\mathrm{basis}}(\varepsilon)}(\tilde T)}R(I;\cdot)\ge R(I;\tilde T)-\norm{\Pi_+Q_I}_F\,\eta_{\mathrm{basis}}(\varepsilon)$. Transport by a rule $L$ therefore beats reuse whenever $\sqrt{B_\varepsilon(L)}<\sqrt{R^-_{\mathrm{reuse}}(\varepsilon)}-2\varepsilon$, and the breakdown value $\varepsilon^*$ is the root of $\sqrt{B_\varepsilon(L)}+2\varepsilon=\sqrt{R^-_{\mathrm{reuse}}(\varepsilon)}$. The guarantee survives misspecification below $\varepsilon^*$ and is not claimed above it.
+
+%=====================================================================================================================
+\section{Proofs}\label{app:proofs}
+%=====================================================================================================================
+
+\paragraph{Two classical tools.} For a compact convex set $\mathcal K$ of $d\times d$ matrices, $c\ge0$ and $M\succ0$, let $R(L;K)=c-2\ip{L}{K}+\tr(LML^\top)$.
+
+\begin{lemma}[robust linear prediction; classical]\label{lem:p1}
+(1) $\min_L\max_{K\in\mathcal K}R(L;K)=c-\min_{K\in\mathcal K}\norm{K}_M^2$, attained by the unique $L^\circ=K^\circ M^{-1}$ with $K^\circ$ the minimum-$\norm{\cdot}_M$ element of $\mathcal K$. (2) If every $K\in\mathcal K$ is the cross-covariance of a Gaussian world in which $\varrho\sim\mathcal N(0,M)$ and the target has variance trace $c$, $L^\circ\varrho$ is minimax among all measurable rules. (3) If $(c,K,M)$ vary affinely with $\theta$ in a compact convex $\Theta$ with $M_\theta\succ0$, $\min_L\max_\theta R=\max_\theta[c_\theta-\tr(K_\theta M_\theta^{-1}K_\theta^\top)]$.
+\end{lemma}
+
+\begin{lemma}[minimax regret; classical]\label{lem:p2}
+With $\Reg(L;K)=\norm{LM-K}_M^2$, $\min_L\max_{K\in\mathcal K}\Reg=r_M(\mathcal K)^2$, attained at $K_cM^{-1}$ with $K_c$ the Chebyshev centre; in Gaussian worlds every measurable rule has $\sup_K\Reg\ge r_M^2\ge\diam_M(\mathcal K)^2/4$; and $r_M^2\le\frac{k_\calD}{2(k_\calD+1)}\diam_M^2$ if $\mathcal K$ lies in a $k_\calD$-dimensional affine space \citep{jung1901}.
+\end{lemma}
+
+\begin{proof}[Proofs of Lemmas~\ref{lem:p1} and~\ref{lem:p2}]
+Completing the square, $R(L;K)=c-\norm{K}_M^2+\norm{LM-K}_M^2$. With $K^\circ$ the projection of $0$ onto $\mathcal K$, $\langle K^\circ,K-K^\circ\rangle_M\ge0$, so $R(L^\circ;K)=c-2\langle K^\circ,K\rangle_M+\norm{K^\circ}_M^2\le c-\norm{K^\circ}_M^2$, with equality at $K^\circ$, and $\max_KR(L;K)\ge R(L;K^\circ)\ge c-\norm{K^\circ}_M^2$ for any $L$; uniqueness follows from strict convexity in $L$. For (2), in the Gaussian world with cross-covariance $K^\circ$ the conditional mean of the target given $\varrho$ is $K^\circ M^{-1}\varrho$, so every measurable rule has risk at least $c-\norm{K^\circ}_M^2$ there. For (3), $R$ is affine in $\theta$ and convex in $L$, so Sion's theorem \citep{sion1958} exchanges min and max, and the inner minimum is $c_\theta-\tr(K_\theta M_\theta^{-1}K_\theta^\top)$. Lemma~\ref{lem:p2}: $Z=LM$ ranges over all matrices, so $\min_L\max_K\Reg=\min_Z\max_K\norm{Z-K}_M^2=r_M^2$, with the centre in $\mathcal K$. For the Gaussian bound take, by Sion's theorem on the weak-$*$ compact set of priors on $\mathcal K$, a prior $\pi$ with $\E_\pi\norm{K-K_\pi}_M^2=r_M^2$; the posterior mean is $K_\pi M^{-1}\varrho$, so any measurable $T$ has $\sup_K\Reg(T;K)\ge\E_\pi\norm{K-K_\pi}_M^2=r_M^2$. The diameter and Jung bounds are elementary.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:bin}]
+The residual is $\tilde\varrho=U(b+\theta)+\nu$ and the target residual is $V(b+\theta)$, so the error of $\hat\mu(a')+L\tilde\varrho$ is $(V-LU)(b+\theta)-L\nu$. Given $H$ and $a$, $\E[b\mid H]=0$, $\E[\nu\mid H,a,b]=0$ and $\mathrm{Cov}(\nu\mid H,a,b)=N$ give the conditional second moment $\tr[(V-LU)(\E[bb^\top\mid H]+\theta\theta^\top)(V-LU)^\top]+\tr LNL^\top$. By A4 the bin average can be taken inside this expression, which is linear in $\E[bb^\top\mid H]+\theta\theta^\top$. The same computation gives $\E[\tilde\varrho\tilde\varrho^\top\mid a,\omega]=U\tilde\Gamma_\omega U^\top+N$, and, under A1, the coefficient matching of (\ref{eq:moments}) gives the identification.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:set}]
+(1) $(\Gamma,N)$ reproduces the moment function if and only if $D(\Gamma,N)=\mathsf m$, because the $h_l$ are linearly independent on the support; $\Gamma\succeq0$ if and only if $\Gamma=\E[bb^\top]$ for some $b$, and $N\in\calN$ is the noise model. $\calS$ is the intersection of an affine space with a product of PSD cones, a spectrahedron, and lies in $(\Gamma_0,N_0)+\ker D$. For Gaussian $(b,\nu)$ given the action, the law of $\varrho\mid a$ is $\mathcal N(0,m(a))$. (2) The null-space formula is (\ref{eq:moments}). For $\tau$-odd $X$, $\sum_{j,k}c^l_{jk}X_{jk}=\sum_{j<k}c^l_{jk}(X_{jk}+X_{kj})=0$ since $c^l_{jk}=c^l_{kj}$ and $X_{kj}=X_{jk}^\top=-X_{jk}$. Under A1, $c$ is the identity on the products, so $D(X,Z)=0$ forces $\sym X_{jk}=0$ for $(j,k)\ne(0,0)$, $X_{jj}=0$ for $j\ge1$ and $X_{00}+Z=0$; with A2 ($Z=0$) the null space is $\mathcal V_-\times\{0\}$, without A2 it also contains $(-E_{00}\otimes Z,Z)$. If A1 fails, a nontrivial relation $\sum_{j\le k}\alpha_{jk}\varphi_j\varphi_k=0$ gives a $\tau$-even element, so the null space is strictly larger than $\mathcal V_-\times\{0\}$. The element $(-E_{00}\otimes Z,Z)$ lies in the null space for every basis because $c^l_{00}=[l=0]$ ($\varphi_0^2=h_0$) and $N$ enters $D_0$ only, which is where equal noise across actions is used. (3) Two points of $\calS$ differ by an element of $\ker D$, so a functional orthogonal to $\ker D$ is constant on $\calS$. Conversely, at a strictly feasible $(\Gamma_c,N_c)$ every $(\Gamma_c+tX,N_c+tZ)$ with $(X,Z)\in\ker D$ and $|t|$ small lies in $\calS$, and constancy forces $\ip{Q}{X}+\ip{P}{Z}=0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lid}]
+By (\ref{eq:risk}), the change is $t[\ip{Q_L}{X}+\tr(LZL^\top)]$ and $\ip{Q_L}{X}=\tr(VXV^\top)-2\ip{L}{VXU^\top}+\tr(LUXU^\top L^\top)$. Since the executed action lies in the support, $UXU^\top+Z=\sum_lh_l(a)D_l(X,Z)=0$, so the quadratic terms cancel and (\ref{eq:riskchange}) follows; the cancellation uses $a$ only, so $\Lid$ is affine for every $a'$. If $L\in\Lid$ the risk is constant on $\calS$, because two points of $\calS$ differ by a null-space element; the converse under strict feasibility is Theorem~\ref{thm:set}(3) applied to $(Q_L,L^\top L)$. If the product relations hold at $a'$, $VXV^\top+Z=0$ by the same argument, so $\tr(VXV^\top)=-\tr Z$. On $\Lid$, $R(\cdot;\Gamma_c,N_c)$ is the same function for every $(\Gamma_c,N_c)\in\calS$; it is strictly convex with Hessian $2(I\otimes M)\succ0$ by A3, and minimising it over an affine set is an equality-constrained quadratic program, solved by its KKT system.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:split}]
+Under A1--A2, $\ker D=\mathcal V_-\times\{0\}$, so $\Pi_+\Gamma=\Gs$ on $\calS$. For $\tau$-even $X$, $X_{kj}=X_{jk}=X_{jk}^\top$ and $VXU^\top$ is symmetric; for $\tau$-odd $X$, $VXU^\top=\sum_{j<k}w_{jk}X_{jk}$ is skew and $VXV^\top=0$. This gives the split, the risk formula and, by (\ref{eq:Lid}), $\Lid=\{L:\ip{\skw L}{W}=0\ \forall W\in\mathrm{span}\{\sum_{j<k}w_{jk}X_{jk}\}\}$. If $\varphi(a)\ne\varphi(a')$, then $u,v$ are linearly independent (both have first entry 1), some $w_{jk}\ne0$, the span is $\mathrm{Skew}(d)$ and $\Lid=\mathrm{Sym}(d)$. Minimising the strictly convex $\Rplus$ over symmetric matrices gives $LM+ML=2\Ks$, and $\tr(\Lsym M\Lsym)=\ip{\Lsym}{\Ks}$ gives the identified risk. The interval follows because a linear functional on the compact convex connected set $\calD$ attains every value between its extremes $\mp h_\calD(\mp\skw L)$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:unknown}]
+For $(-E_{00}\otimes Z,Z)$, $\tr(VXV^\top)=-v_0^2\tr Z=-\tr Z$ and $\ip{L}{VXU^\top}=-v_0u_0\ip{L}{Z}=-\ip{L}{Z}$, so (\ref{eq:Lid}) requires $2\ip{L}{Z}=\tr Z$ for every symmetric $Z$, that is $\sym L=I/2$. Under A1 the null space is $\mathcal V_-\times\{0\}$ plus these directions; the $\tau$-odd constraints are those of Corollary~\ref{cor:split}, which force $\skw L=0$ when $\varphi(a)\ne\varphi(a')$ and are void when $\varphi(a)=\varphi(a')$. In the latter case $K$ is symmetric and $R(I/2+S)=\tr M/4+\tr(SMS^\top)$, minimised at $S=0$. For $\varphi=(1,a,a^2)$ the $\tau$-even direction with $X_{11}=2E$, $X_{02}=X_{20}=-E$ gives $VXU^\top=-(a-a')^2E$ and $\tr(VXV^\top)=0$, so $\ip{L}{E}=0$ for all symmetric $E$, i.e.\ $\sym L=0$, incompatible with $\sym L=I/2$. For the binary code, $(E_{00}-E_{11})\otimes E$ gives $VXU^\top=(1-zz')E$ and $\tr(VXV^\top)=(1-z'^2)\tr E=0$, so $\sym L=0$ when $z\ne z'$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:stable}]
+(a) Let $\Gamma=\Gamma_0+X\in\calS$, $X\in\mathcal V_-$. Since $\Omega$ is $\tau$-even, $\ip{\Omega}{X}=0$, so $\ip{\Omega}{\Gamma}=0$, and $\Gamma,\Omega\succeq0$ give $\Gamma\Omega=0$: $\Gamma$ vanishes on $\ker\Gamma_0$, hence $X\,\ker\Gamma_0=0$ and $X=0$ by (C2). (b) If $W\in\mathcal T\cap\mathcal V_-$, $0=\ip{\Omega}{W}=\ip{\Omega}{P_0WP_0}$ with $P_0WP_0\succeq0$ and $\Omega\succ0$ on $\ker\Gamma_0$, so $P_0WP_0=0$ and $W=0$ by (C2$'$). Conversely, (C2$'$) holds because $P_0XP_0=0$ puts $X$ in $\mathcal T$; the subspace $\{P_0XP_0:X\in\mathcal V_-\}$ meets the PSD cone only at $0$, so by the theorem of the alternative its orthogonal complement contains a matrix $Y$ positive definite on $\ker\Gamma_0$, and $\Omega=P_0YP_0$ is $\tau$-even, which is (C1). For the bound, $\Gamma\succeq0$ implies $W=\Gamma-\Gamma_0\in\mathcal T$ and $\norm{\Pi_+W}_F\le\eta$; $\Pi_+W\neq0$ on the compact $\mathcal T\cap\{\norm{W}_F=1\}$, so $\kappa>0$. (c) Work in an orthonormal basis adapted to $\mathrm{range}\,\Gamma_0\oplus\ker\Gamma_0$, so $\Gamma_0=\mathrm{diag}(\Lambda_0,0)$ with $\Lambda_0\succeq e_+I$ and, since $P_0XP_0=0$, $X=\left(\begin{smallmatrix}X_{RR}&X_{RK}\\X_{KR}&0\end{smallmatrix}\right)$. For $t\in(0,t_0]$ put $\Gamma_t=\Gamma_0+tX+c_Xt^2I$. Its $\ker\Gamma_0$ block is $c_Xt^2I\succ0$, and its Schur complement is $\Lambda_0+tX_{RR}+c_Xt^2I-c_X^{-1}X_{RK}X_{KR}\succeq(e_+-t\norm{X}_{\mathrm{op}}-e_+/2)I\succeq0$, so $\Gamma_t\succeq0$. Because $X$ is $\tau$-odd and $I$ is $\tau$-even, $\Pi_+\Gamma_t-\Gs=c_Xt^2I$, of Frobenius norm $c_Xt^2\sqrt{\bar n}$. Choosing $t=(\eta/(c_X\sqrt{\bar n}))^{1/2}$ gives $\Gamma_t\in\calS_\eta(\Gs)$, and since $X\perp I$, $\norm{\Gamma_t-\Gamma_0}_F\ge t\norm{X}_F$. The final statement combines (a), (b) and this bound.
+\end{proof}
+
+\begin{proof}[Proofs of Theorem~\ref{thm:dual} and Lemma~\ref{lem:repair}]
+Write $N=\Nfix+N'$ ($N'\succeq0$ without A2, $N'=0$ with A2) and $D(\Gamma,N)=\hat t+e$ with $\norm{e}_W\le\eta$. The Lagrangian with multiplier $\lambda$ is $\ip{Q_L-D^*_\Gamma\lambda}{\Gamma}+\ip{L^\top L-\lambda_0}{N'}+\ip{\lambda}{\hat t-D(0,\Nfix)}+\ip{\lambda}{e}+\tr(L\Nfix L^\top)$, using $\tr(LNL^\top)=\ip{L^\top L}{N}$ and that $N'$ enters $D_0$ only. Its supremum over $\Gamma\succeq0$, $N'\succeq0$ and $\norm{e}_W\le\eta$ is finite if and only if $D^*_\Gamma\lambda\succeq Q_L$ and $\lambda_0\succeq L^\top L$, and then equals the objective of (\ref{eq:dual}), since $\sup_{\norm{e}_W\le\eta}\ip{\lambda}{e}=\eta\norm{\lambda}_{W^{-1}}$. This is weak duality, valid at every point of $\calS_\eta$. The dual is strictly feasible ($\lambda_l=\gamma\E_\pi[h_l]I$ gives $D^*_\Gamma\lambda=\gamma\Phi_\pi\succ Q_L$ and $\lambda_0=\gamma I\succ L^\top L$ for large $\gamma$), and the primal set is compact, so there is no gap and the maximum is attained; the range is an interval because $\calS_\eta$ is convex. Under A1--A2, $\{D^*_\Gamma\lambda\}$ is the set of $\tau$-even matrices. Lemma~\ref{lem:repair}: $\sum_lc^l_{jk}\E_\pi[h_l]=\E_\pi[\varphi_j\varphi_k]$, so the repair adds $\gamma\Phi_\pi$ to $D^*_\Gamma$ and $\gamma I$ to $\lambda_0$ ($h_0\equiv1$); the choice of $\gamma$ makes $\Phi_\pi^{-1/2}(D^*_\Gamma\lambda-Q_L)\Phi_\pi^{-1/2}\succeq0$ and $\lambda_0-L^\top L\succeq0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:minimax}]
+By Theorem~\ref{thm:dual}, $\max_{\calS_\eta}R(L)$ is the infimum over feasible $\lambda$, and the Schur complement turns $D^*_\Gamma(\lambda)\succeq(V-LU)^\top(V-LU)$ and $\lambda_0\succeq L^\top L$ into the two linear matrix inequalities of (\ref{eq:sdp}); minimising jointly over $(L,\lambda)$ gives $\min_L\max_{\calS_\eta}R$. The epigraph forms are standard. Each $R(\cdot;\Gamma,N)$ is strictly convex by A3, so their maximum is strictly convex and coercive, with a unique minimiser. $R$ is affine in $(\Gamma,N)$ on the compact convex $\calS_\eta$, so Sion's theorem exchanges min and max; with $(\Gamma^\circ,N^\circ)$ maximising the concave function $\min_LR(L;\cdot)$, $R(\Lo;\Gamma^\circ,N^\circ)\le\max R(\Lo;\cdot)=\min_LR(L;\Gamma^\circ,N^\circ)$, so $\Lo$ is the best linear predictor at that point. If $\eta=0$, $(\Gamma^\circ,N^\circ)\in\calS$ reproduces the factual moments, and in the Gaussian world with these parameters that predictor is the conditional mean, so no measurable rule has a smaller risk there, and hence none has a smaller worst case. For $\eta>0$ the point $(\Gamma^\circ,N^\circ)$ need not reproduce the factual moments, so this argument is not available.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:structure}]
+(1) $\Ks+\Delta=\Lsym M+(\Delta-\Delta^\star)$, and $\langle\Lsym M,\Delta-\Delta^\star\rangle_M=\ip{\Lsym}{\Delta-\Delta^\star}=0$ (symmetric against skew), with $\norm{\Lsym M}_M^2=\ip{\Lsym}{\Ks}$; combine with the completed square. (2) Lemma~\ref{lem:p1} with $\mathcal K=\Ks+\calD$ and (1). (3) If $\Delta^\star\in\calD$ then $\Delta^\circ=\Delta^\star$ and $\Lo=\Lsym$, whose risk is constant by (1); conversely, if $\Lo$ is symmetric, $\sym(\Lo M)=\Ks$ and uniqueness of the symmetric solution gives $\Lo=\Lsym$. If $\Delta^\star\notin\calD$, $\Delta^\circ$ lies on the relative boundary of $\calD$. If $\calS$ contains a positive definite matrix and some $w_{jk}\neq0$, the map $\Pi_-\Gamma\mapsto\Delta_\Gamma$ is onto $\mathrm{Skew}(d)$ and $\calD$ has interior, so every $\Gamma$ with $\Delta_\Gamma=\Delta^\circ$ lies on the relative boundary of $\calS$ and is singular; otherwise every element of $\calS$ is singular. In both cases the world of $\Delta^\circ$ is a boundary (rank-deficient) world. (4) $L=I$ gives $\Lsym=I$ iff $\Ks=M$, and then $\Delta^\star=0$; $L=0$ is $\Lsym$ iff $\Ks=0$. (5) For $d=2$, $\calD=[\delta_-,\delta_+]J$, $\norm{\delta J}_M^2=\delta^2\tr M^{-1}$, symmetry of $X+\delta^*JM^{-1}$ gives $\delta^*$, and the projection is a clip.
+\end{proof}
+
+\begin{corollary}[integrated risk]\label{cor:integrated}
+For a query law $\pi$, $\min_{L(\cdot)}\max_{\calS}\E_\pi R=\max_{\calS}\E_\pi[\tr C(a')-\norm{K_\Gamma(a',a)}_{M(a)}^2]$, a concave program, and the minimiser is the family of best linear predictors of one least favourable $\Gamma^\circ$.
+\end{corollary}
+\begin{proof}
+$\E_\pi R$ is linear in $\Gamma$ and convex in the family $L(\cdot)$, so Sion's theorem applies; the inner minimum is the BLUP value, concave in $\Gamma$. $\max_\calS\E_\pi R(L(\cdot);\cdot)$ is strongly convex in the family $L(\cdot)$ (its quadratic part $\E_\pi\tr LML^\top$ does not depend on $\Gamma$), so it has a unique minimiser $L^\circ(\cdot)$. With $\Gamma^\circ$ a maximiser of the concave dual, $\E_\pi R(L^\circ;\Gamma^\circ)\le\mathsf v=\min_L\E_\pi R(L;\Gamma^\circ)$, so $L^\circ$ minimises $\E_\pi R(\cdot;\Gamma^\circ)$, that is $L^\circ(a,a')=K_{\Gamma^\circ}(a',a)M(a)^{-1}$ $\pi$-a.e.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:q1}]
+$R$ is affine in $G$ on the compact convex $\mathcal G$ and strictly convex in $L$, so by Sion's theorem $\min_L\max_{\mathcal G}R=\max_{\mathcal G}\min_LR=\max_{\mathcal G}f$, the inner minimiser being $GM^{-1}$. $\max_{\mathcal G}R(\cdot;G)$ is strictly convex, so it has a unique minimiser $L^\circ$; with $G^\circ$ maximising $f$, $R(L^\circ;G^\circ)\le\max_{\mathcal G}R(L^\circ;\cdot)=f(G^\circ)=\min_LR(L;G^\circ)$, so $L^\circ=G^\circ M^{-1}$. $f$ is strictly concave ($\tr GM^{-1}G=\norm{M^{-1/2}G}_F^2$), and its unconstrained maximiser solves $M^{-1}G+GM^{-1}=I$, that is $G=M/2$. Hence $G^\circ=M/2$, equivalently $L^\circ=I/2$, if and only if $M/2\in\mathcal G$, that is $\Nlb\preceq M/2$. At $L=I/2$, $I-L-L^\top=0$ and $R=\tr M/4$. For $d=1$, $G^\circ=\min\{m/2,m-n_{\mathrm{lb}}\}$. The blind rule has $R(0;G)=\tr G$, maximal at $G=M-\Nlb$, and it is minimax only if $G^\circ M^{-1}=0$, i.e.\ $M-\Nlb=0$. The vertex counterexample: for fixed $L$, $\max_{0\preceq G\preceq G_{\max}}\tr(GS_L)=\tr((G_{\max}^{1/2}S_LG_{\max}^{1/2})_+)$, attained at $G_{\max}^{1/2}\Pi^{\mathrm{pos}}G_{\max}^{1/2}$ with $\Pi^{\mathrm{pos}}$ the projector on the positive eigenspace of $G_{\max}^{1/2}S_LG_{\max}^{1/2}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:plugin}]
+(1) $\Gamma_0\in\calS\subset\calS_\eta$ on $\calE_n$. (2) For $\tau$-even $Y$, $\ip{Y}{\hat T}\le\ip{Y}{\Gs}+\eta\norm{Y}_F$ on $\calE_n$, so $\bar R_n(L)\le\bar R(L)+2\eta\norm{Y^*_L}_F$; $\bar R(L)-\tr(LML^\top)$ is convex because $M$ is constant on $\calS$, so $\bar R(L)\ge\mathsf v+\norm{(L-\Lo)M^{1/2}}_F^2$, and $L=\hat L$ gives the rule bound. (3) On $\calE_n$, $\calS_\eta\subset\calS_{2\eta}(\Gs)\subset\Gamma_0+(2\eta/\kappa)\mathrm{Ball}_F$ by Proposition~\ref{prop:stable}(b), and $\Gamma\mapsto\ip{Q_L}{\Gamma}$ is $\norm{Q_L}_F$-Lipschitz. (4) follows from $\epsilon$-optimal certificates and the H\"older error bound of \citet{sturm2000}; the remark on the exponent is Proposition~\ref{prop:stable}(c), which concerns the set and not the value. (5) is the delta method for the cluster-robust least-squares coefficients and the chi-square quantile, with the target identified by Lemma~\ref{lem:bin}.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:fibre}]
+(1) $(X_k,Z_k)\in\ker D$, so $D(\Gamma(x),N(x))=D(\Gamma_c,N_c)$, and $R$ is linear in $(\Gamma,N)$ by (\ref{eq:risk}), which gives the affine form and the range. (2) As in the proof of Theorem~\ref{thm:lid}, $UX_kU^\top+Z_k=0$ for the executed action in the support, so $M$ is constant on the fibre. For fixed $x$, $\min_LR(L;\Gamma(x),N(x))=f(x)$ with minimiser $V\Gamma(x)U^\top M^{-1}$; $f$ is concave because $x\mapsto V\Gamma(x)U^\top$ is affine and $M$ does not depend on $x$. Sion's theorem on the compact convex $\calF$ (compact because $\Phi_\pi\succ0$, as for $\calS_\eta$) exchanges min and max, and the minimax rule is the best linear predictor at a maximiser, as in the proof of Theorem~\ref{thm:minimax}. (3) The program $\max\{\zeta^\top x:x\in\calF\}$ is a linear program over a compact spectrahedron with a Slater point, so conic duality gives a dual matrix $\mathcal Z\succeq0$ attaining the dual optimum, with $\ip{\mathcal Z}{S_0+\sum_kx_k\mathfrak B_k}=0$ at a maximiser \citep{vandenberghe1996}. Stationarity of the Lagrangian $\zeta^\top x+\ip{\mathcal Z}{S_0+\sum_kx_k\mathfrak B_k}$ in $x$ gives $\zeta_k+\ip{\mathcal Z}{\mathfrak B_k}=0$, that is $\ip{Q_L+\mathcal Z_\Gamma}{X_k}+\ip{L^\top L+\mathcal Z_N}{Z_k}=0$ for all $k$: the pair $(Q_L+\mathcal Z_\Gamma,L^\top L+\mathcal Z_N)$ is orthogonal to $\ker D$, hence in the range of the adjoint of $D$, which is $\{(D^*_\Gamma\lambda,\lambda_0)\}$. With $\mathcal Z\succeq0$, $D^*_\Gamma\lambda=Q_L+\mathcal Z_\Gamma\succeq Q_L$ and $\lambda_0=L^\top L+\mathcal Z_N\succeq L^\top L$. For the minimax program, $M\succ0$ makes $f$ a smooth concave quadratic with the unique inner minimiser $V\Gamma(x)U^\top M^{-1}$, and the Karush--Kuhn--Tucker conditions at the maximiser $x^\circ$ (valid under the Slater condition) give $\nabla f(x^\circ)+(\ip{\mathcal Z}{\mathfrak B_k})_k=0$ and complementary slackness for a dual matrix $\mathcal Z\succeq0$. Differentiating $f$ directly, $\partial_kf(x^\circ)=\tr(VX_kV^\top)-2\ip{\Lo}{VX_kU^\top}$, while $\zeta_k(\Lo)$ has the further terms $\tr(\Lo(UX_kU^\top+Z_k){\Lo}^\top)$, which vanish because $UX_kU^\top+Z_k=0$ (part (2)); so $\nabla f(x^\circ)=\zeta(\Lo)$, and $\mathcal Z$ satisfies the optimality conditions of $\max\{\zeta(\Lo)^\top x:x\in\calF\}$ at $x^\circ$ and is a dual matrix of that program. (4) Every point of $\calS_c$ has moment coefficients $D(\Gamma_c,N_c)$, at $W$-distance $r_c\le\eta$ from $\hat t$, so $\calS_c\subset\calS_\eta$; the inner inequalities follow. The outer one is weak duality (Theorem~\ref{thm:dual}) for the repaired $\lambda$, which is exactly feasible whatever $\mathcal Z$ was; it uses neither $r_c\le\eta$ nor the Slater point. For an exact dual matrix, strong duality on the fibre gives $R_c(L)+h_\calF(\zeta)=\ip{\lambda}{D(\Gamma_c,N_c)-D(0,\Nfix)}+\tr(L\Nfix L^\top)$ for the unrepaired $\lambda$, so the outer bound minus the inner one is $\ip{\lambda}{\hat t-D(\Gamma_c,N_c)}+\eta\norm{\lambda}_{W^{-1}}\le(r_c+\eta)\norm{\lambda}_{W^{-1}}$ by the Cauchy--Schwarz inequality for the pairing of $\norm{\cdot}_W$ and $\norm{\cdot}_{W^{-1}}$; the repair raises the bound by a further amount that vanishes with $\gamma$. If $\eta=0$ and $\hat t=\mathsf m$, every point of $\calS$ is on the fibre, so $\calS_c=\calS$ and both gaps vanish before the repair.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:cert}]
+For fixed exactly feasible $\lambda$, $R(L)\le\ip{\lambda}{\mathsf m}-\ip{\lambda_0}{\Nfix}+\tr(L\Nfix L^\top)$ deterministically by Theorem~\ref{thm:dual} with $\eta=0$ ($\mathsf m$ includes the noise in its constant block). $\hat\theta$ is a linear functional of the fold-C least-squares coefficients with population mean equal to this bound, and it is asymptotically normal with the cluster-robust standard error.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bet}]
+(i) By the known design and A4, $\E[(\Psi_\pi^{-1}h(a))_l\,\varrho\varrho^\top]=\sum_{l'}(\Psi_\pi^{-1}\E[hh^\top])_{ll'}\mathsf m_{l'}=\mathsf m_l$, so $\E g=\sum_l\ip{\lambda_l}{\mathsf m_l}$. (ii) Weak duality (Theorem~\ref{thm:dual}) gives $R(L)\le\sum_l\ip{\lambda_l}{\mathsf m_l}+c_N$. (iii) Let $x_i=\max\{0,(g_i-\glo)/(\ghi-\glo)\}\le1$, with mean $\theta_x\ge(\E g-\glo)/(\ghi-\glo)$. For $m\in[0,1)$ let $K_t(m)=\prod_{i\le t}\{1+\beta_i(m)(m-x_i)\}$ with $\beta_i(m)=\min\{\tilde\beta_i,\bar\beta/(1-m)\}$, $\bar\beta<1$ and $\tilde\beta_i\ge0$ predictable. Every factor is at least $1-\bar\beta>0$, and at $m=\theta_x$ the process is a nonnegative martingale, so by Ville's inequality \citep{ville1939} $\Pr\{\max_{t\le n}K_t(\theta_x)\ge1/\delta\}\le\delta$. (iv) Each factor is nondecreasing in $m$: it is affine with positive slope where the cap is inactive, and where $\beta_i=\bar\beta/(1-m)$ its derivative is $\bar\beta(1-x_i)/(1-m)^2\ge0$; the cap is continuous. Hence $\{m:\max_tK_t(m)\ge1/\delta\}$ is an up-set, and $\UCB_n$ is (up to the bisection tolerance, which only increases it) its infimum mapped back to the $g$ scale, with $\inf\emptyset=1$ giving $\UCB_n=\ghi\ge\E g$. Outside the Ville event $\theta_x$ is not rejected, so $\UCB_n\ge\glo+(\ghi-\glo)\theta_x\ge\E g$. Combine with (ii). Only weak duality for the fixed, exactly feasible $\lambda$ is used; $\calS_\eta$ and $\eta$ do not enter.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:necessity}]
+Signed diagonal matrices with an even number of $-1$ entries lie in $SO(r)$ and average to $0$ for $r\ge2$. Let $\pi$ be uniform over the worlds with $\mathcal R(a)=I$ and $\mathcal R(a')=\mathcal Q$ (extended continuously; $SO(r)$ is connected). All share the factual law $\mathcal N(0,M)$ and have cross-covariance $G(a')\mathcal QG(a)^\top$ with $\pi$-mean $0$, so the posterior mean of the target is $0$ and the Bayes risk is $\tr C(a')$, the risk of the blind rule; every measurable rule has worst case at least $\tr C(a')$, and for linear $L\ne0$, $\E_\pi R=\tr C(a')+\tr LML^\top$. The regret statement over the rotated worlds is Lemma~\ref{lem:p2} applied to the convex hull; adding worlds can only increase the worst case.
+\end{proof}
+
+\begin{proof}[Proofs of Propositions~\ref{prop:union} and~\ref{prop:misfit}]
+Union: for $a'\in\supp P_A$, $\tr C(a')$ and $M(a)$ are factual quantities common to all candidates; the risk is linear in the cross-covariance, so Lemmas~\ref{lem:p1}--\ref{lem:p2} apply to the convex hull; the worst case over a union is the maximum of worst cases, each given by Theorem~\ref{thm:dual} (under A1--A2 in its $\tau$-even form, which uses the known $N_0$), which gives the epigraph form; the radius is at least half the distance between any two sets; and zero padding preserves $\Gamma\succeq0$ and the factual moments, which gives the nested inclusion. Misfit: $\sqrt{R_{\mathrm{sig}}}=\norm{G(a')-LG(a)}_F$, and the triangle inequality with $G=G_\psi+E$ gives (\ref{eq:misfit1}) at $\Gamma_\psi$. The moment function differs from its basis model by $G_\psi E^\top+EG_\psi^\top+EE^\top$, of norm at most $2\bar g\bar\varepsilon+\bar\varepsilon^2$; least-squares coefficients satisfy $\norm{\mathrm{coef}}\le\iota_\phi^{-1/2}\norm{f}_{L^2}$, and the Frobenius norm of a $\tau$-even matrix is at most the norm of its coefficient vector, so $\Gamma_\psi\in\calS_{\eta_{\mathrm{basis}}(\bar\varepsilon)}(\tilde T)$ and (\ref{eq:misfit2}) follows. The breakdown inequality uses $R(I;\Gamma_\psi)\ge\min_{\calS_{\eta_{\mathrm{basis}}}(\tilde T)}R(I;\cdot)$ and the Lipschitz bound of $\Gamma\mapsto\ip{\Pi_+Q_I}{\Pi_+\Gamma}$.
+\end{proof}
+
+%=====================================================================================================================
+% One-column pages for Appendices C and D, so that each heading stays with its table (a table* in [iicol] can only float
+% to the top of a later page). Table numbers restart in each appendix (C1, D1).
+\onecolumn
+\section{Status of the results}\label{app:status}
+\setcounter{table}{0}
+%=====================================================================================================================
+
+\begin{table}[!h]
+\caption{Status of the results. [C]: classical, cited. [N]: new in this setting, with the standard tool it builds on. ``Corrected'': changed after the pre-freeze review of the proofs}\label{tab:status}
+\small
+\begin{tabular}{@{}p{0.47\textwidth}p{0.1\textwidth}p{0.36\textwidth}@{}}
+\toprule
+Result & Status & Tool, source, or correction \\
+\midrule
+Lemmas~\ref{lem:p1}, \ref{lem:p2} (robust prediction, regret) & [C] & \citet{poor1980,eldar2004,eldar2005,eldar2008,nguyen2023,sion1958,jung1901} \\
+Theorem~\ref{thm:set} (null space, identified set) & [N] & linear algebra; spectrahedra; dimension wording corrected \\
+Theorem~\ref{thm:lid} (identified-risk rules) & [N] & general right-hand side $\tr(VXV^\top)$ (corrected) \\
+Corollary~\ref{cor:split} (A1--A2 split) & [N] & PSD completion \citep{grone1984,bakonyi2011} \\
+Proposition~\ref{prop:unknown} (unknown noise) & [N] & condition $\varphi(a)\neq\varphi(a')$ added \\
+Proposition~\ref{prop:stable} (stability) & [N] & \citet{alizadeh1997,sturm2000}; analytic proof of (c) added \\
+Theorem~\ref{thm:dual}, Lemma~\ref{lem:repair} (dual, repair) & [N] & conic duality \citep{bental1998,vandenberghe1996}; repair added \\
+Theorems~\ref{thm:minimax}, \ref{thm:structure} (minimax) & [N] & Lemma~\ref{lem:p1}; boundary-world argument added; Gaussian clause restricted to $\eta=0$ \\
+Proposition~\ref{prop:q1} ($q=1$, unknown noise) & [N] & Sion; replaces a false statement \\
+Theorem~\ref{thm:plugin} (plug-in) & [N] & delta method; \citet{sturm2000}; assumption of (5) added; (4) reworded \\
+Proposition~\ref{prop:fibre}, Algorithm~\ref{alg:fibre} (fibre solver) & [N] & conic duality, KKT at the maximiser of $f$; added after the protocol freeze; Slater condition added \\
+Proposition~\ref{prop:cert}, Remark~\ref{rem:target} (split-sample) & [N] & exact feasibility and weighting assumptions added \\
+Theorem~\ref{thm:bet} (betting certificate) & [N] & \citet{waudbysmith2024,ville1939}; almost-sure range stated \\
+Theorem~\ref{thm:necessity} (necessity) & [N] & two-point argument; regret clause corrected \\
+Propositions~\ref{prop:union}, \ref{prop:misfit} (basis) & [N] & support assumption, inclusion, $\Gamma_\psi$ and breakdown corrected \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================================================================
+\clearpage
+\section{Notation}\label{app:notation}
+\setcounter{table}{0}
+%=====================================================================================================================
+
+\begin{table}[!h]
+\caption{Notation}\label{tab:notation}
+\small
+\begin{tabular}{@{}p{0.24\textwidth}p{0.70\textwidth}@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$\Act$, $\varphi$, $q$, $d$, $\bar n$ & action set; features ($\varphi_0\equiv1$), their number, outcome dimension, $\bar n=qd$ \\
+$U,V$; $u,v$ & $U=\varphi(a)^\top\otimes I_d$, $V=\varphi(a')^\top\otimes I_d$; $u=\varphi(a)$, $v=\varphi(a')$ \\
+$\Gamma$, $N$, $\calN$, $\Nfix$ & coefficient covariance, noise covariance, noise model, $N_0$ or $\Nlb$ \\
+$h_l$, $c^l_{jk}$, $p$, $D$, $\mathsf m$ & product basis, product coefficients, its size, factual map, moment coefficients \\
+$\calS$, $\calS_\eta$, $\hat t$, $\eta$, $W$ & identified set, statistical set, estimated moments, radius, weights of the moment norm \\
+$\yhat_L$, $Q_L$, $R(L;\Gamma,N)$ & prediction $\mu(a')+L\varrho$, risk matrix, risk \\
+$K$, $M$, $C$ & cross-covariance $K(a',a)$, residual covariance $M(a)$, signal covariance $C(a')$ \\
+$\Lid$, $\Lidr$ & identified-risk rules, best of them \\
+$\tau$, $\Pi_\pm$, $\Gs$, $\Upsilon_{jk}$ & partial transpose, its projections, symmetric part, skew blocks \\
+$\Ks$, $\Delta_\Gamma$, $\calD$ & symmetric cross-covariance, its skew part, set of skew parts \\
+$\Lsym$, $\Lo$, $\Lc$, $\Delta^\star$ & best symmetric, minimax, minimax-regret rule; virtual skew term \\
+$\lambda$, $D^*_\Gamma$, $\Phi_\pi$, $\gamma$ & dual variable, adjoint, $\E_\pi[\varphi\varphi^\top]\otimes I_d$, repair shift \\
+$p_0$, $\calF$, $(\Gamma_c,N_c)$, $r_c$ & $\dim\ker D$, fibre in null-space coordinates, centre, its moment distance $\norm{D(\Gamma_c,N_c)-\hat t}_W$ \\
+$S_0$, $\mathfrak B_k$, $h_\calF$, $\mathcal Z$ & data of the fibre inequality, its support function, its dual matrix \\
+$R_c(L)$, $\zeta(L)$, $f(x)$, $G$ & risk at the centre, risk gradient on the fibre, minimax objective on the fibre, Gram matrix of $D^*$ \\
+$\Psi_\pi$, $\Lambda(a)$, $g_i$, $[\glo,\ghi]$ & design matrix $\E_\pi[hh^\top]$, per-unit weight, per-unit statistic, its range \\
+$\UCB_n$, $\beta_i$, $\bar\beta$, $c_N$ & betting bound, bets, bet cap, noise offset of the certificate \\
+$P_0$, $\kappa$, $\varkappa$ & projector on $\ker\Gamma_0$, stability constant (not $p_0$), singularity degree \\
+$\omega$, $z$, $N_{\mathrm{un}}$, $\hat\Xi$ & context bin, binary (tester) code, unshared variance, TRU statistic \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{appendices}
+
+\twocolumn
+\bibliography{refs}
+
+\end{document}
