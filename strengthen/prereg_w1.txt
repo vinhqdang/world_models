@@ -1,0 +1,32 @@
+PRE-REGISTRATION W1 (scope beyond a known linear basis) -- written 2026-12-17 before any run of strengthen/scripts/w1_nonlinear.py.
+
+Theory claims to check numerically (derivation in PLAN.md, section W1):
+ (E1, exact) Linearity in xi is not needed. If g(a, xi) = sum_s psi_s(a) b_s(xi) with arbitrary (nonlinear) b_s and E b = 0,
+     every statement about LINEAR rules holds with Gamma = E[b b^T]: the symmetric part is identified, the skew part is
+     set-identified, L_sym has identified risk.
+ (E2, approximation) For a loading that is a smooth nonlinear function of the action, a richer feature basis (polynomial /
+     random Fourier features, chosen by factual cross-validation of the moment fit) gives a valid approximation; the price is
+     a wider skew set (dimension of the free part grows as q(q-1)/2 for d = 2).
+ (E3, does not extend) With an unrestricted (universal) basis the necessity theorem applies; nonlinear rules need the
+     cross-action coupling of the laws, not only second moments.
+
+Synthetic worlds (d = 2, scalar action a ~ U[-1, 1], factual n = 20 000, fresh noise N = 0.02 I known, 3 seeds):
+ NL1 saturating rotation: g(a, xi) = R(1.2 tanh(2a)) diag(1 + 0.5 sin(pi a), 1 - 0.3 a) xi, xi ~ N(0, I_2) (+ third driver
+     along e1 with loading 0.5 a^2).
+ NL2 RKHS loading: g(a, xi) = sum_{m=1..6} cos(w_m a + c_m) B_m xi, w_m ~ N(0, 2^2), B_m 2x3 Gaussian / sqrt(6), xi ~ N(0, I_3).
+ NL3 nonlinear in xi, polynomial in a: g(a, xi) = (B0 + a B1 + a^2 B2) tanh-scaled(xi) + a e1 (xi_1 xi_2 - E), xi ~ N(0, I_3).
+Bases: lin (1, a), poly2, poly3, poly4, rff6 (1 + 6 random Fourier features, bandwidth 1), selected by factual
+2-fold CV of the moment regression (held-out squared error of rho rho^T); also every basis reported.
+Arms: blind, reuse, pi_lsym, pi_centre, zc (K_s M^-1), hh_single (rank 4 BM lift, 20 restarts: mean), oracle (true K BLUP).
+Truth: K(a', a), C(a'), M(a) by Monte Carlo over 2*10^5 xi draws per query pair (common across arms); 300 query pairs.
+Metric: transport share = 100 (R_blind - R) / (R_blind - R_oracle) (100 = oracle, 0 = blind).
+
+Criteria:
+ N1 (E1 exact): in NL3 with basis poly2, |R_true(L_sym) - R_identified(L_sym)| / R_true <= 0.03 (mean over pairs, all seeds),
+    and pi_lsym share >= zc share - 1 and >= hh_single mean - 1.
+ N2 (E2 useful): in NL1 and NL2, the CV-selected basis' pi_lsym share >= lin-basis pi_lsym share + 5 (mean over seeds) in at
+    least one of the two worlds, and the CV-selected basis' pi_lsym share >= max(reuse, 0) + 5 in both.
+ N3 (cost of richness, reported): median relative skew width (delta+ - delta-) / tr M at each basis.
+ Decision: GO for a "feature-space" extension section if N1 and N2 hold. If N1 holds and N2 fails: the extension is exact
+ but not useful beyond polynomial loadings -> claim only E1 and E3. Baseline a referee would name: hh_single and zc on the
+ same basis; reuse.

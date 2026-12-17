@@ -1,0 +1,11 @@
+AMENDMENT to prereg_w1.txt -- written 2026-12-17 after the W1 runs had started but BEFORE any W1 output was read.
+Reason (found while writing the theory, not from results): for a SCALAR action, polynomial bases of degree >= 2 violate A1
+(psi_1 psi_1 = psi_0 psi_2 = a^2), so the factual map also has tau-even null directions and the paper's code (which assumes A1
+and pins the whole tau-even part) does not compute the identified set for poly2/poly3/poly4. lin and rff6 satisfy A1
+(generic frequencies). Therefore:
+ * N1 as registered (NL3, scalar a, poly2) is NOT a valid test of E1; it is reported as a test of what goes wrong when A1
+   fails (expected: identified-risk mismatch).
+ * Added world NL3b (valid E1 test): action x ~ U[-1,1]^2, basis (1, x1, x2) (A1 holds),
+   g(x, xi) = (B0 + x1 B1 + x2 B2) tanh(xi)/sd + x1 (xi_1 xi_2) e1, xi ~ N(0, I_3); same arms, same N1 thresholds
+   (|R_true - R_identified|/R_true <= 0.03; lsym share >= zc - 1 and >= hh_single mean - 1).
+ * N2 is evaluated with the CV choice restricted to the A1-valid bases {lin, rff6}; poly bases reported only.

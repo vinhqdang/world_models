@@ -1,0 +1,60 @@
+PRE-REGISTRATION W3 (certificate reliability) -- written before any W3 run of strengthen/scripts/w3_*.py
+Date: 2026-12-17. Author of plan: strengthen/ (not committed; timestamps = file mtimes; this file is not edited after the runs,
+any later note goes to strengthen/out/w3_*.md and PLAN.md).
+
+What was already looked at before writing this file (so it is not blind):
+  * results/paper/PI3.md (published coverage tables);
+  * strengthen/out/w3_diag_rows.json + the printout of strengthen/scripts/w3_diag_existing.py (existing per-bin certificates):
+    with F1 weights, z = (measured - theta)/sqrt(se^2 + se_meas^2) has mean +0.04 / +0.25 / +0.12 and sd ~1.0 for
+    lsym / reuse / blind; unweighted the mean is +0.43 / +0.60 / +0.44. Expected strict coverage of an exactly
+    calibrated bound against the noisy measured risk is 0.90-0.93 (per bin).
+  * code reading: collection transitions t = 0, 1 use the behaviour policy and other contexts; the evaluation parents are
+    exactly the collection's t = 2 transition (same simulator spec up to the seed; actions uniform on [-1, 1]^2 at t = 2).
+No new certificate has been computed on any simulator cell before this file.
+
+Hypothesis (diagnosis). Strict under-coverage of the paper's certificate has three causes: (C1) the certification data
+(all five transitions of fold C) and the target (evaluation parents = third transition) have different context laws, which
+the F1 density-ratio weights only partly repair (n_eff/n ~ 0.12, clip binding, weights estimated, se ignores it);
+(C2) per-bin targets with few evaluation parents are measured with noise comparable to the bound's slack, so a
+correctly calibrated 95 % bound has strict coverage < 0.95 against the measured value; (C3) the bound is asymptotic
+(z * cluster-se), with heavy-tailed quadratic forms and small effective samples.
+
+Fix to test (proposed certificate "EX"):
+  * target: the population risk of the deployed bin-constant rule over the evaluation context law, per (cell, seed):
+    R = E_H E_(a,a') || target - prediction ||^2, (a, a') the evaluation action pairs (conditioning on the 512 x 3 pairs).
+  * certification data exchangeable with the target: fold-C episodes, transition t = 2 only (one i.i.d. point per episode).
+  * per-point unbiased term with the KNOWN design (actions uniform on [-1,1]^2, independent of contexts, assumption A4):
+    g_i = phi_i^T A^{-1} t_i(Y_b(i)), A = E[phi phi^T] in closed form; E g_i = sum_b p_b <Y_b, Gamma_s,b> >= R for any
+    tau-even Y_b >= Qbar_b (Qbar_b = mean over ALL evaluation pairs of Q of bin b's rule). Y_b, rules, bins: fold B (as paper).
+  * finite-sample upper bound on E g at delta = 0.05 for bounded g in [lo, hi]: lo/hi = B^2 * min/max eigenvalue of the
+    quadratic form over the action square (41 x 41 grid + corners), B = 1.2 * max ||rho|| on fold B (fixed before fold C).
+    Primary variant EX-BET: one-sided betting (Waudby-Smith & Ramdas 2023, hedged capital, predictable plug-in lambda,
+    truncation c = 0.5, fixed random order). Secondary: EX-EB (Maurer-Pontil empirical Bernstein), EX-HOEF (Hoeffding),
+    EX-CLT (mean + 1.645 sd/sqrt(m)), EX-BOOT (95th percentile of 2000 bootstrap means).
+  * comparison (old): OLD-UNW and OLD-F1 = the paper's per-bin certificates (all fold-C transitions, z = 1.645,
+    cluster se; F1 = context weights towards the bin's evaluation parents) aggregated to the same population target with
+    bin weights n_b/N (evaluation parents) and se added in quadrature.
+Rules certified: pi_lsym, pi_centre, pi_minimax, reuse, blind, hh_lift (one rank-4 Burer-Monteiro lift, 4 restarts),
+zc (zero-skew completion K_s M^{-1}; new deterministic baseline). Coverage event (strict, the editor's "original criterion"):
+UCB >= measured risk (mean over the 512 evaluation parents x 64 draws x 3 queries of the parent's own-bin rule).
+
+Units: cells GROT_E2o, GROT_E2o_off, GROT_E2o_weak, GROT_E1o and their four _rep replicates; fit seeds 0..4
+(40 (cell, seed) units, 7 rules -> 280 unit-rule bounds). Same three-way split, fold-A mean network and bins as the paper
+(cwk/pi_shift.run_pcert3 settings, threads = 1).
+
+Criteria (decided now):
+ P1 validity (primary): EX-BET strict coverage >= 0.95 pooled over the 280 unit-rule bounds AND >= 0.90 for every rule
+    separately (40 bounds each) AND >= 0.85 on every cell (35 bounds each).
+ P2 not vacuous: median over units of EX-BET UCB / measured <= 1.35 for pi_lsym and <= 1.50 for pi_centre.
+ P3 diagnosis of C1: strict coverage of EX-CLT minus that of OLD-UNW >= +0.05 (pooled over rules).
+ P4 diagnosis of C2/C3 (reported, not a gate): z = (measured - theta_EX)/sqrt(se_EX^2 + se_meas^2) mean and sd for the
+    identified-risk rules (lsym, reuse, blind); mean within +-0.3 and sd within [0.8, 1.25] means the exchangeable
+    estimator is calibrated and the remaining gap is evaluation noise.
+ Decision: GO if P1 and P2 hold. PARTIAL (valid but loose) if P1 holds and P2 fails. NO-GO if P1 fails; then report which
+ rule/cell fails and whether the failure is bias (P4 mean) or spread.
+
+Synthetic exact-truth check W3-S (truth computed in closed form, no evaluation noise): worlds q = d = 2 with
+(a) Gaussian drivers, (b) bounded non-Gaussian drivers (uniform), (c) heavy-tailed but bounded drivers (scaled t3 clipped
+at 8), N = 0.05 I; n in {200, 1000, 5000} i.i.d. factual points (actions uniform), 1000 replications, rules lsym and an
+extreme lift (non-identified risk). Criterion S1: EX-BET coverage >= 0.94 in every (world, n, rule) cell (0.94 = 0.95 minus
+~1.5 Monte Carlo se). Reported: EX-CLT coverage (expectation, not a gate: below 0.94 in at least one small-n heavy-tail cell).

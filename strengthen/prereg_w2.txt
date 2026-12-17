@@ -1,0 +1,47 @@
+PRE-REGISTRATION W2 (evidence breadth: one real dataset) -- written 2026-12-17 before any model was fitted to the data.
+Seen before writing: file schema and counts only (217 environments, 4683 hybrids, ~400 hybrids per environment, trait
+missingness: yield 0.94, grain moisture 0.94, plant height 0.89, silking 0.76). No residual, moment or correlation computed.
+
+Data: Genomes to Fields (G2F) 2022 Maize GxE Prediction Competition release, Training_data/1_Training_Trait_Data_2014_2021.csv
+(CyVerse Data Commons, DOI 10.25739/tq5e-ak26; downloaded into strengthen/ext/g2f/, treated as untrusted, read with python3 -I).
+Licence: not stated in the readme; G2F states its data are public. Must be confirmed before publication.
+
+Mapping to the paper's model. Unit = environment e (year x location): its weather/soil/management is the hidden shared
+disturbance xi_e. Action a = hybrid. Outcome y in R^2 = (grain yield Mg/ha, grain moisture %), plot level, standardised.
+Basis psi(a) = (1, m(a), s(a)): m = hybrid maturity score = mean Silk_DAP of the hybrid over TRAINING environments
+(standardised; hybrids without silking data in training envs dropped), s = tester indicator (+1 if Hybrid_Parent2 == LH195,
+-1 otherwise; the most frequent tester), so q = 3, d = 2. Mean mu(a) = hybrid main effect (mean over training environments
+of the hybrid's plot outcomes; hybrids in < 3 training environments dropped). Residual rho = y - mu(a): it contains the
+environment main effect (psi_0 term), GxE through maturity and tester, and plot noise nu (N estimated from replicate plots
+of the same hybrid in the same environment: within-(env, hybrid) covariance, pooled).
+Factual information = per-plot second moments E[rho rho^T | a] only (moment regression over all training plots, episode =
+environment for clustering). No cross-hybrid product within an environment is used by any factual method.
+Counterfactual target: in a held-out environment, given one plot of hybrid a, predict the plot-mean outcome of hybrid a'
+(another hybrid in the same environment). Truth = observed plot mean of a' (it contains plot noise; this adds the same
+constant to every rule's risk up to the rule-independent noise term, reported).
+Splits: 5 random splits ("seeds" 0..4) of environments 70/30 (train/test). Per test environment: 200 random (a, a') pairs
+(or all if fewer). Context bins: 1.
+
+Arms: blind (L = 0), reuse (L = I), pi_lsym, pi_centre (d = 2), zc (zero-skew completion K_s M^-1), hh_single (one
+rank-4 Burer-Monteiro lift, 20 restarts: mean and range), hh_best4 (best of 4 restarts by fit loss), oracle_kernel
+(privileged: Gamma from CROSS-hybrid products within training environments, i.e. the information the factual methods
+do not have; its BLUP). Pooled regression baseline = blind (the strongest outcome-free predictor given the hybrid mean).
+Metric: risk on the standardised scale; transport share = 100 (R_blind - R_rule) / (R_blind - R_floor), R_floor = tr N_mean
+(noise of the truth plot mean), so share 100 = noise floor, 0 = blind.
+
+Criteria:
+ R1 (there is something to transport): oracle_kernel share >= 10 in >= 4 of 5 splits.
+ R2 (factual-only transport works on real data): pi_lsym share >= 5 AND pi_lsym risk < reuse risk in >= 4 of 5 splits.
+ R3 (competitive with the referee's baselines): mean over splits of pi_lsym share >= (mean hh_single share) - 1 and
+     >= zc share - 1.
+ R4 (partial identification matters): median relative width of the estimated skew interval (delta+ - delta-)/tr M over
+     test pairs >= 0.05 AND oracle skew coordinate inside the estimated interval for >= 80 % of test pairs.
+ Decision: GO (dataset usable as the paper's real-data experiment) if R1 and R2 hold. R3 / R4 decide what can be claimed
+ (gain over baselines; relevance of the skew set). NO-GO if R1 fails (no shared disturbance through the action basis) or
+ R2 fails.
+
+MIT pushing dataset (rect1, plywood; downloaded 638 MB, CC BY-NC-SA per DSpace): structural check done BEFORE this file
+(see PLAN.md): repetitions of one push configuration are consecutive in time (rep is the inner loop), so no disturbance is
+shared across different push configurations except at 352 block boundaries; mean cross-configuration residual
+correlation at equal rep index 0.005. Not usable for transport between actions; no criterion registered.
+Omnipush: data offline since a 2021 incident (available on request from the authors); not tested.

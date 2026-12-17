@@ -1,0 +1,20 @@
+AMENDMENT to prereg_w3.txt -- written 2026-12-17 AFTER seeing ONE unit (GROT_E2o seed 0) of the registered run and a synthetic
+prototype (strengthen/scripts/proto_optW.py). Nothing in prereg_w3.txt is changed; its P1-P4 are evaluated as written on all
+40 units (GROT_E2o s0 included).
+
+What was seen: on GROT_E2o s0 the known-design per-point estimator g_i = phi_i^T A^-1 t_i has se 0.14 for pi_lsym (risk 0.80)
+against ~0.04 for the paper's regression estimator, and the a-priori upper range hi = B^2 max_a lambda_max(M(a)) is ~600, so
+EX-BET (1.97) and EX-EB (4.6) are loose; EX-CLT 1.07. A prototype "optimised estimating function" (Legendre W(a), SDP)
+reduced the range only ~1.5x and is dropped.
+
+Added variant (secondary, decided now, evaluated on all 40 units, criteria below apply to the 39 unseen units and to all 40):
+  EX-CV: cross-fitted control variate. beta^ = least squares of t(Y_b) on the products phi on fold B rows of bin b
+  (all transitions; Y_b fixed), c(a) = phi(a)^T A^-1 beta^T phi(a), g_i^cv = g_i - c(a_i) + tr(beta^). Unbiased for the same
+  target under the known design; range hi_cv = max over the 41x41 action grid of [B^2 lambda_max^+(M(a)) - c(a)] + tr beta^.
+  Bounds: CV-CLT, CV-BET, CV-EB.
+ A1 (efficiency): median over units of se(EX-CV)/se(EX) <= 0.5 for pi_lsym.
+ A2 (asymptotic validity, exchangeable): CV-CLT strict coverage >= 0.90 pooled (280 bounds) and >= 0.85 per rule.
+ A3 (finite-sample, tight): CV-BET satisfies P1 and P2 of prereg_w3.txt.
+Interpretation fixed now: if P1 (or A3) holds only with ratios far above P2, the honest claim is "a distribution-free finite-sample
+certificate exists but costs a factor (reported) for low-risk rules"; the paper would then present the asymptotic exchangeable
+certificate as primary with the finite-sample one as a conservative option.
