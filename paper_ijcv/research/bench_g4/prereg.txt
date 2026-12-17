@@ -1,0 +1,54 @@
+G4 GO/NO-GO pre-registration (written 2026-12-16, before any model or metric number exists)
+
+SCENE. 1 ball, radius r = 3 px, 32x32 box, gravity g ~ U[0.05, 0.20] px/frame^2 per clip (downwards),
+restitution 0.9 on all walls, initial speed |v| ~ U[0.5, 3.0] px/frame in a random direction.
+Frame k is the exposure integral over [k, k + tau] (frame interval dt = 1), linear sensor, global
+shutter, rendered with 32 temporal supersamples and an anti-aliased disc (intensity 1 on 0).
+Training/evaluation frames get additive Gaussian noise sigma = 0.02. Context K = 2 frames;
+training horizon 10; test rollout horizon 30.
+
+SETTINGS.
+ S1: train at tau = 0.5 only. Test at tau in {0.1, 0.25, 0.5, 0.75, 1.0}.
+ S2 (the fair setting): train with tau ~ U{0.25, 0.5, 1.0} per clip. Test at held-out tau 0.1, 0.75
+     and in-distribution 0.5.
+MODELS (identical encoder CNN on the 2 context frames, latent dim 16, identical MLP decoder,
+same optimiser/steps/batch; 3 seeds each):
+ EI   exposure-integrated: continuous-time latent ODE (Euler substeps), decoder renders a sharp
+      frame, the predicted frame is the quadrature mean of the decoder over [k, k+tau] (M = 6).
+      Uses the true tau of the clip at train and test.
+ B0   standard frame-predictive: discrete latent transition, decoder renders the (blurry) frame
+      directly, no tau information (S1; in S2 this is baseline (iii) "duty-cycle augmentation").
+ BC   (ii) same as B0 with tau concatenated to the decoder and transition input (S2 only).
+ CNNv (iv) CNN regressing velocity from 1 blurred frame (speed) or 2 frames (velocity), supervised.
+METRICS (per seed).
+ M1 frame MSE averaged over h = 1..10 (vs noise-free target), per test tau.
+ M2 position error (px): intensity-weighted centroid of predicted frame vs true mid-exposure ball
+    position, averaged over h = 21..30 (long-horizon rollout).
+ M3 velocity identification: ridge probe from the frozen latent (2 frames) to (vx, vy) at the
+    second context frame, 256 labelled train clips, RMSE (px/frame) on 1000 test clips, per tau;
+    CNNv trained with the same 256 labels and with 20k labels (upper reference); 1-frame CNNv
+    speed RMSE reported. g-probe R^2 reported (expected ~0 for everyone: acceleration asymmetry
+    of the blur is g*tau^2/8 <= 0.025 px, below the noise).
+DECISION FOR THE METHOD CLAIM (A), counted on S2 only (S1 advantages over B0 are expected by
+construction, because B0 cannot know tau, and do not count as evidence):
+ Let best-B = the better of B0 and BC per metric/test tau (by seed mean). EI "wins" on a metric
+ if mean_EI is better than mean_best-B by more than max(10% relative, 2 x pooled seed SD) AND all
+ 3 EI seeds are better than the best-B seed mean. A metric of M3 also needs EI to beat CNNv(256).
+ A-GO if EI wins on at least one of: M1 at tau 0.1 or 0.75, M2 at tau 0.1/0.75/0.5, M3 at
+ tau 0.1/0.75, AND EI is not worse than best-B by more than 10% on M1 at tau 0.5 (in-distribution).
+ Otherwise A is killed.
+DECISION FOR THE METRIC CLAIM (B).
+ B1 synthetic: BKC = ratio rho_k = blur length L_k / inter-frame displacement d_k, L from the
+    second-moment estimator L = sqrt(12 (lambda_max - lambda_min)) of the frame's intensity
+    covariance, d from centroids; clip score = robust dispersion of rho (MAD/median) over the clip.
+    Inconsistent clips: (a) blur rendered at a velocity scaled by 0.5 or 2 vs the motion, (b) blur
+    from a constant velocity while the motion varies, (c) blur direction rotated 90 deg.
+    Report AUROC consistent vs inconsistent under: clean; noise sigma 0.05; gamma 1/2.2; r = 1.5 px.
+    Trivial alternatives: dispersion of L alone, dispersion of d alone. BKC must beat both by
+    >= 0.05 AUROC in >= 3 of 4 conditions to count as more than a blur/motion statistic.
+ B2 real generated video: if no generated-video set with paired real videos can be downloaded
+    (<= 2 GB) and measured on CPU, B is "not evaluable" = killed per the task rule. If data are
+    obtained: kill if AUROC(real vs generated) < 0.7 or blur is undetectable (estimated blur
+    length < 1 px) in > 50% of generated clips.
+VERDICT: GO only if A-GO or B passes (B1 and B2), and the novelty check finds no 2025-2026 work
+that already does the surviving claim.

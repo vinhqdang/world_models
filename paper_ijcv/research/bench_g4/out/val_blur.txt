@@ -1,0 +1,6 @@
+valid frac 0.6666666666666666 spearman 0.375718234403934
+0 median est 0.3125 IQR [0.  2.5]
+2 median est 1.09375 IQR [0.       2.578125]
+4 median est 3.59375 IQR [1.875    6.796875]
+8 median est 6.25 IQR [0.3125 8.4375]
+12 median est 5.78125 IQR [2.8125 9.6875]
