@@ -1,0 +1,99 @@
+TRU RULE (PREREG v4.4): cluster-bootstrap test of the A2 excess tr U on G2F (centre-based, main-effect corrected)
+=================================================================================================================
+Written 2026-12-17, BEFORE any code for this test exists. Process (round-3 review S-1, round-4 review C-5): this file is
+committed and pushed to main ALONE; only after that commit exists is the script that evaluates it written. Its git commit
+is the timestamp of record. Any later edit of this file is a deviation and is visible in git history.
+
+0. Why this test, and what was seen before it was written
+--------------------------------------------------------
+- The v4.3 interval test KNCOV was NOT ADOPTED by its own synthetic check: with a radius that respects location and year
+  clustering the A2 identified set is about 0.8 loss units wide, so interval coverage has no power against a G2F-sized
+  A2 violation (excess 2 tr(L U) about 0.28). In that check the descriptive "centre-based implied tr U"
+  (reuse loss minus the tau-centre A2 prediction, halved) recovered U: mean 0.180 in scenario B (true value about 0.16,
+  standardised) and 0.018 in scenario A (true value 0). Those 30 synthetic studies (seeds 4300-4509) are SEEN. They
+  informed two choices below, which are disclosed as such: (a) the main-effect correction kappa (section 2), written
+  because the 0.018 in scenario A is explained by the estimation error of the hybrid main effect mu (training mean),
+  which acts like unshared variance in the reuse loss; (b) the margin DELTA (section 3). No seen study is reused: the
+  check of section 5 uses new generator seeds.
+- No G2F outcome, real or permuted, is read for this test before the freeze. The real-data test runs only inside the
+  confirmatory run.
+
+1. Model and estimand
+---------------------
+Model (KNCOV_RULE_v43.txt section 0): rho(a) = U(a) xi + u + eps, Var(u) = U (unshared hybrid x environment, NOT
+averaged by plot replicates), Var(eps) = N_rep. For reuse (L = I), input one plot of a, target the mean of n_b plots of
+a' in the same environment, with KNOWN hybrid main effects:
+  E || rho_b - rho_a ||^2 = <Q_I(u, v), Gamma> + tr N_rep (1 + 1/n_b) + 2 tr U.
+With ESTIMATED main effects mu_hat (training means), rho = y - mu_hat carries delta_h = mu_h - mu_hat_h, so the realised
+reuse loss has the additional expectation tr Var(delta_a - delta_b). Estimand: tr U (standardised trait units, the
+fold's training standardisation). A2 is the hypothesis tr U = 0.
+
+2. Per-pair excess (pair 1, basis (1, m), the 25 cross-fitting folds and the primary's pairs; identical to KNCOV)
+---------------------------------------------------------------------------------------------------------------
+- Fold f: g2f_core.Fold(df, test, with_hh=False, with_oracle=False, with_ec=False, light=True, seed=idx); KN model
+  exactly as w43_kncov.kn_model (eta_n = max(eta_2w, eta_loc)); Gamma_c = M.centre() (the tau-centre; it does not depend
+  on eta_n). Pairs: for e in sorted(test): g2f_core.sample_pairs(F, e, rng, 500), rng = default_rng(5200 + idx).
+- For each test pair p = (a, a') with features u = (1, m_a), v = (1, m_a'):
+    loss_p  = || rho_b - rho_a ||^2                                  (realised reuse loss)
+    pi_p    = <Q_I(u, v), Gamma_c> + tr N_rep + tr N_rep / n_b       (A2 centre prediction for reuse)
+    kappa_p = G_tr / (G_tr - 1) * sum_g || s_a,g - s_a',g ||^2       (main-effect estimation variance, see below)
+    e_p     = (loss_p - pi_p - kappa_p) / 2
+  where, on the fold's TRAINING plots (F.trn, standardised y0, y1), for hybrid h with n_h training plots and training
+  location g: s_h,g = (1 / n_h) * sum over plots i of h in location g of (y_i - ybar_h), ybar_h = mean of the n_h
+  training plots of h, and G_tr = number of training locations. kappa_p is the location-cluster-robust (CR1-type factor)
+  estimate of tr Var(mu_hat_a - mu_hat_a'), including the covariance of the two means through shared locations.
+- Test statistic: T = mean of e_p over all test pairs of the 25 folds (each pair weight 1).
+
+3. Inference, null, threshold
+-----------------------------
+- Clusters: location (column "loc") and year (column "year") of the pair's test environment. A location's pairs in all 25 folds form
+  one location cluster (the same environment is a test environment in 5 folds).
+- Cluster bootstrap, B = 1999 resamples each, numpy default_rng(4321):
+    location bootstrap: resample the test locations with replacement; pair weight = multiplicity of its location;
+    two-way (pigeonhole) bootstrap: resample locations and years independently with replacement; pair weight = product of
+      the multiplicities of its location and its year;
+    T* = sum_p w_p e_p / sum_p w_p (a resample with zero total weight is redrawn).
+  se_loc = sd(T*_loc), se_2w = sd(T*_2w), se = max(se_2w, se_loc)   (cluster scheme = max(two-way loc x year, location)).
+- Null H0: tr U <= DELTA (A2 holds up to a margin), DELTA = 0.03 standardised loss units (about 3 share points of the
+  fold denominator, which is about 0.93-1.04; about 1/5 of the G2F-sized excess of about 0.16). DELTA is a guard against
+  an incomplete kappa correction; it was chosen knowing the scenario-A value 0.018 of the seen v4.3 synthetic studies
+  (section 0) and is disclosed as such.
+- Decision: TRU_reject iff T - 1.645 * se > DELTA (one-sided 95 %). Equivalently, the one-sided 95 % lower bound of
+  tr U exceeds DELTA.
+- Reported (descriptive): T, se_loc, se_2w, the lower and upper 95 % bounds T -/+ 1.96 se, per-fold means of e_p, the
+  uncorrected statistic (kappa = 0), mean kappa, and a positive-control statistic for the blind rule,
+  T_blind = mean_p (|| rho_b ||^2 - <Q_0(u, v), Gamma_c> - tr N_rep / n_b) with its location-bootstrap se (theory: no
+  U-excess for L = 0; reported only, not a criterion).
+- Pair 2 (Yield_Mg_ha x Plant_Height_cm, g2f_core.TRAITS[2]): same computation, reported only.
+- Meaning on G2F. TRU_reject: known-noise (A2) statements do not transfer to G2F; the size of the violation is T with
+  its interval (expected outcome, stated before the test exists: rejection; model-based tr(N_or - N_rep) = 0.23 raw,
+  PREREG_v4_2 0.2(b)). Not TRU_reject: no A2 excess larger than DELTA detected at the power shown in section 5.
+
+4. What can make this test fail or mislead (stated in advance)
+--------------------------------------------------------------
+- kappa uses location clusters; hybrid x location interaction or year effects in the main-effect error are not modelled.
+- Gamma_c is a training estimate; its error is not resampled (cross-fitting averages it over folds).
+- The synthetic generator (section 5) has 900 hybrids in about 63 environments each; real G2F hybrids can have as few
+  as MIN_TRAIN_ENVS = 3 training environments, where kappa is larger and less precise.
+
+5. Pre-freeze failability check (SYNTHETIC DATA ONLY; no G2F outcome is read)
+-----------------------------------------------------------------------------
+- Generator: w43_kncov.synthetic_g2f, unchanged (KNCOV_RULE_v43 section 5): scenario A (U = 0, A2 holds), B (U = the
+  G2F-sized U_G2F), C (U_G2F / 4, reported only).
+- NEW seeds, never used before: 4600 + k (A), 4700 + k (B), k = 0..19; 4800 + k (C), k = 0..9.
+- Each study: the full 25-fold computation of sections 2-3 with the confirmatory function (500 pairs per environment,
+  B = 1999, DELTA = 0.03, z = 1.645).
+- ADOPTION RULE (applied mechanically, no re-tuning, no second variant):
+    (i)  size: TRU_reject in at most 1 of the 20 scenario-A studies (estimated size <= 0.05), and
+    (ii) power: TRU_reject in at least 16 of the 20 scenario-B studies (estimated power >= 0.8).
+  If adopted: TRU_reject is a gate of the case-study label in decide_v4_4.py (A2_EXCESS_DETECTED /
+  A2_EXCESS_NOT_DETECTED). If not adopted: reported descriptively only, case label CASE_DESCRIPTIVE.
+- Reported with the verdict: rejection counts per scenario, mean and sd of T per scenario against the true tr U
+  (standardised, approximate), mean se, mean kappa, the 95 % Clopper-Pearson interval of the size and power estimates
+  (with 20 studies the size estimate is coarse: 1/20 is compatible with a true size up to about 0.22).
+
+6. Order of work
+----------------
+1 this file, committed and pushed alone; 2 the script (one function used by the confirmatory runner and the synthetic
+check); 3 a smoke run on synthetic seed 99 (plumbing only); 4 the check of section 5 and its verdict; 5 decide_v4_4.py
+with the verdict encoded; 6 freeze manifest. The real-data test runs only in the confirmatory run, after the freeze.
