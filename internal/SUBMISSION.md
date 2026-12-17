@@ -54,5 +54,14 @@ Positive: candid about what is classical and about failed predictions.
 - Status: resubmitted after technical check, awaiting editorial assessment.
 
 ## Decision (reported 2026-12-17)
-- Desk rejected by Machine Learning (Springer). Editor's reasons: not yet recorded (decision email not yet pasted).
+- Desk rejected by Machine Learning (Springer). Editor: Lijun Zhang.
+- Formal reason: the Contribution Information Sheet (CIS) required by the journal's submission guidelines was missing. This was an omission on our side.
+- Substantive reasons (resubmission with a CIS not recommended):
+  1. Contribution limited to a specific linear counterfactual prediction setting.
+  2. Reported gains concentrated in a small set of simulated fault conditions.
+  3. Risk bounds fell short of target coverage in several settings under the original evaluation criterion.
+  4. Evidence for broader applicability and reliability remains limited.
+- Overlap with the IJAR desk rejection: limited scope and weak empirical evidence (IJAR points 3 and 1) recur; presentation (IJAR point 4) was not raised.
+- The decision email includes a transfer recommendation to other Springer Nature journals (journals not named in the text received).
+- Lesson for any next submission: check journal-specific mandatory forms (e.g., CIS) before submitting.
 - Status: closed.
