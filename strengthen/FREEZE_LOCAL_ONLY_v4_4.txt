@@ -1,0 +1,6 @@
+# LOCAL_ONLY list of PREREG_v4_4 (section 13). Paths of FREEZE_MANIFEST_v4_4.txt that are deliberately NOT tracked in git.
+# Their SHA-256 is in FREEZE_MANIFEST_v4_4.txt; a clean clone verifies only after they are put in place as described here.
+# Format: one line per path, "path | reason | how to obtain it". strengthen/scripts/freeze_v4_4.sh checks that every manifest
+# path is either tracked (or staged) with the manifest's content, or listed here, present, untracked and gitignored.
+strengthen/ext/g2f/trait.csv | third-party data (PDDL; DATA_LICENCE.md asks to ship a download script and the checksum, not the file); 25 MB | download the G2F 2014-2021 public release, CyVerse Data Commons DOI 10.25739/tq5e-ak26, file Training_data/1_Training_Trait_Data_2014_2021.csv, save it as strengthen/ext/g2f/trait.csv and check its SHA-256 (5fd2bfc4...37fd, full value in the manifest)
+results/cwk/data/GROT_*.npz | 24 generated arrays, about 2 GB in all (too large for git) | regenerate with experiments/paper_common.ensure_data(<cell>) for the 8 GROT cells (fixed seeds); bitwise reproducibility of the regeneration has NOT been verified, so the run uses the arrays whose hashes are in the manifest, and a regenerated array that does not match its hash makes w44_run_all.sh refuse

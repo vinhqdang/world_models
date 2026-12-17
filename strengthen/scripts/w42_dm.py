@@ -44,7 +44,10 @@ OUT = "/home/user/world_models/strengthen/out_v42" + ("_smoke" if SMOKE else "_t
 os.makedirs(OUT, exist_ok=True)
 path = f"{OUT}/{CELL}_s{SEED}.json"
 if os.path.exists(path):
-    print(path, "exists"); sys.exit(0)
+    if SMOKE or TIMING:
+        os.remove(path)
+    else:
+        print("REFUSED: output exists (v4.4: confirmatory outputs are never reused or skipped):", path, flush=True); sys.exit(2)
 T = {}
 t_start = time.time()
 
@@ -297,7 +300,7 @@ for k in RULES:
     Q, W = Qacc[k] / npair, Wacc[k] / npair
     ent = dict(measured=risk[k], se_meas=se[k])
     try:
-        _, lam = CE.dual_at(MK, Q, W)
+        _, lam = CE.dual_at(MK, Q, W, Eh=Ah[:, 0])            # v4.4: exact dual feasibility (PROOF_REVIEW 3.8)
     except RuntimeError:
         cert[k] = dict(ent, failed=True); continue
     sh = CE.shift(MK, lam, W)
@@ -308,14 +311,17 @@ for k in RULES:
         u_ = CE.ucbs(g[:n], lo, hi)
         ent["by_n"][str(n)] = {kk: vv + sh for kk, vv in u_.items()}
     ent["lo"], ent["hi"] = lo, hi
+    ent["g_exceed"] = CE.g_exceed(g, hi)                       # v4.4: g_i > grid hi counted (PROOF_REVIEW 3.12)
     ent["theta"] = float(g.mean() + sh)
     ent["slack_var_range"] = dict(var=float(np.sqrt(np.var(g) * np.log(20) / len(g))), range=float((hi - lo) * np.log(20) / len(g)))
     try:                                               # I3 (21 x 21 grid constraints, 41 x 41 range check)
         t1 = time.time()
         lam3 = CE.dual_i3(MK, Q, W, Ainv, Hgrid21, B_RHO, NC)
+        lam3, _ = CE.repair_dual(MK, lam3, Q, W, Ah[:, 0])     # v4.4: exact dual feasibility
         lo3, hi3 = CE.g_range(lam3, Ainv, Hgrid, B_RHO)
         g3 = CE.g_terms(lam3, Ainv, HC, rC)
-        ent["i3"] = dict(bet=CE.BD.ucb_bet(g3, lo3, hi3, 0.05) + CE.shift(MK, lam3, W), seconds=time.time() - t1)
+        ent["i3"] = dict(bet=CE.BD.ucb_bet(g3, lo3, hi3, 0.05) + CE.shift(MK, lam3, W), seconds=time.time() - t1,
+                         g_exceed=CE.g_exceed(g3, hi3))
     except RuntimeError:
         ent["i3"] = dict(failed=True)
     cert[k] = ent
@@ -323,7 +329,7 @@ T["certificates"] = time.time() - t0
 res = dict(cell=CELL, seed=SEED, smoke=SMOKE, k_steps=KSTEPS, R_ws=R_WS, best=best, cv=cv, eta_n=float(etaB), tau=float(MK.tau),
            mlp_resid_B=mlp_resid_B, mlp_val_score=float(mlp.best_validation_score_), exceed=exceed,
            risk=risk, se=se, share=share, cert=cert, minimax_failures=fails, n_pairs=npair,
-           solver=dict(GK.STATS), timing=dict(T, total=time.time() - t_start))
+           solver=dict(GK.STATS), dual_repair=dict(CE.STATS_REPAIR), timing=dict(T, total=time.time() - t_start))
 json.dump(res, open(path + ".tmp", "w"), default=float)
 os.replace(path + ".tmp", path)
 print(CELL, SEED, "done", f"{res['timing']['total']:.0f}s", {k: round(v, 2) if isinstance(v, float) else v for k, v in T.items()}, flush=True)

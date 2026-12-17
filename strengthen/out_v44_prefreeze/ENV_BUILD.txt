@@ -1,0 +1,129 @@
+# BLAS / LAPACK build of numpy and scipy (numpy.show_config, scipy.show_config) and the interpreter binary
+python_executable: /usr/bin/python3.11
+python_executable_sha256: ca969be9adfbddc0a593745da84da0348a4c2baf849daae18806a344708934c4
+== numpy 2.4.6
+Build Dependencies:
+  blas:
+    detection method: pkgconfig
+    found: true
+    include directory: /opt/_internal/cpython-3.11.14/lib/python3.11/site-packages/scipy_openblas64/include
+    lib directory: /opt/_internal/cpython-3.11.14/lib/python3.11/site-packages/scipy_openblas64/lib
+    name: scipy-openblas
+    openblas configuration: OpenBLAS 0.3.31.188.0  USE64BITINT DYNAMIC_ARCH NO_AFFINITY
+      Haswell MAX_THREADS=64
+    pc file directory: /project/.openblas
+    version: 0.3.31.188.0
+  lapack:
+    detection method: pkgconfig
+    found: true
+    include directory: /opt/_internal/cpython-3.11.14/lib/python3.11/site-packages/scipy_openblas64/include
+    lib directory: /opt/_internal/cpython-3.11.14/lib/python3.11/site-packages/scipy_openblas64/lib
+    name: scipy-openblas
+    openblas configuration: OpenBLAS 0.3.31.188.0  USE64BITINT DYNAMIC_ARCH NO_AFFINITY
+      Haswell MAX_THREADS=64
+    pc file directory: /project/.openblas
+    version: 0.3.31.188.0
+Compilers:
+  c:
+    commands: cc
+    linker: ld.bfd
+    name: gcc
+    version: 14.2.1
+  c++:
+    commands: c++
+    linker: ld.bfd
+    name: gcc
+    version: 14.2.1
+  cython:
+    commands: cython
+    linker: cython
+    name: cython
+    version: 3.2.4
+Machine Information:
+  build:
+    cpu: x86_64
+    endian: little
+    family: x86_64
+    system: linux
+  host:
+    cpu: x86_64
+    endian: little
+    family: x86_64
+    system: linux
+Python Information:
+  path: /tmp/build-env-gjolnpt6/bin/python
+  version: '3.11'
+SIMD Extensions:
+  baseline:
+  - X86_V2
+  found:
+  - X86_V3
+  - X86_V4
+  - AVX512_ICL
+  - AVX512_SPR
+== scipy 1.17.1
+Build Dependencies:
+  blas:
+    detection method: pkgconfig
+    found: true
+    has ilp64: false
+    include directory: /opt/_internal/cpython-3.11.13/lib/python3.11/site-packages/scipy_openblas32/include
+    lib directory: /opt/_internal/cpython-3.11.13/lib/python3.11/site-packages/scipy_openblas32/lib
+    name: scipy-openblas
+    openblas configuration: OpenBLAS 0.3.30 DYNAMIC_ARCH NO_AFFINITY Haswell MAX_THREADS=64
+    pc file directory: /project/
+    version: 0.3.30
+  lapack:
+    detection method: pkgconfig
+    found: true
+    has ilp64: false
+    include directory: /opt/_internal/cpython-3.11.13/lib/python3.11/site-packages/scipy_openblas32/include
+    lib directory: /opt/_internal/cpython-3.11.13/lib/python3.11/site-packages/scipy_openblas32/lib
+    name: scipy-openblas
+    openblas configuration: OpenBLAS 0.3.30 DYNAMIC_ARCH NO_AFFINITY Haswell MAX_THREADS=64
+    pc file directory: /project/
+    version: 0.3.30
+  pybind11:
+    detection method: config-tool
+    include directory: unknown
+    name: pybind11
+    version: 3.0.2
+Compilers:
+  c:
+    commands: cc
+    linker: ld.bfd
+    name: gcc
+    version: 14.2.1
+  c++:
+    commands: c++
+    linker: ld.bfd
+    name: gcc
+    version: 14.2.1
+  cython:
+    commands: cython
+    linker: cython
+    name: cython
+    version: 3.2.4
+  fortran:
+    commands: gfortran
+    linker: ld.bfd
+    name: gcc
+    version: 14.2.1
+  pythran:
+    include directory: ../../tmp/build-env-vm5wde73/lib/python3.11/site-packages/pythran
+    version: 0.18.1
+Machine Information:
+  build:
+    cpu: x86_64
+    endian: little
+    family: x86_64
+    system: linux
+  cross-compiled: false
+  host:
+    cpu: x86_64
+    endian: little
+    family: x86_64
+    system: linux
+Python Information:
+  path: /tmp/build-env-vm5wde73/bin/python
+  version: '3.11'

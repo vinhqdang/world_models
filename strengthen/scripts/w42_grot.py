@@ -81,7 +81,9 @@ def i3_dual(Qbar, T, q, d, Ainv, Bnorm, n_C, ngrid, eta, delta=DELTA, kappa=1.0)
 def main(name, seed):
     path = f"{OUT}/{name}_s{seed}.json"
     if os.path.exists(path):
-        return
+        if not SMOKE:
+            print("REFUSED: output exists (v4.4: confirmatory outputs are never reused or skipped):", path, flush=True); sys.exit(2)
+        os.remove(path)
     torch.set_num_threads(1)
     t0 = time.time()
     w, cell = load_cell(name)
@@ -253,7 +255,11 @@ def main(name, seed):
         meas = float(pp[arm].mean()); se_meas = float(pp[arm].std(ddof=1) / np.sqrt(len(pp[arm])))
         ent = dict(measured=meas, se_meas=se_meas, theta_ex=float(g.mean()), se_ex=float(g.std(ddof=1) / np.sqrt(len(g))), lo=lo_all, hi=hi_all,
                    ucb={k: fn(g, lo_all, hi_all, DELTA) for k, fn in BD.ALL.items()}, perbin=perbin, by_frac=by_frac, i3=i3,
-                   n_ex=int(len(g)))
+                   n_ex=int(len(g)),
+                   # v4.4 (PROOF_REVIEW 3.12): fold-C points with g_i above the grid-based hi are counted as exceedances
+                   g_exceed=int(np.sum(g > hi_all + 1e-12 * (1 + abs(hi_all)))))
+        if i3_ok:
+            i3["g_exceed"] = int(np.sum(g3 > hi3 + 1e-12 * (1 + abs(hi3))))
         ent["theta_cv"], ent["se_cv"], ent["lo_cv"], ent["hi_cv"] = float(gcv.mean()), float(gcv.std(ddof=1) / np.sqrt(len(gcv))), lo_cv, hi_cv
         for k in ("CLT", "EB", "BET"):
             ent["ucb"]["CV_" + k] = BD.ALL[k](gcv, lo_cv, hi_cv, DELTA)

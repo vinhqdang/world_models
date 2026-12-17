@@ -40,7 +40,10 @@ os.makedirs(a.out, exist_ok=True)
 tag = f"{'cold' if a.cold else 'main'}_p{a.pair}_{a.split}_{a.idx:02d}" + (f"_perm{a.permute}" if a.permute is not None else "")
 path = f"{a.out}/{tag}.json"
 if os.path.exists(path):
-    print(tag, "exists"); sys.exit(0)
+    if a.smoke:
+        os.remove(path)
+    else:
+        print("REFUSED: output exists (v4.4: confirmatory outputs are never reused or skipped):", path, flush=True); sys.exit(2)
 t_start = time.time()
 
 # ---------------------------------------------------------------------------------------------------------------- data and split

@@ -2,6 +2,7 @@
 v4.2 additions: T0(d) also pins the q = 1 unknown-noise minimax rule for N_lb > 0 (L = I/2 iff N_lb <= M/2, else
 (1 - n_lb/m) I in the scalar case; review 2b); T0(j) tests zc against pid's zero-skew completion (N-7); T0(k) tests the
 tau-centre (N-3); T0(l) tests the inaccurate-solve accounting (N-8).
+v4.4 addition: T0(m) tests the general identified-risk constraint off the factual support (PROOF_REVIEW.md section 3.10).
 
 Run: python3 strengthen/scripts/test_genkd.py            (full: 50 instances per test, 200 extremisers in (b))
      GENKD_QUICK=1 python3 strengthen/scripts/test_genkd.py   (5 instances, 20 extremisers; development only)
@@ -359,6 +360,30 @@ class T0(unittest.TestCase):
         m = GK.GenKD(poly2_support(rng), d, "unknown")
         for X, Z in m.kerD_basis():
             self.assertLess(np.abs(m.D(X, Z)).max(), 1e-10)
+
+    def test_m_lid_off_support(self):
+        """T0(m) (PROOF_REVIEW.md section 3.10): the identified-risk constraint uses tr(V X V^T). Support {0, 1} with
+        phi = (1, a) (so a^2 = a on the support), a = 0, a' = 2 (off the support): R(L_id) is constant along every ker-D
+        direction; on-support queries give the registered right-hand side -tr Z."""
+        rng = np.random.default_rng(11)
+        sup = np.c_[np.ones(400), rng.integers(0, 2, 400).astype(float)]
+        for noise in ("known", "unknown"):
+            m = GK.GenKD(sup, d, noise)
+            ker = m.kerD_basis()
+            self.assertGreater(len(ker), 0)
+            m.set(m.D(rand_gamma(rng, m.n), np.eye(d) * 0.1 if noise == "unknown" else None), 0.0)
+            for u, v in (([1.0, 0.0], [1.0, 2.0]), ([1.0, 1.0], [1.0, 0.0]), ([1.0, 0.0], [1.0, 1.0])):
+                u, v = np.array(u), np.array(v)
+                L, ok = m.L_id(u, v, ker=ker)
+                if not ok:
+                    continue
+                U, V = GK.UV(u, d), GK.UV(v, d)
+                for X, Z in ker:
+                    dR = np.trace(V @ X @ V.T) - 2 * np.sum(L * (V @ X @ U.T)) + np.trace(L @ (U @ X @ U.T + Z) @ L.T)
+                    self.assertLess(abs(dR), 1e-7, (noise, u, v))
+                if v[1] in (0.0, 1.0):                         # on the support the general form equals -tr Z
+                    A, b = m.lid_constraints(u, v, ker)
+                    self.assertTrue(np.allclose(b, [-np.trace(Z) for _, Z in ker], atol=1e-9))
 
 
 if __name__ == "__main__":

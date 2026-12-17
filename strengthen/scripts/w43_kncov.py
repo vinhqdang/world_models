@@ -204,7 +204,9 @@ if __name__ == "__main__":
     tag = f"p{a.pair}_cf_{a.idx:02d}"
     path = f"{a.out}/{tag}.json"
     if os.path.exists(path):
-        print(tag, "exists"); sys.exit(0)
+        if not a.smoke:
+            print("REFUSED: output exists (v4.4: confirmatory outputs are never reused or skipped):", path, flush=True); sys.exit(2)
+        os.remove(path)
     res = kncov_fold(df, envs, a.idx, npairs)
     res.update(pair=a.pair, smoke=a.smoke, scenario=a.scenario if a.smoke else None, pairs_per_env=npairs)
     json.dump(res, open(path + ".tmp", "w"), default=float)

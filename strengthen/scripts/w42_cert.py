@@ -29,13 +29,53 @@ def design_h(model, phi_fn, k, nodes=10):
     return (H * Wt[:, None]).T @ H
 
 
-def dual_at(model, Q, W):
-    """Standard certificate dual (genkd._cert_prob) at aggregated (Q, W). Returns (bound value, lambda list)."""
+def repair_dual(model, lam, Q, W, Eh):
+    """Exact dual feasibility (PROOF_REVIEW.md section 3.8). A solver's lambda satisfies D* lambda >= Q (and lambda_0 >= W
+    under unknown noise) only to tolerance. Replace lambda_l by lambda_l + s E_pi[h_l(a)] I_d, which adds s P to D* lambda,
+    P = E_pi[phi phi^T] kron I_d (positive definite for features linearly independent on the support), with
+    s = max{0, -lambda_min(P^-1/2 (D* lambda - Q) P^-1/2), [unknown noise] -lambda_min(lambda_0 - W)} (times 1 + 1e-9).
+    Returns (repaired lambda list, s)."""
+    d = model.d
+    Qs, Ws = (Q + Q.T) / 2, (W + W.T) / 2
+    lam = [(x + x.T) / 2 for x in lam]
+    P = model.Dstar_np([Eh[l] * np.eye(d) for l in range(model.r)])
+    P = (P + P.T) / 2
+    w, V = np.linalg.eigh(P)
+    if w.min() <= 0:
+        raise RuntimeError("dual repair: E[phi phi^T] is not positive definite")
+    Pm = (V / np.sqrt(w)) @ V.T
+    Y = model.Dstar_np(lam) - Qs
+    s = max(0.0, -float(np.linalg.eigvalsh(Pm @ ((Y + Y.T) / 2) @ Pm).min()))
+    if model.noise == "unknown":
+        s = max(s, -float(np.linalg.eigvalsh(lam[0] - Ws).min()))
+    s = s * (1 + 1e-9) + (1e-15 if s > 0 else 0.0)
+    return [x + s * Eh[l] * np.eye(d) for l, x in enumerate(lam)], s
+
+
+def dual_at(model, Q, W, Eh=None):
+    """Standard certificate dual (genkd._cert_prob) at aggregated (Q, W). Returns (bound value, lambda list).
+    v4.4: with Eh = E_pi[h(a)] (first column of A_h, h_0 = 1), lambda is repaired to exact dual feasibility (repair_dual);
+    the certificate is then computed from the repaired lambda (its g-terms), never from the solver value."""
     p = model._cert_prob()
     p["Q"].value = (Q + Q.T) / 2
     p["W"].value = (W + W.T) / 2
     val = GK._solve(p["prob"])
-    return val + float(np.sum(W * model.Nfix)), [x.value.copy() for x in p["lam"]]
+    lam = [x.value.copy() for x in p["lam"]]
+    if Eh is not None:
+        lam, s = repair_dual(model, lam, Q, W, Eh)
+        STATS_REPAIR["n"] += 1
+        STATS_REPAIR["max_s"] = max(STATS_REPAIR["max_s"], s)
+    return val + float(np.sum(W * model.Nfix)), lam
+
+
+STATS_REPAIR = {"n": 0, "max_s": 0.0}
+
+
+def g_exceed(g, hi):
+    """Number of g_i above the grid-based hi (PROOF_REVIEW.md section 3.12: hi is a max over a grid and can be below the
+    supremum over the continuous action box). v4.4 counts such points as exceedances; a certificate with an exceedance is
+    not counted as covered in C1 (convention; PREREG_v4_4 section 5)."""
+    return int(np.sum(np.asarray(g) > hi + 1e-12 * (1 + abs(hi))))
 
 
 def W_of(lam, Ainv, H):

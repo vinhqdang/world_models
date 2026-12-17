@@ -63,7 +63,9 @@ def main():
     t0 = time.time()
     path = f"{OUT}/{WORLD}_n{N}.json"
     if os.path.exists(path):
-        print(path, "exists"); return
+        if not SMOKE:
+            print("REFUSED: output exists (v4.4: confirmatory outputs are never reused or skipped):", path, flush=True); sys.exit(2)
+        os.remove(path)
     Ainv = np.linalg.inv(design_A(q))
     solver = pid.PISolver(q, d, Nn)
     res = {"L_id": [], "lift": []}
@@ -101,12 +103,16 @@ def main():
             R = float(np.mean(tr_))
             ub = {k: fn(g, lo, hi, 0.05) + sh for k, fn in BD.ALL.items()}
             res[rule].append(dict(R=R, ub=ub, exceed=float(np.mean(np.linalg.norm(rhoC, axis=1) > Bnorm)),
+                                  g_exceed=int(np.sum(g > hi + 1e-12 * (1 + abs(hi)))),          # v4.4 (PROOF_REVIEW 3.12)
                                   slack_var=float(np.sqrt(np.var(g) * np.log(20) / N)), slack_range=float((hi - lo) * np.log(20) / N)))
     out = {}
     for rule, Lr in res.items():
         R = np.array([e["R"] for e in Lr])
         out[rule] = dict(n=N, world=WORLD, reps=len(Lr), R_mean=float(R.mean()), exceed_mean=float(np.mean([e["exceed"] for e in Lr])),
                          coverage={k: float(np.mean([e["ub"][k] >= e["R"] for e in Lr])) for k in BD.ALL},
+                         # v4.4: a replication with a g exceedance counts as not covered (C1 convention, PREREG_v4_4 section 5)
+                         coverage_exc={k: float(np.mean([e["ub"][k] >= e["R"] and e["g_exceed"] == 0 for e in Lr])) for k in BD.ALL},
+                         g_exceed_reps=int(sum(e["g_exceed"] > 0 for e in Lr)),
                          ratio_median={k: float(np.median([e["ub"][k] / e["R"] for e in Lr])) for k in BD.ALL},
                          ratio_p90={k: float(np.quantile([e["ub"][k] / e["R"] for e in Lr], 0.9)) for k in BD.ALL},
                          slack_var_median=float(np.median([e["slack_var"] for e in Lr])),

@@ -36,7 +36,10 @@ NWIDTH = 3 if SMOKE else 30
 d = W.d
 path = f"{OUT}/{WORLD}_s{SEED}.json"
 if os.path.exists(path):
-    print(path, "exists"); sys.exit(0)
+    if SMOKE or TIMING:
+        os.remove(path)
+    else:
+        print("REFUSED: output exists (v4.4: confirmatory outputs are never reused or skipped):", path, flush=True); sys.exit(2)
 t_start = time.time()
 rng = np.random.default_rng(SEED)
 ntot = max(NSWEEP) if WORLD == "NL3b" else NFACT

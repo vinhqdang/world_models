@@ -1,0 +1,29 @@
+{
+ "fail_rate_by_cell": {
+  "d8_q4_lin_unknown_CLARABEL_P2": 0.0,
+  "d16_q4_lin_unknown_CLARABEL_P2": 0.0,
+  "d16_q4_poly_unknown_CLARABEL_P2": 0.0
+ },
+ "valid_frac": 1.0,
+ "dual_frac": 1.0,
+ "median_pair_seconds_n64": 37.486419677734375,
+ "n_units": 5,
+ "reported": {
+  "scs": {
+   "pairs": 4,
+   "ok": 4,
+   "truth_in": 4
+  },
+  "median_pair_seconds_by_n": {
+   "32": 1.674599051475525,
+   "64": 37.486419677734375
+  },
+  "loglog_slope_time_vs_n": 4.484480422440011,
+  "setup_seconds_by_cell": {
+   "d8_q4_lin_unknown_CLARABEL_P2": 1.0344555377960205,
+   "d16_q4_lin_unknown_CLARABEL_P2": 28.307090759277344,
+   "d16_q4_poly_unknown_CLARABEL_P2": 35.05967831611633
+  },
+  "sweep": {}
+ }
+}

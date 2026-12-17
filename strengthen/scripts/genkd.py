@@ -1,5 +1,8 @@
 """General kernel-of-D machinery for linear counterfactual transport (PREREG_v4_1.md, section 2.1).
 
+v4.4 (PROOF_REVIEW.md section 3.10): lid_constraints uses the general right-hand side tr(V X V^T) (was -tr Z, correct only
+when a' is in the factual support; identical for every confirmatory design, tested by T0(m)).
+
 Model. Features phi(a) in R^q (phi_0 = 1), outcome dimension d, n = q d, U(a) = phi(a)^T kron I_d.
 Factual map D(Gamma, N)(a) = U(a) Gamma U(a)^T + N. With a basis h_1..h_r (h_1 = 1) of span{phi_j phi_k} on the action support and
 phi_j phi_k = sum_l C[l, (j,k)] h_l, the map in coefficient space is
@@ -464,7 +467,9 @@ class GenKD:
         rows, rhs = [], []
         for X, Z in ker:
             rows.append((2 * V @ X @ U.T).ravel())
-            rhs.append(-np.trace(Z))
+            # general form (PROOF_REVIEW.md section 3.10): 2 <L, V X U^T> = tr(V X V^T). It equals the registered -tr Z when
+            # the product relations used by D also hold at a' (a' in the support); it differs only for off-support queries.
+            rhs.append(float(np.trace(V @ X @ V.T)))
         return np.array(rows).reshape(-1, self.d * self.d), np.array(rhs)
 
     def L_id(self, u, v, G=None, N=None, ker=None):

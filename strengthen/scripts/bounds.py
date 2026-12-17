@@ -45,8 +45,11 @@ def _logcap(x, m, delta, c):
 
 
 def ucb_bet(g, lo, hi, delta=0.05, c=0.5, seed=0, tol=1e-6):
-    """One-sided hedged-capital betting upper bound (Waudby-Smith & Ramdas 2023), data in a fixed random order.
-    Valid: P(E g > UCB) <= delta for i.i.d. g in [lo, hi] (Ville's inequality; capital is increasing in m)."""
+    """One-sided-capital betting upper bound (predictable plug-in betting, Waudby-Smith & Ramdas 2024), data in a fixed
+    random order. The capital is the one-sided capital prod (1 + lambda_i (m - x_i)), not the two-sided "hedged" capital of
+    that paper (renamed after PROOF_REVIEW.md section 3.12; the computation is unchanged).
+    Valid: P(E g > UCB) <= delta for i.i.d. g with g <= hi almost surely (Ville's inequality; the capital is nondecreasing in
+    m). The lower clip at lo is conservative."""
     g = np.asarray(g, float)
     R = hi - lo
     x = np.clip((g - lo) / R, 0.0, 1.0)
