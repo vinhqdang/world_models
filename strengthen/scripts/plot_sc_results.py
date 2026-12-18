@@ -7,22 +7,28 @@ function asserts that the per-unit files reproduce the merged summary numbers it
 Figures (PDF in paper_sc/figs/results/, plus a 150-dpi PNG with the same stem for checking):
   fig5_finite_n      identified-risk relative error of NL3b (linear basis, 5 seeds 10-14) at n = 20 000, 80 000, 320 000 on
                      log-log axes: seed mean with 95 % seed-bootstrap interval and the individual seeds. NL3-poly2 (the A1-failing
-                     poly2 basis on the NL3 world) at n = 20 000 only, because the n-sweep was run for NL3b alone. Horizontal
-                     dashed lines at the 3 % (N1) and 5 % (N4, NL3-poly2) thresholds; dotted lines at the population tolerances.
+                     poly2 basis on the NL3 world) at n = 20 000 only, because the n-sweep was run for NL3b alone. Each threshold is
+                     drawn only at the sample size where its criterion is evaluated: N1_n (3 %) and N4_n (5 %) at n = 20 000,
+                     the N1_noise_not_bias population tolerance (1.0 %) at n = 320 000. The population checks (N1_pop, N4_pop)
+                     compare a bias against an independent Monte Carlo truth and do not depend on n, so they are not drawn.
   fig6_coverage      left: coverage of the betting bound (filled) and of the asymptotic CLT bound (open) for the four non-trivial
                      rules (L_id, centre, minimax, zero-skew) on the 40 gain-rotation units; L_id by n (worst of the three
-                     in-model worlds) and for the misspecified world; dm_control at n_C = 4 000 (four cells pooled, 20 units per
-                     rule) plus the nonlinear R-NL cell. Dashed line at the nominal 0.95; exceedance counts printed beside each
-                     row. Right: median ratio of the bound to the measured risk on the same rows (log scale), with the vacuity
-                     guard C_VAC = 3 as a dashed line.
+                     in-model worlds) and for the misspecified world; dm_control at n_C = 4 000 per rule (four cells pooled,
+                     20 units per rule) plus the nonlinear R-NL cell. Dashed line at the nominal 0.95; exceedance counts printed
+                     beside each row. Right: median ratio of the bound to the measured risk on the same rows (log scale), with
+                     the vacuity guard C_VAC = 3 as a dashed line.
   fig7_dm_shares     dm_control shares 100 (R_blind - R) / R_blind per cell (R-MD, R-GO, F-MD, F-GO left; R-NL right) for the
-                     arms oracle, L_id, HH single, HH best-of-4 and reuse, mean over seeds 0-4 with the seed range; the blind arm
-                     is the zero reference line. Dashed line at the D1 oracle threshold (10 %) on the left panel.
+                     arms oracle, L_id, HH single, HH best of 4 and reuse, mean over seeds 0-4 with the seed range; the blind arm
+                     is the zero reference line. Dashed line at the oracle-share threshold (10 %, D_ORACLE_MIN) on the left panel.
   fig8_g2f_ceiling   G2F primary design (pair 1, 25 folds). Left: per fold, the privileged-oracle share and the PI-UN share
                      against the shrunk-reuse share, with the diagonal and the registered +2 share-point line. Right: histograms
-                     over folds of oracle minus shrunk reuse (headroom) and PI-UN minus shrunk reuse, with the +2 line.
+                     over folds of oracle minus shrunk reuse and PI-UN minus shrunk reuse, with the +2 line.
   figS_fast          exploratory: time per pair, generic SDP against fibre solver, by n (log-log), and total time against the
                      number of query pairs (reads strengthen/out_fast/bench_fastsdp.json).
+
+Arm names and colours: one map, ARM, used by every figure. "reuse" (dm_control, Fig. 7) and "shrunk reuse" (G2F, Fig. 8) are
+the same arm at known N = 0 (calibrated shrinkage equals reuse) and are kept as two labels with two colours only because they are
+reported under two names in the text.
 
 Do not run before the confirmatory run has ended (it reads out_v44/).
 """
@@ -41,11 +47,35 @@ OUT = os.path.join(HERE, "..", "..", "paper_sc", "figs", "results")
 sys.path.insert(0, HERE)
 import decide_v4_4 as DEC  # noqa: E402  (thresholds of PREREG_v4_4.md; read, not copied)
 
-# Okabe-Ito, fixed arm -> colour map (same arm, same colour in every figure)
-COL = {"oracle": "#0072B2", "lid": "#E69F00", "hh1": "#009E73", "hh4": "#D55E00", "reuse": "#CC79A7",
-       "blind": "#56B4E9", "piun": "#000000", "centre": "#009E73", "minimax": "#D55E00", "zc": "#000000"}
-MK = {"oracle": "o", "lid": "s", "hh1": "^", "hh4": "D", "reuse": "v", "blind": "x", "piun": "^"}
+# ----------------------------------------------------------------------------------------------------------------------
+# one arm -> (label in manuscript notation, colour, marker) map, used by every figure
+# ----------------------------------------------------------------------------------------------------------------------
+ARM = {
+    "oracle":       ("oracle", "#0072B2", "o"),
+    "L_id":         (r"$L_{\mathrm{id}}$", "#E69F00", "s"),
+    "centre":       ("centre", "#009E73", "o"),
+    "minimax":      ("minimax", "#D55E00", "D"),
+    "zero-skew":    ("zero-skew", "#7B3294", "h"),
+    "HH single":    ("HH single", "#332288", "^"),
+    "HH best of 4": ("HH best of 4", "#CC6677", "P"),
+    "reuse":        ("reuse", "#882255", "v"),
+    "shrunk reuse": ("shrunk reuse", "#44AA99", "<"),
+    "blind":        ("blind", "#8C564B", "x"),
+    "PI-UN":        ("PI-UN", "#000000", "^"),
+}
 GREY = "0.45"
+
+
+def _lab(arm):
+    return ARM[arm][0]
+
+
+def _col(arm):
+    return ARM[arm][1]
+
+
+def _mk(arm):
+    return ARM[arm][2]
 
 
 def _plt():
@@ -54,7 +84,8 @@ def _plt():
     import matplotlib.pyplot as plt
     plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "xtick.labelsize": 7, "ytick.labelsize": 7,
                          "legend.fontsize": 7, "axes.linewidth": 0.6, "lines.linewidth": 1.2, "lines.markersize": 4,
-                         "pdf.fonttype": 42, "axes.spines.top": False, "axes.spines.right": False})
+                         "pdf.fonttype": 42, "axes.spines.top": False, "axes.spines.right": False,
+                         "mathtext.default": "regular"})
     return plt
 
 
@@ -85,6 +116,7 @@ def _check(name, a, b, tol=1e-6):
 # ---------------------------------------------------------------------------------------------------------------- fig 5
 def fig5_finite_n(out_dir):
     plt = _plt()
+    from matplotlib.lines import Line2D
     S = json.load(open(os.path.join(V44, "summary.json")))
     w1s = S["w1"]
     W1 = {(r["world"], r["seed"]): r for r in _jl(os.path.join(V42, "w1", "*.json"))}
@@ -102,27 +134,29 @@ def fig5_finite_n(out_dir):
     ci = np.array([_seed_ci(E[:, j]) for j in range(len(ns))])
     mp = P.mean()
     cip = _seed_ci(P)
-    tol_lid = DEC.pop_tol(w1s["nl3b_pop_se"])
-    tol_poly = DEC.pop_tol(w1s["nl3_gen_pop_se"])
+    # tolerance of N1_noise_not_bias at n = 320 000 (decide_v4_4.criteria); the population check tolerances are not drawn
+    tol_320k = DEC.pop_tol(w1s["nl3b_se_320k"])
 
-    fig, ax = plt.subplots(figsize=(3.3, 2.9))
+    fig, ax = plt.subplots(figsize=(3.4, 3.7))
+    c_lid = _col("L_id")
     for s_i in range(len(seeds)):
-        ax.plot(x * 1.0, E[s_i] * 100, ls="none", marker="o", ms=2, color=COL["lid"], alpha=0.35, label=None)
-    ax.errorbar(x, m * 100, yerr=[(m - ci[:, 0]) * 100, (ci[:, 1] - m) * 100], color=COL["lid"], marker="s", ms=4,
-                capsize=2, lw=1.2, label="NL3b, linear basis (mean, 95 % seed bootstrap)")
-    ax.errorbar([20000.0], [mp * 100], yerr=[[(mp - cip[0]) * 100], [(cip[1] - mp) * 100]], color="black", marker="D",
-                ms=3.5, capsize=2, lw=1.0, ls="none", label="NL3-poly2, n = 20 000 only (A1 fails)")
+        ax.plot(x, E[s_i] * 100, ls="none", marker="o", ms=2, color=c_lid, alpha=0.35)
+    ax.errorbar(x, m * 100, yerr=[(m - ci[:, 0]) * 100, (ci[:, 1] - m) * 100], color=c_lid, marker=_mk("L_id"), ms=4,
+                capsize=2, lw=1.2)
+    ax.errorbar([20000.0], [mp * 100], yerr=[[(mp - cip[0]) * 100], [(cip[1] - mp) * 100]], color="0.15", marker="D",
+                ms=3.5, capsize=2, lw=1.0, ls="none")
     for xi, mi in zip(x, m):
         ax.annotate(f"{mi * 100:.1f} %", (xi, mi * 100), textcoords="offset points", xytext=(5, -2), fontsize=6.5)
-    from matplotlib.lines import Line2D
-    ax.axhline(DEC.W1_N_TOL * 100, ls="--", color=GREY, lw=0.8)
-    ax.axhline(DEC.W1_GEN_N_TOL * 100, ls="--", color=GREY, lw=0.8)
-    ax.axhline(tol_lid * 100, ls=":", color=GREY, lw=0.8)
-    ax.text(x[-1] * 1.06, tol_lid * 100 * 1.04, f"pop. tol. NL3b {tol_lid * 100:.2f} %", fontsize=6, color=GREY,
-            va="bottom", ha="right")
-    ax.axhline(tol_poly * 100, ls=":", color=GREY, lw=0.8)
-    ax.text(x[-1] * 1.06, tol_poly * 100 * 1.04, f"pop. tol. NL3-poly2 {tol_poly * 100:.2f} %", fontsize=6,
-            color=GREY, va="bottom", ha="right")
+    ax.annotate(f"{mp * 100:.1f} %", (20000.0, mp * 100), textcoords="offset points", xytext=(-6, 4), fontsize=6.5,
+                ha="right", color="0.15")
+
+    # thresholds, each drawn only at the sample size where its criterion is evaluated
+    half = 1.22
+    x0, x2 = x[0], x[-1]
+    ax.hlines(DEC.W1_N_TOL * 100, x0 / half, x0 * half, ls="--", color="0.2", lw=1.1)
+    ax.hlines(DEC.W1_GEN_N_TOL * 100, x0 / half, x0 * half, ls="-.", color="0.2", lw=1.1)
+    ax.hlines(tol_320k * 100, x2 / half, x2 * half, ls=":", color="0.2", lw=1.4)
+
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_xticks([20000, 80000, 320000])
@@ -131,18 +165,24 @@ def fig5_finite_n(out_dir):
     ax.set_yticks([1, 2, 3, 5, 10, 20, 50])
     ax.set_yticklabels(["1", "2", "3", "5", "10", "20", "50"])
     ax.set_ylim(0.8, 60)
-    ax.set_xlim(14000, 480000)
+    ax.set_xlim(13000, 500000)
     ax.set_xlabel("sample size n (log scale)")
     ax.set_ylabel("identified-risk relative error (%)")
     ax.grid(False)
-    handles, labs = ax.get_legend_handles_labels()
-    handles += [Line2D([], [], ls="--", color=GREY, lw=0.8),
-                Line2D([], [], ls="--", color=GREY, lw=0.8),
-                Line2D([], [], ls=":", color=GREY, lw=0.8)]
-    labs += [f"N1 threshold {DEC.W1_N_TOL * 100:g} % (n = 20 000)",
-             f"N4 threshold {DEC.W1_GEN_N_TOL * 100:g} % (NL3-poly2)",
-             "population tolerances (dotted)"]
-    ax.legend(handles, labs, loc="upper right", frameon=False, handletextpad=0.4, borderaxespad=0.2, fontsize=6.3)
+    handles = [Line2D([], [], ls="none", marker="o", ms=2, color=c_lid, alpha=0.5),
+               Line2D([], [], ls="none", marker=_mk("L_id"), color=c_lid, ms=4),
+               Line2D([], [], ls="none", marker="D", color="0.15", ms=3.5),
+               Line2D([], [], ls="--", color="0.2", lw=1.1),
+               Line2D([], [], ls="-.", color="0.2", lw=1.1),
+               Line2D([], [], ls=":", color="0.2", lw=1.4)]
+    labels = ["NL3b, linear basis: individual seeds",
+              "NL3b, linear basis: mean, 95 % seed bootstrap",
+              "NL3-poly2 (A1 fails), n = 2×10⁴ only: mean, 95 % bootstrap",
+              f"N1 threshold {DEC.W1_N_TOL * 100:g} % (NL3b, n = 2×10⁴)",
+              f"N4 threshold {DEC.W1_GEN_N_TOL * 100:g} % (NL3-poly2, n = 2×10⁴)",
+              f"N1 noise-not-bias tolerance {tol_320k * 100:.1f} % (NL3b, n = 3.2×10⁵)"]
+    ax.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, -0.2), frameon=False, handletextpad=0.5,
+              borderaxespad=0.0, fontsize=6.2, ncol=1)
     fig.tight_layout()
     _save(fig, out_dir, "fig5_finite_n")
     plt.close(fig)
@@ -153,24 +193,22 @@ def _fig6_rows():
     """Rows of fig 6: dicts with coverage (BET, CLT), median bound/risk ratio (BET, CLT), exceedance count."""
     rows = []
 
-    def add(group, label, color, bet, clt, rb, rc, exc, n):
-        rows.append(dict(group=group, label=label, color=color, bet=bet, clt=clt, rb=rb, rc=rc, exc=exc, n=n))
+    def add(group, label, arm, bet, clt, rb, rc, exc, n):
+        rows.append(dict(group=group, label=label, arm=arm, bet=bet, clt=clt, rb=rb, rc=rc, exc=exc, n=n))
 
     # gain-rotation units (GROT): 8 cells x 5 fit seeds; rules are the non-trivial arms of the summary
     G = _jl(os.path.join(V42, "grot", "*.json"))
     S3 = json.load(open(os.path.join(V44, "summary_w3x.json")))["summary"]
-    for arm, label, key in (("pi_lsym", "L_id", "pi_lsym"), ("pi_centre", "centre (d = 2)", "pi_centre"),
-                            ("pi_minimax", "minimax", "pi_minimax"), ("zc", "zero-skew", "zc")):
-        es = [r["rules"][arm] for r in G if arm in r["rules"]]
+    for key, arm in (("pi_lsym", "L_id"), ("pi_centre", "centre"), ("pi_minimax", "minimax"), ("zc", "zero-skew")):
+        es = [r["rules"][key] for r in G if key in r["rules"]]
         bet = np.mean([e["ucb"]["BET"] >= e["measured"] for e in es])
         clt = np.mean([e["ucb"]["CLT"] >= e["measured"] for e in es])
         rb = np.median([e["ucb"]["BET"] / e["measured"] for e in es])
         rc = np.median([e["ucb"]["CLT"] / e["measured"] for e in es])
         exc = int(sum(e["g_exceed"] for e in es))
         if key in S3["median_ratio_nt"]:
-            _check(f"GROT median ratio BET {arm}", rb, S3["median_ratio_nt"][key])
-        add("GROT", label, COL["lid"] if arm == "pi_lsym" else COL[{"pi_centre": "centre", "pi_minimax": "minimax",
-                                                                     "zc": "zc"}[arm]], bet, clt, rb, rc, exc, len(es))
+            _check(f"GROT median ratio BET {key}", rb, S3["median_ratio_nt"][key])
+        add("GROT", _lab(arm), arm, bet, clt, rb, rc, exc, len(es))
     # synthetic worlds (L_id): in-model worst over gauss / uniform / t3clip; misspecified world
     W3 = {}
     for f in glob.glob(os.path.join(V42, "w3s", "*.json")):
@@ -178,16 +216,16 @@ def _fig6_rows():
         W3[(d["L_id"]["world"], d["L_id"]["n"])] = d["L_id"]
     for n in (200, 1000, 5000, 20000):
         inm = [W3[(w, n)] for w in ("gauss", "uniform", "t3clip")]
-        add("synthetic", f"n = {n:,}", COL["lid"],
+        add("synthetic", f"n = {n:,}", "L_id",
             min(v["coverage"]["BET"] for v in inm), min(v["coverage"]["CLT"] for v in inm),
             float(np.median([v["ratio_median"]["BET"] for v in inm])),
             float(np.median([v["ratio_median"]["CLT"] for v in inm])),
             int(sum(v["g_exceed_reps"] for v in inm)), 3 * 1000)
     for n in (200, 1000, 5000, 20000):
         v = W3[("misspec", n)]
-        add("misspec", f"n = {n:,}", COL["lid"], v["coverage"]["BET"], v["coverage"]["CLT"],
+        add("misspec", f"n = {n:,}", "L_id", v["coverage"]["BET"], v["coverage"]["CLT"],
             v["ratio_median"]["BET"], v["ratio_median"]["CLT"], int(v["g_exceed_reps"]), 1000)
-    # dm_control certificate at n_C = 4000: four pooled cells (R-MD, R-GO, F-MD, F-GO) and the nonlinear cell R-NL
+    # dm_control certificate at n_C = 4000, one row per rule: four pooled cells (20 units per rule) and the nonlinear R-NL cell
     D = _jl(os.path.join(V42, "dm", "*.json"))
     nmax = "4000"
     S3d = S3["median_ratio_dm"]
@@ -200,14 +238,13 @@ def _fig6_rows():
         rc = np.median([e["by_n"][nmax]["CLT"] / e["measured"] for e in es])
         return bet, clt, rb, rc, int(sum(e["g_exceed"] for e in es)), len(es)
 
-    for rule, label, col in (("L_id", "L_id", COL["lid"]), ("centre", "centre", COL["centre"]),
-                             ("minimax", "minimax", COL["minimax"]), ("zc", "zero-skew", COL["zc"])):
+    for rule, arm in (("L_id", "L_id"), ("centre", "centre"), ("minimax", "minimax"), ("zc", "zero-skew")):
         bet, clt, rb, rc, exc, n = dm_rule(rule, DEC.D_CELLS)
         if rule == "L_id":
             _check("dm median ratio L_id n_C=4000", rb, S3d["L_id"])
-        add("dm", label, col, bet, clt, rb, rc, exc, n)
+        add("dm", f"dm_control, n_C = 4 000: {_lab(arm)}", arm, bet, clt, rb, rc, exc, n)
     bet, clt, rb, rc, exc, n = dm_rule("L_id", ("R-NL",))
-    add("dm", "L_id, R-NL cell", COL["lid"], bet, clt, rb, rc, exc, n)
+    add("dm", f"dm_control, n_C = 4 000: {_lab('L_id')}, R-NL cell", "L_id", bet, clt, rb, rc, exc, n)
     return rows
 
 
@@ -215,19 +252,20 @@ def fig6_coverage(out_dir):
     plt = _plt()
     from matplotlib.lines import Line2D
     rows = _fig6_rows()
-    headers = {"GROT": "GROT (gain-rotation)", "synthetic": "synthetic in-model", "misspec": "misspecified",
-               "dm": "dm_control (n_C = 4 000)"}
-    ypos, labels, ylab_bold, groups = [], [], [], []
+    headers = {"GROT": "gain-rotation cells (40 units per rule)", "synthetic": "synthetic in-model, $L_{\\mathrm{id}}$ (worst of 3)",
+               "misspec": "misspecified world, $L_{\\mathrm{id}}$"}
+    ypos, labels, ylab_bold = [], [], []
     y = 0.0
     last = None
     for r in rows:
         if r["group"] != last:
             if last is not None:
                 y -= 0.5
-            labels.append(headers[r["group"]])
-            ypos.append(y)
-            ylab_bold.append(True)
-            y -= 1.0
+            if r["group"] in headers:
+                labels.append(headers[r["group"]])
+                ypos.append(y)
+                ylab_bold.append(True)
+                y -= 1.0
             last = r["group"]
         labels.append(r["label"])
         ypos.append(y)
@@ -235,18 +273,18 @@ def fig6_coverage(out_dir):
         r["y"] = y
         y -= 1.0
 
-    fig, (axa, axb) = plt.subplots(1, 2, figsize=(7.0, 4.4), sharey=True, gridspec_kw=dict(wspace=0.08))
+    fig, (axa, axb) = plt.subplots(1, 2, figsize=(7.0, 4.6), sharey=True, gridspec_kw=dict(wspace=0.08))
     for r in rows:
-        axa.plot([r["bet"]], [r["y"]], marker="o", ms=4.5, color=r["color"], ls="none")
-        axa.plot([r["clt"]], [r["y"]], marker="o", ms=4.5, mfc="white", mec=r["color"], ls="none", mew=1.0)
+        c = _col(r["arm"])
+        axa.plot([r["bet"]], [r["y"]], marker="o", ms=4.5, color=c, ls="none")
+        axa.plot([r["clt"]], [r["y"]], marker="o", ms=4.5, mfc="white", mec=c, ls="none", mew=1.0)
         axa.text(1.06, r["y"], f"exc {r['exc']}", fontsize=6.5, va="center", ha="left", color="0.25")
-        axb.plot([r["rb"]] if r["rb"] > 0 else [], [r["y"]] if r["rb"] > 0 else [], marker="o", ms=4.5,
-                 color=r["color"], ls="none")
-        axb.plot([r["rc"]] if r["rc"] > 0 else [], [r["y"]] if r["rc"] > 0 else [], marker="o", ms=4.5, mfc="white",
-                 mec=r["color"], ls="none", mew=1.0)
-        for key, yy in (("rb", 0.0), ("rc", 0.0)):
-            if r[key] <= 0:
-                axb.plot([0.44], [r["y"]], marker="x", ms=3.5, color="0.3", ls="none", mew=0.8, clip_on=False)
+        if r["rb"] > 0:
+            axb.plot([r["rb"]], [r["y"]], marker="o", ms=4.5, color=c, ls="none")
+        if r["rc"] > 0:
+            axb.plot([r["rc"]], [r["y"]], marker="o", ms=4.5, mfc="white", mec=c, ls="none", mew=1.0)
+        if r["rb"] <= 0 or r["rc"] <= 0:
+            axb.plot([0.44], [r["y"]], marker="x", ms=3.5, color="0.3", ls="none", mew=0.8, clip_on=False)
     axa.axvline(DEC.C_POOLED, ls="--", color=GREY, lw=0.8)
     axa.text(DEC.C_POOLED - 0.01, y + 0.6, "nominal 0.95", fontsize=6, color=GREY, ha="right", va="bottom")
     axa.set_xlim(-0.03, 1.2)
@@ -266,12 +304,12 @@ def fig6_coverage(out_dir):
     axb.axvline(DEC.C_VAC, ls="--", color=GREY, lw=0.8)
     axb.text(DEC.C_VAC * 1.08, max(ypos) + 0.6, f"vacuity guard {DEC.C_VAC:g}", fontsize=6, color=GREY, va="bottom")
     axb.set_xlabel("median UCB / measured risk (log scale)")
-    handles = [Line2D([], [], marker="o", ls="none", color="black", ms=4.5, label="betting bound (BET)"),
-               Line2D([], [], marker="o", ls="none", mfc="white", mec="black", ms=4.5, mew=1.0,
+    handles = [Line2D([], [], marker="o", ls="none", color="0.1", ms=4.5, label="betting bound (BET)"),
+               Line2D([], [], marker="o", ls="none", mfc="white", mec="0.1", ms=4.5, mew=1.0,
                       label="asymptotic bound (CLT)"),
                Line2D([], [], ls="--", color=GREY, lw=0.8, label="nominal 0.95 (left) / vacuity guard (right)"),
                Line2D([], [], marker="x", ls="none", color="0.3", ms=3.5, mew=0.8,
-                      label="median ratio < 0 (not drawn)")]
+                      label="median ratio ≤ 0 (marked ×, value not drawn)")]
     fig.legend(handles=handles, loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, -0.04))
     fig.subplots_adjust(bottom=0.2)
     _save(fig, out_dir, "fig6_coverage")
@@ -284,38 +322,41 @@ def fig7_dm_shares(out_dir):
     from matplotlib.lines import Line2D
     U = {(r["cell"], r["seed"]): r for r in _jl(os.path.join(V42, "dm", "*.json"))}
     seeds = [0, 1, 2, 3, 4]
-    SS = json.load(open(os.path.join(V44, "summary.json")))["sim"]["cells"]
-    SS["R-NL"] = json.load(open(os.path.join(V44, "summary.json")))["sim"]["nl_cell"]
-    arms = [("oracle", "oracle", "oracle"), ("L_id", "L_id", "lid"), ("hh_single", "HH single", "hh1"),
-            ("hh_best4", "HH best-of-4", "hh4"), ("reuse", "reuse (= shrunk reuse)", "reuse")]
-    cell_sets = [(DEC.D_CELLS, "identification cells (dm_control, D1-D3)"), (("R-NL",), "nonlinear cell (D_NL)")]
-    fig, axes = plt.subplots(1, 2, figsize=(7.0, 3.3), sharey=True, gridspec_kw=dict(width_ratios=[4, 1], wspace=0.08))
+    SUM = json.load(open(os.path.join(V44, "summary.json")))["sim"]
+    SS = dict(SUM["cells"])
+    SS["R-NL"] = SUM["nl_cell"]
+    # (key in the per-unit share dict, arm name in ARM)
+    arms = [("oracle", "oracle"), ("L_id", "L_id"), ("hh_single", "HH single"), ("hh_best4", "HH best of 4"),
+            ("reuse", "reuse")]
+    cell_sets = [(DEC.D_CELLS, "identification cells (R-MD, R-GO, F-MD, F-GO)"), (("R-NL",), "nonlinear cell (R-NL)")]
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 3.5), sharey=True, gridspec_kw=dict(width_ratios=[4, 1], wspace=0.08))
     off = np.linspace(-0.32, 0.32, len(arms))
     for ax, (cells, title) in zip(axes, cell_sets):
         for ci, cell in enumerate(cells):
-            for ai, (key, _, ck) in enumerate(arms):
+            for ai, (key, arm) in enumerate(arms):
                 vals = np.array([U[(cell, s)]["share"][key] for s in seeds])
                 if key in ("oracle", "L_id", "reuse"):
                     skey = {"oracle": "oracle_share", "L_id": "lid_share", "reuse": "reuse_share"}[key]
                     _check(f"dm {cell} {key} mean", vals.mean(), SS[cell][skey])
                 mu = vals.mean()
-                ax.errorbar(ci + off[ai], mu, yerr=[[mu - vals.min()], [vals.max() - mu]], fmt=MK.get(ck, "o"),
-                            color=COL[ck], ms=4, capsize=1.5, lw=0.9, elinewidth=0.8)
-        ax.axhline(0.0, color=COL["blind"], ls=":", lw=1.0)
+                ax.errorbar(ci + off[ai], mu, yerr=[[mu - vals.min()], [vals.max() - mu]], fmt=_mk(arm),
+                            color=_col(arm), ms=4, capsize=1.5, lw=0.9, elinewidth=0.8)
+        ax.axhline(0.0, color=_col("blind"), ls=":", lw=1.0)
         ax.set_xticks(range(len(cells)))
         ax.set_xticklabels(cells)
         ax.set_xlim(-0.6, len(cells) - 0.4)
         ax.set_xlabel(title)
         ax.grid(False)
     axes[0].axhline(DEC.D_ORACLE_MIN, ls="--", color=GREY, lw=0.8)
-    axes[0].text(len(DEC.D_CELLS) - 0.45, DEC.D_ORACLE_MIN + 1.5, "D1: oracle ≥ 10 %", fontsize=6, color=GREY, ha="right")
+    axes[0].text(len(DEC.D_CELLS) - 0.45, DEC.D_ORACLE_MIN + 1.5, f"oracle share threshold {DEC.D_ORACLE_MIN:g} %",
+                 fontsize=6, color=GREY, ha="right")
     axes[0].set_ylim(-100, 30)
     axes[0].set_ylabel("share 100 (R_blind − R) / R_blind (%)")
-    handles = [Line2D([], [], marker=MK[ck], ls="none", color=COL[ck], ms=4, label=lab) for _, lab, ck in arms]
-    handles.append(Line2D([], [], ls=":", color=COL["blind"], lw=1.0, label="blind (reference, 0)"))
-    handles.append(Line2D([], [], ls="--", color=GREY, lw=0.8, label="D1 threshold"))
+    handles = [Line2D([], [], marker=_mk(arm), ls="none", color=_col(arm), ms=4, label=_lab(arm)) for _, arm in arms]
+    handles.append(Line2D([], [], ls=":", color=_col("blind"), lw=1.0, label="blind (reference, share 0)"))
+    handles.append(Line2D([], [], ls="--", color=GREY, lw=0.8, label=f"oracle share threshold {DEC.D_ORACLE_MIN:g} %"))
     fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, -0.02))
-    fig.subplots_adjust(bottom=0.27)
+    fig.subplots_adjust(bottom=0.28)
     _save(fig, out_dir, "fig7_dm_shares")
     plt.close(fig)
 
@@ -333,9 +374,9 @@ def fig8_g2f_ceiling(out_dir):
     _check("G2F mean PI-UN minus SR", float(np.mean(un - sr)), V["G_mean_gain_vs_sr"], tol=1e-6)
     gain_line = DEC.G_MEAN_GAIN
 
-    fig, (axa, axb) = plt.subplots(1, 2, figsize=(7.0, 3.1), gridspec_kw=dict(width_ratios=[1, 1], wspace=0.3))
-    axa.scatter(sr, o, marker=MK["oracle"], s=14, color=COL["oracle"], lw=0, label="privileged oracle")
-    axa.scatter(sr, un, marker=MK["piun"], s=14, color=COL["piun"], lw=0, label="PI-UN (unknown noise, q = 1)")
+    fig, (axa, axb) = plt.subplots(1, 2, figsize=(7.0, 3.3), gridspec_kw=dict(width_ratios=[1, 1], wspace=0.32))
+    axa.scatter(sr, o, marker=_mk("oracle"), s=14, color=_col("oracle"), lw=0, label=_lab("oracle"))
+    axa.scatter(sr, un, marker=_mk("PI-UN"), s=14, color=_col("PI-UN"), lw=0, label=_lab("PI-UN"))
     lo, hi = 40, 70
     xs = np.array([lo, hi])
     axa.plot(xs, xs, ls="--", color=GREY, lw=0.8, label="equal share")
@@ -343,23 +384,28 @@ def fig8_g2f_ceiling(out_dir):
     axa.set_xlim(lo, hi)
     axa.set_ylim(lo, hi)
     axa.set_aspect("equal")
-    axa.set_xlabel("shrunk-reuse share (%)")
+    axa.set_xlabel(f"{_lab('shrunk reuse')} share (%)")
     axa.set_ylabel("oracle or PI-UN share (%)")
     axa.grid(False)
-    axa.legend(loc="upper left", frameon=False, handletextpad=0.3, borderaxespad=0.2)
+    axa.legend(loc="lower right", frameon=False, handletextpad=0.3, borderaxespad=0.2)
 
     head_o = o - sr
     head_u = un - sr
-    bins = np.arange(-8, 10 + 1, 1.0)
-    axb.hist(head_o, bins=bins, histtype="step", color=COL["oracle"], lw=1.3, label="oracle − shrunk reuse")
-    axb.hist(head_u, bins=bins, histtype="step", color=COL["piun"], lw=1.3, ls="--", label="PI-UN − shrunk reuse")
+    b_lo = int(np.floor(min(head_o.min(), head_u.min()))) - 1
+    b_hi = int(np.ceil(max(head_o.max(), head_u.max()))) + 1
+    bins = np.arange(b_lo, b_hi + 1, 1.0)
+    axb.hist(head_o, bins=bins, histtype="step", color=_col("oracle"), lw=1.3, label="oracle minus shrunk reuse")
+    axb.hist(head_u, bins=bins, histtype="step", color=_col("PI-UN"), lw=1.3, ls="--",
+             label="PI-UN minus shrunk reuse")
     axb.axvline(gain_line, ls=":", color=GREY, lw=1.0)
-    axb.text(gain_line + 0.25, 0.4, f"+{gain_line:g} registered", fontsize=6, color=GREY, va="bottom")
-    axb.set_ylim(0, 11)
+    axb.set_xlim(b_lo, b_hi)
+    axb.set_ylim(0, 14)
     axb.set_xlabel("share difference (points), per fold")
     axb.set_ylabel("folds (of 25)")
-    axb.legend(loc="upper left", frameon=False, handletextpad=0.4, borderaxespad=0.2, ncol=1)
-    fig.subplots_adjust(bottom=0.16)
+    axb.text(gain_line + 0.3, 13.6, f"+{gain_line:g} registered", fontsize=6, color=GREY, va="top", ha="left")
+    axb.legend(loc="upper left", frameon=False, handletextpad=0.4, borderaxespad=0.2, ncol=1,
+               bbox_to_anchor=(0.0, 0.9))
+    fig.subplots_adjust(bottom=0.17)
     _save(fig, out_dir, "fig8_g2f_ceiling")
     plt.close(fig)
 

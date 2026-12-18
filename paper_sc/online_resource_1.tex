@@ -1,6 +1,6 @@
 %% Online Resource 1 for "Identification and semidefinite certificates for counterfactual prediction from factual second
 %% moments" (Statistics and Computing). Pre-registered gates, thresholds, world and cell definitions, case-study criteria,
-%% pre-freeze history. Moved here from the main text in revision r1. Red boxes are filled after the verdict.
+%% pre-freeze history. Moved here from the main text in revision r1. All values are from the confirmatory outputs; FAST_speedup is the only red box (exploratory).
 \documentclass[11pt]{article}
 \usepackage[margin=2.3cm]{geometry}
 \usepackage{amsmath,amssymb}
@@ -79,9 +79,9 @@ Interval coverage (KNCOV) & synthetic check: no power & uninformative \\
 \end{table}
 
 \section{Run record and deviations}
-The following paragraph is the record of the confirmatory run; it is identical to Section~5.1 of the main text.
+The following paragraph is identical to the run record in Section~5.1 of the main text.
 
- The confirmatory run is bound to the frozen protocol and manifest of commit \texttt{d2cef6f}. It was started from commit \texttt{c595767}, a later commit on the main branch that differs from \texttt{d2cef6f} only by files outside the freeze manifest; the manifest check passed. Five starts were made. The first was stopped during step 1 (the exact tests) because the process was not detached, and nothing was read. The second reached the GROT step; the platform then restarted the container and killed all processes, and its partial outputs were discarded unread. The platform then replaced the container and its local disk. The local-only inputs were rebuilt with \texttt{restore\_env.sh}; the \texttt{pip freeze}, the interpreter hash and the BLAS build were identical to the frozen records, and all 230 manifest entries (including the 24 regenerated GROT arrays) matched their frozen SHA-256 hashes. The fourth start, from commit \texttt{844860e}, completed steps 1--3 and stopped at the dm\_control smoke test, because the rebuilt container lacked the system EGL library; no confirmatory dm\_control unit ran and no analysis output was read. Its outputs are archived and unused, the EGL libraries were added to the restore script, and the fifth start reran every step from step 0 with empty output folders, at the same frozen inputs and seeds. All reported outputs come from the fifth start. Two further points are recorded. The EC arms were not run. The logged CPU model (Intel Xeon Processor at 2.30\,GHz) differs from the frozen environment record (2.10\,GHz); the difference was logged and did not refuse the run. The \texttt{nproc} value of 1 in the log reflects \texttt{OMP\_NUM\_THREADS=1}; the machine has four CPUs.
+The confirmatory run is bound to the frozen protocol and manifest of commit \texttt{d2cef6f}. It was started from commit \texttt{c595767}, which differs from \texttt{d2cef6f} only by files outside the freeze manifest; the manifest check passed. Five starts were made, and all reported outputs come from the fifth. The first start was stopped during step 1 (the exact tests) because the process was not detached. The second was killed by a platform container restart during the gain--rotation step (GROT). The third, at \texttt{d2cef6f} in the same container, was killed when the platform replaced the container; its outputs were lost and never inspected. The fourth, from \texttt{844860e} after the local inputs were rebuilt, stopped at the dm\_control smoke test because the system EGL library was missing; no output was inspected, the decision code never ran, and the outputs are archived and unused. The rebuild used \texttt{restore\_env.sh}: the \texttt{pip freeze}, the interpreter hash and the BLAS build matched the frozen records, and all 230 manifest entries (including the 24 regenerated GROT arrays) matched their frozen SHA-256 hashes. The fifth start reran every step from step 0 with empty output folders, at the same frozen inputs and seeds. Partial outputs were committed to the repository periodically during the run as a safeguard against container loss; these commits changed only files outside the manifest. Two further points are recorded. The EC arms were not run. The logged CPU model (Intel Xeon Processor at 2.30\,GHz) differs from the frozen environment record (2.10\,GHz); the difference was logged and did not refuse the run. The \texttt{nproc} value of 1 in the log reflects \texttt{OMP\_NUM\_THREADS=1}; the machine has four CPUs.
 
 \section{Pre-freeze history and changes before the run}
 \begin{itemize}
@@ -119,32 +119,32 @@ Pooled & 1.000 \\
 \end{table}
 
 \begin{table}[!t]
-\caption{dm\_control cells: coverage and median ratio of bound to measured risk for $L_{\mathrm{id}}$ at each calibration size $n_C$ (seeds 0--4; folds as in Section~\ref{s:w3}). Values are reported as stored; negative ratios (R-NL, $n_C=4000$) are not interpreted and are flagged for review.}\label{tab:or-dm}
+\caption{dm\_control cells: coverage and median ratio of bound to measured risk for $L_{\mathrm{id}}$ at each calibration size $n_C$ (seeds 0--4; folds as in Section~\ref{s:w3}). Coverage is the number of certificates whose bound is at least the measured risk and that have no range exceedance. It is given for $L_{\mathrm{id}}$ alone and for all eight certified rules together (reuse and shrunk reuse coincide at $N=0$). The all-rule coverage of F-GO at $n_C=4\,000$ is the registered per-cell value of $0.875$. The negative median ratio for R-NL at $n_C=4\,000$ means that the bound lies below zero; it is not interpreted}\label{tab:or-dm}
 \centering\small
-\begin{tabular}{@{}llcc@{}}
+\begin{tabular}{@{}llccc@{}}
 \toprule
-Cell & $n_C$ & Coverage & Median ratio \\
+Cell & $n_C$ & Coverage, $L_{\mathrm{id}}$ & Coverage, all rules & Median ratio, $L_{\mathrm{id}}$ \\
 \midrule
-R-MD & $500$ & 1.000 & 6.57 \\
-R-MD & $1000$ & 1.000 & 3.65 \\
-R-MD & $2000$ & 1.000 & 2.19 \\
-R-MD & $4000$ & 1.000 & 1.43 \\
-R-GO & $500$ & 1.000 & 20.15 \\
-R-GO & $1000$ & 1.000 & 10.45 \\
-R-GO & $2000$ & 1.000 & 5.61 \\
-R-GO & $4000$ & 1.000 & 3.17 \\
-F-MD & $500$ & 1.000 & 23.12 \\
-F-MD & $1000$ & 1.000 & 11.43 \\
-F-MD & $2000$ & 1.000 & 5.77 \\
-F-MD & $4000$ & 1.000 & 2.76 \\
-F-GO & $500$ & 1.000 & 6.84 \\
-F-GO & $1000$ & 1.000 & 3.67 \\
-F-GO & $2000$ & 1.000 & 1.90 \\
-F-GO & $4000$ & 0.875 & 1.10 \\
-R-NL & $500$ & 1.000 & 28.13 \\
-R-NL & $1000$ & 1.000 & 9.89 \\
-R-NL & $2000$ & 0.800 & 1.63 \\
-R-NL & $4000$ & 0.000 & $-$1.49 \\
+R-MD & $500$ & 5/5 & 40/40 & 6.57 \\
+R-MD & $1000$ & 5/5 & 40/40 & 3.65 \\
+R-MD & $2000$ & 5/5 & 40/40 & 2.19 \\
+R-MD & $4000$ & 5/5 & 40/40 & 1.43 \\
+R-GO & $500$ & 5/5 & 40/40 & 20.15 \\
+R-GO & $1000$ & 5/5 & 40/40 & 10.45 \\
+R-GO & $2000$ & 5/5 & 40/40 & 5.61 \\
+R-GO & $4000$ & 5/5 & 40/40 & 3.17 \\
+F-MD & $500$ & 5/5 & 40/40 & 23.12 \\
+F-MD & $1000$ & 5/5 & 40/40 & 11.43 \\
+F-MD & $2000$ & 5/5 & 40/40 & 5.77 \\
+F-MD & $4000$ & 5/5 & 40/40 & 2.76 \\
+F-GO & $500$ & 5/5 & 40/40 & 6.84 \\
+F-GO & $1000$ & 5/5 & 40/40 & 3.67 \\
+F-GO & $2000$ & 5/5 & 40/40 & 1.90 \\
+F-GO & $4000$ & 5/5 & 35/40 & 1.10 \\
+R-NL & $500$ & 5/5 & 40/40 & 28.13 \\
+R-NL & $1000$ & 5/5 & 40/40 & 9.89 \\
+R-NL & $2000$ & 5/5 & 32/40 & 1.63 \\
+R-NL & $4000$ & 0/5 & 0/40 & $-1.49$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -177,21 +177,21 @@ misspec & $20000$ & 0.000 & $-$0.99 & 0.000 & $-$1.83 \\
 \end{table}
 
 \begin{table}[!t]
-\caption{Known-noise interval coverage (KNCOV) on the case study, 25 folds per pair: folds whose realised risk lies inside, above or below the interval, and the mean interval width. The last row per pair is the implied centre of the unknown-noise trace, not a width.}\label{tab:or-kncov}
+\caption{Known-noise interval coverage (KNCOV) on the case study, 25 folds per pair, with the registered counts. Each interval is widened by $1.96$ standard errors of the realised loss on each side, and a fold is covered if the realised loss lies inside the widened interval. Mean widths are the widened widths, with the unwidened widths in brackets. Without the widening, the pair 2 blind interval covers 24 folds, with one fold above it. The last row per pair is the median implied centre of the unknown-noise trace, not a width}\label{tab:or-kncov}
 \centering\small
 \begin{tabular}{@{}llcccc@{}}
 \toprule
-Pair & Rule & Inside & Above & Below & Mean width \\
+Pair & Rule & Inside & Above & Below & Mean width (raw) \\
 \midrule
-Pair 1 & \texttt{kn\_lid} & 25 & 0 & 0 & 0.79 \\
-Pair 1 & \texttt{shrunk\_reuse} & 25 & 0 & 0 & 0.87 \\
-Pair 1 & \texttt{blind} & 25 & 0 & 0 & 2.77 \\
-Pair 1 & \texttt{reuse} & 25 & 0 & 0 & 0.93 \\
+Pair 1 & \texttt{kn\_lid} & 25 & 0 & 0 & 1.11 (0.79) \\
+Pair 1 & \texttt{shrunk\_reuse} & 25 & 0 & 0 & 1.21 (0.87) \\
+Pair 1 & \texttt{blind} & 25 & 0 & 0 & 3.77 (2.77) \\
+Pair 1 & \texttt{reuse} & 25 & 0 & 0 & 1.34 (0.93) \\
 Pair 1 & implied $\mathrm{tr}\,N_{\mathrm{un}}$ centre, median & -- & -- & -- & 0.193 \\
-Pair 2 & \texttt{kn\_lid} & 25 & 0 & 0 & 0.71 \\
-Pair 2 & \texttt{shrunk\_reuse} & 25 & 0 & 0 & 0.73 \\
-Pair 2 & \texttt{blind} & 24 & 1 & 0 & 2.35 \\
-Pair 2 & \texttt{reuse} & 25 & 0 & 0 & 0.79 \\
+Pair 2 & \texttt{kn\_lid} & 25 & 0 & 0 & 0.93 (0.71) \\
+Pair 2 & \texttt{shrunk\_reuse} & 25 & 0 & 0 & 0.94 (0.73) \\
+Pair 2 & \texttt{blind} & 25 & 0 & 0 & 3.68 (2.35) \\
+Pair 2 & \texttt{reuse} & 25 & 0 & 0 & 1.06 (0.79) \\
 Pair 2 & implied $\mathrm{tr}\,N_{\mathrm{un}}$ centre, median & -- & -- & -- & 0.200 \\
 \bottomrule
 \end{tabular}
@@ -211,7 +211,7 @@ Pair 2 (reported only) & 0.132 & 0.016 & 0.030 & 0.083 & [0.074, 0.191] & True &
 \end{table*}
 
 \begin{table}[!t]
-\caption{Parameter-shift cells: per-seed share statistics (mean over seeds; seed standard deviation in brackets), with the number of seeds. Shares are $100(R_{\mathrm{blind}}-R)/R_{\mathrm{blind}}$. Reported without claims because the family was dropped after FINITE\_N failed.}\label{tab:or-shares}
+\caption{Parameter-shift cells: per-seed share statistics (mean over seeds; seed standard deviation in brackets), with the number of seeds. Shares are $100(R_{\mathrm{blind}}-R)/R_{\mathrm{blind}}$. Reported without claims because the family was dropped after the finite-sample gate failed.}\label{tab:or-shares}
 \centering\small
 \begin{tabular}{@{}lccccccc@{}}
 \toprule
