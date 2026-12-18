@@ -22,3 +22,9 @@ only by files outside FREEZE_MANIFEST_v4_4 (paper drafts, restore_env.sh, the ar
 The final outputs are from this fifth start only, at the same frozen inputs and seeds. Partial outputs are committed
 periodically as a safeguard against container loss; those commits add files outside the manifest only.
 The "nproc: 1" in the CPU line reflects OMP_NUM_THREADS=1 set by the run script; the machine has 4 CPUs.
+
+Erratum to the orchestration notes above (operator, added after the run): the starts are numbered as follows.
+Start 1 stopped during T0 (not detached). Start 2 was killed by a platform container restart during GROT. Start 3 was
+launched at d2cef6f in the same container after start 2's outputs were moved out, and was killed when the platform replaced
+the container (note 3); its outputs were lost with the local disk and were never inspected. Start 4 (from 844860e, after
+the rebuild) stopped at the dm_control smoke (note 4). Start 5 (from c595767) produced every output in this folder.
