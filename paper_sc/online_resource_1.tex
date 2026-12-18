@@ -5,6 +5,7 @@
 \usepackage[margin=2.3cm]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
+\usepackage{graphicx}
 \usepackage{longtable}
 \usepackage{xcolor}
 \usepackage{enumitem}
@@ -14,6 +15,8 @@
 \newcommand{\todo}[1]{\textcolor{red}{[\textbf{TODO}: #1]}}
 \renewcommand{\thesection}{S\arabic{section}}
 \renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\newcommand{\Lidr}{L_{\mathrm{id}}}
 
 \title{Online Resource 1\\[4pt]\large Identification and semidefinite certificates for counterfactual prediction from factual second moments}
 \author{Quang-Vinh Dang\\ British University Vietnam, Hung Yen, Vietnam\\ \texttt{vinh.dq4@buv.edu.vn}}
@@ -39,7 +42,9 @@ Label & Name in the main text \\
 \endhead
 \texttt{COMP\_POP\_ONLY} & first part of the decision: theory, software and certificate gates passed; finite-sample gate failed \\
 \texttt{A2\_EXCESS\_DETECTED} & second part of the decision: known-noise test rejected \\
-\texttt{theory\_exact}, \texttt{theory\_proof\_ok}, \texttt{T0} & software gate (the 14 software tests); proof-review gate \\
+\texttt{T0} & software gate: the 14 software tests pass \\
+\texttt{theory\_exact} & software gate together with both population checks (N1\_pop, N4\_pop) \\
+\texttt{theory\_proof\_ok} & proof-review gate: corrections of the pre-freeze review applied in code and text \\
 \texttt{N1\_pop}, \texttt{N4\_pop} & population check on NL3b (linear basis) and NL3 (quadratic basis) \\
 \texttt{FINITE\_N} & finite-sample gate \\
 \texttt{N1\_n}, \texttt{N1\_noise\_not\_bias} & finite-sample error at $n=20\,000$ at most $3\,\%$; error decreasing with $n$ and within tolerance at $n=320\,000$ \\
@@ -54,7 +59,7 @@ Label & Name in the main text \\
 \texttt{D1\_oracle}, \texttt{D2\_gain}, \texttt{D\_NL}, \texttt{D3\_vs\_hh}, \texttt{D3\_determinism} & parameter-shift criteria: oracle share; gain of the identified-risk rule over reuse; the same on R-NL; agreement with restarts; seed spread \\
 \texttt{G\_R1} & oracle share criterion \\
 \texttt{G\_P1}, \texttt{G\_P2}, \texttt{H\_G1}, \texttt{H\_G2}, \texttt{H\_G3} & parts of the primary superiority criterion: fold count and mean gain against shrunk reuse; share condition; test against shrunk reuse; test against the blind rule; non-inferiority to the restart mean \\
-\texttt{G\_primary} & primary superiority criterion (conjunction of the parts above and \texttt{G\_R1}) \\
+\texttt{G\_primary} & primary superiority criterion: conjunction of \texttt{G\_R1}, \texttt{G\_P1}, \texttt{G\_P2}, \texttt{H\_G1} and \texttt{H\_G2}; \texttt{H\_G3} is reported but is not part of it \\
 \texttt{G2\_primary} & primary criterion on pair 2 \\
 \texttt{G\_LOYO}, \texttt{G\_LOLO} & leave-one-year-out; leave-one-location-out \\
 \texttt{G\_KN\_secondary} (\texttt{G\_KN}) & known-noise rule against shrunk reuse \\
@@ -100,6 +105,15 @@ Fourteen exact-arithmetic tests check \texttt{genkd}: (a) agreement with the clo
 \paragraph{FINITE\_N.} On NL3b, nested prefixes $n\in\{20\,000,80\,000,320\,000\}$ share pairs and truth. Pass if the identified-risk error at $n=20\,000$ is at most 3\% (N1\_n), or if the error decreases with $n$ (upper 97.5\% seed-bootstrap bound of the log--log slope at most $-0.25$) and is within the population tolerance at $n=320\,000$ (N1\_noise\_not\_bias).
 \paragraph{Claims.} N1\_acc: accuracy parity of $L_{\mathrm{id}}$ with the zero-skew completion and single Hildreth--Houck restarts on NL3b (one share point). N4\_n: A1-failing basis error at $20\,000$ at most 5\%; N4\_acc: $L_{\mathrm{id}}$ not worse than the zero-skew completion. N2: cross-validated bases gain at least five share points over the linear basis in one world and over $\max(\text{reuse},0)$ in all three of NL1, NL2, NL4. Share is $100(R_{\mathrm{blind}}-R)/R_{\mathrm{blind}}$.
 
+\paragraph{Finite-sample numbers (moved from Section 5.3 of the main text).} On NL3b the relative error of the identified-risk rule is $8.1\,\%$ at $n=20\,000$, $6.6\,\%$ at $80\,000$ and $3.1\,\%$ at $320\,000$ (standard error $0.27\,\%$ at $320\,000$). The log--log slope is $-0.35$, with upper $97.5\,\%$ bound $-0.16$ against the registered $-0.25$. The mean shares over seeds 10--14 are $97.2\,\%$ for the identified-risk rule, $89.5\,\%$ for the zero-skew completion, $97.2\,\%$ for a single Hildreth--Houck restart and $59.0\,\%$ for reuse; the blind rule is zero by definition, and the privileged oracle was not computed on NL3b. On NL3, the quadratic basis (A1 fails), the error at $n=20\,000$ is $2.2\,\%$ and the identified-risk share is $0.0\,\%$, against $78.0\,\%$ for the zero-skew completion. Where cross-validation selected the quadratic basis, the identified-risk rule equals the blind rule and its share is zero by construction. This is the case for NL3 with the quadratic basis, for NL4 in every seed and for the quadratic seeds of NL2. On NL1 every seed selected a quartic basis, for which there is no general result, and the share is zero to rounding in all five seeds. On NL2 the share is zero in the three quadratic seeds and in the cubic seed, and $0.5\,\%$ in the one seed that selected a quartic basis. For NL1, NL2 and NL4 the cross-validated basis has mean shares $0.0\,\%$, $0.1\,\%$ and $0.0\,\%$, against $-1.9$, $86.6$ and $85.7\,\%$ for the linear basis and $-11.4$, $80.8$ and $62.7\,\%$ for reuse.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{figs/results/fig5_finite_n.pdf}
+\caption{Identified-risk relative error against the factual sample size $n$ (log--log) for NL3b (linear basis) and NL3 (quadratic basis, A1 fails), with 95\,\% intervals. The dashed lines mark the 3\,\% threshold for the linear basis and the 5\,\% threshold for the quadratic basis, both at $n=20\,000$; the dotted line marks the population tolerance of 1.0\,\% at $n=320\,000$.}
+\end{figure}
+
+
 \section{Scalability}
 Cells: $d\in\{2,4,8,16\}$, $q\in\{2,3,4\}$, linear basis ($\varphi=(1,a_1,\dots,a_{q-1})$, Gaussian actions) and polynomial basis ($\varphi=(1,a,\dots,a^{q-1})$), known and unknown noise; 48 Clarabel cells, an SCS cross-check on the 28 cells with $\bar n\le16$, and a sweep over 1, 10 and 40 query pairs; two replicate problems per cell (158 units). Each problem has a random rank-$\bar n/2$ truth, $\hat t=D(\Gamma,N)+E$ with $\|E\|_W=\eta/2$ and $\eta=0.05\|D(\Gamma,N)\|_W$, and ten query pairs. Claims (Clarabel cells): SC\_solve, failed solves at most 1\% in every cell; SC\_valid, truth inside the interval in at least 99.9\% of pairs (a solver check); SC\_dual, dual value within $[-10^{-5},10^{-3}]$ relative of the upper end in at least 99\% of pairs; SC\_time, median time per pair at $\bar n=64$ at most 120\,s on one thread (about three times the per-pair cost seen in pre-freeze timing runs).
 
@@ -112,11 +126,17 @@ Cells: $d\in\{2,4,8,16\}$, $q\in\{2,3,4\}$, linear basis ($\varphi=(1,a_1,\dots,
 \paragraph{C1\_strict} (non-trivial rules $L_{\mathrm{id}}$, minimax-regret, minimax, zero-skew): pooled coverage at least 0.95 over gain--rotation units; at least 0.90 for every rule and every cell; at least 0.94 in every in-model synthetic (world, $n$, rule); non-vacuity, a median ratio of bound to measured risk at most 3 for every rule.
 \paragraph{Claims.} dm\_control coverage at least 0.90 per cell (outside the theorem: mean-model error); misspecified coverage; tightness (median ratio at most 2 for $L_{\mathrm{id}}$ on dm\_control at $n_C=4\,000$); calibration of the asymptotic bound (pooled 0.93); adoption of the range-penalised variant.
 
+\paragraph{Range-penalised variant.} The variant is defined in Section 4.5 of the main text: it changes only the dual point, through a penalty on the range over a $21\times21$ action grid with $\kappa=1$, and it is repaired before fold C, so its validity is that of the betting bound. Its dm\_control median ratios for $L_{\mathrm{id}}$ at $n_C=4\,000$ are $1.35$ (R-MD), $1.86$ (R-GO), $1.10$ (F-MD), $1.09$ (F-GO) and $0.19$ (R-NL), each the median over five seeds; pooled over the four identification cells the median is $1.20$ (range $1.02$ to $1.96$ over the 20 units), against $2.54$ for the base bound. The variant is stored only at $n_C=4\,000$.
+
+
 \section{Simulated parameter-shift cells}
 Cells R-MD, R-GO, F-MD, F-GO (and R-NL); bases linear, linear with interaction and quadratic, selected by two-fold cross-validation on fold B; known $N=0$. Evaluation: $10\,000\times3$ query pairs; oracle from 4\,000 two-action episodes. Claims: D1\_oracle, oracle share at least 10 in at least three of four cells; D2\_gain, $L_{\mathrm{id}}$ beats $\max(\text{reuse},0)$ by five share points in at least three of four cells, and D\_NL on R-NL; D3\_vs\_hh, mean share within two points of single Hildreth--Houck restarts; D3\_determinism, seed spread below that of the best-of-four restarts in at least three cells.
 
 \section{Case study}\label{s:g2f}
-\paragraph{Design.} Five repetitions of five-fold cross-fitting over environments (500 pairs per test environment), leave-one-year-out (8 folds), leave-one-location-out (45 folds) and cold start. Two-way pigeonhole bootstrap, 2\,000 resamples; Holm-gatekept one-sided tests. Criteria (descriptive; none gates the label): G\_primary (superiority of PI-UN over shrunk reuse and the blind rule: a gain of two share points in 20 of 25 folds), G\_LOYO, G\_LOLO, G2\_primary (trait pair 2), G\_KN\_secondary, G\_COLD, G\_SEC (basis $(1,m,z)$), G\_FEAT (PI-UN with $(1,m)$ against $q=1$), G\_NONINF (margin two share points), G\_HOMOSK (relative variation of $\operatorname{tr}\hat N(a)$ over maturity at most 25\% in 20 of 25 folds), G\_R1 (oracle share at least 10 in 20 of 25 folds).
+\paragraph{Design.} Five repetitions of five-fold cross-fitting over environments (500 pairs per test environment), leave-one-year-out (8 folds), leave-one-location-out (45 folds) and cold start. Two-way pigeonhole bootstrap, 2\,000 resamples; Holm-gatekept one-sided tests. Criteria (descriptive; none gates the label): G\_primary (superiority of the headline rule, PI-UN, over shrunk reuse and the blind rule): the conjunction of G\_R1, G\_P1 (at least 20 folds with a mean gain of two share points over shrunk reuse), G\_P2 (share at least 5 in 20 folds), and the Holm-gated one-sided tests against shrunk reuse (H\_G1) and the blind rule (H\_G2); H\_G3 (non-inferiority to the restart mean) is reported but not part of the conjunction, G\_LOYO, G\_LOLO, G2\_primary (trait pair 2), G\_KN\_secondary, G\_COLD, G\_SEC (basis $(1,m,z)$), G\_FEAT (PI-UN with $(1,m)$ against $q=1$), G\_NONINF (margin two share points), G\_HOMOSK (relative variation of $\operatorname{tr}\hat N(a)$ over maturity at most 25\% in 20 of 25 folds), G\_R1 (oracle share at least 10 in 20 of 25 folds).
+
+\paragraph{Empty identified-risk sets and p-values.} Under unknown noise the identified-risk set of the secondary basis $(1,m,z)$ is empty for the binary code queried across codes (the unknown-noise proposition of the main text). For those query pairs the arm is replaced by the unknown-noise minimax rule of the same basis (\texttt{g2f\_core.py}). This happens for $66\,826$ of $541\,930$ query pairs on pair 1 and $63\,381$ of $511\,930$ on pair 2, about $12\,\%$ in each case; the row ``Secondary basis, unknown-noise identified-risk'' of the case-study table in the main text is therefore a hybrid. The primary basis has no empty sets. The pair-1 p-values against the blind rule are $0.0005$, $0.0005$, $0.0010$, $0.0005$ and $0.0005$ in the five repetitions. With $2\,000$ bootstrap resamples the resolution per repetition is $1/2001$, so the main text reports $p\le0.001$ (the maximum over repetitions), and the Holm adjustment over the two gatekept tests gives $\le0.002$.
+
 \paragraph{TRU.} $\hat\Xi$ averages over the test pairs of the 25 primary folds half the excess of realised reuse loss over the known-noise centre prediction, corrected by a location-cluster-robust estimate of main-effect error; se is the larger of a location-cluster and a two-way bootstrap se (1\,999 resamples each); reject ``$\operatorname{tr}N_{\mathrm{un}}\le\Delta=0.03$'' if $\hat\Xi-1.645\,\mathrm{se}>\Delta$. The rule was committed before its script was written.
 
 \begin{table}[h]
@@ -136,7 +156,7 @@ Interval coverage (KNCOV) & synthetic check: no power & uninformative \\
 \end{table}
 
 \section{Run record and deviations}
-The following paragraph is identical to the run record in Section~5.1 of the main text.
+This is the full run record. Section 5.1 of the main text gives a summary.
 
 The confirmatory run is bound to the frozen protocol and manifest of commit \texttt{d2cef6f}. It was started from commit \texttt{c595767}, which differs from \texttt{d2cef6f} only by files outside the freeze manifest; the manifest check passed. Five starts were made, and all reported outputs come from the fifth. The first start was stopped during step 1 (the exact tests) because the process was not detached. The second was killed by a platform container restart during the gain--rotation step. The third, at \texttt{d2cef6f} in the same container, was killed when the platform replaced the container; its outputs were lost and never inspected. The fourth, from \texttt{844860e} after the local inputs were rebuilt, stopped at the dm\_control smoke test because the system EGL library was missing; no output was inspected, the decision code never ran, and the outputs are archived and unused. The rebuild used \texttt{restore\_env.sh}: the \texttt{pip freeze}, the interpreter hash and the BLAS build matched the frozen records, and all 230 manifest entries (including the 24 regenerated gain--rotation arrays) matched their frozen SHA-256 hashes. The fifth start reran every step from step 0 with empty output folders, at the same frozen inputs and seeds. Partial outputs were committed to the repository periodically during the run as a safeguard against container loss; these commits changed only files outside the manifest. Two further points are recorded. The EC arms were not run. The logged CPU model (Intel Xeon Processor at 2.30\,GHz) differs from the frozen environment record (2.10\,GHz); the difference was logged and did not refuse the run. The \texttt{nproc} value of 1 in the log reflects \texttt{OMP\_NUM\_THREADS=1}; the machine has four CPUs.
 
@@ -176,32 +196,33 @@ Pooled & 1.000 \\
 \end{table}
 
 \begin{table}[!t]
-\caption{dm\_control cells: coverage and median ratio of bound to measured risk for $L_{\mathrm{id}}$ at each calibration size $n_C$ (seeds 0--4; folds as in Section~\ref{s:w3}). Coverage is the number of certificates whose bound is at least the measured risk and that have no range exceedance. It is given for $L_{\mathrm{id}}$ alone and for all eight certified rules together (reuse and shrunk reuse coincide at $N=0$). The all-rule coverage of F-GO at $n_C=4\,000$ is the registered per-cell value of $0.875$. The negative median ratio for R-NL at $n_C=4\,000$ means that the bound lies below zero; it is not interpreted}\label{tab:or-dm}
-\centering\small
-\begin{tabular}{@{}llccc@{}}
+\caption{dm\_control cells: coverage and median ratio of bound to measured risk for $L_{\mathrm{id}}$ at each calibration size $n_C$ (seeds 0--4; folds as in Section~\ref{s:w3}). Coverage is the number of certificates whose bound is at least the measured risk and that have no range exceedance; it is given for $L_{\mathrm{id}}$ alone and for all eight certified rules together (reuse and shrunk reuse coincide at $N=0$). The asymptotic bound is shown for reference, as coverage of $L_{\mathrm{id}}$ units with its median ratio in brackets. The range-penalised variant is stored only at $n_C=4\,000$. The all-rule coverage of F-GO at $n_C=4\,000$ is the registered per-cell value of $0.875$. The negative median ratios for R-NL mean that the bound lies below zero; they are not interpreted}\label{tab:or-dm}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llccccc@{}}
 \toprule
-Cell & $n_C$ & Coverage, $L_{\mathrm{id}}$ & Coverage, all rules & Median ratio, $L_{\mathrm{id}}$ \\
+Cell & $n_C$ & Coverage, $L_{\mathrm{id}}$ & Coverage, all rules & Median ratio, $L_{\mathrm{id}}$ & Asymptotic, $L_{\mathrm{id}}$ & Range-penalised ratio \\
 \midrule
-R-MD & $500$ & 5/5 & 40/40 & 6.57 \\
-R-MD & $1000$ & 5/5 & 40/40 & 3.65 \\
-R-MD & $2000$ & 5/5 & 40/40 & 2.19 \\
-R-MD & $4000$ & 5/5 & 40/40 & 1.43 \\
-R-GO & $500$ & 5/5 & 40/40 & 20.15 \\
-R-GO & $1000$ & 5/5 & 40/40 & 10.45 \\
-R-GO & $2000$ & 5/5 & 40/40 & 5.61 \\
-R-GO & $4000$ & 5/5 & 40/40 & 3.17 \\
-F-MD & $500$ & 5/5 & 40/40 & 23.12 \\
-F-MD & $1000$ & 5/5 & 40/40 & 11.43 \\
-F-MD & $2000$ & 5/5 & 40/40 & 5.77 \\
-F-MD & $4000$ & 5/5 & 40/40 & 2.76 \\
-F-GO & $500$ & 5/5 & 40/40 & 6.84 \\
-F-GO & $1000$ & 5/5 & 40/40 & 3.67 \\
-F-GO & $2000$ & 5/5 & 40/40 & 1.90 \\
-F-GO & $4000$ & 5/5 & 35/40 & 1.10 \\
-R-NL & $500$ & 5/5 & 40/40 & 28.13 \\
-R-NL & $1000$ & 5/5 & 40/40 & 9.89 \\
-R-NL & $2000$ & 5/5 & 32/40 & 1.63 \\
-R-NL & $4000$ & 0/5 & 0/40 & $-1.49$ \\
+R-MD & $500$ & 5/5 & 40/40 & 6.57 & 1/5 (0.84) & -- \\
+R-MD & $1000$ & 5/5 & 40/40 & 3.65 & 1/5 (0.86) & -- \\
+R-MD & $2000$ & 5/5 & 40/40 & 2.19 & 1/5 (0.80) & -- \\
+R-MD & $4000$ & 5/5 & 40/40 & 1.43 & 0/5 (0.78) & 1.35 \\
+R-GO & $500$ & 5/5 & 40/40 & 20.15 & 2/5 (0.92) & -- \\
+R-GO & $1000$ & 5/5 & 40/40 & 10.45 & 1/5 (0.86) & -- \\
+R-GO & $2000$ & 5/5 & 40/40 & 5.61 & 1/5 (0.81) & -- \\
+R-GO & $4000$ & 5/5 & 40/40 & 3.17 & 1/5 (0.78) & 1.86 \\
+F-MD & $500$ & 5/5 & 40/40 & 23.12 & 2/5 (0.36) & -- \\
+F-MD & $1000$ & 5/5 & 40/40 & 11.43 & 2/5 (0.43) & -- \\
+F-MD & $2000$ & 5/5 & 40/40 & 5.77 & 0/5 (0.64) & -- \\
+F-MD & $4000$ & 5/5 & 40/40 & 2.76 & 0/5 (0.11) & 1.10 \\
+F-GO & $500$ & 5/5 & 40/40 & 6.84 & 2/5 (0.44) & -- \\
+F-GO & $1000$ & 5/5 & 40/40 & 3.67 & 1/5 (0.51) & -- \\
+F-GO & $2000$ & 5/5 & 40/40 & 1.90 & 1/5 (0.45) & -- \\
+F-GO & $4000$ & 5/5 & 35/40 & 1.10 & 1/5 (0.41) & 1.09 \\
+R-NL & $500$ & 5/5 & 40/40 & 28.13 & 0/5 ($-0.29$) & -- \\
+R-NL & $1000$ & 5/5 & 40/40 & 9.89 & 0/5 ($-4.66$) & -- \\
+R-NL & $2000$ & 5/5 & 32/40 & 1.63 & 0/5 ($-4.79$) & -- \\
+R-NL & $4000$ & 0/5 & 0/40 & $-1.49$ & 0/5 ($-4.50$) & 0.19 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -268,20 +289,46 @@ Pair 2 (reported only) & 0.132 & 0.016 & 0.030 & 0.083 & [0.074, 0.191] & True &
 \end{table*}
 
 \begin{table}[!t]
-\caption{Parameter-shift cells: per-seed share statistics (mean over seeds; seed standard deviation in brackets), with the number of seeds. Shares are $100(R_{\mathrm{blind}}-R)/R_{\mathrm{blind}}$. Reported without claims because the family was dropped after the finite-sample gate failed.}\label{tab:or-shares}
-\centering\small
-\begin{tabular}{@{}lccccccc@{}}
+\caption{Parameter-shift cells: mean share (\%) over five seeds, with the seed standard deviation in brackets for $\Lidr$ and for the best of four restarts. Share is $100(R_{\mathrm{blind}}-R)/R_{\mathrm{blind}}$. Reported without claims, because the family was dropped after the finite-sample gate failed}\label{tab:or-shares}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lcccccccc@{}}
 \toprule
-Cell & Oracle & $L_{\mathrm{id}}$ & Reuse & Blind & HH single & HH best of 4 & Seeds \\
+Cell & Oracle & $\Lidr$ & Minimax & Zero-skew & Reuse & Blind & HH single & HH best of 4 \\
 \midrule
-R-MD & 19.2 & 9.7 (5.5) & $-$57.8 & 0.0 & $-$16.6 & $-$17.7 (23.3) & 5 \\
-R-GO & 20.2 & 15.3 (8.7) & $-$27.0 & 0.0 & $-$3.1 & $-$1.5 (9.1) & 5 \\
-F-MD & 7.3 & 0.0 (0.0) & $-$40.3 & 0.0 & $-$12.1 & $-$16.0 (8.2) & 5 \\
-F-GO & 4.6 & $-$10.6 (9.9) & $-$41.1 & 0.0 & $-$20.8 & $-$18.1 (1.7) & 5 \\
-R-NL & $-$30.1 & 0.0 (0.0) & $-$92.7 & 0.0 & $-$65.3 & $-$64.0 (4.1) & 5 \\
+R-MD & 19.2 & 9.7 (5.5) & 14.8 & 4.9 & $-$57.8 & 0.0 & $-$16.6 & $-$17.7 (23.3) \\
+R-GO & 20.2 & 15.3 (8.7) & 19.0 & 18.9 & $-$27.0 & 0.0 & $-$3.1 & $-$1.5 (9.1) \\
+F-MD & 7.3 & 0.0 (0.0) & 9.7 & $-$19.1 & $-$40.3 & 0.0 & $-$12.1 & $-$16.0 (8.2) \\
+F-GO & 4.6 & $-$10.6 (9.9) & $-$0.9 & $-$25.7 & $-$41.1 & 0.0 & $-$20.8 & $-$18.1 (1.7) \\
+R-NL & $-$30.1 & 0.0 (0.0) & $-$21.1 & $-$110.7 & $-$92.7 & 0.0 & $-$65.3 & $-$64.0 (4.1) \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\paragraph{Seed-level identified-risk shares.} The table gives the share of $\Lidr$ in each seed and, in brackets, the basis that cross-validation selected (lin: linear; linx: linear with interaction; quad: quadratic). A zero is forced whenever the selected basis fails A1, that is for the quadratic basis and for seed 0 of R-GO, where the linear basis with interaction satisfies $\varphi_1\varphi_2=\varphi_0\varphi_3$. This holds in $14$ of the $25$ seeds: all five of F-MD and of R-NL, seeds 2 and 4 of F-GO, seed 2 of R-MD and seed 0 of R-GO. In those seeds the zero reflects the basis choice, not the performance of the rule, and the cell means in the table include them.
+
+\begin{table}[!t]
+\caption{Identified-risk share (\%) by seed, with the selected basis in brackets}\label{tab:or-seeds}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Cell & Seed 0 & Seed 1 & Seed 2 & Seed 3 & Seed 4 \\
+\midrule
+R-MD & 12.0 (lin) & 13.6 (lin) & 0.0 (quad) & 12.1 (lin) & 10.8 (lin) \\
+R-GO & 0.0 (linx) & 17.2 (lin) & 19.9 (lin) & 20.1 (lin) & 19.5 (lin) \\
+F-MD & 0.0 (quad) & 0.0 (quad) & 0.0 (quad) & 0.0 (quad) & 0.0 (quad) \\
+F-GO & $-$13.9 (lin) & $-$18.6 (lin) & 0.0 (quad) & $-$20.4 (lin) & 0.0 (quad) \\
+R-NL & 0.0 (quad) & 0.0 (quad) & 0.0 (quad) & 0.0 (quad) & 0.0 (quad) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{figs/results/fig7_dm_shares.pdf}
+\caption{Shares by arm and cell for the parameter-shift cells and R-NL: privileged oracle, identified-risk rule, minimax rule, zero-skew completion, reuse, and single and best-of-four Hildreth--Houck restarts, with seed ranges. The blind rule is the zero reference. The dashed line marks the oracle share of 10\,\% (pre-registered level). On seeds where the quadratic basis was selected, the identified-risk rule is the blind rule. The zero-skew completion on R-NL (mean $-110.7\,\%$, seeds $-116.1$ to $-103.0\,\%$) is below the axis and not drawn.}
+\end{figure}
 
 
 \end{document}

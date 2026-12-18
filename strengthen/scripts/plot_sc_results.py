@@ -24,6 +24,11 @@ Figures (PDF in paper_sc/figs/results/, plus a 150-dpi PNG with the same stem fo
   fig8_g2f_ceiling   G2F primary design (pair 1, 25 folds). Left: per fold, the privileged-oracle share and the PI-UN share
                      against the shrunk-reuse share, with the diagonal and the registered +2 share-point line. Right: histograms
                      over folds of oracle minus shrunk reuse and PI-UN minus shrunk reuse, with the +2 line.
+  fig9_ratio_n       median ratio of bound to measured risk (UCB / measured) against sample size, L_id, log-log. (a) synthetic
+                     in-model worlds (gauss, uniform, t3clip), n = 200..20 000, median and min-max over worlds. (b) dm_control,
+                     the four identification cells pooled (20 units), n_C = 500..4 000, median and min-max over units. Base
+                     BET and asymptotic CLT for both; the range-penalised betting variant (cert L_id 'i3') only at n_C = 4 000,
+                     the only size it is stored at. Dashed line at ratio 1, dotted line at the vacuity guard C_VAC.
   figS_fast          exploratory: time per pair, generic SDP against fibre solver, by n (log-log), and total time against the
                      number of query pairs (reads strengthen/out_fast/bench_fastsdp.json).
 
@@ -276,15 +281,19 @@ def fig6_coverage(out_dir):
         y -= 1.0
 
     fig, (axa, axb) = plt.subplots(1, 2, figsize=(7.0, 4.6), sharey=True, gridspec_kw=dict(wspace=0.08))
+    # the two bound types sit at +/- OFF row units so that they do not hide each other when they coincide (e.g. both at
+    # coverage 0); the betting marker is drawn last (zorder) so a coinciding asymptotic marker cannot cover it
+    OFF = 0.15
     for r in rows:
         c = _col(r["arm"])
-        axa.plot([r["bet"]], [r["y"]], marker="o", ms=4.5, color=c, ls="none")
-        axa.plot([r["clt"]], [r["y"]], marker="o", ms=4.5, mfc="white", mec=c, ls="none", mew=1.0)
+        y_bet, y_clt = r["y"] + OFF, r["y"] - OFF
+        axa.plot([r["clt"]], [y_clt], marker="o", ms=4.0, mfc="white", mec=c, ls="none", mew=1.0, zorder=2)
+        axa.plot([r["bet"]], [y_bet], marker="o", ms=4.0, color=c, ls="none", zorder=3)
         axa.text(1.06, r["y"], f"exc {r['exc']}", fontsize=6.5, va="center", ha="left", color="0.25")
-        if r["rb"] > 0:
-            axb.plot([r["rb"]], [r["y"]], marker="o", ms=4.5, color=c, ls="none")
         if r["rc"] > 0:
-            axb.plot([r["rc"]], [r["y"]], marker="o", ms=4.5, mfc="white", mec=c, ls="none", mew=1.0)
+            axb.plot([r["rc"]], [y_clt], marker="o", ms=4.0, mfc="white", mec=c, ls="none", mew=1.0, zorder=2)
+        if r["rb"] > 0:
+            axb.plot([r["rb"]], [y_bet], marker="o", ms=4.0, color=c, ls="none", zorder=3)
         if r["rb"] <= 0 or r["rc"] <= 0:
             axb.plot([0.44], [r["y"]], marker="x", ms=3.5, color="0.3", ls="none", mew=0.8, clip_on=False)
     axa.axvline(DEC.C_POOLED, ls="--", color=GREY, lw=0.8)
@@ -315,6 +324,103 @@ def fig6_coverage(out_dir):
     fig.legend(handles=handles, loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, -0.04))
     fig.subplots_adjust(bottom=0.2)
     _save(fig, out_dir, "fig6_coverage")
+    plt.close(fig)
+
+
+# ---------------------------------------------------------------------------------------------------------------- fig 9
+BOUND_COL = {"BET": "#0072B2", "BET-R": "#CC79A7", "CLT": "#009E73"}   # bound types; not arm colours
+
+
+def _ratio_band(M):
+    """Median over the last axis (units or worlds) with min-max band; M has shape (n_values, k). Non-positive ratios
+    (an asymptotic UCB below zero) are kept in the band; the median must be positive for the log axis."""
+    M = np.asarray(M, float)
+    med = np.median(M, axis=1)
+    if not (med > 0).all():
+        raise AssertionError("median ratio <= 0 on a log axis")
+    return med, M.min(axis=1), M.max(axis=1), int((M <= 0).sum())
+
+
+def fig9_ratio_n(out_dir):
+    """Median ratio UCB / measured risk against sample size, L_id only (a: synthetic in-model; b: dm_control)."""
+    plt = _plt()
+    from matplotlib.lines import Line2D
+    # (a) synthetic in-model worlds, L_id: per-world median ratio over reps (w3s ratio_median), median and min-max over worlds
+    ns_syn = [200, 1000, 5000, 20000]
+    W3 = {}
+    for f in glob.glob(os.path.join(V42, "w3s", "*.json")):
+        d = json.load(open(f))
+        W3[(d["L_id"]["world"], d["L_id"]["n"])] = d["L_id"]
+    worlds = ("gauss", "uniform", "t3clip")
+    syn = {b: _ratio_band([[W3[(w, n)]["ratio_median"][b] for w in worlds] for n in ns_syn]) for b in ("BET", "CLT")}
+    print("fig9 (a) non-positive per-world ratios:", {b: syn[b][3] for b in syn})
+    S3 = json.load(open(os.path.join(V44, "summary_w3x.json")))["summary"]
+    
+    # (b) dm_control, L_id, four identification cells pooled: ratio per unit (by_n[n_C][bound] / measured)
+    ncs = [500, 1000, 2000, 4000]
+    D = [r for r in _jl(os.path.join(V42, "dm", "*.json")) if r["cell"] in DEC.D_CELLS]
+    assert len(D) == 4 * 5, f"expected 20 identification units, found {len(D)}"
+    dm = {b: _ratio_band([[r["cert"]["L_id"]["by_n"][str(n)][b] / r["cert"]["L_id"]["measured"] for r in D] for n in ncs])
+          for b in ("BET", "CLT")}
+    print("fig9 (b) non-positive per-unit ratios (n_C 500..4000):", {b: [dm[b][3]] for b in dm})
+    _check("dm median ratio BET L_id n_C=4000", dm["BET"][0][-1], S3["median_ratio_dm"]["L_id"])
+    # range-penalised variant (cert L_id 'i3'): stored only once, at n_C = NC = 4000 (w42_dm.py), so one point
+    bad = [r["seed"] for r in D if "bet" not in r["cert"]["L_id"]["i3"]]
+    assert not bad, f"variant failed on units {bad}"
+    iv = np.array([r["cert"]["L_id"]["i3"]["bet"] / r["cert"]["L_id"]["measured"] for r in D])
+    var = (np.median(iv), iv.min(), iv.max())
+    print("fig9 variant non-positive:", int((iv <= 0).sum()))
+
+    print("fig9 (a) synthetic L_id, n:", ns_syn)
+    for b in ("BET", "CLT"):
+        print(f"  {b} median {np.round(syn[b][0], 3).tolist()} min {np.round(syn[b][1], 3).tolist()} max {np.round(syn[b][2], 3).tolist()}")
+    print("fig9 (b) dm_control L_id, n_C:", ncs)
+    for b in ("BET", "CLT"):
+        print(f"  {b} median {np.round(dm[b][0], 3).tolist()} min {np.round(dm[b][1], 3).tolist()} max {np.round(dm[b][2], 3).tolist()}")
+    print(f"  BET-R (n_C=4000 only) median {var[0]:.3f} min {var[1]:.3f} max {var[2]:.3f}")
+
+    fig, (axa, axb) = plt.subplots(1, 2, figsize=(7.0, 2.6), sharey=True, gridspec_kw=dict(wspace=0.1))
+    ylim = (0.3, 60.0)
+    for ax, (x, data, title) in ((axa, (np.array(ns_syn, float), syn, "(a) synthetic in-model, $L_{\\mathrm{id}}$")),
+                                 (axb, (np.array(ncs, float), dm, "(b) dm_control, $L_{\\mathrm{id}}$, four cells"))):
+        for b in ("BET", "CLT"):
+            med, lo, hi = data[b][:3]
+            lo = np.maximum(lo, ylim[0])          # a band below the axis floor is drawn at the floor
+            ax.fill_between(x, lo, hi, color=BOUND_COL[b], alpha=0.18, lw=0)
+            ax.plot(x, med, marker="o", ms=3.5, color=BOUND_COL[b], lw=1.2)
+        ax.axhline(1.0, ls="--", color=GREY, lw=0.8)
+        ax.axhline(DEC.C_VAC, ls=":", color=GREY, lw=0.9)
+        ax.set_xscale("log")
+        ax.set_yscale("log")
+        ax.minorticks_off()
+        ax.set_ylim(*ylim)
+        ax.set_title(title, loc="left", fontsize=8)
+        ax.set_xlabel("sample size $n$ (log scale)" if ax is axa else "calibration size $n_C$ (log scale)")
+    axa.set_xlim(150, 30000)
+    axa.set_xticks([200, 1000, 5000, 20000])
+    axa.set_xticklabels(["200", "1 000", "5 000", "20 000"])
+    axb.set_xlim(400, 5500)
+    axb.set_xticks(ncs)
+    axb.set_xticklabels(["500", "1 000", "2 000", "4 000"])
+    yt = [0.5, 1, 2, 3, 5, 10, 20, 50]
+    axa.set_yticks(yt)
+    axa.set_yticklabels([f"{t:g}" for t in yt])
+    axa.set_ylabel("median UCB / measured risk")
+    # the variant: one point at n_C = 4000, offset slightly to the right so it does not sit on the base marker
+    xv = 4000 * 1.12
+    med, lo, hi = var
+    axb.errorbar([xv], [med], yerr=[[med - lo], [hi - med]], fmt="D", ms=3.5, color=BOUND_COL["BET-R"], capsize=2,
+                 lw=1.0, zorder=4)
+    handles = [Line2D([], [], color=BOUND_COL["BET"], marker="o", ms=3.5, lw=1.2, label="betting bound (BET)"),
+               Line2D([], [], color=BOUND_COL["BET-R"], marker="D", ms=3.5, ls="none",
+                      label="BET, range-penalised variant (only at $n_C$ = 4 000)"),
+               Line2D([], [], color=BOUND_COL["CLT"], marker="o", ms=3.5, lw=1.2, label="asymptotic bound (CLT)"),
+               Line2D([], [], color=GREY, ls="--", lw=0.8, label="ratio 1: bound = measured risk"),
+               Line2D([], [], color=GREY, ls=":", lw=0.9, label=f"vacuity guard $C_{{\\mathrm{{VAC}}}}$ = {DEC.C_VAC:g}")]
+    fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, -0.02), fontsize=6.5,
+               columnspacing=1.2, handlelength=2.2)
+    fig.subplots_adjust(bottom=0.36, left=0.09, right=0.98, top=0.9)
+    _save(fig, out_dir, "fig9_ratio_n")
     plt.close(fig)
 
 
@@ -436,6 +542,6 @@ def figS_fast(out_dir, bench="strengthen/out_fast/bench_fastsdp.json"):
 
 
 if __name__ == "__main__":
-    which = sys.argv[1:] or ["fig5_finite_n", "fig6_coverage", "fig7_dm_shares", "fig8_g2f_ceiling", "figS_fast"]
+    which = sys.argv[1:] or ["fig5_finite_n", "fig6_coverage", "fig7_dm_shares", "fig8_g2f_ceiling", "fig9_ratio_n", "figS_fast"]
     for w in which:
         globals()[w](OUT)
