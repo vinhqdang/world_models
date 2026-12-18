@@ -78,6 +78,11 @@ Interval coverage (KNCOV) & synthetic check: no power & uninformative \\
 \end{tabular}
 \end{table}
 
+\section{Run record and deviations}
+The following paragraph is the record of the confirmatory run; it is identical to Section~5.1 of the main text.
+
+ The confirmatory run is bound to the frozen protocol and manifest of commit \texttt{d2cef6f}. It was started from commit \texttt{c595767}, a later commit on the main branch that differs from \texttt{d2cef6f} only by files outside the freeze manifest; the manifest check passed. Five starts were made. The first was stopped during step 1 (the exact tests) because the process was not detached, and nothing was read. The second reached the GROT step; the platform then restarted the container and killed all processes, and its partial outputs were discarded unread. The platform then replaced the container and its local disk. The local-only inputs were rebuilt with \texttt{restore\_env.sh}; the \texttt{pip freeze}, the interpreter hash and the BLAS build were identical to the frozen records, and all 230 manifest entries (including the 24 regenerated GROT arrays) matched their frozen SHA-256 hashes. The fourth start, from commit \texttt{844860e}, completed steps 1--3 and stopped at the dm\_control smoke test, because the rebuilt container lacked the system EGL library; no confirmatory dm\_control unit ran and no analysis output was read. Its outputs are archived and unused, the EGL libraries were added to the restore script, and the fifth start reran every step from step 0 with empty output folders, at the same frozen inputs and seeds. All reported outputs come from the fifth start. Two further points are recorded. The EC arms were not run. The logged CPU model (Intel Xeon Processor at 2.30\,GHz) differs from the frozen environment record (2.10\,GHz); the difference was logged and did not refuse the run. The \texttt{nproc} value of 1 in the log reflects \texttt{OMP\_NUM\_THREADS=1}; the machine has four CPUs.
+
 \section{Pre-freeze history and changes before the run}
 \begin{itemize}
 \item The protocol went through versions v4 to v4.4 with five rounds of protocol review before it was frozen (commit \texttt{d2cef6f}).
@@ -88,9 +93,138 @@ Interval coverage (KNCOV) & synthetic check: no power & uninformative \\
 \item Thresholds set near values seen before the freeze: certificate vacuity guard 3.0, TRU margin 0.03, scalability time limit, asymptotic coverage 0.93.
 \item The pre-freeze review of the proofs found that an earlier statement on unknown noise (the blind rule as minimax for a single feature) and an intermediate step of the protocol (a worst case at a vertex) were false; it also supplied the analytic proof of Proposition 6(c), the exact-feasibility repair, the general constraint of the identified-risk subspace and the wording of the betting theorem. The corresponding code was fixed before the freeze.
 \end{itemize}
-\RESULT{deviations}{contents of DEVIATIONS.md, or ``none''}
 
-\section{Per-cell tables and figures}
-\todo{assemble from the confirmatory outputs after the verdict}
+
+\section{Per-cell tables}
+Tables~S1--S6 give the per-cell values behind the main text (certificates, parameter-shift cells, case-study known-noise coverage and trace test). All values are read from the confirmatory summaries; none is re-estimated.
+
+\begin{table}[!t]
+\caption{Gain--rotation cells (ball-in-cup and hand-reach, original and replicate): betting-certificate coverage of the non-trivial rules, as stored per cell in the summary, with the pooled value. The C1\_strict pooled criterion is 0.95.}\label{tab:or-grot}
+\centering\small
+\begin{tabular}{@{}lc@{}}
+\toprule
+Cell & Coverage \\
+\midrule
+\texttt{GROT\_E2o} & 1.000 \\
+\texttt{GROT\_E2o\_off} & 1.000 \\
+\texttt{GROT\_E2o\_weak} & 1.000 \\
+\texttt{GROT\_E1o} & 1.000 \\
+\texttt{GROT\_E2o\_rep} & 1.000 \\
+\texttt{GROT\_E2o\_off\_rep} & 1.000 \\
+\texttt{GROT\_E2o\_weak\_rep} & 1.000 \\
+\texttt{GROT\_E1o\_rep} & 1.000 \\
+Pooled & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!t]
+\caption{dm\_control cells: coverage and median ratio of bound to measured risk for $L_{\mathrm{id}}$ at each calibration size $n_C$ (seeds 0--4; folds as in Section~\ref{s:w3}). Values are reported as stored; negative ratios (R-NL, $n_C=4000$) are not interpreted and are flagged for review.}\label{tab:or-dm}
+\centering\small
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Cell & $n_C$ & Coverage & Median ratio \\
+\midrule
+R-MD & $500$ & 1.000 & 6.57 \\
+R-MD & $1000$ & 1.000 & 3.65 \\
+R-MD & $2000$ & 1.000 & 2.19 \\
+R-MD & $4000$ & 1.000 & 1.43 \\
+R-GO & $500$ & 1.000 & 20.15 \\
+R-GO & $1000$ & 1.000 & 10.45 \\
+R-GO & $2000$ & 1.000 & 5.61 \\
+R-GO & $4000$ & 1.000 & 3.17 \\
+F-MD & $500$ & 1.000 & 23.12 \\
+F-MD & $1000$ & 1.000 & 11.43 \\
+F-MD & $2000$ & 1.000 & 5.77 \\
+F-MD & $4000$ & 1.000 & 2.76 \\
+F-GO & $500$ & 1.000 & 6.84 \\
+F-GO & $1000$ & 1.000 & 3.67 \\
+F-GO & $2000$ & 1.000 & 1.90 \\
+F-GO & $4000$ & 0.875 & 1.10 \\
+R-NL & $500$ & 1.000 & 28.13 \\
+R-NL & $1000$ & 1.000 & 9.89 \\
+R-NL & $2000$ & 0.800 & 1.63 \\
+R-NL & $4000$ & 0.000 & $-$1.49 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!t]
+\caption{Synthetic worlds (1\,000 replications each): coverage and median ratio of bound to measured risk for $L_{\mathrm{id}}$ and for the lift over the blind rule. The misspecified world is outside the fitted basis and is not in the C1\_strict criterion.}\label{tab:or-syn}
+\centering\small
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+World & $n$ & $L_{\mathrm{id}}$ cover & $L_{\mathrm{id}}$ ratio & Lift cover & Lift ratio \\
+\midrule
+gauss & $200$ & 1.000 & 9.98 & 1.000 & 35.74 \\
+gauss & $1000$ & 1.000 & 3.74 & 1.000 & 15.47 \\
+gauss & $5000$ & 1.000 & 1.70 & 1.000 & 5.62 \\
+gauss & $20000$ & 1.000 & 1.22 & 1.000 & 2.48 \\
+uniform & $200$ & 1.000 & 8.15 & 1.000 & 29.90 \\
+uniform & $1000$ & 1.000 & 2.81 & 1.000 & 11.00 \\
+uniform & $5000$ & 1.000 & 1.40 & 1.000 & 3.60 \\
+uniform & $20000$ & 0.999 & 1.11 & 1.000 & 1.78 \\
+t3clip & $200$ & 1.000 & 14.80 & 1.000 & 48.21 \\
+t3clip & $1000$ & 1.000 & 6.18 & 1.000 & 24.48 \\
+t3clip & $5000$ & 1.000 & 2.39 & 1.000 & 9.57 \\
+t3clip & $20000$ & 1.000 & 1.43 & 1.000 & 3.90 \\
+misspec & $200$ & 1.000 & 9.19 & 1.000 & 19.82 \\
+misspec & $1000$ & 0.915 & 2.38 & 0.961 & 4.67 \\
+misspec & $5000$ & 0.005 & $-$0.24 & 0.016 & $-$0.83 \\
+misspec & $20000$ & 0.000 & $-$0.99 & 0.000 & $-$1.83 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!t]
+\caption{Known-noise interval coverage (KNCOV) on the case study, 25 folds per pair: folds whose realised risk lies inside, above or below the interval, and the mean interval width. The last row per pair is the implied centre of the unknown-noise trace, not a width.}\label{tab:or-kncov}
+\centering\small
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Pair & Rule & Inside & Above & Below & Mean width \\
+\midrule
+Pair 1 & \texttt{kn\_lid} & 25 & 0 & 0 & 0.79 \\
+Pair 1 & \texttt{shrunk\_reuse} & 25 & 0 & 0 & 0.87 \\
+Pair 1 & \texttt{blind} & 25 & 0 & 0 & 2.77 \\
+Pair 1 & \texttt{reuse} & 25 & 0 & 0 & 0.93 \\
+Pair 1 & implied $\mathrm{tr}\,N_{\mathrm{un}}$ centre, median & -- & -- & -- & 0.193 \\
+Pair 2 & \texttt{kn\_lid} & 25 & 0 & 0 & 0.71 \\
+Pair 2 & \texttt{shrunk\_reuse} & 25 & 0 & 0 & 0.73 \\
+Pair 2 & \texttt{blind} & 24 & 1 & 0 & 2.35 \\
+Pair 2 & \texttt{reuse} & 25 & 0 & 0 & 0.79 \\
+Pair 2 & implied $\mathrm{tr}\,N_{\mathrm{un}}$ centre, median & -- & -- & -- & 0.200 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table*}[!t]
+\caption{Trace-excess test (TRU) on the case study. $\hat\Xi$ is the estimate, se the larger of the location-cluster and two-way bootstrap se; the one-sided lower bound is $\hat\Xi-1.645\,\mathrm{se}$; the blind rule is the control (estimate and se in brackets). Reject if the lower bound exceeds $\Delta=0.03$.}\label{tab:or-tru}
+\centering\small
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Pair & $\hat\Xi$ & se$_{\mathrm{loc}}$ & se$_{\mathrm{2w}}$ & Lower & 95\% CI & Reject & Blind control \\
+\midrule
+Pair 1 (primary) & 0.134 & 0.030 & 0.042 & 0.065 & [0.052, 0.216] & True & $-$0.009 (0.237) \\
+Pair 2 (reported only) & 0.132 & 0.016 & 0.030 & 0.083 & [0.074, 0.191] & True & 0.129 (0.314) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[!t]
+\caption{Parameter-shift cells: per-seed share statistics (mean over seeds; seed standard deviation in brackets), with the number of seeds. Shares are $100(R_{\mathrm{blind}}-R)/R_{\mathrm{blind}}$. Reported without claims because the family was dropped after FINITE\_N failed.}\label{tab:or-shares}
+\centering\small
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Cell & Oracle & $L_{\mathrm{id}}$ & Reuse & Blind & HH single & HH best of 4 & Seeds \\
+\midrule
+R-MD & 19.2 & 9.7 (5.5) & $-$57.8 & 0.0 & $-$16.6 & $-$17.7 (23.3) & 5 \\
+R-GO & 20.2 & 15.3 (8.7) & $-$27.0 & 0.0 & $-$3.1 & $-$1.5 (9.1) & 5 \\
+F-MD & 7.3 & 0.0 (0.0) & $-$40.3 & 0.0 & $-$12.1 & $-$16.0 (8.2) & 5 \\
+F-GO & 4.6 & $-$10.6 (9.9) & $-$41.1 & 0.0 & $-$20.8 & $-$18.1 (1.7) & 5 \\
+R-NL & $-$30.1 & 0.0 (0.0) & $-$92.7 & 0.0 & $-$65.3 & $-$64.0 (4.1) & 5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 
 \end{document}
