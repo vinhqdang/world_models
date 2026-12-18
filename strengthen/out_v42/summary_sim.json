@@ -1,0 +1,47 @@
+{
+ "summary": {
+  "cells": {
+   "R-MD": {
+    "oracle_share": 19.15800998475324,
+    "lid_share": 9.683187802346353,
+    "reuse_share": -57.78657744117727,
+    "hh_single_share": -16.581979958536056,
+    "lid_seed_sd": 5.503963180634463,
+    "hh_best4_seed_sd": 23.298339636365284
+   },
+   "R-GO": {
+    "oracle_share": 20.20162628584348,
+    "lid_share": 15.344654085303048,
+    "reuse_share": -27.01659092318364,
+    "hh_single_share": -3.0925551747666042,
+    "lid_seed_sd": 8.65357098828851,
+    "hh_best4_seed_sd": 9.051512697607842
+   },
+   "F-MD": {
+    "oracle_share": 7.330053061699884,
+    "lid_share": 6.723795945867442e-14,
+    "reuse_share": -40.29097425293336,
+    "hh_single_share": -12.097176374466752,
+    "lid_seed_sd": 3.7264638282224236e-14,
+    "hh_best4_seed_sd": 8.2408119499461
+   },
+   "F-GO": {
+    "oracle_share": 4.607621350660095,
+    "lid_share": -10.567871627795352,
+    "reuse_share": -41.110854767682,
+    "hh_single_share": -20.787287869829587,
+    "lid_seed_sd": 9.937698962075759,
+    "hh_best4_seed_sd": 1.7114320361568436
+   }
+  },
+  "nl_cell": {
+   "oracle_share": -30.123839277471735,
+   "lid_share": 1.3991921126734016e-13,
+   "reuse_share": -92.7293314346972,
+   "hh_single_share": -65.25054201390007,
+   "lid_seed_sd": 2.694426351946298e-13,
+   "hh_best4_seed_sd": 4.137559044438126
+  }
+ },
+ "reported": {}
+}
