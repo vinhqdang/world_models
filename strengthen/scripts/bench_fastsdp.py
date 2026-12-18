@@ -7,6 +7,11 @@ placeholder RESULT{FAST_speedup} of paper_sc/main.tex and is reported as explora
 Do NOT run while the confirmatory run (out_v44) is in progress: it uses a full CPU and would disturb the SC_time timings.
 The script refuses to start without --after-confirmatory.
 
+Supplementary design (--full-rank, added after the partial results of the main design were seen, so it is a post hoc
+exploratory extension): identical cells and seeds up to nbar = 64, but the planted truth Gamma_0 has full rank nbar instead
+of nbar/2, so the exact-moment identified set has an interior (Slater point); no sweep. It separates solver behaviour on
+fibres with and without an interior. Output to a separate folder (strengthen/out_fast_fullrank).
+
 Failures: after the first launch crashed on one generic solve with no accepted result (Clarabel and SCS both rejected), a
 failed solve of any path is recorded per pair and counted (<path>_failures), not fatal; agreement statistics use the pairs
 that every path solved. Nothing else in the design changed.
@@ -66,6 +71,7 @@ MAX_N, MAX_N_CONIC, MAX_N_PLAIN = 96, 64, 32
 PAIR_CAP = 600.0
 SWEEP = ((4, 4, (1, 10, 40, 160, 1000)), (8, 4, (1, 10, 40, 160)))      # (d, q, numbers of pairs)
 MF_TOL = 1e-6
+FULL_RANK = False                                      # --full-rank: supplementary design, see the docstring
 
 
 def support(basis, q, rng, S=2000):
@@ -81,7 +87,7 @@ def problem(d, q, basis, noise, seed, exact):
     n = q * d
     N0 = 0.1 * np.eye(d)
     m = GK.GenKD(sup, d, "known", N0=N0) if noise == "known" else GK.GenKD(sup, d, "unknown", N_lb=0.5 * N0)
-    B = rng.standard_normal((n, max(n // 2, 1))) / np.sqrt(n)
+    B = rng.standard_normal((n, n if FULL_RANK else max(n // 2, 1))) / np.sqrt(n)
     t = m.D(B @ B.T, N0)
     eta_n = 0.0
     if not exact:
@@ -231,7 +237,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--after-confirmatory", action="store_true", help="confirm that the v4.4 confirmatory run has ended")
     ap.add_argument("--out", default="strengthen/out_fast")
+    ap.add_argument("--full-rank", action="store_true", help="supplementary design: full-rank truth, nbar <= 64, no sweep")
     args = ap.parse_args()
+    global FULL_RANK, MAX_N
+    if args.full_rank:
+        FULL_RANK, MAX_N = True, MAX_N_CONIC
     if not args.after_confirmatory:
         sys.exit("refusing to run: pass --after-confirmatory once the confirmatory run has ended (it would disturb SC_time)")
     os.makedirs(args.out, exist_ok=True)
@@ -277,7 +287,7 @@ def main():
                         with open(os.path.join(args.out, "bench_fastsdp.partial.json"), "w") as fh:
                             json.dump(dict(cells=cells), fh, indent=1, default=float)
     sweep = []
-    for d, q, counts in SWEEP:                               # total wall-clock against the number of query pairs
+    for d, q, counts in (() if FULL_RANK else SWEEP):                               # total wall-clock against the number of query pairs
         for npairs in counts:
             m, sup, rng = problem(d, q, "lin", "known", 7, False)
             f, ts = _timed(lambda: FS.FibreSDP(m, sup))
