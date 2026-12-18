@@ -7,6 +7,10 @@ placeholder RESULT{FAST_speedup} of paper_sc/main.tex and is reported as explora
 Do NOT run while the confirmatory run (out_v44) is in progress: it uses a full CPU and would disturb the SC_time timings.
 The script refuses to start without --after-confirmatory.
 
+Failures: after the first launch crashed on one generic solve with no accepted result (Clarabel and SCS both rejected), a
+failed solve of any path is recorded per pair and counted (<path>_failures), not fatal; agreement statistics use the pairs
+that every path solved. Nothing else in the design changed.
+
 Design (fixed before any run of this script; r2 extends the r1 design beyond nbar = 64, adds the matrix-free path, the
 plain-CVXPY baseline and a many-pairs sweep up to 1000 pairs; r3 caps the design at nbar = 96, see below):
   cells   d in {2, 4, 8, 16, 32}, q in {2, 3, 4}, basis lin (A1 holds) / poly (A1 fails for q >= 3), noise known /
@@ -160,13 +164,19 @@ def time_pairs(m, f, sup, rng, npairs, conic=True, plain=False, mf=True):
         L = rng.standard_normal((m.d, m.d))
         r = {}
         if conic and not capped["generic"]:
-            (glo, ghi, gc, vg), t = _timed(lambda: (*m.interval(L, u, v)[:2], m.certificate(L, u, v)[0], m.minimax(u, v)[1]))
-            T["generic"].append(t); capped["generic"] = t > PAIR_CAP
-            r.update(glo=glo, ghi=ghi, gc=gc, vg=vg)
+            try:                                       # a failed solve (no accepted Clarabel/SCS result) is recorded, not fatal
+                (glo, ghi, gc, vg), t = _timed(lambda: (*m.interval(L, u, v)[:2], m.certificate(L, u, v)[0], m.minimax(u, v)[1]))
+                T["generic"].append(t); capped["generic"] = t > PAIR_CAP
+                r.update(glo=glo, ghi=ghi, gc=gc, vg=vg)
+            except Exception as e:                     # noqa
+                r.update(generic_error=str(e)[:200])
         if conic and not capped["fibre"]:
-            (iv, mmv), t = _timed(lambda: (f.interval_cert(L, u, v), f.minimax(u, v)))
-            T["fibre"].append(t); capped["fibre"] = t > PAIR_CAP
-            r.update(flo=iv[0], fhi=iv[1], fc=iv[2], fgap=iv[4]["gap"], vf=mmv[1], fmm_cert=mmv[2]["cert"])
+            try:
+                (iv, mmv), t = _timed(lambda: (f.interval_cert(L, u, v), f.minimax(u, v)))
+                T["fibre"].append(t); capped["fibre"] = t > PAIR_CAP
+                r.update(flo=iv[0], fhi=iv[1], fc=iv[2], fgap=iv[4]["gap"], vf=mmv[1], fmm_cert=mmv[2]["cert"])
+            except Exception as e:                     # noqa
+                r.update(fibre_error=str(e)[:200])
         if plain and not capped["plain"]:
             try:
                 pv, t = _timed(lambda: plain_pair(m, L, u, v))
@@ -175,10 +185,13 @@ def time_pairs(m, f, sup, rng, npairs, conic=True, plain=False, mf=True):
             except Exception as e:                     # noqa: a failed baseline solve is recorded, not fatal
                 r.update(plain_error=str(e)[:200])
         if mf and not capped["mf"]:
-            (im, mm), t = _timed(lambda: (f.interval_mf(L, u, v, tol=MF_TOL), f.minimax_mf(u, v, tol=MF_TOL)))
-            T["mf"].append(t); capped["mf"] = t > PAIR_CAP
-            r.update(mlo=im["lo"], mhi=im["hi"], mcert=im["cert"], miters=im["iters"], mmm_lo=mm[1], mmm_cert=mm[2]["cert"],
-                     mmm_iters=mm[2]["iters"])
+            try:
+                (im, mm), t = _timed(lambda: (f.interval_mf(L, u, v, tol=MF_TOL), f.minimax_mf(u, v, tol=MF_TOL)))
+                T["mf"].append(t); capped["mf"] = t > PAIR_CAP
+                r.update(mlo=im["lo"], mhi=im["hi"], mcert=im["cert"], miters=im["iters"], mmm_lo=mm[1], mmm_cert=mm[2]["cert"],
+                         mmm_iters=mm[2]["iters"])
+            except Exception as e:                     # noqa
+                r.update(mf_error=str(e)[:200])
         r["naive"] = f.naive_certificate(L, u, v)[0]
         rec.append(r)
     return T, capped, rec
@@ -189,7 +202,11 @@ def rel(a, b):
 
 
 def summarise(rec, exact):
-    s = {}
+    s = {k + "_failures": sum(1 for r in rec if k + "_error" in r) for k in ("generic", "fibre", "plain", "mf")}
+    s["n_pairs"] = len(rec)
+    rec = [r for r in rec if not any(k + "_error" in r for k in ("generic", "fibre", "mf"))]   # agreement on pairs solved by all
+    if not rec:
+        return s
     if exact and all("ghi" in r and "fhi" in r for r in rec):
         s["agree_fibre"] = max(max(rel(r["flo"], r["glo"]), rel(r["fhi"], r["ghi"]), rel(r["fc"], r["gc"]), rel(r["vf"], r["vg"]))
                                for r in rec)
