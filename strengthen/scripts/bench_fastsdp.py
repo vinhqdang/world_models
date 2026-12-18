@@ -12,6 +12,10 @@ exploratory extension): identical cells and seeds up to nbar = 64, but the plant
 of nbar/2, so the exact-moment identified set has an interior (Slater point); no sweep. It separates solver behaviour on
 fibres with and without an interior. Output to a separate folder (strengthen/out_fast_fullrank).
 
+Interruption: the main and full-rank designs were first run side by side; both processes were killed by the container's
+memory limit (main after d=16 q=4 lin unknown, full rank after d=16 q=4 poly known). They were then resumed one after the
+other with --resume, which keeps the finished cells and recomputes nothing (seeds depend on the cell only).
+
 Failures: after the first launch crashed on one generic solve with no accepted result (Clarabel and SCS both rejected), a
 failed solve of any path is recorded per pair and counted (<path>_failures), not fatal; agreement statistics use the pairs
 that every path solved. Nothing else in the design changed.
@@ -238,6 +242,8 @@ def main():
     ap.add_argument("--after-confirmatory", action="store_true", help="confirm that the v4.4 confirmatory run has ended")
     ap.add_argument("--out", default="strengthen/out_fast")
     ap.add_argument("--full-rank", action="store_true", help="supplementary design: full-rank truth, nbar <= 64, no sweep")
+    ap.add_argument("--resume", action="store_true", help="keep the cells already in bench_fastsdp.partial.json and run "
+                    "only the others (seeds depend on the cell only, so a resumed run computes the same problems)")
     args = ap.parse_args()
     global FULL_RANK, MAX_N
     if args.full_rank:
@@ -245,7 +251,13 @@ def main():
     if not args.after_confirmatory:
         sys.exit("refusing to run: pass --after-confirmatory once the confirmatory run has ended (it would disturb SC_time)")
     os.makedirs(args.out, exist_ok=True)
-    cells = []
+    cells, done = [], set()
+    part = os.path.join(args.out, "bench_fastsdp.partial.json")
+    if args.resume and os.path.exists(part):
+        with open(part) as fh:
+            cells = json.load(fh)["cells"]
+        done = {(c["d"], c["q"], c["basis"], c["noise"], c.get("exact")) for c in cells}
+        print(f"resuming: {len(cells)} cells kept", flush=True)
     for d in DS:
         for q in QS:
             n = q * d
@@ -256,12 +268,16 @@ def main():
                 for noise in NOISES:
                     p = q * (q + 1) // 2 if basis == "lin" else 2 * q - 1
                     mem = FS.setup_memory_bytes(n, d, p, noise == "unknown")
+                    if (d, q, basis, noise, None) in done:
+                        continue
                     if mem > FS.SETUP_MEM_BUDGET:
                         cells.append(dict(d=d, q=q, n=n, basis=basis, noise=noise, skipped="set-up memory estimate",
                                           setup_mem_est=mem))
                         print(f"d={d} q={q} {basis} {noise}: skipped (set-up estimate {mem / 1e9:.1f} GB)", flush=True)
                         continue
                     for exact in (True, False):
+                        if (d, q, basis, noise, exact) in done:
+                            continue
                         row = dict(d=d, q=q, n=n, basis=basis, noise=noise, exact=exact, setup_mem_est=mem, reps=[])
                         for rep in range(REPS):
                             seed = 1000 * d + 100 * q + 10 * rep + (basis == "poly") * 5 + (noise == "unknown") * 3
