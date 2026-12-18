@@ -18,8 +18,9 @@ Figures (PDF in paper_sc/figs/results/, plus a 150-dpi PNG with the same stem fo
                      beside each row. Right: median ratio of the bound to the measured risk on the same rows (log scale), with
                      the vacuity guard C_VAC = 3 as a dashed line.
   fig7_dm_shares     dm_control shares 100 (R_blind - R) / R_blind per cell (R-MD, R-GO, F-MD, F-GO left; R-NL right) for the
-                     arms oracle, L_id, HH single, HH best of 4 and reuse, mean over seeds 0-4 with the seed range; the blind arm
-                     is the zero reference line. Dashed line at the oracle-share threshold (10 %, D_ORACLE_MIN) on the left panel.
+                     arms oracle, L_id, minimax, zero-skew, HH single, HH best of 4 and reuse, mean over seeds 0-4 with the seed
+                     range; the blind arm is the zero reference line. Dashed line at the oracle-share threshold (10 %,
+                     D_ORACLE_MIN) on the left panel, named in the legend.
   fig8_g2f_ceiling   G2F primary design (pair 1, 25 folds). Left: per fold, the privileged-oracle share and the PI-UN share
                      against the shrunk-reuse share, with the diagonal and the registered +2 share-point line. Right: histograms
                      over folds of oracle minus shrunk reuse and PI-UN minus shrunk reuse, with the +2 line.
@@ -147,8 +148,9 @@ def fig5_finite_n(out_dir):
                 ms=3.5, capsize=2, lw=1.0, ls="none")
     for xi, mi in zip(x, m):
         ax.annotate(f"{mi * 100:.1f} %", (xi, mi * 100), textcoords="offset points", xytext=(5, -2), fontsize=6.5)
-    ax.annotate(f"{mp * 100:.1f} %", (20000.0, mp * 100), textcoords="offset points", xytext=(-6, 4), fontsize=6.5,
-                ha="right", color="0.15")
+    # below the point: above it the label would sit on the 3 % threshold line
+    ax.annotate(f"{mp * 100:.1f} %", (20000.0, mp * 100), textcoords="offset points", xytext=(-6, -7), fontsize=6.5,
+                ha="right", va="top", color="0.15")
 
     # thresholds, each drawn only at the sample size where its criterion is evaluated
     half = 1.22
@@ -177,10 +179,10 @@ def fig5_finite_n(out_dir):
                Line2D([], [], ls=":", color="0.2", lw=1.4)]
     labels = ["NL3b, linear basis: individual seeds",
               "NL3b, linear basis: mean, 95 % seed bootstrap",
-              "NL3-poly2 (A1 fails), n = 2×10⁴ only: mean, 95 % bootstrap",
-              f"N1 threshold {DEC.W1_N_TOL * 100:g} % (NL3b, n = 2×10⁴)",
-              f"N4 threshold {DEC.W1_GEN_N_TOL * 100:g} % (NL3-poly2, n = 2×10⁴)",
-              f"N1 noise-not-bias tolerance {tol_320k * 100:.1f} % (NL3b, n = 3.2×10⁵)"]
+              "NL3, quadratic basis (A1 fails), n = 2×10⁴: mean, 95 % bootstrap",
+              f"{DEC.W1_N_TOL * 100:g} % threshold (linear basis)",
+              f"{DEC.W1_GEN_N_TOL * 100:g} % threshold (quadratic basis, A1 fails)",
+              f"tolerance at n = 3.2×10⁵: {tol_320k * 100:.1f} %"]
     ax.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, -0.2), frameon=False, handletextpad=0.5,
               borderaxespad=0.0, fontsize=6.2, ncol=1)
     fig.tight_layout()
@@ -325,12 +327,12 @@ def fig7_dm_shares(out_dir):
     SUM = json.load(open(os.path.join(V44, "summary.json")))["sim"]
     SS = dict(SUM["cells"])
     SS["R-NL"] = SUM["nl_cell"]
-    # (key in the per-unit share dict, arm name in ARM)
-    arms = [("oracle", "oracle"), ("L_id", "L_id"), ("hh_single", "HH single"), ("hh_best4", "HH best of 4"),
-            ("reuse", "reuse")]
+    # (key in the per-unit share dict, arm name in ARM); "zc" is the zero-skew completion, "minimax" the minimax rule
+    arms = [("oracle", "oracle"), ("L_id", "L_id"), ("minimax", "minimax"), ("zc", "zero-skew"),
+            ("hh_single", "HH single"), ("hh_best4", "HH best of 4"), ("reuse", "reuse")]
     cell_sets = [(DEC.D_CELLS, "identification cells (R-MD, R-GO, F-MD, F-GO)"), (("R-NL",), "nonlinear cell (R-NL)")]
-    fig, axes = plt.subplots(1, 2, figsize=(7.0, 3.5), sharey=True, gridspec_kw=dict(width_ratios=[4, 1], wspace=0.08))
-    off = np.linspace(-0.32, 0.32, len(arms))
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 3.7), sharey=True, gridspec_kw=dict(width_ratios=[4, 1], wspace=0.08))
+    off = np.linspace(-0.36, 0.36, len(arms))
     for ax, (cells, title) in zip(axes, cell_sets):
         for ci, cell in enumerate(cells):
             for ai, (key, arm) in enumerate(arms):
@@ -348,13 +350,13 @@ def fig7_dm_shares(out_dir):
         ax.set_xlabel(title)
         ax.grid(False)
     axes[0].axhline(DEC.D_ORACLE_MIN, ls="--", color=GREY, lw=0.8)
-    axes[0].text(len(DEC.D_CELLS) - 0.45, DEC.D_ORACLE_MIN + 1.5, f"oracle share threshold {DEC.D_ORACLE_MIN:g} %",
-                 fontsize=6, color=GREY, ha="right")
     axes[0].set_ylim(-100, 30)
-    axes[0].set_ylabel("share 100 (R_blind − R) / R_blind (%)")
+    axes[0].set_ylabel("share relative to blind (%)")
+    # the threshold is named in the legend, not on the line: a label on the line overprints the R-MD / R-GO markers
     handles = [Line2D([], [], marker=_mk(arm), ls="none", color=_col(arm), ms=4, label=_lab(arm)) for _, arm in arms]
     handles.append(Line2D([], [], ls=":", color=_col("blind"), lw=1.0, label="blind (reference, share 0)"))
-    handles.append(Line2D([], [], ls="--", color=GREY, lw=0.8, label=f"oracle share threshold {DEC.D_ORACLE_MIN:g} %"))
+    handles.append(Line2D([], [], ls="--", color=GREY, lw=0.8,
+                          label=f"oracle share {DEC.D_ORACLE_MIN:g} % (pre-registered level)"))
     fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, -0.02))
     fig.subplots_adjust(bottom=0.28)
     _save(fig, out_dir, "fig7_dm_shares")
