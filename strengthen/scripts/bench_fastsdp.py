@@ -14,7 +14,8 @@ fibres with and without an interior. Output to a separate folder (strengthen/out
 
 Interruption: the main and full-rank designs were first run side by side; both processes were killed by the container's
 memory limit (main after d=16 q=4 lin unknown, full rank after d=16 q=4 poly known). They were then resumed one after the
-other with --resume, which keeps the finished cells and recomputes nothing (seeds depend on the cell only).
+other with --resume, which keeps the finished cells and recomputes nothing (seeds depend on the cell only). The main design was resumed
+once more in the same way after a container restart (after d=16 q=4 poly unknown, exact moments).
 
 Failures: after the first launch crashed on one generic solve with no accepted result (Clarabel and SCS both rejected), a
 failed solve of any path is recorded per pair and counted (<path>_failures), not fatal; agreement statistics use the pairs
