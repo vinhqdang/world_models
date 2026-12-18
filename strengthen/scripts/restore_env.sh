@@ -21,6 +21,10 @@ grep -q '^torch==' $SP/freeze_want.txt && ! python3 -m pip freeze 2>/dev/null | 
 python3 -m pip freeze 2>/dev/null | LC_ALL=C sort | diff - $SP/freeze_want.txt
 diff <(python3 -I strengthen/scripts/w44_env_build.py 2>&1) $P/ENV_BUILD.txt
 
+# 2b. system EGL for MuJoCo headless (MUJOCO_GL=egl); dm_control fails to import without libEGL
+ldconfig -p | grep -q 'libEGL.so.1 ' || { apt-get update -q >/dev/null; apt-get install -y -q libegl1 libegl-mesa0 libgl1-mesa-dri >/dev/null; }
+MUJOCO_GL=egl python3 -I -c 'from dm_control import suite' 
+
 # 3. upstream simulator at the pinned commit
 UP=$(sed -n 's/^CWM_UPSTREAM=//p' $P/UPSTREAM_PIN.txt); UPC=$(sed -n 's/^commit=//p' $P/UPSTREAM_PIN.txt)
 [ -d "$UP/.git" ] || git clone -q https://github.com/galilai-group/counterfactual-WM "$UP"
