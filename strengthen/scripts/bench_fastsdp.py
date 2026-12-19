@@ -15,7 +15,9 @@ fibres with and without an interior. Output to a separate folder (strengthen/out
 Interruption: the main and full-rank designs were first run side by side; both processes were killed by the container's
 memory limit (main after d=16 q=4 lin unknown, full rank after d=16 q=4 poly known). They were then resumed one after the
 other with --resume, which keeps the finished cells and recomputes nothing (seeds depend on the cell only). The main design was resumed
-once more in the same way after a container restart (after d=16 q=4 poly unknown, exact moments).
+once more in the same way after a container restart (after d=16 q=4 poly unknown, exact moments). A second container
+restart came during the sweep (after 160 pairs at n=16); the sweep points were not yet saved, so the sweep was rerun from its
+start, and each sweep point is now saved as it finishes and kept by --resume.
 
 Failures: after the first launch crashed on one generic solve with no accepted result (Clarabel and SCS both rejected), a
 failed solve of any path is recorded per pair and counted (<path>_failures), not fatal; agreement statistics use the pairs
@@ -252,11 +254,12 @@ def main():
     if not args.after_confirmatory:
         sys.exit("refusing to run: pass --after-confirmatory once the confirmatory run has ended (it would disturb SC_time)")
     os.makedirs(args.out, exist_ok=True)
-    cells, done = [], set()
+    cells, done, sweep = [], set(), []
     part = os.path.join(args.out, "bench_fastsdp.partial.json")
     if args.resume and os.path.exists(part):
         with open(part) as fh:
-            cells = json.load(fh)["cells"]
+            saved = json.load(fh)
+        cells, sweep = saved["cells"], saved.get("sweep", [])
         done = {(c["d"], c["q"], c["basis"], c["noise"], c.get("exact")) for c in cells}
         print(f"resuming: {len(cells)} cells kept", flush=True)
     for d in DS:
@@ -301,17 +304,21 @@ def main():
                         print(f"d={d} q={q} {basis} {noise} exact={exact}: p0={row['reps'][0]['p0']} " +
                               " ".join(f"{k} {row['median_' + k]:.3g}s" for k in ("generic", "plain", "fibre", "mf")
                                        if row["median_" + k] is not None), flush=True)
-                        with open(os.path.join(args.out, "bench_fastsdp.partial.json"), "w") as fh:
-                            json.dump(dict(cells=cells), fh, indent=1, default=float)
-    sweep = []
+                        with open(part, "w") as fh:
+                            json.dump(dict(cells=cells, sweep=sweep), fh, indent=1, default=float)
+    swept = {(r["d"], r["q"], r["pairs"]) for r in sweep}
     for d, q, counts in (() if FULL_RANK else SWEEP):                               # total wall-clock against the number of query pairs
         for npairs in counts:
+            if (d, q, npairs) in swept:
+                continue
             m, sup, rng = problem(d, q, "lin", "known", 7, False)
             f, ts = _timed(lambda: FS.FibreSDP(m, sup))
             T, _, _ = time_pairs(m, f, sup, rng, npairs, conic=True, plain=False, mf=True)
             sweep.append(dict(d=d, q=q, n=d * q, pairs=npairs, generic=float(np.sum(T["generic"])),
                               fibre=float(np.sum(T["fibre"]) + ts), mf=float(np.sum(T["mf"]) + ts), setup=ts))
             print(f"sweep n={d * q} pairs={npairs}: {sweep[-1]}", flush=True)
+            with open(part, "w") as fh:
+                json.dump(dict(cells=cells, sweep=sweep), fh, indent=1, default=float)
     with open(os.path.join(args.out, "bench_fastsdp.json"), "w") as fh:
         json.dump(dict(cells=cells, sweep=sweep, exploratory=True, protocol="not pre-registered"), fh, indent=1, default=float)
 
