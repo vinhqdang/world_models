@@ -29411,6 +29411,127 @@
    "median_fibre": null,
    "median_plain": null,
    "median_mf": 25.60611095799686
+  },
+  {
+   "d": 32,
+   "q": 3,
+   "n": 96,
+   "basis": "poly",
+   "noise": "known",
+   "exact": false,
+   "setup_mem_est": 2367382144.0,
+   "reps": [
+    {
+     "p0": 2016,
+     "full_dim": 4656,
+     "r_c": 8.203813263719813e-07,
+     "eta": 0.35926256272180673,
+     "inner_valid": true,
+     "slater_margin": 0.009628217397180054,
+     "shift": 1.0974799425668538e-10,
+     "lower_exact": true,
+     "t_setup_generic": 10.085072544010472,
+     "t_setup_fibre": 178.41521215900138,
+     "times": {
+      "generic": [],
+      "fibre": [],
+      "plain": [],
+      "mf": [
+       46.46875402600563,
+       48.10896420100471,
+       270.59387211599096
+      ]
+     },
+     "capped": {
+      "generic": false,
+      "fibre": false,
+      "plain": false,
+      "mf": false
+     },
+     "generic_failures": 0,
+     "fibre_failures": 0,
+     "plain_failures": 0,
+     "mf_failures": 0,
+     "n_pairs": 3,
+     "mf_gap_hi": [
+      0.14574096416094307,
+      0.13371976383347756,
+      0.1347508409054867
+     ],
+     "mf_gap_mm": [
+      0.16182224233485873,
+      0.15216866204092952,
+      0.11237599219775528
+     ],
+     "mf_iters": [
+      14900,
+      8775,
+      8900
+     ],
+     "mf_mm_iters": [
+      1975,
+      2850,
+      20000
+     ]
+    },
+    {
+     "p0": 2016,
+     "full_dim": 4656,
+     "r_c": 8.469332458434314e-07,
+     "eta": 0.37167291418249204,
+     "inner_valid": true,
+     "slater_margin": 0.005927242808627855,
+     "shift": 1.4529142997952674e-09,
+     "lower_exact": true,
+     "t_setup_generic": 10.225921673991252,
+     "t_setup_fibre": 171.86787270900095,
+     "times": {
+      "generic": [],
+      "fibre": [],
+      "plain": [],
+      "mf": [
+       230.2677837789961,
+       54.4753568360029,
+       51.23716338099621
+      ]
+     },
+     "capped": {
+      "generic": false,
+      "fibre": false,
+      "plain": false,
+      "mf": false
+     },
+     "generic_failures": 0,
+     "fibre_failures": 0,
+     "plain_failures": 0,
+     "mf_failures": 0,
+     "n_pairs": 3,
+     "mf_gap_hi": [
+      0.14815213610252242,
+      0.13502571281928968,
+      0.14217062577578704
+     ],
+     "mf_gap_mm": [
+      0.17907954340426058,
+      0.12011243250044895,
+      0.18580129915288465
+     ],
+     "mf_iters": [
+      23450,
+      17400,
+      12675
+     ],
+     "mf_mm_iters": [
+      14350,
+      2325,
+      2475
+     ]
+    }
+   ],
+   "median_generic": null,
+   "median_fibre": null,
+   "median_plain": null,
+   "median_mf": 52.856260108499555
   }
  ]
 }
