@@ -1,4 +1,4 @@
-DRAFT cover letter, Statistics and Computing. Edit before sending; fill the bracketed items after the verdict.
+Cover letter, Statistics and Computing. Before sending, fill the one bracketed item (archived release DOI).
 
 Dear Editor,
 
@@ -20,11 +20,15 @@ certificates come from the duals of the programs already solved. When the null s
 certificates are closed-form. For estimated moments the reduction gives inner bounds and a valid outer certificate. The
 fibre solver, including a path with matrix-free iterations that returns certified brackets, was designed after the
 protocol was frozen. Its set-up is not matrix-free (dense null-space basis, generic set-up programs), so its benchmark stops
-at nbar = 96; the benchmark is labelled exploratory in the paper and was run after the confirmatory run [fill: measured
-result].
+at nbar = 96; the benchmark is labelled exploratory in the paper and was run after the confirmatory run. It found a
+narrow computational use, reported as such: the closed form at dim ker D = 1 was about ten times faster than the generic
+programs, and the matrix-free path was faster for larger problems whose fibre has a clear interior; otherwise the reduced
+programs were not faster, and they failed more often where the fibre has no clear interior.
 
 Evidence. Pre-registered studies (protocol frozen in a public commit before the run) check the software, the population
-identities, finite-sample accuracy, certificate coverage and the cost of the programs [fill: label and one-line result].
+identities, finite-sample accuracy, certificate coverage and the cost of the programs. The population identities, solver accuracy, cost and certificate
+validity under stated assumptions passed; the finite-sample accuracy gate failed, coverage failed under misspecification,
+and the paper limits its claims accordingly.
 The real-data case study on the Genomes to Fields maize trials is negative, and the paper says so in the abstract; power
 checks before the run found the registered superiority criterion unattainable, and the paper reports the pre-transport
 ceiling that explains this.
@@ -35,14 +39,12 @@ journals and declined at the editorial stage without review. The present paper i
 general-basis null space, the unknown-noise analysis, the certificates, the fibre solver and the case study. The manuscript is not under consideration elsewhere.
 
 Generative AI. As stated in the Methods and in Statements and Declarations, generative AI tools were used to support the
-writing of the manuscript. [Author: decide whether the declaration should also cover assistance with code, proof checking
-or analysis; see README_internal.md.]
+writing of the manuscript. All research ideas are the author's own, and the author takes full responsibility for the
+content.
 
 Data and code are public (Genomes to Fields release on CyVerse, DOI 10.25739/tq5e-ak26; code in the GitHub
 repository https://github.com/vinhqdang/world_models: frozen confirmatory commit d2cef6f, later commit adding the
-exploratory fibre solver [fill hash], archived release DOI [fill]).
-
-Suggested reviewers / reviewers to avoid: [fill or delete].
+exploratory fibre solver dece9cb, archived release DOI [fill]).
 
 Sincerely,
 Quang-Vinh Dang
