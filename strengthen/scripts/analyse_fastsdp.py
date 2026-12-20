@@ -91,7 +91,7 @@ def latex(rows):
             continue
         lines.append(" & ".join([
             "main" if r["design"] == "main" else "full rank", f"{r['basis']}/{r['noise']}", str(r["n"]),
-            str(r["p0"]), "exact" if r["exact"] else "sample", r["slater"],
+            str(r["p0"]), "exact" if r["exact"] else "estimated", r["slater"],
             fmt(r["t_generic"]), fmt(r["t_fibre"]), fmt(r["t_mf"]), fmt(r["setup_fibre"]),
             "/".join(str(r["fails"][k]) for k in ("generic", "fibre", "mf"))]) + r" \\")
     lines += [r"\bottomrule", r"\end{longtable}"]
