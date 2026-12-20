@@ -1,4 +1,4 @@
-Cover letter, Statistics and Computing. Before sending, fill the one bracketed item (archived release DOI).
+Cover letter, Statistics and Computing.
 
 Dear Editor,
 
@@ -44,7 +44,7 @@ content.
 
 Data and code are public (Genomes to Fields release on CyVerse, DOI 10.25739/tq5e-ak26; code in the GitHub
 repository https://github.com/vinhqdang/world_models: frozen confirmatory commit d2cef6f, later commit adding the
-exploratory fibre solver dece9cb, archived release DOI [fill]).
+exploratory fibre solver dece9cb).
 
 Sincerely,
 Quang-Vinh Dang
