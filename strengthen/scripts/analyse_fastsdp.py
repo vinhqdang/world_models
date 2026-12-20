@@ -69,12 +69,23 @@ def fmt(x, nd=2):
     return "--" if x is None else (f"{x:.{nd}g}" if x < 100 else f"{x:.0f}")
 
 
+HEADER = (r"design & basis/noise & $\bar n$ & $p_0$ & mom. & Slater & generic (s) & fibre (s) & mf (s) & "
+          r"fibre set-up (s) & fails g/f/m \\")
+
+
 def latex(rows):
     lines = [r"\begin{longtable}{llrrlrrrrrr}",
+             r"\caption{Exploratory fibre-solver benchmark by cell (not pre-registered; the full-rank design is post hoc).}"
+             r"\label{tab:fast}\\",
              r"\toprule",
-             r"design & basis/noise & $\bar n$ & $p_0$ & mom. & Slater & generic (s) & fibre (s) & mf (s) & "
-             r"fibre set-up (s) & fails g/f/m \\",
-             r"\midrule\endhead"]
+             HEADER,
+             r"\midrule",
+             r"\endfirsthead",
+             r"\multicolumn{11}{l}{\textit{Table \thetable\ continued}}\\",
+             r"\toprule",
+             HEADER,
+             r"\midrule",
+             r"\endhead"]
     for r in rows:
         if "skipped" in r:
             continue

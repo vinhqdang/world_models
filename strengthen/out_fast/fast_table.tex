@@ -1,7 +1,14 @@
 \begin{longtable}{llrrlrrrrrr}
+\caption{Exploratory fibre-solver benchmark by cell (not pre-registered; the full-rank design is post hoc).}\label{tab:fast}\\
 \toprule
 design & basis/noise & $\bar n$ & $p_0$ & mom. & Slater & generic (s) & fibre (s) & mf (s) & fibre set-up (s) & fails g/f/m \\
-\midrule\endhead
+\midrule
+\endfirsthead
+\multicolumn{11}{l}{\textit{Table \thetable\ continued}}\\
+\toprule
+design & basis/noise & $\bar n$ & $p_0$ & mom. & Slater & generic (s) & fibre (s) & mf (s) & fibre set-up (s) & fails g/f/m \\
+\midrule
+\endhead
 main & lin/known & 4 & 1 & exact & tiny & 0.0087 & 0.0008 & 0.025 & 0.014 & 0/0/0 \\
 main & lin/known & 4 & 1 & sample & clear & 0.0095 & 0.00079 & 0.084 & 0.013 & 0/0/0 \\
 main & lin/unknown & 4 & 4 & exact & small & 0.011 & 0.0063 & 1.4 & 0.13 & 0/0/0 \\

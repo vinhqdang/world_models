@@ -29,8 +29,10 @@ Figures (PDF in paper_sc/figs/results/, plus a 150-dpi PNG with the same stem fo
                      the four identification cells pooled (20 units), n_C = 500..4 000, median and min-max over units. Base
                      BET and asymptotic CLT for both; the range-penalised betting variant (cert L_id 'i3') only at n_C = 4 000,
                      the only size it is stored at. Dashed line at ratio 1, dotted line at the vacuity guard C_VAC.
-  figS_fast          exploratory: time per pair, generic SDP against fibre solver, by n (log-log), and total time against the
-                     number of query pairs (reads strengthen/out_fast/bench_fastsdp.json).
+  figS_fast          exploratory: (a) main design and (b) full-rank design (post hoc): median time per pair by n-bar (log-log),
+                     generic programs, conic fibre path and matrix-free path, median over the cells of each n-bar (reads
+                     strengthen/out_fast/bench_fastsdp.json and strengthen/out_fast_fullrank/bench_fastsdp.partial.json);
+                     (c) total time against the number of query pairs, n-bar = 16 (solid) and 32 (dashed).
 
 Arm names and colours: one map, ARM, used by every figure. "reuse" (dm_control, Fig. 7) and "shrunk reuse" (G2F, Fig. 8) are
 the same arm at known N = 0 (calibrated shrinkage equals reuse) and are kept as two labels with two colours only because they are
@@ -519,26 +521,67 @@ def fig8_g2f_ceiling(out_dir):
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-def figS_fast(out_dir, bench="strengthen/out_fast/bench_fastsdp.json"):
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
+# solver paths of figS_fast: one colour (Okabe-Ito) and one marker per path, the same in every panel
+FAST_PATHS = (("generic", "generic programs", "#0072B2", "o"),
+              ("fibre", "conic fibre", "#D55E00", "s"),
+              ("mf", "matrix-free", "#009E73", "^"))
+
+
+def _fast_median_by_n(cells, key):
+    """Median over the cells of each n of the per-cell median (key); cells whose value is None are skipped."""
+    by = {}
+    for c in cells:
+        if "skipped" in c or c.get(key) is None:
+            continue
+        by.setdefault(c["n"], []).append(c[key])
+    ns = sorted(by)
+    return np.array(ns, dtype=float), np.array([np.median(by[n]) for n in ns])
+
+
+def figS_fast(out_dir, bench="strengthen/out_fast/bench_fastsdp.json",
+              fullrank="strengthen/out_fast_fullrank/bench_fastsdp.partial.json"):
+    from matplotlib.lines import Line2D
+    from matplotlib.ticker import NullFormatter
+    plt = _plt()
     with open(bench) as fh:
         B = json.load(fh)
-    cells = [c for c in B["cells"] if not c["exact"]]
-    fig, ax = plt.subplots(1, 2, figsize=(7.0, 2.8))
-    for noise, mk in (("known", "o"), ("unknown", "s")):
-        cs = [c for c in cells if c["noise"] == noise]
-        ax[0].loglog([c["n"] for c in cs], [c["median_generic"] for c in cs], mk, mfc="none", label=f"generic, {noise}")
-        ax[0].loglog([c["n"] for c in cs], [c["median_fibre"] for c in cs], mk, label=f"fibre, {noise}")
-    ax[0].set_xlabel("n = qd"); ax[0].set_ylabel("seconds per pair"); ax[0].legend(fontsize=7)
+    with open(fullrank) as fh:
+        F = json.load(fh)
+    fig = plt.figure(figsize=(7.0, 2.6))
+    ax_a = fig.add_subplot(1, 3, 1)
+    ax_b = fig.add_subplot(1, 3, 2, sharey=ax_a)
+    ax_c = fig.add_subplot(1, 3, 3)
+    # (a) main design and (b) full-rank design: median seconds per pair against n-bar
+    for ax, data, title in ((ax_a, B, "(a) main design"), (ax_b, F, "(b) full-rank design (post hoc)")):
+        for key, label, colour, marker in FAST_PATHS:
+            ns, med = _fast_median_by_n(data["cells"], "median_" + key)
+            ax.loglog(ns, med, marker=marker, ms=3.5, lw=1.2, color=colour, label=label)
+        ax.set_title(title, fontsize=8)
+        ax.set_xlabel(r"$\bar n$")
+        ax.set_ylabel("seconds per pair")
+        ax.set_xticks([4, 8, 16, 32, 64, 96])
+        ax.set_xticklabels(["4", "8", "16", "32", "64", "96"])
+        ax.xaxis.set_minor_formatter(NullFormatter())
+        ax.set_xlim(3.5, 110)
+        ax.grid(True, which="major", color="0.88", lw=0.5)
+    ax_a.legend(loc="upper left", frameon=False, handlelength=2.2, borderaxespad=0.2)
+    # (c) sweep: total seconds against the number of query pairs; solid n-bar = 16, dashed n-bar = 32
     sw = B["sweep"]
-    ax[1].loglog([s["pairs"] for s in sw], [s["generic"] for s in sw], "o-", label="generic")
-    ax[1].loglog([s["pairs"] for s in sw], [s["fibre"] for s in sw], "s-", label="fibre (incl. set-up)")
-    ax[1].set_xlabel("query pairs"); ax[1].set_ylabel("total seconds"); ax[1].legend(fontsize=7)
-    fig.tight_layout()
-    os.makedirs(out_dir, exist_ok=True)
-    fig.savefig(os.path.join(out_dir, "figS_fast.pdf"))
+    for n, ls in ((16, "-"), (32, "--")):
+        rows = sorted((s for s in sw if s["n"] == n), key=lambda s: s["pairs"])
+        pairs = [s["pairs"] for s in rows]
+        for key, label, colour, marker in FAST_PATHS:
+            ax_c.loglog(pairs, [s[key] for s in rows], ls=ls, marker=marker, ms=3.5, lw=1.2, color=colour)
+    ax_c.set_title("(c) many pairs", fontsize=8)
+    ax_c.set_xlabel("query pairs")
+    ax_c.set_ylabel("total seconds")
+    ax_c.grid(True, which="major", color="0.88", lw=0.5)
+    ax_c.legend(handles=[Line2D([], [], color="0.2", ls="-", lw=1.2, label=r"$\bar n=16$"),
+                         Line2D([], [], color="0.2", ls="--", lw=1.2, label=r"$\bar n=32$")],
+                loc="upper left", frameon=False, fontsize=6, handlelength=2.2, borderaxespad=0.2)
+    fig.tight_layout(w_pad=0.8)
+    _save(fig, out_dir, "figS_fast")
+    plt.close(fig)
 
 
 if __name__ == "__main__":
