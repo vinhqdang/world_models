@@ -65,3 +65,26 @@ Positive: candid about what is classical and about failed predictions.
 - The decision email includes a transfer recommendation to other Springer Nature journals (journals not named in the text received).
 - Lesson for any next submission: check journal-specific mandatory forms (e.g., CIS) before submitting.
 - Status: closed.
+
+# Submission 3: Statistics and Computing
+
+- Date: 2026-12-20
+- Journal: Statistics and Computing (Springer), https://link.springer.com/journal/11222 (hybrid; no submission or publication fee; APC only if open access is chosen after acceptance)
+- Title: Identification and semidefinite certificates for counterfactual prediction from factual second moments
+- Authors: Quang-Vinh Dang (British University Vietnam), Dat Le (Ho Chi Minh City University of Economics and Finance; corresponding author, datla@uef.edu.vn), Minh Ngoc Dinh (Millennia University)
+- Submitting author: Quang-Vinh Dang (for convenience); correspondence to Dat Le
+- Keywords: partial identification; semidefinite programming; minimax linear prediction; random-coefficient models; counterfactual prediction; betting confidence bounds
+- Submitted files: `paper_sc/submission_SC/` at commit 16dcf6a (counterfactual_certificates_manuscript.pdf, ESM_1.pdf = Online Resource 1, counterfactual_certificates_latex.zip, cover_letter_SC.txt)
+- Author contribution (entered in the interface): Q.-V.D. conception, methodology, software, analysis, figures, main text; D.L. and M.N.D. validation, review and editing; all authors approved.
+- Code and data: GitHub repository (no archived DOI, author decision); data G2F on CyVerse, DOI 10.25739/tq5e-ak26.
+- Prior submissions declared in the cover letter (IJAR and Machine Learning, both desk rejected; this is a re-scoped rewrite).
+- Upload issue fixed during submission: the orcidlink package clashed with the journal's class (\orcidlogo); package removed, ORCIDs kept in the declarations.
+- Internal reviews before submission: paper_sc/REVIEW_r1.md to REVIEW_r12.md (r12: ACCEPT).
+- Status: submitted, awaiting editorial decision.
+
+## Known weaknesses to expect from referees
+- Finite-sample accuracy gate failed; claims limited to population identities, solver accuracy, cost and certificate validity under assumptions.
+- Coverage failed under misspecification (R-NL 0/40, one other cell 35/40).
+- Case study negative: superiority over calibrated shrinkage not met; pre-freeze power check found it unwinnable.
+- Fibre-path benchmark is exploratory (not pre-registered); full-rank design post hoc; computational gain narrow.
+- Two self-citations added at submission (Discover AI 2026; Array 2026).
