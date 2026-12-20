@@ -90,8 +90,12 @@
 
 \title[Identification and semidefinite certificates for counterfactual prediction]{Identification and semidefinite certificates for counterfactual prediction from factual second moments}
 
-\author*[1]{\fnm{Quang-Vinh} \sur{Dang}\,\orcidlink{0000-0002-3877-8024}}\email{vinh.dq4@buv.edu.vn}
-\affil*[1]{\orgname{British University Vietnam}, \orgaddress{\city{Hung Yen}, \postcode{160000}, \country{Vietnam}}}
+\author[1]{\fnm{Quang-Vinh} \sur{Dang}\,\orcidlink{0000-0002-3877-8024}}\email{vinh.dq4@buv.edu.vn}
+\author*[2]{\fnm{Dat} \sur{Le}\,\orcidlink{0009-0005-5038-8570}}\email{datla@uef.edu.vn}
+\author[3]{\fnm{Minh Ngoc} \sur{Dinh}\,\orcidlink{0000-0003-4026-6068}}\email{minh.dinh@maeducation.com}
+\affil[1]{\orgname{British University Vietnam}, \orgaddress{\city{Hung Yen}, \postcode{160000}, \country{Vietnam}}}
+\affil*[2]{\orgdiv{Department of Science, Technology, and International Projects}, \orgname{Ho Chi Minh City University of Economics and Finance}, \orgaddress{\city{Ho Chi Minh City}, \postcode{700000}, \country{Vietnam}}}
+\affil[3]{\orgdiv{Data Science and Information Technology}, \orgname{Millennia University}, \orgaddress{\city{Ho Chi Minh City}, \country{Vietnam}}}
 
 % ---------------- abstract: 150-250 words. Counts (LaTeX stripped, a math expression = 1 word) are in README_internal.md.
 \abstract{Predicting an untaken-action outcome requires the unit's unobserved disturbance, which factual data identify only partly. For any finite basis we compute the null space of the map from covariances to factual second moments. This gives the identified set (a spectrahedron), the rules whose risk the data fix, and their sharp risk intervals as semidefinite programs. With known noise the best identified-risk rule solves a linear system. With unknown noise equal across actions, identified-risk rules shrink the residual by one half in their symmetric part, and the minimax rule is one conic program. A feasible dual point bounds the risk linearly in factual moments; a betting construction turns it into a finite-sample certificate valid whatever the identified set, which affects only tightness. Coverage held in in-model simulations but failed under misspecification, on the nonlinear dm\_control cell (0 of 40) and partly on another (35 of 40). Finite-sample accuracy failed its pre-registered gate, so the paper claims population identities, solver accuracy, cost (median 28.6\,s per pair at $\bar n=64$) and certificate validity under stated assumptions. On maize trials, where every environment had been used in pre-freeze looks, the transport rule's superiority over calibrated shrinkage was not met, and a pre-freeze power check found it unwinnable (0 of 20 pseudo-studies). The oracle's realised headroom over shrunk reuse averaged 1.7 share points, and realised losses exceed the known-noise prediction, so known-noise statements are unsupported.}
@@ -512,7 +516,7 @@ Validity also rests on $g_i\le\ghi$ almost surely. In dm\_control-type simulator
 \toprule
 Gate & Registered requirement & Outcome & Claim, or what is not claimed \\
 \midrule
-Software and proof review$^\dagger$ & 14 exact tests pass; proof corrections applied & pass; pass & exact code against independent formulas; proofs checked by the author, not independently \\
+Software and proof review$^\dagger$ & 14 exact tests pass; proof corrections applied & pass; pass & exact code against independent formulas; proofs checked by the authors, not independently \\
 Population check$^\dagger$ & mean signed relative error within $\max(1\,\%,3\,\mathrm{se})$ on NL3b and NL3 & pass: $-0.29\,\%$ and $+0.02\,\%$ & identified risk matches an independent truth in model, including the A1-failing basis \\
 Finite-sample accuracy$^\dagger$ & error at most $3\,\%$ at $n=20\,000$, or falling with $n$ and within tolerance at $320\,000$ & fails: $8.1\,\%$ at $20\,000$, $3.1\,\%$ at $320\,000$; two other accuracy checks pass, two fail & no finite-sample claim \\
 Scalability & failures at most $1\,\%$; truth inside the interval for $99.9\,\%$ of pairs; dual gap at most $10^{-3}$ for $99\,\%$; median at most $120$\,s at $\bar n=64$ & all pass; median $28.6$\,s & solver accuracy and cost; no speed-up claim \\
@@ -730,14 +734,14 @@ Online Resource~1 (\texttt{online\_resource\_1.pdf}) gives the pre-registered ga
 \section*{Statements and Declarations}
 \begin{itemize}
 \item \textbf{Funding.} This research received no funding.
-\item \textbf{Competing interests.} The author declares no competing interests.
+\item \textbf{Competing interests.} The authors declare no competing interests.
 \item \textbf{Ethics approval and consent to participate.} Not applicable.
 \item \textbf{Consent for publication.} Not applicable.
-\item \textbf{Data availability.} The maize field-trial data are the Genomes to Fields 2022 Maize Genotype by Environment Prediction Competition release \citep{g2f2023data}, CyVerse Data Commons, \url{https://doi.org/10.25739/tq5e-ak26}, described by \citet{lima2023} and released under the Open Data Commons Public Domain Dedication and License; we used the training trait file (2014--2021). All other data are simulator outputs generated by the code below; the generated outputs will be in the archived release.
+\item \textbf{Data availability.} The maize field-trial data are the Genomes to Fields 2022 Maize Genotype by Environment Prediction Competition release \citep{g2f2023data}, CyVerse Data Commons, \url{https://doi.org/10.25739/tq5e-ak26}, described by \citet{lima2023} and released under the Open Data Commons Public Domain Dedication and License; we used the training trait file (2014--2021). All other data are simulator outputs generated by the code below; the generated outputs are in the code repository.
 \item \textbf{Code availability.} All code is in the GitHub repository \url{https://github.com/vinhqdang/world_models}. The \texttt{genkd} module, all runners, the frozen protocol, its manifest, the decision code and its tests are in the frozen commit \texttt{d2cef6f}, to which the confirmatory run is bound. The run was started from commit \texttt{c595767}, which differs from \texttt{d2cef6f} only by files outside the freeze manifest, and partial outputs were committed to the repository periodically during the run. The exploratory fibre solver (\texttt{fastsdp}), its tests and its benchmark were added after the freeze, in commit \texttt{dece9cb}. The repository includes a script that downloads the case-study file and checks its hash.
-\item \textbf{ORCID.} Quang-Vinh Dang: 0000-0002-3877-8024.
-\item \textbf{Author contribution.} Q.-V.\ D.\ is the sole author.
-\item \textbf{Use of generative AI.} During the preparation of this work the author used generative AI tools to support the writing of the manuscript. All research ideas are the author's own. After using these tools, the author reviewed and edited the content as needed and takes full responsibility for the content of the published article.
+\item \textbf{ORCID.} Quang-Vinh Dang: 0000-0002-3877-8024; Dat Le: 0009-0005-5038-8570; Minh Ngoc Dinh: 0000-0003-4026-6068.
+\item \textbf{Author contribution.} Q.-V.\ D.: conceptualisation, methodology, software, formal analysis, writing of the original draft. D.\ L.\ and M.\ N.\ D.: validation, writing (review and editing). All authors read and approved the final manuscript.
+\item \textbf{Use of generative AI.} During the preparation of this work the authors used generative AI tools to support the writing of the manuscript. All research ideas are the authors' own. After using these tools, the authors reviewed and edited the content as needed and take full responsibility for the content of the published article.
 \end{itemize}
 
 \begin{appendices}

@@ -39,7 +39,7 @@ journals and declined at the editorial stage without review. The present paper i
 general-basis null space, the unknown-noise analysis, the certificates, the fibre solver and the case study. The manuscript is not under consideration elsewhere.
 
 Generative AI. As stated in the Methods and in Statements and Declarations, generative AI tools were used to support the
-writing of the manuscript. All research ideas are the author's own, and the author takes full responsibility for the
+writing of the manuscript. All research ideas are the authors' own, and the authors take full responsibility for the
 content.
 
 Data and code are public (Genomes to Fields release on CyVerse, DOI 10.25739/tq5e-ak26; code in the GitHub
@@ -47,6 +47,11 @@ repository https://github.com/vinhqdang/world_models: frozen confirmatory commit
 exploratory fibre solver dece9cb).
 
 Sincerely,
-Quang-Vinh Dang
-British University Vietnam, Hung Yen, Vietnam
-vinh.dq4@buv.edu.vn, ORCID 0000-0002-3877-8024
+Dat Le (corresponding author), on behalf of all authors
+Department of Science, Technology, and International Projects, Ho Chi Minh City University of Economics and Finance,
+Ho Chi Minh City, 700000, Vietnam
+datla@uef.edu.vn, ORCID 0009-0005-5038-8570
+
+Authors: Quang-Vinh Dang (British University Vietnam), Dat Le (Ho Chi Minh City University of Economics and Finance),
+Minh Ngoc Dinh (Millennia University). The manuscript is submitted by Quang-Vinh Dang for convenience; please address
+correspondence to Dat Le.
