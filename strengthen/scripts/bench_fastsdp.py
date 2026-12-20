@@ -18,6 +18,9 @@ other with --resume, which keeps the finished cells and recomputes nothing (seed
 once more in the same way after a container restart (after d=16 q=4 poly unknown, exact moments). A second container
 restart came during the sweep (after 160 pairs at n=16); the sweep points were not yet saved, so the sweep was rerun from its
 start, and each sweep point is now saved as it finishes and kept by --resume.
+The full-rank design then stopped for good at d=32 q=2 lin unknown with estimated moments: the process was killed by the
+container's memory limit at about 14 GB resident. That cell and the five after it (all n=64) were not run again, since the
+same problem would exceed the same limit; the full-rank results are the cells in out_fast_fullrank/bench_fastsdp.partial.json.
 
 Failures: after the first launch crashed on one generic solve with no accepted result (Clarabel and SCS both rejected), a
 failed solve of any path is recorded per pair and counted (<path>_failures), not fatal; agreement statistics use the pairs
