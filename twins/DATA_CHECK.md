@@ -41,7 +41,7 @@ participant blinded (PSO3: 45 people aged 15-45, doi:10.2337/dc13-2159; PSO4: 82
 doi:10.2337/dc14-3053). This repeats both treatments about 21 times in each person, which was the missing design.
 A run-in period exists for calibration, and overnight carbohydrate was recorded.
 
-Not yet known: whether the public files contain pump insulin records; how much run-in data they hold.
+PSO3 has now been checked (next section). PSO4 has not been opened.
 
 Power (`power/nightly.py`, 1000 simulated data sets per cell; rho is for a single night and is unknown):
 
@@ -56,3 +56,25 @@ Power (`power/nightly.py`, 1000 simulated data sets per cell; rho is for a singl
 The two trials have 127 people together (126 simulated); both are needed. Limits: suspension only stops basal insulin, so the effect is confined to nights with
 predicted lows; the published subgroup analysis found no effect modifiers (doi:10.1177/1932296816645119), so the
 individual effect may be small.
+
+## PSO3 opened: the data can support a twin
+
+- 45 people, 942 valid ON nights and 970 valid OFF nights, equal to the published counts; 15-26 nights per arm per person.
+- Pump file: basal rate, temporary basal, boluses, suspensions, and carbohydrate entered in the bolus calculator.
+- Before randomisation: median 24 days per person (range 11-41) with CGM, basal and bolus on the same day, for calibration.
+- The algorithm also ran passively on OFF nights, so its would-be suspensions are logged there.
+- Weak points: 6 of 45 people have carbohydrate entries on fewer than 10 of those days; about 5 system run-in nights per person had suspension on.
+
+## Does the PSO3 effect differ between people?
+
+Plan fixed first (`pilot/PSO3_PLAN.md`); code `pilot/pso3_effect.py`; output `pilot/pso3_effect.txt`.
+
+| Outcome | mean effect (SE) | p, same effect for all | rho per night (95% interval) |
+|---|---|---|---|
+| log % below 70 (primary) | -0.54 (0.08) | 0.21 | 0.008 (-0.015 to 0.033) |
+| mean glucose, mg/dL | +6.8 (2.1) | 0.028 | 0.022 (-0.003 to 0.048) |
+| log % above 180 | +0.11 (0.09) | 0.19 | 0.009 (-0.012 to 0.031) |
+
+The primary test does not show an individual effect. Mean glucose is a secondary outcome, uncorrected for three tests.
+By the plan's rule, PSO3 alone does not support the project and the case rests on PSO3 + PSO4. At rho 0.01-0.02 and a
+twin correlation of 0.8, simulated power with both trials is 0.62-0.87.

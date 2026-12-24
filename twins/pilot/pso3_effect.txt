@@ -1,0 +1,16 @@
+nights 1912, without glucose 0, bedtime glucose missing 0, median readings per night 94
+
+log % below 70 (primary): people 45, mean effect -0.541 (SE 0.083)
+  tau2 0.0475, SD of true individual effect 0.218, p(same effect) 0.2124
+  reliability of a person's effect 0.15 [-0.452, 0.419]
+  rho per night 0.008 [-0.015, 0.033]
+
+mean glucose: people 45, mean effect 6.768 (SE 2.133)
+  tau2 66.5047, SD of true individual effect 8.155, p(same effect) 0.0280
+  reliability of a person's effect 0.32 [-0.074, 0.515]
+  rho per night 0.022 [-0.003, 0.048]
+
+log % above 180: people 45, mean effect 0.108 (SE 0.087)
+  tau2 0.0551, SD of true individual effect 0.235, p(same effect) 0.1874
+  reliability of a person's effect 0.16 [-0.332, 0.403]
+  rho per night 0.009 [-0.012, 0.031]
