@@ -1,0 +1,24 @@
+order of meals (person x slot most common):
+ord
+1     (66/22/10, 0.98)
+2     (66/66/10, 0.98)
+3     (66/22/42, 0.98)
+4     (73/66/42, 0.98)
+5     (24/22/10, 0.95)
+6     (66/22/10, 0.98)
+7     (66/66/10, 0.95)
+8     (66/22/42, 0.93)
+9     (24/22/10, 0.98)
+10     (73/22/42, 1.0)
+Libre all iauc n 41 {'meal': 24.0, 'person': 51.3, 'inter': 13.4, 'resid': 27.3} stable share of individual effect 0.19 [-0.10,0.40] replicate r of contrasts [-0.2   0.19  0.3   0.32  0.35  0.56]
+Libre all rise n 41 {'meal': 16.9, 'person': 36.4, 'inter': 7.6, 'resid': 21.1} stable share of individual effect 0.11 [-0.14,0.32] replicate r of contrasts [-0.06  0.07  0.2   0.28  0.18  0.35]
+Libre all auc n 41 {'meal': 12.7, 'person': 48.5, 'inter': 6.4, 'resid': 15.9} stable share of individual effect 0.14 [-0.12,0.36] replicate r of contrasts [0.15 0.2  0.19 0.47 0.18 0.27]
+Libre A1c<6.5 iauc n 28 {'meal': 19.4, 'person': 36.9, 'inter': 12.8, 'resid': 22.3} stable share of individual effect 0.25 [-0.24,0.48] replicate r of contrasts [-0.01  0.28  0.52  0.59  0.36  0.52]
+Libre A1c<6.5 rise n 28 {'meal': 13.8, 'person': 24.9, 'inter': 8.2, 'resid': 17.8} stable share of individual effect 0.18 [-0.22,0.42] replicate r of contrasts [0.19 0.15 0.53 0.46 0.14 0.18]
+Libre A1c<6.5 auc n 28 {'meal': 9.7, 'person': 32.4, 'inter': 5.6, 'resid': 13.4} stable share of individual effect 0.15 [-0.27,0.42] replicate r of contrasts [0.09 0.04 0.58 0.46 0.35 0.46]
+Dexco all iauc n 40 {'meal': 24.1, 'person': 54.0, 'inter': 15.2, 'resid': 31.3} stable share of individual effect 0.19 [-0.08,0.39] replicate r of contrasts [-0.12 -0.13  0.29  0.25  0.52  0.59]
+Dexco all rise n 40 {'meal': 17.1, 'person': 37.8, 'inter': 5.6, 'resid': 26.8} stable share of individual effect 0.04 [-0.24,0.26] replicate r of contrasts [-0.07 -0.21  0.03  0.24  0.35  0.27]
+Dexco all auc n 40 {'meal': 12.9, 'person': 49.3, 'inter': 8.2, 'resid': 19.1} stable share of individual effect 0.16 [-0.04,0.33] replicate r of contrasts [0.19 0.08 0.24 0.38 0.35 0.32]
+Dexco A1c<6.5 iauc n 28 {'meal': 18.4, 'person': 39.3, 'inter': 12.4, 'resid': 26.8} stable share of individual effect 0.18 [-0.24,0.40] replicate r of contrasts [-0.03 -0.05  0.44  0.25  0.51  0.46]
+Dexco A1c<6.5 rise n 28 {'meal': 13.0, 'person': 28.1, 'inter': 9.8, 'resid': 22.4} stable share of individual effect 0.16 [-0.19,0.35] replicate r of contrasts [ 0.19 -0.19  0.38  0.41  0.36  0.28]
+Dexco A1c<6.5 auc n 28 {'meal': 9.7, 'person': 32.2, 'inter': 7.8, 'resid': 16.0} stable share of individual effect 0.19 [-0.17,0.38] replicate r of contrasts [ 0.18 -0.09  0.51  0.4   0.46  0.39]

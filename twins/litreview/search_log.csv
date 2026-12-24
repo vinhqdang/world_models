@@ -1,0 +1,44 @@
+strand,source,query,total_hits,retrieved
+A,arxiv,"abs:""digital twin"" AND abs:patient",206,40
+A,arxiv,"abs:""medical world model""",12,12
+A,arxiv,"abs:""world model"" AND abs:clinical",89,40
+A,arxiv,"abs:""digital twin"" AND abs:""treatment effect""",15,15
+A,arxiv,"abs:""digital twin"" AND abs:glucose",12,12
+A,arxiv,"abs:""digital twin"" AND abs:cardiac",65,40
+B,arxiv,"abs:""digital twin"" AND abs:robot AND abs:""world model""",23,23
+B,arxiv,"abs:""physical AI"" AND abs:""digital twin""",17,17
+B,arxiv,"abs:""world model"" AND abs:""policy evaluation"" AND abs:robot",63,40
+B,arxiv,"abs:""real-to-sim"" AND abs:evaluation",85,40
+B,arxiv,"abs:""world model"" AND abs:counterfactual",213,40
+C,arxiv,"abs:""digital twin"" AND abs:counterfactual",38,38
+C,arxiv,"abs:""digital twin"" AND abs:identifiability",472,40
+C,arxiv,"abs:""digital twin"" AND abs:""conformal""",22,22
+C,arxiv,"abs:""digital twin"" AND abs:falsification",2,2
+C,arxiv,"abs:""digital twin"" AND abs:""uncertainty quantification""",78,40
+C,arxiv,"abs:""individual treatment effect"" AND abs:""partial identification""",3,3
+C,arxiv,"abs:""individual treatment effect"" AND abs:conformal",24,24
+C,arxiv,"abs:""world model"" AND abs:conformal",52,40
+C,arxiv,"abs:""simulator"" AND abs:""partial identification""",49,40
+C,arxiv,"abs:""sim-to-real"" AND abs:""confidence""",20,20
+C,arxiv,"abs:""digital twin"" AND abs:validation AND abs:causal",20,20
+D,arxiv,"abs:""n-of-1"" AND abs:""treatment effect""",19,19
+D,arxiv,"abs:crossover AND abs:""individual treatment effect""",1,1
+D,arxiv,"abs:""counterfactual"" AND abs:benchmark AND abs:""physical""",105,40
+D,arxiv,"abs:""continuous glucose"" AND abs:dataset",51,40
+A,openalex,digital twin patient-specific treatment prediction validation,23251,40
+A,openalex,medical world model,3317646,40
+A,openalex,in silico trial virtual cohort credibility,938,40
+B,openalex,digital twin robot manipulation policy evaluation,11323,40
+B,openalex,world model robot simulation evaluation real correlation,104804,40
+C,openalex,digital twin counterfactual causal inference,3915,40
+C,openalex,digital twin verification validation uncertainty quantification,35157,40
+C,openalex,individual treatment effect joint distribution potential outcomes bounds,41741,40
+C,openalex,conformal inference counterfactuals individual treatment effects,5036,40
+D,openalex,crossover trial individual treatment response heterogeneity replicate,10943,40
+D,openalex,digital twin type 1 diabetes simulator replay counterfactual,23,23
+A,pubmed,"""digital twin""[ti] AND (validation[tiab] OR personalized[tiab]) AND treatment[tiab]",96,40
+A,pubmed,"""world model""[tiab] AND (medical[tiab] OR clinical[tiab])",60,40
+C,pubmed,"""digital twin""[tiab] AND (counterfactual[tiab] OR causal[tiab])",83,40
+C,pubmed,"""digital twin""[tiab] AND ""uncertainty quantification""[tiab]",51,40
+D,pubmed,"(""replicate crossover""[tiab] OR ""n-of-1""[tiab]) AND ""individual response""[tiab]",14,14
+D,pubmed,"""digital twin""[tiab] AND ""type 1 diabetes""[tiab]",23,23

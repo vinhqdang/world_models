@@ -1,0 +1,1158 @@
+strands,sources,queries,title,year,id,venue,cites
+AC,arxiv+openalex,5,The Digital Twin Counterfactual Framework: A Validation Architecture for Simulated Potential Outcomes,2026,arXiv:2604.01325v1,arXiv,4
+BCD,arxiv+openalex,5,Counterfactual World Models via Digital Twin-conditioned Video Diffusion,2025,arXiv:2511.17481v2,arXiv,7
+AC,arxiv,4,Med-Real2Sim: Non-Invasive Medical Digital Twins using Physics-Informed Self-Supervised Learning,2024,arXiv:2403.00177v3,arXiv,
+AC,arxiv+openalex+pubmed,4,Predictive Digital Twin for Optimizing Patient-Specific Radiotherapy Regimens under Uncertainty in High-Grade Gliomas,2023,arXiv:2308.12429v1,arXiv,157
+AC,arxiv+openalex+pubmed,4,TumorTwin: A python framework for patient-specific digital twins in oncology,2025,arXiv:2505.00670v1,arXiv,29
+A,arxiv+openalex,4,"Medical world models: representing medical states, modelling clinical dynamics and guiding intervention policies",2026,arXiv:2606.16721v1,arXiv,15
+AC,arxiv+openalex,4,"Medical world models in healthcare: capabilities, evidence, and trustworthy clinical translation",2026,arXiv:2607.25242v3,arXiv,8
+A,arxiv+pubmed,3,Current Progress of Digital Twin Construction Using Medical Imaging,2024,arXiv:2411.08173v1,arXiv,
+A,arxiv+openalex,3,EHRWorld: A Patient-Centric Medical World Model for Long-Horizon Clinical Trajectories,2026,arXiv:2602.03569v1,arXiv,41
+A,arxiv+openalex,3,Medical World Model: Generative Simulation of Tumor Evolution for Treatment Planning,2025,arXiv:2506.02327v1,arXiv,58
+A,arxiv+openalex,3,Future Querying: Can LLMs Serve as Implicit Medical World Models?,2026,arXiv:2608.23248v1,arXiv,1
+A,arxiv+openalex,3,CLARITY: Medical World Model for Guiding Treatment Decisions by Simulating Context-Aware Disease Trajectories,2025,arXiv:2512.08029v4,arXiv,23
+AD,arxiv+openalex,3,"Towards a medical world model: architecture, roadmap and endgame",2026,arXiv:2612.26808v1,arXiv,
+AC,arxiv,3,Counterfactual Uncertainty Quantification of Factual Estimand of Efficacy from Before-and-After Treatment Repeated Measures Randomized Controlled Trials,2024,arXiv:2411.09635v4,arXiv,
+ACD,arxiv,3,A Proof-of-Concept Simulation-Driven Digital Twin Framework for Decision-Aware Diabetes Modeling,2026,arXiv:2605.11247v1,arXiv,
+ACD,arxiv,3,GlyTwin: Digital Twin for Glucose Control in Type 1 Diabetes Through Optimal Behavioral Modifications Using Patient-Centric Counterfactuals,2025,arXiv:2504.09846v2,arXiv,
+BC,arxiv,3,From Passive Mirrors to Active Agents: Holonic Digital Twins for Physical AI over Networks,2026,arXiv:2608.06227v1,arXiv,
+BC,arxiv+openalex,3,World Model-Enabled Causal Digital Twins for Semantic Communications in Physical AI Systems,2026,arXiv:2605.16547v2,arXiv,7
+B,arxiv+openalex,3,WorldEval: World Model as Real-World Robot Policies Evaluator,2025,arXiv:2505.19017v1,arXiv,126
+B,arxiv+openalex,3,Real-to-Sim Robot Policy Evaluation with Gaussian Splatting Simulation of Soft-Body Interactions,2025,arXiv:2511.04665v2,arXiv,68
+C,arxiv+openalex,3,"Equilibrium Causal Digital Twins: Validation, Transport, and Identification Limits",2026,arXiv:2607.21667v1,arXiv,
+C,arxiv,3,Uncertainty Quantification and Causal Considerations for Off-Policy Decision Making,2025,arXiv:2502.06011v1,arXiv,
+BC,arxiv+openalex,3,A Comprehensive Review of Digital Twin -- Part 1: Modeling and Twinning Enabling Technologies,2022,arXiv:2208.14197v2,arXiv,665
+C,arxiv+openalex,3,Sharp Design-based Inference for Quantiles of Individual Treatment Effects,2026,arXiv:2611.00607v1,arXiv,2
+C,arxiv+openalex,3,Conformal Diffusion Models for Individual Treatment Effect Estimation and Inference,2024,arXiv:2408.01582v1,arXiv,5
+C,arxiv+openalex,3,Conformal Individual Treatment Effect Estimation under Networked Interference,2026,arXiv:2609.15254v1,arXiv,
+AC,openalex+pubmed,3,Digital Twin Model of Treatment Outcomes in Post-Stroke Aphasia,2026,https://doi.org/10.64898/2026.02.03.26345022,medRxiv,4
+C,openalex+pubmed,3,From digital twins to clinically trustworthy twins: a clinical-claim-based validation framework for personalized digital health,2026,https://doi.org/10.3389/fdgth.2026.1908794,Frontiers in Digital Health,6
+C,openalex+pubmed,3,Validating medical digital twins for clinical decision support: beyond predictive accuracy,2026,https://doi.org/10.1093/jamiaopen/ooag160,JAMIA Open,7
+A,arxiv,2,EfficientNet in Digital Twin-based Cardiac Arrest Prediction and Analysis,2025,arXiv:2509.07388v1,arXiv,
+A,arxiv,2,A Brief History of Digital Twin Technology,2025,arXiv:2511.20695v1,arXiv,
+A,arxiv,2,"Reliability-Aware Short-Term Glycemic Risk Prediction Using an Anchor-Based Comparative Framework of Sequence, Multimodal, and State-Updating Digital-Twin Models",2026,arXiv:2610.36363v1,arXiv,
+A,arxiv,2,PurCA: a physics-based generative model for cardiac digital twins,2026,arXiv:2612.19380v2,arXiv,
+A,arxiv,2,Integrating anatomy and electrophysiology in the healthy human heart: Insights from biventricular statistical shape analysis using universal coordinates,2025,arXiv:2501.04504v2,arXiv,
+A,arxiv,2,Probing the Limits and Capabilities of Diffusion Models for the Anatomic Editing of Digital Twins,2023,arXiv:2401.00247v1,arXiv,
+A,arxiv+pubmed,2,DITTO: A Visual Digital Twin for Interventions and Temporal Treatment Outcomes in Head and Neck Cancer,2024,arXiv:2407.13107v1,arXiv,
+A,arxiv,2,Framework of a multiscale data-driven DT of the musculoskeletal system,2025,arXiv:2506.11821v2,arXiv,
+AC,arxiv+pubmed,2,An efficient end-to-end computational framework for the generation of ECG calibrated volumetric models of human atrial electrophysiology,2025,arXiv:2502.03322v1,arXiv,
+A,arxiv,2,Deep Computational Model for the Inference of Ventricular Activation Properties,2022,arXiv:2208.04028v1,arXiv,
+AC,arxiv+openalex,2,TWIN-GPT: Digital Twins for Clinical Trials via Large Language Model,2024,arXiv:2404.01273v2,arXiv,134
+A,arxiv,2,Cardiac Digital Twins at Scale from MRI: Open Tools and Representative Models from ~55000 UK Biobank Participants,2025,arXiv:2505.21019v1,arXiv,
+A,arxiv+openalex,2,"CalTwin: Towards Calibrated, Shift-Robust Medical World Models via Fisher-Information Regularisation",2026,arXiv:2607.26752v1,arXiv,1
+A,arxiv+openalex,2,MedDriftWM: One-Step Medical World Models via Multi-Positive Drifting for Treatment Planning,2026,arXiv:2612.33778v1,arXiv,
+A,arxiv+openalex,2,Did the Grid Erase the Event? EndoClock for Auditing Medical World-Model Pipelines,2026,arXiv:2608.09266v1,arXiv,
+A,arxiv+openalex,2,CaMeWM: A Causal Medical World Model for Generative Tumor Evolution and Treatment Planning,2026,arXiv:2610.26923v1,arXiv,1
+A,arxiv,2,PatientWM: Towards Generalizable Clinical World Models via Unified Patient States,2026,arXiv:2610.17059v1,arXiv,
+AB,arxiv,2,Intervention Granularity Matters: Coherent Treatment Bundles in Counterfactual Simulation with Clinical World Models,2026,arXiv:2609.21906v1,arXiv,
+A,arxiv+openalex,2,REMEDY: How Far Is Video Generation from Medical Education World Models?,2026,arXiv:2609.32460v1,arXiv,
+A,arxiv+pubmed,2,Treatment Response Optimized Clinical Decision Support AI System via Digital Twin Simulation,2026,arXiv:2606.17405v1,arXiv,
+AC,arxiv,2,When AI Performance Is Not Enough: Statistical Guardrails for Clinical Development,2026,arXiv:2611.28497v1,arXiv,
+AC,arxiv,2,Experimentally Validated Digital Twins: Evaluating Workforce Training Programs in the Age of Big Data,2026,arXiv:2611.03938v1,arXiv,
+AC,arxiv,2,A Physiologically-Constrained Neural Network Digital Twin Framework for Replicating Glucose Dynamics in Type 1 Diabetes,2025,arXiv:2508.05705v1,arXiv,
+AD,arxiv+openalex,2,Evaluating Type-1 Diabetes Digital Twins by Decision Quality,2026,arXiv:2610.30577v1,arXiv,
+AC,arxiv,2,A Real-Time Digital Twin for Type 1 Diabetes using Simulation-Based Inference,2025,arXiv:2507.01740v2,arXiv,
+AD,arxiv,2,AZT1D: A Real-World Dataset for Type 1 Diabetes,2025,arXiv:2506.14789v1,arXiv,
+AC,arxiv,2,Real-time whole-heart electromechanical simulations using Latent Neural Ordinary Differential Equations,2023,arXiv:2306.05321v1,arXiv,
+A,arxiv+openalex,2,Flow-based conditional cardiac anatomy generation for virtual cohorts,2026,arXiv:2608.09460v1,arXiv,
+AC,arxiv,2,When Measurement Conventions Masquerade as Calibration Gains in Cardiac Digital Twins,2026,arXiv:2608.01602v2,arXiv,
+BC,arxiv,2,Digital Twin AI: Opportunities and Challenges from Large Language Models to World Models,2026,arXiv:2601.01321v1,arXiv,
+B,arxiv,2,The Robot Data Factory,2026,arXiv:2609.16705v1,arXiv,
+BC,arxiv,2,A Twin Knows What Pixels Don't: Video Generators as Physically Grounded Robot World Models,2026,arXiv:2612.08422v1,arXiv,
+B,arxiv,2,CyberStudio: From GPU to PPU -- A Software and Infrastructure Architecture for Physical Intelligence,2026,arXiv:2612.30179v1,arXiv,
+B,arxiv,2,"Physical AI: Concepts, Techniques, and Challenges",2026,arXiv:2610.27045v1,arXiv,
+B,arxiv+openalex,2,WorldGym: World Model as An Environment for Policy Evaluation,2025,arXiv:2506.00613v3,arXiv,181
+B,arxiv+openalex,2,GigaWorld-1: A Roadmap to Build World Models for Robot Policy Evaluation,2026,arXiv:2607.02642v1,arXiv,43
+B,arxiv+openalex,2,Interactive World Simulator for Robot Policy Training and Evaluation,2026,arXiv:2603.08546v1,arXiv,75
+B,arxiv+openalex,2,IRASim: A Fine-Grained World Model for Robot Manipulation,2024,arXiv:2406.14540v2,arXiv,281
+B,arxiv+openalex,2,dWorldEval: Scalable Robotic Policy Evaluation via Discrete Diffusion World Model,2026,arXiv:2604.22152v1,arXiv,28
+B,arxiv+openalex,2,Real-is-Sim: Bridging the Sim-to-Real Gap with a Dynamic Digital Twin,2025,arXiv:2504.03597v2,arXiv,50
+B,arxiv+openalex,2,PolaRiS: Scalable Real-to-Sim Evaluations for Generalist Robot Policies,2025,arXiv:2512.16881v2,arXiv,77
+B,arxiv+openalex,2,Demo2Eval: From a Single Demonstration to Faithful Real-World Robot Policy Evaluation,2026,arXiv:2612.33436v1,arXiv,
+B,arxiv+openalex,2,Reconciling Reality through Simulation: A Real-to-Sim-to-Real Approach for Robust Manipulation,2024,arXiv:2403.03949v3,arXiv,268
+B,arxiv+openalex,2,SimFoundry: Modular and Automated Scene Generation for Policy Learning and Evaluation,2026,arXiv:2606.28276v4,arXiv,81
+BD,arxiv,2,RoboTrustBench: Benchmarking the Trustworthiness of Video World Models for Robotic Manipulation,2026,arXiv:2606.01600v2,arXiv,
+BD,arxiv,2,AffectWorld: Benchmarking Emotion-Driven Future World Prediction,2026,arXiv:2610.18305v3,arXiv,
+BD,arxiv,2,Understanding Physical Dynamics with Counterfactual World Modeling,2023,arXiv:2312.06721v3,arXiv,
+BD,arxiv,2,A Plausible Future Is Not a Causal Future: Can Video Models Generate How the World Unfolds?,2026,arXiv:2610.15562v1,arXiv,
+BD,arxiv,2,Shadow-Loom: Causal Reasoning over Graphical World Models of Narratives,2026,arXiv:2605.02475v2,arXiv,
+C,arxiv,2,The Fidelity and Feedback Traps: The Case for Health Digital Twins as Modular Evolving Causal Systems,2026,arXiv:2607.27192v1,arXiv,
+C,arxiv+openalex,2,Counterfactual Explanation and Causal Inference in Service of Robustness in Robot Control,2020,arXiv:2009.08856v2,arXiv,21
+AC,arxiv+openalex,2,TWICE: Toward a digital twin of ICU patients with a generative event model for forecasting trajectories and simulating treatment response,2026,arXiv:2611.27028v3,arXiv,1
+C,arxiv,2,Causal Graph Neural Networks for Healthcare,2025,arXiv:2511.02531v5,arXiv,
+C,arxiv,2,Simulating the Unseen: Crash Prediction Must Learn from What Did Not Happen,2025,arXiv:2505.21743v1,arXiv,
+CD,arxiv+openalex,2,Organ-Agents: Virtual Human Physiology Simulator via LLMs,2025,arXiv:2508.14357v1,arXiv,10
+C,arxiv+openalex,2,"A Comprehensive Review of Digital Twin -- Part 2: Roles of Uncertainty Quantification and Optimization, a Battery Digital Twin, and Perspectives",2022,arXiv:2208.12904v1,arXiv,282
+C,arxiv+openalex,2,Uncertainty Quantification and Software Risk Analysis for Digital Twins in the Nearly Autonomous Management and Control Systems: A Review,2021,arXiv:2103.03680v1,arXiv,106
+C,arxiv,2,Targeted/Double Machine Learning for Bounds on the Conditional Probability of Benefit,2026,arXiv:2612.04306v1,arXiv,
+C,arxiv+openalex,2,Individual Treatment Effect: Prediction Intervals and Sharp Bounds,2025,arXiv:2506.07469v1,arXiv,5
+C,arxiv+openalex,2,Conformal Sensitivity Analysis for Individual Treatment Effects,2021,arXiv:2112.03493v4,arXiv,85
+C,arxiv+openalex,2,Conformal Inference of Individual Treatment Effects Using Conditional Density Estimates,2025,arXiv:2501.14933v1,arXiv,10
+C,arxiv+openalex,2,Conformalized Lee Inference: Distribution-Free Prediction Sets for Individual Treatment Effect under Monotone Sample Selection,2026,arXiv:2607.02898v2,arXiv,1
+C,arxiv+openalex,2,Conformal Meta-learners for Predictive Inference of Individual Treatment Effects,2023,arXiv:2308.14895v3,arXiv,59
+C,arxiv+openalex,2,Conformal Convolution and Monte Carlo Meta-learners for Predictive Inference of Individual Treatment Effects,2024,arXiv:2402.04906v6,arXiv,16
+C,arxiv+openalex,2,Not all distributional shifts are equal: Fine-grained robust conformal inference,2024,arXiv:2402.13042v3,arXiv,28
+C,arxiv+openalex,2,Localized conformal inference for individual treatment effects,2026,arXiv:2608.09612v3,arXiv,
+C,arxiv+openalex,2,Conformal Prediction of Complier Individual Treatment Effects with Survival Data,2026,arXiv:2612.25390v1,arXiv,
+C,arxiv+openalex,2,Asymptotically Efficient Conformal Inference for Individual Treatment Effects under Multivalued Treatments,2026,arXiv:2611.32182v1,arXiv,
+C,arxiv+openalex,2,Model-free selective inference under covariate shift via weighted conformal p-values,2023,arXiv:2307.09291v2,arXiv,83
+C,arxiv+openalex,2,Impossibility of Distribution-Free Predictive Inference for Individual Treatment Effects,2026,arXiv:2605.05051v2,arXiv,
+C,arxiv+openalex,2,On the Role of Surrogates in Conformal Inference of Individual Causal Effects,2024,arXiv:2412.12365v2,arXiv,14
+C,arxiv+openalex,2,Prediction Intervals for Individual Treatment Effects in a Multiple Decision Point Framework using Conformal Inference,2025,arXiv:2512.08828v1,arXiv,1
+C,arxiv+openalex,2,Sensitivity Analysis of Individual Treatment Effects: A Robust Conformal Inference Approach,2021,arXiv:2111.12161v2,arXiv,133
+C,arxiv+openalex,2,Conformal Inference of Counterfactuals and Individual Treatment Effects,2020,arXiv:2006.06138v2,arXiv,391
+C,arxiv+openalex,2,Conformal Counterfactual Inference under Hidden Confounding,2024,arXiv:2405.12387v1,arXiv,19
+C,arxiv+openalex,2,Probabilities of Causation for Continuous Outcomes: Bounds and Identification,2026,arXiv:2605.01883v2,arXiv,1
+BC,arxiv+openalex,2,Sim2Real Predictivity: Does Evaluation in Simulation Predict Real-World Performance?,2019,arXiv:1912.06321v2,arXiv,401
+D,arxiv,2,Combining Unsupervised Learning and Statistical Inference For Multimodal N-of-1 Trials,2023,arXiv:2309.06455v3,arXiv,
+A,openalex+pubmed,2,Digital twin for healthcare systems,2023,https://doi.org/10.3389/fdgth.2023.1253050,Frontiers in Digital Health,495
+AC,openalex,2,Digital twins in healthcare: a comprehensive review and future directions,2025,https://doi.org/10.3389/fdgth.2025.1633539,Frontiers in Digital Health,188
+AC,openalex+pubmed,2,Development and Verification of a Digital Twin Patient Model to Predict Specific Treatment Response During the First 24 Hours of Sepsis,2020,https://doi.org/10.1097/cce.0000000000000249,Critical Care Explorations,116
+AC,openalex,2,"Survey and perspective on verification, validation, and uncertainty quantification of digital twins for precision medicine",2025,https://doi.org/10.1038/s41746-025-01447-y,npj Digital Medicine,213
+A,openalex,2,[Medical ML] Hybrid Models: Best of Both Worlds,2026,https://doi.org/10.5281/zenodo.18752863,Zenodo (CERN European Organization for Nuclear Research),0
+A,openalex,2,PulseMind: A Multi-Modal Medical Model for Real-World Clinical Diagnosis,2026,https://doi.org/10.48550/arxiv.2601.07344,arXiv,4
+AC,openalex+pubmed,2,A systematic review of cardiac in-silico clinical trials,2023,https://doi.org/10.1088/2516-1091/acdc71,Progress in Biomedical Engineering,48
+AC,openalex,2,"In silico trials: Verification, validation and uncertainty quantification of predictive models used in the regulatory evaluation of biomedical products",2020,https://doi.org/10.1016/j.ymeth.2020.01.011,Methods,496
+B,openalex,2,Evaluating Real-World Robot Manipulation Policies in Simulation,2025,https://doi.org/10.48550/arxiv.2405.05941,Conference on Robot Learning,935
+C,openalex+pubmed,2,From prediction to intervention: causal digital twins for personalized clinical decision support,2026,https://doi.org/10.1186/s12967-026-07895-8,Journal of Translational Medicine,22
+C,openalex,2,Causal Digital Twins for cyber–physical security in water systems: A framework for robust anomaly detection,2025,https://doi.org/10.1016/j.mlwa.2025.100824,Machine Learning with Applications,29
+C,openalex+pubmed,2,Harnessing the power of virtual (digital) twins: Graphical causal tools for understanding patient and hospital differences,2025,https://doi.org/10.1016/j.csbj.2025.08.017,Computational and Structural Biotechnology Journal,8
+C,openalex+pubmed,2,Building Digital Twins for Cardiovascular Health: From Principles to Clinical Impact,2024,https://doi.org/10.1161/jaha.123.031981,Journal of the American Heart Association,232
+C,openalex,2,Quantifying and combining uncertainty for improving the behavior of Digital Twin Systems,2025,https://doi.org/10.1515/auto-2024-0036,at - Automatisierungstechnik,13
+C,openalex+pubmed,2,A scoping review of human digital twins in healthcare applications and usage patterns,2025,https://doi.org/10.1038/s41746-025-01910-w,npj Digital Medicine,195
+C,openalex,2,Nondestructive Evaluation Digital Twin Benchmark: Eddy Current Hybrid Digital Twin for Inspection Validation,2026,https://doi.org/10.1109/ojim.2026.3754542,IEEE Open Journal of Instrumentation and Measurement,0
+C,openalex,2,On mitigating the opacity of digital twins,2021,https://doi.org/10.1121/2.0001537,Proceedings of meetings on acoustics,0
+C,openalex,2,"SYNTHOS A Research Digital Twin for Oncology: Architecture, Prognostic Engine, Verification and a Programme for Its Validation",2026,https://doi.org/10.5281/zenodo.23138971,Zenodo (CERN European Organization for Nuclear Research),0
+C,openalex+pubmed,2,"Credibility Assessment of the Patient-Specific Modeling of the Aneurysmal Ascending Thoracic Aorta: Verification, Validation and Uncertainty Quantification",2025,https://doi.org/10.1007/s13239-025-00801-1,Cardiovascular Engineering and Technology,5
+D,openalex+pubmed,2,Inter-individual differences in the blood pressure lowering effects of dietary nitrate: a randomised double-blind placebo-controlled replicate crossover trial,2025,https://doi.org/10.1007/s00394-025-03616-x,European Journal of Nutrition,25
+D,openalex+pubmed,2,Are There Interindividual Responses of Cardiovascular Disease Risk Markers to Acute Exercise? A Replicate Crossover Trial,2023,https://doi.org/10.1249/mss.0000000000003283,Medicine & Science in Sports & Exercise,14
+D,openalex+pubmed,2,A replicate crossover trial on the interindividual variability of sleep indices in response to acute exercise undertaken by healthy men,2024,https://doi.org/10.1093/sleep/zsae250,SLEEP,7
+D,openalex+pubmed,2,Forecasting accuracy is not enough: safety-oriented evaluation of neural digital twins prior to in-silico insulin and carbohydrate intervention in type 1 diabetes,2026,https://doi.org/10.3389/fendo.2026.1958918,Frontiers in Endocrinology,0
+AC,pubmed,2,Neurosymbolic Digital Twin for Cardiovascular Disease Prediction and Personalized Modeling,2025,PMID:41433178,IEEE journal of biomedical and health informatics,
+A,pubmed,2,A Digital Twin Framework for Adaptive Treatment Planning in Radiotherapy,2025,PMID:40671956,ArXiv,
+C,pubmed,2,Identifiability-Guided Assessment of Digital Twins in Alzheimer's Disease Clinical Research and Care,2025,PMID:40894526,bioRxiv : the preprint server for biology,
+A,arxiv,1,Digital Twin Generators for Disease Modeling,2024,arXiv:2405.01488v1,arXiv,
+A,arxiv,1,Estimates of neural health using cochlear implant digital twins correlate with speech recognition,2026,arXiv:2609.38634v1,arXiv,
+A,arxiv,1,Digital Twin Ecosystem for Oncology Clinical Operations,2024,arXiv:2409.17650v1,arXiv,
+A,arxiv,1,Digital Twins for Patient Care via Knowledge Graphs and Closed-Form Continuous-Time Liquid Neural Networks,2023,arXiv:2307.04772v1,arXiv,
+A,arxiv,1,From virtual patients to digital twins in immuno-oncology: lessons learned from mechanistic quantitative systems pharmacology modeling,2024,arXiv:2403.03335v2,arXiv,
+A,arxiv,1,Design for a Digital Twin in Clinical Patient Care,2025,arXiv:2505.01206v2,arXiv,
+A,arxiv,1,GeoVision-Enabled Digital Twin for Hybrid Autonomous-Teleoperated Medical Responses,2026,arXiv:2604.13248v1,arXiv,
+A,arxiv,1,BedreFlyt: Improving Patient Flows through Hospital Wards with Digital Twins,2025,arXiv:2505.06287v1,arXiv,
+A,arxiv,1,Validation of a Hospital Digital Twin with Machine Learning,2023,arXiv:2303.04117v2,arXiv,
+A,arxiv,1,Large Language Models-Enabled Digital Twins for Precision Medicine in Rare Gynecological Tumors,2024,arXiv:2409.00544v1,arXiv,
+A,arxiv,1,RoboTwin: A Robotic Teleoperation Framework Using Digital Twins,2025,arXiv:2506.01027v1,arXiv,
+A,arxiv,1,Digital Twin approach to Clinical DSS with Explainable AI,2019,arXiv:1910.13520v1,arXiv,
+A,arxiv,1,Forum on immune digital twins: a meeting report,2023,arXiv:2310.18374v1,arXiv,
+A,arxiv,1,Digital Twins of Mechanically Ventilated Preterm Neonates with Respiratory Distress Syndrome,2025,arXiv:2509.18999v1,arXiv,
+A,arxiv,1,EHR-MPC: Inference-Time Control for Sepsis Treatment with Generative Patient Digital Twins,2026,arXiv:2607.08793v4,arXiv,
+A,arxiv,1,Cardiovascular Digital Twins from Physics Based to Data Driven Approaches,2026,arXiv:2608.02135v1,arXiv,
+A,arxiv,1,Real-time Hemodynamic Forecasting and Clinical Risk Assessment via Hybrid Mechanistic Modeling: A Medical Digital Twin Approach for Improved Septic Shock Management,2026,arXiv:2612.21330v1,arXiv,
+A,arxiv,1,Uncertainty-Aware Environment Simulation of Medical Devices Digital Twins,2024,arXiv:2410.03504v1,arXiv,
+A,arxiv,1,Personalized Heart Disease Detection via ECG Digital Twin Generation,2024,arXiv:2404.11171v2,arXiv,
+A,arxiv,1,Decentralized Direct Volume Rendering: A Browser-Native GPU Architecture for MRI Digital Twins in Resource-Constrained Settings,2026,arXiv:2605.19737v1,arXiv,
+A,arxiv,1,A Semantic Framework for Patient Digital Twins in Chronic Care,2025,arXiv:2510.09134v1,arXiv,
+A,arxiv,1,Digital Twins in Coronary Artery Disease: A Mathematical Roadmap,2026,arXiv:2604.24910v1,arXiv,
+A,arxiv,1,Autonomous Agent-Orchestrated Digital Twins (AADT): Leveraging the OpenClaw Framework for State Synchronization in Rare Genetic Disorders,2026,arXiv:2603.27104v1,arXiv,
+A,arxiv,1,Control of Medical Digital Twins with Artificial Neural Networks,2024,arXiv:2403.13851v1,arXiv,
+A,arxiv,1,HiSAR: Hierarchical Patient State-Action Representations for Efficient EHR World Modeling,2026,arXiv:2612.09456v1,arXiv,
+A,arxiv,1,Agentifying Patient Dynamics within LLMs through Interacting with Clinical World Model,2026,arXiv:2605.14723v1,arXiv,
+A,arxiv,1,Sonata: A Hybrid World Model for Inertial Kinematics under Clinical Data Scarcity,2026,arXiv:2604.18058v2,arXiv,
+A,arxiv,1,Grounding Clinical AI Competency in Human Cognition Through the Clinical World Model and Skill-Mix Framework,2026,arXiv:2604.08226v1,arXiv,
+A,arxiv,1,A radiographic world model for clinical reasoning and evidence generation,2026,arXiv:2609.07719v1,arXiv,
+A,arxiv,1,Affective Music Recommendation: A Rollout-Based World Model for Offline Preference Optimization,2026,arXiv:2605.28810v1,arXiv,
+A,arxiv,1,"Beyond Generative AI: World Models for Clinical Prediction, Counterfactuals, and Planning",2025,arXiv:2511.16333v1,arXiv,
+A,arxiv,1,EHR2Trace: Auditable EHR Data Infrastructure for Patient World Models and Clinical Agents,2026,arXiv:2609.38193v1,arXiv,
+A,arxiv,1,Toward World Modeling of Physiological Signals with Chaos-Theoretic Balancing and Latent Dynamics,2026,arXiv:2605.15465v1,arXiv,
+A,arxiv,1,Forecasting Patient Trajectories from the Electronic Health Records with Action-Conditioned World Models,2026,arXiv:2610.23862v2,arXiv,
+A,arxiv,1,CoRe-WM: Conditioned Response-State World Modeling for Longitudinal Treatment-Response Prediction in Breast DCE-MRI,2026,arXiv:2610.25333v1,arXiv,
+A,arxiv,1,SonoWorld: Towards Interactive Pose-Controllable Ultrasound World Models,2026,arXiv:2610.19327v2,arXiv,
+A,arxiv,1,"Testing World Models on Actions They Have Never Seen: Evidence from Stores, a Clinic and Carts",2026,arXiv:2611.22537v3,arXiv,
+A,arxiv,1,UltraWorld: Learning Interactive Ultrasound World Models from Untracked Videos with Acoustic Sampling Map,2026,arXiv:2610.09785v2,arXiv,
+A,arxiv,1,A Belief-State World Model for Catheter Navigation under Sparse Fluoroscopy: A Planar Proof of Concept,2026,arXiv:2610.08469v1,arXiv,
+A,arxiv,1,Large language models as oncology world models,2026,arXiv:2611.18994v1,arXiv,
+A,arxiv,1,EyeWorld: A Generative World Model of Ocular State and Dynamics,2026,arXiv:2603.14039v1,arXiv,
+A,arxiv,1,medDreamer: Model-Based Reinforcement Learning with Latent Imagination on Complex EHRs for Clinical Decision Support,2025,arXiv:2505.19785v3,arXiv,
+A,arxiv,1,Generated Context versus Governed State: Functional Conditions for Accountable Longitudinal Clinical Reasoning,2026,arXiv:2608.14804v1,arXiv,
+A,arxiv,1,Neurosymbolic Alignment for Physiologically-Safe Clinical Language Models,2026,arXiv:2608.24534v1,arXiv,
+A,arxiv,1,Targeted Unlearning Using Perturbed Sign Gradient Methods With Applications On Medical Images,2025,arXiv:2505.21872v3,arXiv,
+A,arxiv,1,"HounsWorld: A Multimodal World Model for Hidden Patient-State Readout, Reconstruction, and Simulation",2026,arXiv:2608.12904v1,arXiv,
+A,arxiv,1,Intervention-Aware Clinical World Model for Post-Op Outcome Forecasting in Cardiology,2026,arXiv:2608.13518v1,arXiv,
+A,arxiv,1,ECG-WM: A Physiology-Informed ECG World Model for Clinical Intervention Simulation,2026,arXiv:2605.17580v2,arXiv,
+A,arxiv,1,Learning a patient world model for health system simulation in intensive care,2026,arXiv:2611.08392v1,arXiv,
+A,arxiv,1,Brain-WM: Brain Glioblastoma World Model,2026,arXiv:2603.07562v1,arXiv,
+A,arxiv,1,Label-free estimation of clinically relevant performance metrics under distribution shifts,2025,arXiv:2507.22776v1,arXiv,
+A,arxiv,1,JEPA-Anything: Learning Predictive Models across Different Worlds,2026,arXiv:2609.20800v1,arXiv,
+A,arxiv,1,When Can Patient Models Support Virtual Control Arms? A World Model and a Clinical Language Model on 72 Oncology Trials,2026,arXiv:2612.22219v1,arXiv,
+A,arxiv,1,Cardiac Copilot: Automatic Probe Guidance for Echocardiography with World Model,2024,arXiv:2406.13165v2,arXiv,
+A,arxiv,1,When to Trust Simulated Patient Responses:Support-Gated World Models for Vasopressor Decision Support,2026,arXiv:2611.18458v1,arXiv,
+A,arxiv,1,Reinforcement Learning enhanced Online Adaptive Clinical Decision Support via Digital Twin powered Policy and Treatment Effect optimized Reward,2025,arXiv:2508.17212v1,arXiv,
+A,arxiv,1,Bayesian Prognostic Covariate Adjustment With Additive Mixture Priors,2023,arXiv:2310.18027v4,arXiv,
+A,arxiv,1,A Weighted Prognostic Covariate Adjustment Method for Efficient and Powerful Treatment Effect Inferences in Randomized Controlled Trials,2023,arXiv:2309.14256v1,arXiv,
+A,arxiv,1,"Twin-2K-500: A dataset for building digital twins of over 2,000 people based on their answers to over 500 questions",2025,arXiv:2505.17479v1,arXiv,
+A,arxiv,1,Digital Twins as Synthetic Controls in Single-Arm Trials,2026,arXiv:2605.12832v1,arXiv,
+A,arxiv,1,A Digital Twin for Individualized Treatment Effects of Non-Invasive Respiratory Support Strategies (DINIRS),2026,arXiv:2608.26915v2,arXiv,
+A,arxiv,1,Optimized Model Selection for Estimating Treatment Effects from Costly Simulations of the US Opioid Epidemic,2024,arXiv:2403.15755v1,arXiv,
+A,arxiv,1,PhysioSeq2Seq: A Hybrid Physiological Digital Twin and Sequence-to-Sequence LSTM for Long-Horizon Glucose Forecasting in Type 1 Diabetes,2026,arXiv:2605.16860v1,arXiv,
+A,arxiv,1,Sensitivity-driven Personalization of a Glucoregulatory Model for Digital Twin Therapeutics in Type 1 Diabetes,2026,arXiv:2609.31259v1,arXiv,
+A,arxiv,1,Nurse-in-the-Loop Artificial Intelligence for Precision Management of Type 2 Diabetes in a Clinical Trial Utilizing Transfer-Learned Predictive Digital Twin,2024,arXiv:2401.02661v1,arXiv,
+A,arxiv,1,Digestive System Dynamics in Molecular Communication Perspectives,2021,arXiv:2104.11082v1,arXiv,
+A,arxiv,1,Simulating clinical interventions with a generative multimodal model of human physiology,2026,arXiv:2604.27899v1,arXiv,
+A,arxiv,1,Accurate and Efficient Cardiac Digital Twin from surface ECGs: Insights into Identifiability of Ventricular Conduction System,2024,arXiv:2411.00165v3,arXiv,
+A,arxiv,1,HDL: Hybrid Deep Learning for the Synthesis of Myocardial Velocity Maps in Digital Twins for Cardiac Analysis,2022,arXiv:2203.05564v1,arXiv,
+A,arxiv,1,Personalizable Models of Cardiac Elasticity with Physics-informed Symbolic Regression,2025,arXiv:2508.09772v4,arXiv,
+A,arxiv,1,Differentiable Cardiac Electrophysiology Simulations for Dynamical State and Parameter Estimation,2026,arXiv:2607.15492v1,arXiv,
+A,arxiv,1,LA-CaRe-CNN: Cascading Refinement CNN for Left Atrial Scar Segmentation,2025,arXiv:2508.04553v1,arXiv,
+A,arxiv,1,Personalized 4D Whole Heart Geometry Reconstruction from Cine MRI for Cardiac Digital Twins,2025,arXiv:2507.15203v1,arXiv,
+A,arxiv,1,Cine MRI-Validated Biventricular Electromechanical Digital Twin Framework for Predicting Regional Endocardial Motion,2025,arXiv:2509.04024v3,arXiv,
+A,arxiv,1,Probabilistic learning of the Purkinje network from the electrocardiogram,2023,arXiv:2312.09887v1,arXiv,
+A,arxiv,1,An eikonal model with re-excitability for fast simulations in cardiac electrophysiology,2024,arXiv:2410.22583v1,arXiv,
+A,arxiv,1,Cardiac Digital Twin Pipeline for Virtual Therapy Evaluation,2024,arXiv:2401.10029v1,arXiv,
+A,arxiv,1,A minimal electrical model of the human heart,2025,arXiv:2503.19578v2,arXiv,
+A,arxiv,1,AI-enabled cardiac shape reconstruction from routine magnetic resonance imaging,2026,arXiv:2603.27003v1,arXiv,
+A,arxiv,1,TF-TransUNet1D: Time-Frequency Guided Transformer U-Net for Robust ECG Denoising in Digital Twin,2025,arXiv:2508.20398v1,arXiv,
+A,arxiv,1,From multiscale biophysics to digital twins of tissues and organs: future opportunities for in silico pharmacology,2023,arXiv:2306.02369v1,arXiv,
+A,arxiv,1,Ensemble learning of the atrial fiber orientation with physics-informed neural networks,2024,arXiv:2410.23388v1,arXiv,
+A,arxiv,1,Patient-Specific Dynamic Digital-Physical Twin for Coronary Intervention Training: An Integrated Mixed Reality Approach,2025,arXiv:2505.10902v1,arXiv,
+A,arxiv,1,Solving the Inverse Problem of Electrocardiography for Cardiac Digital Twins: A Survey,2024,arXiv:2406.11445v4,arXiv,
+A,arxiv,1,Learning Cardiac Electrophysiology Digital Twins Through Agentic Discovery of Hybrid Structure,2026,arXiv:2606.18154v1,arXiv,
+A,arxiv,1,Personalized Topology-Informed Localization of Standard 12-Lead ECG Electrode Placement from Incomplete Cardiac MRIs for Efficient Cardiac Digital Twins,2024,arXiv:2408.13945v2,arXiv,
+A,arxiv,1,A High-Fidelity Cardiac Digital Twin for Assessing Rate-Dependent Responses: A Comparative Multi-scale Study of TT2 and Tomek Models in Stratified 3D Ventricles,2026,arXiv:2611.14995v1,arXiv,
+A,arxiv,1,Transformer-Guided Graph Attention for Direct Cardiac Mesh Reconstruction: A Structural Digital Twin Framework,2026,arXiv:2606.13188v1,arXiv,
+A,arxiv,1,MorphiNet: A Graph Subdivision Network for Adaptive Bi-ventricle Surface Reconstruction,2024,arXiv:2412.10985v2,arXiv,
+A,arxiv,1,Towards Deep Learning Surrogate for the Forward Problem in Electrocardiology: A Scalable Alternative to Physics-Based Models,2025,arXiv:2512.13765v2,arXiv,
+A,arxiv,1,Digital twins for blood pressure during cardiac surgery: Sky bridge functional autoencoders,2026,arXiv:2612.04875v1,arXiv,
+A,arxiv,1,Digital Twinning of the Human Ventricular Activation Sequence to Clinical 12-lead ECGs and Magnetic Resonance Imaging Using Realistic Purkinje Networks for in Silico Clinical Trials,2023,arXiv:2306.13740v1,arXiv,
+A,arxiv,1,GHOST-CAT: An Efficient and Practical Network for Mesh Generation from 3D Echocardiography,2026,arXiv:2606.18489v1,arXiv,
+A,arxiv,1,Personalized 3D Myocardial Infarct Geometry Reconstruction from Cine MRI with Explicit Cardiac Motion Modeling,2025,arXiv:2507.15194v1,arXiv,
+A,arxiv,1,Personalized 4D Whole-Heart Mesh Reconstruction from Cine MRI via Multi-Scale Temporal Modeling and Differentiable Contour Rendering,2026,arXiv:2607.01952v1,arXiv,
+A,arxiv,1,Towards Enabling Cardiac Digital Twins of Myocardial Infarction Using Deep Computational Models for Inverse Inference,2023,arXiv:2307.04421v3,arXiv,
+B,arxiv,1,Dream to Manipulate: Compositional World Models Empowering Robot Imitation Learning with Imagination,2024,arXiv:2412.14957v2,arXiv,
+B,arxiv,1,Building Explicit World Model for Zero-Shot Open-World Object Manipulation,2026,arXiv:2603.13825v1,arXiv,
+B,arxiv,1,PhysWorld: From Real Videos to World Models of Deformable Objects via Physics-Aware Demonstration Synthesis,2025,arXiv:2510.21447v1,arXiv,
+B,arxiv,1,URDF-Anything: Constructing Articulated Objects with 3D Multimodal Language Model,2025,arXiv:2511.00940v1,arXiv,
+B,arxiv,1,CaPS: A causal world model for out-of-distribution physical parameter shifts,2026,arXiv:2610.29088v2,arXiv,
+B,arxiv,1,DexSim2Real$^{2}$: Building Explicit World Model for Precise Articulated Object Dexterous Manipulation,2024,arXiv:2409.08750v2,arXiv,
+B,arxiv,1,WMEval: Evaluating Interactive World Models Grounded on Physical Simulations,2026,arXiv:2610.33894v2,arXiv,
+B,arxiv,1,Verify2Act: Critic-Guided Latent World Models for Verifying Language-Conditioned Manipulation Plans,2026,arXiv:2611.25243v1,arXiv,
+B,arxiv,1,VPTwin: Real-Sim-Real Video Prediction for Robotic Manipulation Planning,2026,arXiv:2609.33104v1,arXiv,
+B,arxiv,1,Embodied Tree of Thoughts: Deliberate Manipulation Planning with Embodied World Model,2025,arXiv:2512.08188v2,arXiv,
+B,arxiv,1,LLMPhy: Parameter-Identifiable Physical Reasoning Combining Large Language Models and Physics Engines,2024,arXiv:2411.08027v3,arXiv,
+B,arxiv,1,Towards Probabilistic Inference of Human Motor Intentions by Assistive Mobile Robots Controlled via a Brain-Computer Interface,2025,arXiv:2501.05610v1,arXiv,
+B,arxiv,1,"Edge General Intelligence Through World Models and Agentic AI: Fundamentals, Solutions, and Challenges",2025,arXiv:2508.09561v1,arXiv,
+B,arxiv,1,You Only Dream Once: Checking Where Imagination Errors Differ in World-Model Planning,2026,arXiv:2612.35444v1,arXiv,
+B,arxiv,1,D-World: An Explicit World-Language-Action Model with Recursive Self-Improvement under Dual Control,2026,arXiv:2610.17114v1,arXiv,
+B,arxiv,1,Learning to Feel the Future: DreamTacVLA for Contact-Rich Manipulation,2025,arXiv:2512.23864v5,arXiv,
+B,arxiv,1,ComBodied Agents: a New Paradigm of Human-Centric Agentic AI,2026,arXiv:2608.10915v2,arXiv,
+B,arxiv,1,Cosmos World Foundation Model Platform for Physical AI,2025,arXiv:2501.03575v3,arXiv,
+B,arxiv,1,Towards Intelligent Systems for Battery Management: A Five-Tier Digital Twin Architecture,2025,arXiv:2509.02366v2,arXiv,
+B,arxiv,1,Fusion Intelligence for Digital Twinning AI Data Centers: A Synergistic GenAI-PhyAI Approach,2025,arXiv:2505.19409v1,arXiv,
+B,arxiv,1,Transforming Future Data Center Operations and Management via Physical AI,2025,arXiv:2504.04982v2,arXiv,
+B,arxiv,1,Goal-Oriented Communications for Physical AI: Design and Testbed,2026,arXiv:2609.15895v1,arXiv,
+B,arxiv,1,Internet of Agentic Things: Networked AI Agents for Closed-Loop IoT Orchestration,2026,arXiv:2607.12662v1,arXiv,
+B,arxiv,1,Hardware Software Optimizations for Fast Model Recovery on Reconfigurable Architectures,2025,arXiv:2512.06113v1,arXiv,
+B,arxiv,1,Splat2Real: Novel-view Scaling for Physical AI with 3D Gaussian Splatting,2026,arXiv:2603.10638v1,arXiv,
+B,arxiv,1,"Towards Self-Supervised, Generalizable and Decomposable 4D Driving Scene Reconstruction",2026,arXiv:2612.02742v1,arXiv,
+B,arxiv,1,End-to-End Physical Design Automation Flow for Yield-Optimized Inverse-Designed Large-Scale Electronic-Photonic Integrated Circuits,2026,arXiv:2604.15493v1,arXiv,
+B,arxiv,1,Seven Sources of Physical AI Capability Formation,2026,arXiv:2609.09627v1,arXiv,
+B,arxiv,1,RoboWorld100: Learning and Evaluating Robot World Models from Diverse Play,2026,arXiv:2612.11069v1,arXiv,
+B,arxiv,1,StressDream: Steering Video World Models for Robust Policy Evaluation and Improvement,2026,arXiv:2606.00267v2,arXiv,
+B,arxiv,1,GRIPWorld: Interaction-Aware Robot World Modeling with Single-Pass Geometric Guidance,2026,arXiv:2612.04926v1,arXiv,
+B,arxiv,1,OSCAR: Omni-Embodiment Action-Conditioned World Model for Robotics,2026,arXiv:2606.04463v2,arXiv,
+B,arxiv,1,WorldTruth: Benchmarking Failure Fidelity in Robotic World Models,2026,arXiv:2612.11851v1,arXiv,
+B,arxiv,1,GroundedDream: Aligning Physical Dynamics in World Models for Policy Optimization,2026,arXiv:2611.36926v1,arXiv,
+B,arxiv,1,Learning Transferable Dynamics Priors from Action to World Modeling,2026,arXiv:2606.29501v1,arXiv,
+B,arxiv,1,RoboFQE: Rollout-Free Evaluation of Visual Robot Policies from Offline Trajectories,2026,arXiv:2610.18699v2,arXiv,
+B,arxiv,1,ViTacWorld: Scaling Visuo-Tactile World Models for Contact-Rich Robot Manipulation,2026,arXiv:2607.22530v3,arXiv,
+B,arxiv,1,BWM: A Low-Cost High-Fidelity World Simulator for Robot Learning,2026,arXiv:2607.29302v1,arXiv,
+B,arxiv,1,Physical Canvas: A Vision Tactile World Model For Robot Policy Evaluation And Learning,2026,arXiv:2610.28613v1,arXiv,
+B,arxiv,1,Skeleton-Grounded Latent Action Model for Robot World Models,2026,arXiv:2610.31474v1,arXiv,
+B,arxiv,1,DexTouch-WM: Learning Action-Conditioned Tactile World Models from Human Touch for Dexterous Robot Manipulation,2026,arXiv:2609.20649v2,arXiv,
+B,arxiv,1,DreamFAR: Real-Time and Long-Horizon Interaction with Diverse Objects,2026,arXiv:2611.22001v1,arXiv,
+B,arxiv,1,RoboScape: Physics-informed Embodied World Model,2025,arXiv:2506.23135v1,arXiv,
+B,arxiv,1,WorldFailBench: Do World Models Understand Policy Failures?,2026,arXiv:2610.33565v1,arXiv,
+B,arxiv,1,Beyond Successful Robot Demonstrations: Learning from Human Interactions and Modeling Failure Dynamics,2026,arXiv:2610.13522v1,arXiv,
+B,arxiv,1,DriftWorld: Fast World Modeling through Drifting,2026,arXiv:2607.15065v3,arXiv,
+B,arxiv,1,Reconstruction or Semantics? What Makes a Latent Space Useful for Robotic World Models,2026,arXiv:2605.06388v1,arXiv,
+B,arxiv,1,Hydra-0: Action Flow for Generalist World Modeling and Control,2026,arXiv:2608.18077v1,arXiv,
+B,arxiv,1,"WEAVER, Better, Faster, Longer: An Effective World Model for Robotic Manipulation",2026,arXiv:2606.13672v2,arXiv,
+B,arxiv,1,PlayWorld: Learning Robot World Models from Autonomous Play,2026,arXiv:2603.09030v3,arXiv,
+B,arxiv,1,Learning What Actions Change: Action Effect Matching for Dynamics-Faithful World Models,2026,arXiv:2611.25980v1,arXiv,
+B,arxiv,1,Hi-WM: Human-in-the-World-Model for Scalable Robot Post-Training,2026,arXiv:2604.21741v2,arXiv,
+B,arxiv,1,ActRefiner: Spatially Grounded Action Conditioning for Precise Action Following in World Models,2026,arXiv:2612.13170v1,arXiv,
+B,arxiv,1,ProWorld: Multi-View World Model with Proprioceptive Feedback for Closed-Loop Policy Evaluation,2026,arXiv:2610.15294v1,arXiv,
+B,arxiv,1,DreamDojo: A Generalist Robot World Model from Large-Scale Human Videos,2026,arXiv:2602.06949v1,arXiv,
+B,arxiv,1,Learning Interaction Dynamics via Motion-Region Guidance for Robotic Video World Models,2026,arXiv:2611.27344v1,arXiv,
+B,arxiv,1,Open-H-Embodiment: A Large-Scale Dataset for Enabling Foundation Models in Medical Robotics,2026,arXiv:2604.21017v3,arXiv,
+B,arxiv,1,Masked Visual Actions for Unified World Modeling,2026,arXiv:2607.19343v1,arXiv,
+B,arxiv,1,GeniWorld: A Generalizable Interactive World Model for Robotic Manipulation via Visual Actions,2026,arXiv:2608.06332v2,arXiv,
+B,arxiv,1,"Robotic Video World Models: A Survey of Applications, Research Challenges, Future Directions",2026,arXiv:2601.07823v2,arXiv,
+B,arxiv,1,"WorldArena 2.0: Extending Embodied World Model Benchmarking on Modality, Functionality and Platform",2026,arXiv:2605.17912v2,arXiv,
+B,arxiv,1,DepthWorld: 3D World Model for Robot Manipulation,2026,arXiv:2610.08780v1,arXiv,
+B,arxiv,1,Can Real-to-Sim Approaches Capture Dynamic Fabric Behavior for Robotic Fabric Manipulation?,2025,arXiv:2503.16310v1,arXiv,
+B,arxiv,1,RoboSnap: One-Shot Real-to-Sim Scene Generation for Generalizable Robot Learning and Evaluation,2026,arXiv:2607.06699v2,arXiv,
+B,arxiv,1,YUBI-Real2Sim: 3DGS Scene Verification for Reliable Policy Evaluation,2026,arXiv:2610.17521v2,arXiv,
+B,arxiv,1,R2S-Eval: Robot Evaluation with Real-to-Sim Calibration via Vision-Language Models,2026,arXiv:2609.03276v1,arXiv,
+B,arxiv,1,Code2RSI: Towards Recursive Self-Improvement for Real-to-Sim Code World Models,2026,arXiv:2611.40749v1,arXiv,
+B,arxiv,1,A Scalable Embodied Intelligence Platform for Seamless Real-to-Sim-to-Real Transfer of Household Mobile Manipulation Tasks,2026,arXiv:2606.18646v1,arXiv,
+B,arxiv,1,ReVeal: A Reconstruction-Aware Real-to-Sim Framework for VLA Policy Evaluation,2026,arXiv:2609.23910v1,arXiv,
+B,arxiv,1,Direct and Adaptable Mesh-Gaussian Scene Reconstruction from Multi-View Images,2024,arXiv:2405.06945v4,arXiv,
+B,arxiv,1,TwinOR: Photorealistic Digital Twins of Dynamic Operating Rooms for Embodied AI Research,2025,arXiv:2511.07412v2,arXiv,
+B,arxiv,1,Real-to-Sim Deformable Object Manipulation: Optimizing Physics Models with Residual Mappings for Robotic Surgery,2023,arXiv:2309.11656v2,arXiv,
+B,arxiv,1,InSpatio-R2S2R: An Open-Source Real-to-Sim-to-Real System for Learning Robot Manipulation from Simulation,2026,arXiv:2612.21930v1,arXiv,
+B,arxiv,1,SynthDCB: World Distillation for Scalable Device Control Benchmarking,2026,arXiv:2611.18639v2,arXiv,
+B,arxiv,1,ReBot: Scaling Robot Learning with Real-to-Sim-to-Real Robotic Video Synthesis,2025,arXiv:2503.14526v1,arXiv,
+B,arxiv,1,RoboWM-Bench: A Benchmark for Evaluating World Models in Robotic Manipulation,2026,arXiv:2604.19092v2,arXiv,
+B,arxiv,1,rSoccer: A Framework for Studying Reinforcement Learning in Small and Very Small Size Robot Soccer,2021,arXiv:2106.12895v1,arXiv,
+B,arxiv,1,Uncertainty-aware Grounded Action Transformation towards Sim-to-Real Transfer for Traffic Signal Control,2023,arXiv:2307.12388v3,arXiv,
+B,arxiv,1,Is Single-View Mesh Reconstruction Ready for Robotics?,2025,arXiv:2505.17966v3,arXiv,
+B,arxiv,1,Wanderland: Geometrically Grounded Simulation for Open-World Embodied AI,2025,arXiv:2511.20620v2,arXiv,
+B,arxiv,1,Agentic Real2Sim: Physics-based World Modeling with Vision-Language Agents,2026,arXiv:2607.19190v5,arXiv,
+B,arxiv,1,Real-to-Sim Generation: Synthesizing Scenario Programs from Real-World Data via Constraint Solving,2026,arXiv:2609.23342v1,arXiv,
+B,arxiv,1,EmbodiVerse: Benchmarking General Physical Intelligence for Open-World Embodiments,2026,arXiv:2612.04362v1,arXiv,
+B,arxiv,1,ManipArena: Comprehensive Real-world Evaluation of Reasoning-Oriented Generalist Robot Manipulation,2026,arXiv:2603.28545v2,arXiv,
+B,arxiv,1,GigaEvo-Robotics: From Failed Rollouts to Reusable Skills for Long-Horizon Tasks in Simulation and on Real Robots,2026,arXiv:2612.02290v2,arXiv,
+B,arxiv,1,Can Single-View Mesh Reconstruction Generalize to Robot Camera Rotation?,2026,arXiv:2606.22987v1,arXiv,
+B,arxiv,1,DiffCloth: Differentiable Cloth Simulation with Dry Frictional Contact,2021,arXiv:2106.05306v3,arXiv,
+B,arxiv,1,SD-OVON: A Semantics-aware Dataset and Benchmark Generation Pipeline for Open-Vocabulary Object Navigation in Dynamic Scenes,2025,arXiv:2505.18881v1,arXiv,
+B,arxiv,1,EnvDreamer: Large-Scale Multimodal-to-Environment Generation for Embodied AI,2026,arXiv:2610.04301v1,arXiv,
+B,arxiv,1,WanderBench: Can World Models Explore Dynamic Worlds from Video?,2026,arXiv:2611.12557v1,arXiv,
+B,arxiv,1,RobotAgentBench: Towards Open-world Robot Autonomy,2026,arXiv:2610.34649v1,arXiv,
+B,arxiv,1,Robot-GST: geometry-aware spatial-temporal robot policy representation and evaluation,2026,arXiv:2609.33872v1,arXiv,
+B,arxiv,1,Nonprehensile Riemannian Motion Predictive Control,2021,arXiv:2111.07986v1,arXiv,
+B,arxiv,1,SPOTS: Stable Placement of Objects with Reasoning in Semi-Autonomous Teleoperation Systems,2023,arXiv:2309.13937v1,arXiv,
+B,arxiv,1,Depth Restoration of Hand-Held Transparent Objects for Human-to-Robot Handover,2024,arXiv:2408.14997v2,arXiv,
+B,arxiv,1,Look Back: Reinforcement Learning with Counterfactual World Models,2026,arXiv:2611.29259v1,arXiv,
+B,arxiv,1,"Counterfactual World Models: JEPAs That Reason About ""What If""",2026,arXiv:2611.24778v1,arXiv,
+B,arxiv,1,How Can Driving World Models Do Counterfactual Prediction?,2026,arXiv:2608.11601v2,arXiv,
+B,arxiv,1,DSGE as a Structured World Model:Benchmarking Counterfactual Generalization in Economic Worlds,2026,arXiv:2607.03144v1,arXiv,
+B,arxiv,1,Counterfactual Planning in AGI Systems,2021,arXiv:2102.00834v1,arXiv,
+B,arxiv,1,Latent State Design for World Models under Sufficiency Constraints,2026,arXiv:2605.01694v1,arXiv,
+B,arxiv,1,Rollback: Experience Backtracking in World Models for Policy Improvement,2026,arXiv:2610.36068v1,arXiv,
+B,arxiv,1,Learning Counterfactual World Models for Embodied Reasoning under Partial Observability,2026,arXiv:2609.05834v2,arXiv,
+B,arxiv,1,Personalized health coaching via coachable health age and counterfactual wearable trajectories,2026,arXiv:2611.08568v1,arXiv,
+B,arxiv,1,CausalARC: Abstract Reasoning with Causal World Models,2025,arXiv:2509.03636v3,arXiv,
+B,arxiv,1,Deterministic Event-Graph Substrates as World Models for Counterfactual Reasoning,2026,arXiv:2605.15967v1,arXiv,
+B,arxiv,1,UWM-JEPA: Predictive World Models That Imagine in Belief Space,2026,arXiv:2605.25313v1,arXiv,
+B,arxiv,1,Toward World Models for Epidemiology,2026,arXiv:2604.09519v2,arXiv,
+B,arxiv,1,Causal Temporal Reasoning for Markov Decision Processes,2022,arXiv:2212.08712v2,arXiv,
+B,arxiv,1,Compact but Moving: Intervention-Relevant Geometry in Recurrent World Models,2026,arXiv:2609.21787v1,arXiv,
+B,arxiv,1,Counterfactual Debugging the World Model Transfer Gap,2026,arXiv:2611.35226v1,arXiv,
+B,arxiv,1,Learning Counterfactually Decoupled Attention for Open-World Model Attribution,2025,arXiv:2506.23074v1,arXiv,
+B,arxiv,1,Causal World Models by Unsupervised Deconfounding of Physical Dynamics,2020,arXiv:2012.14228v1,arXiv,
+B,arxiv,1,Rethinking World Models for Safety-Critical Embodied Systems,2026,arXiv:2609.03774v2,arXiv,
+B,arxiv,1,World Model-Guided Reinforcement Learning via Counterfactual User Engagement Simulation,2026,arXiv:2609.01067v1,arXiv,
+B,arxiv,1,WhatIf: Counterfactual World Models over Action-Grounded Causal Graphs for Robotic Manipulation,2026,arXiv:2611.33745v1,arXiv,
+B,arxiv,1,"Three-in-One World Model: Energy-Based Consistency, Prediction, and Counterfactual Inference for Marketing Intervention",2026,arXiv:2605.07199v1,arXiv,
+B,arxiv,1,Explainable Reinforcement Learning Agents Using World Models,2025,arXiv:2505.08073v2,arXiv,
+B,arxiv,1,Twin Rollouts: Noise-Coupled Counterfactual Branching in Interactive Video World Models,2026,arXiv:2608.08982v1,arXiv,
+B,arxiv,1,Mobile Network Control with a World Model,2026,arXiv:2607.17747v1,arXiv,
+B,arxiv,1,ActionSplice: In-Flight Action Editing for Interactive World Models,2026,arXiv:2609.08230v2,arXiv,
+B,arxiv,1,Does Your World Model Know Actions Have Consequences?,2026,arXiv:2611.15048v1,arXiv,
+B,arxiv,1,Causal-JEPA: Learning World Models through Object-Level Latent Masking,2026,arXiv:2602.11389v2,arXiv,
+B,arxiv,1,Autonomous Video Generation for Self-Evolving World Models,2026,arXiv:2606.24152v3,arXiv,
+B,arxiv,1,Dual-Frontier: When Can an Agent Trust Its World Model?,2026,arXiv:2609.26293v2,arXiv,
+B,arxiv,1,Causal Cartographer: From Mapping to Reasoning Over Counterfactual Worlds,2025,arXiv:2505.14396v1,arXiv,
+B,arxiv,1,Do Occupancy World Models Really Follow Actions?,2026,arXiv:2611.32029v1,arXiv,
+B,arxiv,1,WorldKernel: A World Model is the Coupling Kernel of Admissible Possible Worlds,2026,arXiv:2606.10934v1,arXiv,
+C,arxiv,1,"Evidence-based Prescriptive Analytics, CAUSAL Digital Twin and a Learning Estimation Algorithm",2021,arXiv:2104.05828v1,arXiv,
+C,arxiv,1,Structural & Granger CAUSALITY for IoT Digital Twin,2022,arXiv:2203.04876v1,arXiv,
+C,arxiv,1,Causal Digital Twins for Cyber-Physical Security: A Framework for Robust Anomaly Detection in Industrial Control Systems,2025,arXiv:2510.09616v2,arXiv,
+C,arxiv,1,HemoPIC: A Physics-Informed Cerebral Hemodynamics Digital Twin for Brain Perfusion,2026,arXiv:2607.08799v1,arXiv,
+C,arxiv,1,LLM Powered Social Digital Twins: A Framework for Simulating Population Behavioral Response to Policy Interventions,2026,arXiv:2601.06111v2,arXiv,
+C,arxiv,1,Concordance Plausibility Check for Intervention-Conditioned Human Digital Twins,2026,arXiv:2610.24577v1,arXiv,
+C,arxiv,1,Graph Attention Network for Lane-Wise and Topology-Invariant Intersection Traffic Simulation,2024,arXiv:2404.07446v2,arXiv,
+C,arxiv,1,LLM-Augmented Digital Twin for Policy Evaluation in Short-Video Platforms,2026,arXiv:2603.11333v2,arXiv,
+C,arxiv,1,Federated Temporal Attention Intelligence for Cyber-Resilient IoMT: Lightweight Digital Twins and PPO-Driven Honeypot Deception,2026,arXiv:2606.21422v1,arXiv,
+C,arxiv,1,When Reconstruction Is Not Enough: Doubly Robust Counterfactual and Interventional Mediation Analysis with Learned Multimodal Representations,2026,arXiv:2610.30220v1,arXiv,
+C,arxiv,1,"Simulation Models for Sustainable, Resilient, and Optimized Global Electric Vehicles Supply Chain",2024,arXiv:2409.06004v1,arXiv,
+C,arxiv,1,The Law of Task-Achieving Body Motion: Axiomatizing Success of Robot Manipulation Actions,2026,arXiv:2602.06572v1,arXiv,
+C,arxiv,1,TwinStore: A Synthetic Consumer Platform Using Vision--Language Models,2026,arXiv:2610.30909v1,arXiv,
+C,arxiv,1,"A Bayesian Framework for Digital Twin-Based Control, Monitoring, and Data Collection in Wireless Systems",2022,arXiv:2212.01351v3,arXiv,
+C,arxiv,1,From Human Intent to In-Orbit Action: A Self-Learning Large Language Model Agent for 6G Satellite Networks,2026,arXiv:2610.34387v1,arXiv,
+C,arxiv,1,Zero-Shot Generative De-identification: Inversion-Free Flow for Privacy-Preserving Skin Image Analysis,2026,arXiv:2602.00821v2,arXiv,
+C,arxiv,1,Adversarial Causal Tuning for Realistic Time-series Generation,2025,arXiv:2506.02084v2,arXiv,
+C,arxiv,1,RAP: 3D Rasterization Augmented End-to-End Planning,2025,arXiv:2510.04333v2,arXiv,
+C,arxiv,1,Where the Data End and the Mechanism Begins: Doubly Robust Causal Digital Twins for Treatment Strategies,2026,arXiv:2610.31706v1,arXiv,
+C,arxiv,1,Guarded Swarms in the Loop: A ROS 2/PX4 Digital Twin for Hybrid Digital-Analog Coordination of UAV/UGV Swarms,2026,arXiv:2611.22773v1,arXiv,
+C,arxiv,1,Privacy-Preserving Federated Temporal Graph Learning with Digital Twin--Guided Adaptive Deception for Cyber-Resilient IoMT,2026,arXiv:2606.21513v1,arXiv,
+C,arxiv,1,Contract-based Verification of Digital Twins,2025,arXiv:2506.10993v1,arXiv,
+C,arxiv,1,"When Digital Twin Meets 6G: Concepts, Obstacles, and Research Prospects",2024,arXiv:2409.02008v1,arXiv,
+C,arxiv,1,Wireless Digital Twin Calibration: Refining DFT-Domain Channel Information,2026,arXiv:2603.16126v2,arXiv,
+C,arxiv,1,Assessing the Maturity of Digital Twinning Solutions for Ports,2022,arXiv:2212.07722v1,arXiv,
+C,arxiv,1,"What is a Digital Twin Anyway? Deriving the Definition for the Built Environment from over 15,000 Scientific Publications",2024,arXiv:2409.19005v3,arXiv,
+C,arxiv,1,Digital Twin Aided Millimeter Wave MIMO: Site-Specific Beam Codebook Learning,2025,arXiv:2512.01902v1,arXiv,
+C,arxiv,1,A Survey of Modeling Languages for Automotive Digital Twins,2026,arXiv:2611.21636v1,arXiv,
+C,arxiv,1,"Digital Twins: State of the Art Theory and Practice, Challenges, and Open Research Questions",2020,arXiv:2011.02833v3,arXiv,
+C,arxiv,1,Towards a Digital Twin Modeling Method for Container Terminal Port,2025,arXiv:2503.13511v1,arXiv,
+C,arxiv,1,On Digital Twins in Defence: Overview and Applications,2025,arXiv:2508.05717v2,arXiv,
+C,arxiv,1,"Leveraging Large Language Models for Enhanced Digital Twin Modeling: Trends, Methods, and Challenges",2025,arXiv:2503.02167v1,arXiv,
+C,arxiv,1,Current applications and potential future directions of reinforcement learning-based Digital Twins in agriculture,2024,arXiv:2406.08854v1,arXiv,
+C,arxiv,1,"AI Simulation by Digital Twins: Systematic Survey, Reference Framework, and Mapping to a Standardized Architecture",2025,arXiv:2506.06580v2,arXiv,
+C,arxiv,1,A graph-based knowledge representation and pattern mining supporting the Digital Twin creation of existing manufacturing systems,2022,arXiv:2209.10258v1,arXiv,
+C,arxiv,1,Development of a Multi-Fingered Soft Gripper Digital Twin for Machine Learning-based Underactuated Control,2025,arXiv:2502.15994v1,arXiv,
+C,arxiv,1,Digital Twins in Wind Energy: Emerging Technologies and Industry-Informed Future Directions,2023,arXiv:2304.11405v2,arXiv,
+C,arxiv,1,Digital Twins for the Designs of Systems: a Perspective,2022,arXiv:2211.05040v1,arXiv,
+C,arxiv,1,Leveraging Deep Learning and Digital Twins to Improve Energy Performance of Buildings,2023,arXiv:2305.04498v3,arXiv,
+C,arxiv,1,Digital Twins as Funhouse Mirrors: Five Key Distortions,2025,arXiv:2509.19088v5,arXiv,
+C,arxiv,1,Potential of Quantum Computing Applications for Smart Grid Digital Twins and Future Directions,2025,arXiv:2508.18654v1,arXiv,
+C,arxiv,1,Probabilistic machine learning based predictive and interpretable digital twin for dynamical systems,2022,arXiv:2212.09240v1,arXiv,
+C,arxiv,1,Using digital twins for managing change in complex projects,2024,arXiv:2402.00325v2,arXiv,
+C,arxiv,1,Digital Twin Generation from Visual Data: A Survey,2025,arXiv:2504.13159v2,arXiv,
+C,arxiv,1,Guided Bayesian Optimization: Data-Efficient Controller Tuning with Digital Twin,2024,arXiv:2403.16619v2,arXiv,
+C,arxiv,1,Age-of-Information and Energy Optimization in Digital Twin Edge Networks,2024,arXiv:2409.11799v1,arXiv,
+C,arxiv,1,Edge-based Parametric Digital Twins for Intelligent Building Indoor Climate Modeling,2024,arXiv:2403.04326v1,arXiv,
+C,arxiv,1,BoxTwin: Learning Elastoplastic Articulated Object Dynamics from Videos,2026,arXiv:2607.17132v1,arXiv,
+C,arxiv,1,"Digital Twins for Small Towns and Rural Regions: Data Integration, Simulation and Visualisation Across Three Use Cases in Lower Austria",2026,arXiv:2609.31623v1,arXiv,
+C,arxiv,1,Microstructure-based Variational Neural Networks for Robust Uncertainty Quantification in Materials Digital Twins,2025,arXiv:2512.18104v1,arXiv,
+C,arxiv,1,Digital twin with automatic disturbance detection for an expert-controlled SAG mill,2025,arXiv:2503.04225v1,arXiv,
+C,arxiv,1,Smart Manufacturing: MLOps-Enabled Event-Driven Architecture for Enhanced Control in Steel Production,2025,arXiv:2511.17632v1,arXiv,
+C,arxiv,1,Energy-Efficient Federated Learning and Migration in Digital Twin Edge Networks,2025,arXiv:2503.15822v1,arXiv,
+C,arxiv,1,Probabilistic Physics Digital Twin for Human-Robot Interaction,2026,arXiv:2610.19336v2,arXiv,
+C,arxiv,1,Digital Twin Assisted Beamforming Design for Integrated Sensing and Communication Systems,2024,arXiv:2412.07180v1,arXiv,
+C,arxiv,1,DIGITWISE: Digital Twin-based Modeling of Adaptive Video Streaming Engagement,2025,arXiv:2510.13267v1,arXiv,
+C,arxiv,1,Unveiling Urban Mobility Patterns: A Data-Driven Analysis of Public Transit,2024,arXiv:2404.02172v1,arXiv,
+C,arxiv,1,"Current Trends in Digital Twin Development, Maintenance, and Operation: An Interview Study",2023,arXiv:2306.10085v4,arXiv,
+C,arxiv,1,Using a Digital Twin for Fringe Projection Profilometry Optimisation,2026,arXiv:2605.18545v1,arXiv,
+C,arxiv,1,Conformal Prediction-Driven Adaptive Sampling for Digital Water Twins,2025,arXiv:2511.05610v2,arXiv,
+C,arxiv,1,AI YOU Town: Make Friends and Money with Your Digital Twin,2026,arXiv:2607.10539v1,arXiv,
+C,arxiv,1,A Conversational Agentic Interface to Physics-Based Household Digital Twins for Residential Energy Decision Support,2026,arXiv:2606.31744v1,arXiv,
+C,arxiv,1,DEPLOY-RL: Active Boundary Discovery and Conservative Certification for Deployable Reinforcement Learning in Safety-Critical Continuous Processes,2026,arXiv:2611.00342v1,arXiv,
+C,arxiv,1,Explainable Wastewater Digital Twins: Adaptive Context-Conditioned Structured Simulators with Self-Falsifying Decision Support,2026,arXiv:2605.19826v1,arXiv,
+C,arxiv,1,Distribution-Free Uncertainty-Aware Virtual Sensing via Conformalized Neural Operators,2025,arXiv:2507.11574v1,arXiv,
+C,arxiv,1,M&SCheck: Towards a Checklist to Support Software Engineering Newcomers to the Modeling and Simulation Area,2025,arXiv:2509.25625v1,arXiv,
+C,arxiv,1,Stochastic Latent Twins: Learning Stochastic Solution Operators,2026,arXiv:2610.21084v1,arXiv,
+C,arxiv,1,Data-Driven Generator Transient Prediction for Digital Twin Decision Support,2026,arXiv:2609.05356v1,arXiv,
+C,arxiv,1,Two-way Coupling of Fluid--Structure Interaction for Elastic Magneto-Swimmers:A Finite Element ALE Approach,2025,arXiv:2511.02402v2,arXiv,
+C,arxiv,1,Statistical Reachability Analysis of Stochastic Cyber-Physical Systems under Distribution Shift,2024,arXiv:2407.11609v1,arXiv,
+C,arxiv,1,MaTwin: A Digital Twin with Physics-Structured Discrepancy Learning and Matérn SPDE Uncertainty for Truncated CT Perfusion in Ischemic Stroke,2026,arXiv:2612.20013v1,arXiv,
+C,arxiv,1,A Transport-Based Geometry of Belief-Cost,2026,arXiv:2606.21585v5,arXiv,
+C,arxiv,1,ALDTwin - A Hybrid Physics-Based and Data-Driven Digital Twin of Atomic Layer Deposition Process for Semiconductor Innovation and Manufacturing,2026,arXiv:2612.29634v1,arXiv,
+C,arxiv,1,In-Vehicle Digital Twin-Based Collision Warning Framework with Sybil Attack Detection,2026,arXiv:2606.28625v1,arXiv,
+C,arxiv,1,OpenTwin: Closed-Loop Digital Twins for Trustworthy Policy Deployment in Open RAN,2026,arXiv:2605.24662v2,arXiv,
+C,arxiv,1,Sim2real for Reinforcement Learning Driven Next Generation Networks,2022,arXiv:2206.03846v1,arXiv,
+C,arxiv,1,An uncertainty-aware Digital Shadow for underground multimodal CO2 storage monitoring,2024,arXiv:2410.01218v1,arXiv,
+C,arxiv,1,Robust pore-resolved CFD through porous monoliths reconstructed by micro-computed tomography: From digitization to flow prediction,2024,arXiv:2408.04711v2,arXiv,
+C,arxiv,1,Accelerating Quantum Materials Characterization: Hybrid Active Learning for Autonomous Spin Wave Spectroscopy,2026,arXiv:2604.23821v1,arXiv,
+C,arxiv,1,"A design specification for Critical Illness Digital Twins to cure sepsis: responding to the National Academies of Sciences, Engineering and Medicine Report: Foundational Research Gaps and Future Directions for Digital Twins",2024,arXiv:2405.05301v2,arXiv,
+C,arxiv,1,Digital twin-based hybrid framework for steam generator clogging prognostics,2026,arXiv:2604.19175v1,arXiv,
+C,arxiv,1,Out of Distribution Detection in Self-adaptive Robots with AI-powered Digital Twins,2025,arXiv:2509.12982v1,arXiv,
+C,arxiv,1,"Leveraging Industry 4.0 -- Deep Learning, Surrogate Model and Transfer Learning with Uncertainty Quantification Incorporated into Digital Twin for Nuclear System",2022,arXiv:2210.00074v1,arXiv,
+C,arxiv,1,Robust Data-Driven Control for Nonlinear Systems Using their Digital Twins and Quadratic Funnels,2025,arXiv:2510.01406v1,arXiv,
+C,arxiv,1,Data-driven Discovery of Digital Twins in Biomedical Research,2025,arXiv:2508.21484v2,arXiv,
+C,arxiv,1,Enhanced multi-fidelity modelling for digital twin and uncertainty quantification,2023,arXiv:2306.14430v1,arXiv,
+C,arxiv,1,"Trans-Domain Digital Twin: Conceptual Foundations, Architecture, and Research Outlook",2026,arXiv:2607.15908v3,arXiv,
+C,arxiv,1,Uncertainty Quantification and Sensitivity analysis for Digital Twin Enabling Technology: Application for BISON Fuel Performance Code,2022,arXiv:2210.07541v1,arXiv,
+C,arxiv,1,Filtered Neural Galerkin model reduction schemes for efficient propagation of initial condition uncertainties in digital twins,2025,arXiv:2511.00670v1,arXiv,
+C,arxiv,1,Optimal Experimental Design using Eigenvalue-Based Criteria with Pyomo.DoE,2026,arXiv:2604.03354v1,arXiv,
+C,arxiv,1,Uncertainty-Aware Digital Twins: Robust Model Predictive Control using Time-Series Deep Quantile Learning,2025,arXiv:2501.10337v3,arXiv,
+C,arxiv,1,Fast Bayesian equipment condition monitoring via simulation based inference: applications to heat exchanger health,2026,arXiv:2604.20735v1,arXiv,
+C,arxiv,1,Integrating Machine Learning and Uncertainty Quantification for Real-Time Decision-Making in Digital Twins: A System-Centric Review and Perspective,2026,arXiv:2611.04269v1,arXiv,
+C,arxiv,1,Probabilistic Digital Twins of Users: Latent Representation Learning with Statistically Validated Semantics,2025,arXiv:2512.18056v1,arXiv,
+C,arxiv,1,A Knowledge-Centric Communication For Autonomous Cislunar Networks,2026,arXiv:2608.04817v4,arXiv,
+C,arxiv,1,Design of Experiments for Emulations: A Selective Review from a Modeling Perspective,2025,arXiv:2505.09596v2,arXiv,
+C,arxiv,1,AI-driven non-intrusive uncertainty quantification of advanced nuclear fuels for digital twin-enabling technology,2022,arXiv:2211.13687v3,arXiv,
+C,arxiv,1,Serverless Approach to Sensitivity Analysis of Computational Models,2023,arXiv:2304.08190v1,arXiv,
+C,arxiv,1,Generative adversarial networks with Monte Carlo dropout uncertainty quantification for structural health monitoring: Fibre Bragg grating data augmentation comparison in Hawk T1A aircraft,2026,arXiv:2610.22436v1,arXiv,
+C,arxiv,1,Sequential Bayesian parameter-state estimation in dynamical systems with noisy and incomplete observations via a variational framework,2025,arXiv:2512.25056v2,arXiv,
+C,arxiv,1,"Verification, Validation, and Uncertainty Quantification (VVUQ) of Physiologically Based Pharmacokinetic Models for Theranostic Digital Twins: Towards Reliable Model-Informed Treatment Planning for Radiopharmaceutical Therapies",2025,arXiv:2509.21697v2,arXiv,
+C,arxiv,1,How Mathematical Forms of Chemotherapy and Radiotherapy Bias Model-Optimized Predictions: Implications for Model Selection,2025,arXiv:2511.15932v1,arXiv,
+C,arxiv,1,Uncertainty in Supply Chain Digital Twins: A Quantum-Classical Hybrid Approach,2024,arXiv:2411.10254v3,arXiv,
+C,arxiv,1,Digital Twin Earth -- Coasts: Developing a fast and physics-informed surrogate model for coastal floods via neural operators,2021,arXiv:2110.07100v1,arXiv,
+C,arxiv,1,QUEENS: An Open-Source Python Framework for Solver-Independent Analyses of Large-Scale Computational Models,2025,arXiv:2508.16316v2,arXiv,
+C,arxiv,1,Surrogate Modeling-Driven Physics-Informed Multi-fidelity Kriging: Path Forward to Digital Twin Enabling Simulation for Accident Tolerant Fuel,2022,arXiv:2210.07164v2,arXiv,
+C,arxiv,1,Engineering Hybrid Physics-Informed Neural Networks for Next-Generation Electricity Systems: A State-of-the-Art Review,2026,arXiv:2605.21903v1,arXiv,
+C,arxiv,1,Autoencoder-based non-intrusive model order reduction in continuum mechanics,2025,arXiv:2509.02237v1,arXiv,
+C,arxiv,1,Real-time inverse solutions via neural matrix operators,2026,arXiv:2608.24833v1,arXiv,
+C,arxiv,1,Goal-Oriented Real-Time Bayesian Inference for Linear Autonomous Dynamical Systems With Application to Digital Twins for Tsunami Early Warning,2025,arXiv:2501.14911v2,arXiv,
+C,arxiv,1,Hybrid Physics-ML Model for Forward Osmosis Flux with Complete Uncertainty Quantification,2025,arXiv:2512.10457v1,arXiv,
+C,arxiv,1,Conformal prediction intervals for the individual treatment effect,2020,arXiv:2006.01474v1,arXiv,
+C,arxiv,1,Localized Conformal Multi-Quantile Regression,2024,arXiv:2411.19523v3,arXiv,
+C,arxiv,1,Extended Fiducial Inference for Individual Treatment Effects via Deep Neural Networks,2025,arXiv:2505.01995v1,arXiv,
+C,arxiv,1,DR-Learners for Generalizing CATEs from a Randomized Controlled Trial,2026,arXiv:2610.25405v1,arXiv,
+C,arxiv,1,MOCA: A Transformer-based Modular Causal Inference Framework with One-way Cross-attention and Cutting Feedback,2026,arXiv:2604.23107v2,arXiv,
+C,arxiv,1,Doubly Robust Calibration of Prediction Sets under Covariate Shift,2022,arXiv:2203.01761v3,arXiv,
+C,arxiv,1,Non-conformally flat bulk spacetime and the 3-brane world,2001,arXiv:hep-th/0104174v1,arXiv,
+C,arxiv,1,Measuring the Conservatism of Latent Safety Filters for World Models,2026,arXiv:2611.23685v1,arXiv,
+C,arxiv,1,Pixels to Proofs: Probabilistically-Safe Latent World Model Control via Parallel Conformal Robust MPC,2026,arXiv:2606.15594v1,arXiv,
+C,arxiv,1,OriDynamics: Towards a World Model for Biomolecular Dynamics,2026,arXiv:2611.11958v1,arXiv,
+C,arxiv,1,Foresight: Failure Detection for Long-Horizon Robotic Manipulation with Action-Conditioned World Model Latents,2026,arXiv:2606.23085v1,arXiv,
+C,arxiv,1,Gauss-Bonnet Brane World Gravity with a Scalar Field,2004,arXiv:hep-th/0410075v1,arXiv,
+C,arxiv,1,Conformal Decision Theory: Safe Autonomous Decisions from Imperfect Predictions,2023,arXiv:2310.05921v3,arXiv,
+C,arxiv,1,When World Models Lie: Adaptive Safety Analysis Under Wrong Imaginations,2026,arXiv:2609.34300v1,arXiv,
+C,arxiv,1,Casimir energy-momentum tensor for a quantized bulk scalar field in the geometry of two curved branes on Friedmann-Robertson-Walker background,2016,arXiv:1601.05902v3,arXiv,
+C,arxiv,1,Comments on conformal stability of brane-world models,2001,arXiv:hep-th/0107227v3,arXiv,
+C,arxiv,1,Certified Directional Re-Screening for Real-Time Planning With Learned World Models,2026,arXiv:2612.36767v1,arXiv,
+C,arxiv,1,Higher-derivative gravity in brane world models,2005,arXiv:hep-ph/0502048v1,arXiv,
+C,arxiv,1,New AdS solitons and brane worlds with compact extra-dimensions,2010,arXiv:1006.3290v1,arXiv,
+C,arxiv,1,ProtWorld: An Action-Conditioned World Model of Protein Molecular Dynamics,2026,arXiv:2612.18259v1,arXiv,
+C,arxiv,1,Uncertainty-aware Latent Safety Filters for Avoiding Out-of-Distribution Failures,2025,arXiv:2505.00779v2,arXiv,
+C,arxiv,1,How Well Do Latent World Models Understand Partially Observable Safety Constraints?,2025,arXiv:2510.06492v3,arXiv,
+C,arxiv,1,JEPA-Shield: Safe Diffusion Planning with Latent World Models via Conformal Shielding,2026,arXiv:2611.29609v1,arXiv,
+C,arxiv,1,We Probably Live On An Inflating Brane-World,2011,arXiv:1106.3721v1,arXiv,
+C,arxiv,1,Aspects of $(d+D)$-dimensional Anisotropic Conformal Gravity,2021,arXiv:2102.01866v3,arXiv,
+C,arxiv,1,Safe Urban Traffic Control via Uncertainty-Aware Conformal Prediction and World-Model Reinforcement Learning,2026,arXiv:2602.04821v1,arXiv,
+C,arxiv,1,Certified World Models as Sensing Clocks: Drift-Aware Deadlines for Active Perception,2026,arXiv:2607.01537v1,arXiv,
+C,arxiv,1,Gauge Coupling Variation in Brane Models,2003,arXiv:astro-ph/0306279v2,arXiv,
+C,arxiv,1,Failure Detection for Surgical Robot Imitation Policies via Flow-Matching World Modeling,2026,arXiv:2607.27511v2,arXiv,
+C,arxiv,1,Active Inference as a Model of Agency,2024,arXiv:2401.12917v1,arXiv,
+C,arxiv,1,Calibrated for Which Policy? Conformal Uncertainty for Fixed World Models Under Intervention,2026,arXiv:2610.35877v1,arXiv,
+C,arxiv,1,Conformal Orbit-Valid Trust Horizons for Equivariant World Models,2026,arXiv:2606.24946v1,arXiv,
+C,arxiv,1,AnySafe: Adapting Latent Safety Filters at Runtime via Safety Constraint Parameterization in the Latent Space,2025,arXiv:2509.19555v1,arXiv,
+C,arxiv,1,Cosmic Strings in Conformal Gravity,2019,arXiv:1902.06088v5,arXiv,
+C,arxiv,1,Energy-Structured Latent World Models with Neural Time Fields for Physically Constistent Open-World Motion Planning,2026,arXiv:2608.09876v1,arXiv,
+C,arxiv,1,How Safe Am I Given What I See? Calibrated Prediction of Safety Chances for Image-Controlled Autonomy,2023,arXiv:2308.12252v4,arXiv,
+C,arxiv,1,Foundational World Models Accurately Detect Bimanual Manipulator Failures,2026,arXiv:2603.06987v1,arXiv,
+C,arxiv,1,"Assuring Learning-Enabled Cyber-Physical Systems with Foundation Models: A Neuro-Symbolic Agenda for Testing, Verification, and Runtime Assurance",2026,arXiv:2610.39547v1,arXiv,
+C,arxiv,1,"Right Fit, Wrong Physics: SPLICE, an Open-Loop JEPA World Model with Valid Responses to Forcing",2026,arXiv:2605.00126v4,arXiv,
+C,arxiv,1,GroupToM-Bench: Benchmarking Group Theory of Mind and Nonlinear Social Emergence in MLLMs,2026,arXiv:2606.04184v2,arXiv,
+C,arxiv,1,PhyCheck: Fine-Grained Evidence-Grounded Dataset for Physical Law Understanding in Video-LLMs,2026,arXiv:2608.02150v3,arXiv,
+C,arxiv,1,Hidden Symmetries of Higher-Dimensional Rotating Black Holes,2008,arXiv:0809.2452v1,arXiv,
+C,arxiv,1,A general thick brane supported by a scalar field,2004,arXiv:gr-qc/0402030v1,arXiv,
+C,arxiv,1,World Model Failure Classification and Anomaly Detection for Autonomous Inspection,2026,arXiv:2602.16182v1,arXiv,
+C,arxiv,1,How Safe Will I Be Given What I Saw? Calibrated Prediction of Safety Chances for Image-Controlled Autonomy,2025,arXiv:2508.09346v3,arXiv,
+C,arxiv,1,Trace anomaly driven inflation,2000,arXiv:hep-th/0010232v4,arXiv,
+C,arxiv,1,Meta-Learners for Partially-Identified Treatment Effects Across Multiple Environments,2024,arXiv:2406.02464v1,arXiv,
+C,arxiv,1,Partial Identification of Binary Choice Models with Misreported Outcomes,2024,arXiv:2401.17137v1,arXiv,
+C,arxiv,1,Information-Theoretic Causal Bounds under Unmeasured Confounding,2026,arXiv:2601.17160v3,arXiv,
+C,arxiv,1,Prediction Sets and Conformal Inference with Interval Outcomes,2025,arXiv:2501.10117v5,arXiv,
+C,arxiv,1,Bounding Causal Effects and Counterfactuals,2025,arXiv:2508.13607v1,arXiv,
+C,arxiv,1,Binary Classification with the Maximum Score Model and Linear Programming,2025,arXiv:2507.19654v2,arXiv,
+C,arxiv,1,Identification in Nonlinear Dynamic Panel Models under Partial Stationarity,2023,arXiv:2401.00264v5,arXiv,
+C,arxiv,1,Sharp Bounds and Inference in Sample Selection Models with Treatment Endogeneity,2026,arXiv:2606.09223v1,arXiv,
+C,arxiv,1,Locally Asymptotically Minimax Statistical Treatment Rules Under Partial Identification,2023,arXiv:2311.08958v1,arXiv,
+C,arxiv,1,A nonparametric instrumental approach to endogeneity in competing risks models,2021,arXiv:2105.00946v1,arXiv,
+C,arxiv,1,Nonparametric instrumental regression with right censored duration outcomes,2020,arXiv:2011.10423v1,arXiv,
+C,arxiv,1,"Individual Welfare Analysis: Random Quasilinear Utility, Independence, and Confidence Bounds",2023,arXiv:2304.01921v4,arXiv,
+C,arxiv,1,Generalizing Trimming Bounds for Endogenously Missing Outcome Data Using Random Forests,2023,arXiv:2309.08985v1,arXiv,
+C,arxiv,1,Partial Identification under Stratified Randomization,2026,arXiv:2601.12566v1,arXiv,
+C,arxiv,1,Estimating Discrete Games of Complete Information: Bringing Logit Back in the Game,2022,arXiv:2205.05002v6,arXiv,
+C,arxiv,1,Bounded support in linear random coefficient models: Identification and variable selection,2021,arXiv:2107.03245v2,arXiv,
+C,arxiv,1,Wild Bootstrap for Instrumental Variables Regressions with Weak and Few Clusters,2021,arXiv:2108.13707v5,arXiv,
+C,arxiv,1,General Probabilities of Causation with Causal Knowledge,2026,arXiv:2608.12657v1,arXiv,
+C,arxiv,1,Gradient Wild Bootstrap for Instrumental Variable Quantile Regressions with Weak and Few Clusters,2024,arXiv:2408.10686v1,arXiv,
+C,arxiv,1,Bounding Causal Effects with Leaky Instruments,2024,arXiv:2404.04446v2,arXiv,
+C,arxiv,1,Sample-constrained partial identification with application to selection bias,2019,arXiv:1906.10159v4,arXiv,
+C,arxiv,1,Principal stratification with recurrent events truncated by a terminal event: A nested Bayesian nonparametric approach,2025,arXiv:2506.19015v3,arXiv,
+C,arxiv,1,Assessing the robustness of heterogeneous treatment effects in survival analysis under informative censoring,2025,arXiv:2510.13397v4,arXiv,
+C,arxiv,1,Can LLMs Uncover Hidden Physical Laws through Free Exploration?,2026,arXiv:2610.37649v1,arXiv,
+C,arxiv,1,Partial Identification of Policy-Relevant Treatment Effects with Instrumental Variables via Optimal Transport,2026,arXiv:2604.12263v2,arXiv,
+C,arxiv,1,A unified framework for bounding causal effects on the always-survivor and other populations,2024,arXiv:2403.13398v2,arXiv,
+C,arxiv,1,Causal Partial Identification via Conditional Optimal Transport,2025,arXiv:2506.00257v2,arXiv,
+C,arxiv,1,Partial Identification of Survival Prediction Performance under Dependent Right Censoring,2026,arXiv:2610.32488v1,arXiv,
+C,arxiv,1,Partial Identification with Proxy of Latent Confoundings via Sum-of-ratios Fractional Programming,2022,arXiv:2210.09885v2,arXiv,
+C,arxiv,1,Debiased Machine Learning for Unobserved Heterogeneity: High-Dimensional Panels and Measurement Error Models,2025,arXiv:2507.13788v2,arXiv,
+C,arxiv,1,An Automated Approach to Causal Inference in Discrete Settings,2021,arXiv:2109.13471v1,arXiv,
+C,arxiv,1,Physics-Informed Causal MDPs for Sequential Constraint Repair in Engineering Simulation Pipelines,2026,arXiv:2604.17910v1,arXiv,
+C,arxiv,1,Tightening Causal Bounds via Covariate-Aware Optimal Transport,2025,arXiv:2502.01164v2,arXiv,
+C,arxiv,1,Bounding the Causal Impact of ML-assisted Decision-Making via Counterfactual Correctness,2026,arXiv:2607.21806v1,arXiv,
+C,arxiv,1,Safe Individualized Treatment Rules with Controllable Harm Rates,2025,arXiv:2505.05308v2,arXiv,
+C,arxiv,1,Causal Effects of Modified Treatment Policies under Positivity Violations: Partial Identification and Inference,2026,arXiv:2608.23971v3,arXiv,
+C,arxiv,1,Non-overlap Average Treatment Effect Bounds,2025,arXiv:2509.20206v2,arXiv,
+C,arxiv,1,Estimating and Improving Dynamic Treatment Regimes With a Time-Varying Instrumental Variable,2021,arXiv:2104.07822v1,arXiv,
+C,arxiv,1,"Correspondence-Free, Function-Based Sim-to-Real Learning for Deformable Surface Control",2025,arXiv:2509.00060v3,arXiv,
+C,arxiv,1,Probably Safe Sim-to-Real Transfer with Lifetime Validity,2026,arXiv:2611.09344v1,arXiv,
+C,arxiv,1,Domain Adaptation with Adaptive Imagination for Visual Reinforcement Learning under Limited Target Data,2026,arXiv:2606.30192v1,arXiv,
+C,arxiv,1,Model-Free Assessment of Simulator Fidelity via Quantile Curves,2025,arXiv:2512.05024v4,arXiv,
+C,arxiv,1,Towards Certified Sim-to-Real Transfer via Stochastic Simulation-Gap Functions,2026,arXiv:2603.20672v1,arXiv,
+C,arxiv,1,TransTouch: Learning Transparent Objects Depth Sensing Through Sparse Touches,2023,arXiv:2309.09427v1,arXiv,
+C,arxiv,1,DuoBench: A Reproducible Benchmark for Bimanual Manipulation in Simulation and the Real World,2026,arXiv:2606.11901v2,arXiv,
+C,arxiv,1,Text-conditioned Segmentation for Tomato Phenotyping via Procedural Synthetic Data,2026,arXiv:2607.18576v1,arXiv,
+C,arxiv,1,Accelerating Residual Reinforcement Learning with Uncertainty Estimation,2025,arXiv:2506.17564v2,arXiv,
+C,arxiv,1,Prompt to Transfer: Sim-to-Real Transfer for Traffic Signal Control with Prompt Learning,2023,arXiv:2308.14284v6,arXiv,
+C,arxiv,1,Omnidirectional Humanoid Locomotion on Stairs via Unsafe Stepping Penalty and Sparse LiDAR Elevation Mapping,2026,arXiv:2603.07928v2,arXiv,
+C,arxiv,1,RAPT: Model-Predictive Out-of-Distribution Detection and Failure Diagnosis for Sim-to-Real Humanoid Deployment,2026,arXiv:2602.01515v2,arXiv,
+C,arxiv,1,Real-time Model Predictive Control and System Identification Using Differentiable Physics Simulation,2022,arXiv:2202.09834v2,arXiv,
+C,arxiv,1,On Swarm Leader Identification using Probing Policies,2025,arXiv:2512.18146v1,arXiv,
+C,arxiv,1,RoboRAS: A Unified Calibration and Domain Randomization System for Zero-Shot Sim-to-Real,2026,arXiv:2612.12589v2,arXiv,
+C,arxiv,1,Betting for Sim-to-Real Performance Certificates,2026,arXiv:2608.21572v1,arXiv,
+C,arxiv,1,PRISM: Propagation-based RF Indoor Sensing and Material Detection using Mobile Transmitter,2026,arXiv:2611.35001v1,arXiv,
+C,arxiv,1,Onnes: A Physics-Grounded Multi-Agent LLM Simulator for Cryogenic Fault Diagnosis in Quantum Computing Infrastructure,2026,arXiv:2607.05805v1,arXiv,
+C,arxiv,1,ATRS: Adaptive Trajectory Re-splitting via a Shared Neural Policy for Parallel Optimization,2026,arXiv:2604.22715v1,arXiv,
+C,arxiv,1,Exploratory Models of Human-AI Teams: Leveraging Human Digital Twins to Investigate Trust Development,2024,arXiv:2411.01049v1,arXiv,
+C,arxiv,1,A Digital Twin to overcome long-time challenges in Photovoltaics,2023,arXiv:2305.07573v1,arXiv,
+C,arxiv,1,A Future Capabilities Agent for Tactical Air Traffic Control,2026,arXiv:2601.04285v1,arXiv,
+C,arxiv,1,From Brain Models to Executable Digital Twins: Execution Semantics and Neuro-Neuromorphic Systems,2026,arXiv:2604.13574v1,arXiv,
+C,arxiv,1,Toward Explainable Causal Digital Twins for Task-Oriented RAN Optimization,2026,arXiv:2612.03535v1,arXiv,
+C,arxiv,1,Differentiable Agent-Based Modeling for Multi-Echelon Supply Chains: Gradient-Based Optimization of Heterogeneous Policies at Scale,2026,arXiv:2611.10999v1,arXiv,
+C,arxiv,1,"Myopia Prevention and Control 3.0: Artificial Intelligence--Driven Risk Stratification, Proactive Monitoring, and Personalized Intervention",2026,arXiv:2607.24187v1,arXiv,
+C,arxiv,1,Real-Time Musculoskeletal Surrogates for Pediatric Cerebral Palsy: a Credibility Pilot,2026,arXiv:2608.28371v1,arXiv,
+C,arxiv,1,The Manticore Project II: Bayesian digital twins of cosmic structure across the SDSS and BOSS volumes,2026,arXiv:2606.10020v2,arXiv,
+C,arxiv,1,UST-GNN: A Unified Spatial--Topological Graph Neural Network Framework for Urban Analytics--Demonstrated through a Case Study on Urban Health Prediction,2025,arXiv:2504.04739v3,arXiv,
+C,arxiv,1,Dual-Correction Physics-Informed Neural Networks for Hemodynamic Reconstruction from Sparse Data,2026,arXiv:2605.12544v1,arXiv,
+C,arxiv,1,"Artificial Intelligence for Personalized Prediction of Alzheimer's Disease Progression: A Survey of Methods, Data Challenges, and Future Directions",2025,arXiv:2504.21189v1,arXiv,
+D,arxiv,1,Sample size calculations for n-of-1 trials,2021,arXiv:2110.08970v1,arXiv,
+D,arxiv,1,Multimodal N-of-1 trials: A Novel Personalized Healthcare Design,2023,arXiv:2302.07547v1,arXiv,
+D,arxiv,1,Experimental Design When N Equals One,2026,arXiv:2606.28200v2,arXiv,
+D,arxiv,1,Causal estimands and identification of time-varying effects in non-stationary time series from N-of-1 mobile device data,2024,arXiv:2407.17666v1,arXiv,
+D,arxiv,1,Causal inference for N-of-1 trials,2024,arXiv:2406.10360v5,arXiv,
+D,arxiv,1,Personalized Oncology: Feasibility of Evaluating Treatment Effects for Individual Patients,2025,arXiv:2509.22089v1,arXiv,
+D,arxiv,1,Unifying regression-based and design-based causal inference in time-series experiments,2025,arXiv:2510.22864v1,arXiv,
+D,arxiv,1,StudyU: a platform for designing and conducting innovative digital N-of-1 trials,2020,arXiv:2012.14201v2,arXiv,
+D,arxiv,1,Bayesian adaptive N-of-1 trials for estimating population and individual treatment effects,2019,arXiv:1911.00878v3,arXiv,
+D,arxiv,1,Analysis of N-of-1 trials using Bayesian distributed lag model with autocorrelated errors,2021,arXiv:2112.13991v1,arXiv,
+D,arxiv,1,Model-Twin Randomization (MoTR) for Estimating the Recurring Individual Treatment Effect,2022,arXiv:2208.00739v7,arXiv,
+D,arxiv,1,Local versus global borrowing of patient-specific treatment effects in series of N-of-1 trials: a Bayesian home-host clustering model,2026,arXiv:2612.09767v1,arXiv,
+D,arxiv,1,Anytime-valid inference in N-of-1 trials,2023,arXiv:2309.07353v1,arXiv,
+D,arxiv,1,Person as Population: A Longitudinal View of Single-Subject Causal Inference for Analyzing Self-Tracked Health Data,2019,arXiv:1901.03423v3,arXiv,
+D,arxiv,1,Estimating quantile treatments without strict overlap,2025,arXiv:2506.18215v3,arXiv,
+D,arxiv,1,Causal Inference with High-dimensional Discrete Covariates,2024,arXiv:2405.00118v3,arXiv,
+D,arxiv,1,"Multiple testing when many $p$-values are uniformly conservative, with application to testing qualitative interaction in educational interventions",2017,arXiv:1703.09787v3,arXiv,
+D,arxiv,1,N-of-1 Surrogacy: Evaluating and Learning Surrogate Maps for Individual-level Treatment Decisions,2026,arXiv:2612.26783v1,arXiv,
+D,arxiv,1,VideoPhysEdit: Physical Counterfactual Video Editing via Rigid-Body Physical Scene Reconstruction,2026,arXiv:2609.35134v2,arXiv,
+D,arxiv,1,PhyCoVE: Benchmarking Physical Counterfactual Video Editing across Diverse Material Dynamics,2026,arXiv:2611.29184v1,arXiv,
+D,arxiv,1,ACQUIRED: A Dataset for Answering Counterfactual Questions In Real-Life Videos,2023,arXiv:2311.01620v1,arXiv,
+D,arxiv,1,CRONOS: Benchmarking Counterfactual Physical Consistency in Video Models,2026,arXiv:2605.23699v3,arXiv,
+D,arxiv,1,PhysCodeGym: Benchmarking Coding Agents for Physically Verifiable 4D Reconstruction,2026,arXiv:2610.17288v1,arXiv,
+D,arxiv,1,CoPhy: Counterfactual Learning of Physical Dynamics,2019,arXiv:1909.12000v2,arXiv,
+D,arxiv,1,What if ...? Interventional Resimulation of Physical Interactions from Video,2026,arXiv:2612.02444v1,arXiv,
+D,arxiv,1,CausalVAE as a Plug-in for World Models: Towards Reliable Counterfactual Dynamics,2026,arXiv:2604.07712v1,arXiv,
+D,arxiv,1,IPE: Inverse Physics Engine for Video,2026,arXiv:2612.06280v2,arXiv,
+D,arxiv,1,CausalVQA: A Physically Grounded Causal Reasoning Benchmark for Video Models,2025,arXiv:2506.09943v1,arXiv,
+D,arxiv,1,CounterCurate: Enhancing Physical and Semantic Visio-Linguistic Compositional Reasoning via Counterfactual Examples,2024,arXiv:2402.13254v4,arXiv,
+D,arxiv,1,Filtered-CoPhy: Unsupervised Learning of Counterfactual Physics in Pixel Space,2022,arXiv:2202.00368v1,arXiv,
+D,arxiv,1,IMFACT: Counterfactual Explanations for Time Series via Intrinsic Mode Function Substitution,2026,arXiv:2608.04777v1,arXiv,
+D,arxiv,1,Do Better Scores Mean Better Physics? Physics-Grounded Explanations for Sim2Real Neural Operators,2026,arXiv:2610.00415v1,arXiv,
+D,arxiv,1,"Modeling Shipping Emissions: Machine Learning, Engineering, and Policy Counterfactuals",2026,arXiv:2610.01008v1,arXiv,
+D,arxiv,1,Counterfactual Peptide Editing for Causal TCR--pMHC Binding Inference,2026,arXiv:2604.13256v1,arXiv,
+D,arxiv,1,Reading and Steering Representations of Materials-Science Mechanisms in an Open-Weight Language Model,2026,arXiv:2607.20058v2,arXiv,
+D,arxiv,1,InfiniteWorld: Separating Visual Evidence from Familiar Physics,2026,arXiv:2610.33777v1,arXiv,
+D,arxiv,1,Dynamic Visual Reasoning by Learning Differentiable Physics Models from Video and Language,2021,arXiv:2110.15358v1,arXiv,
+D,arxiv,1,Dyn-3D: Unveiling and Resolving Ego-Motion Ambiguity in Vision-Language Models,2026,arXiv:2609.01059v2,arXiv,
+D,arxiv,1,SL-BiLEM: Structured Learnable Behavior-in-the-Loop Epidemic Modeling for Forecasting and Policy Evaluation,2026,arXiv:2605.26704v2,arXiv,
+D,arxiv,1,Benchmarking Single-Factor Physical Video-to-Audio Generation,2026,arXiv:2605.30339v1,arXiv,
+D,arxiv,1,Do Vision Models Learn Physical Constraints or Rendering Shortcuts? A Counterfactual Benchmark for Grounded Physical Consistency,2026,arXiv:2610.09205v1,arXiv,
+D,arxiv,1,FADE: From Passive Verification to Active Discovery in Counterfactual Video Understanding,2026,arXiv:2608.10764v1,arXiv,
+D,arxiv,1,MolP2SBench: Do LLMs Really Reason from Molecular Properties to Structure?,2026,arXiv:2610.12522v1,arXiv,
+D,arxiv,1,T2VPhysBench: A First-Principles Benchmark for Physical Consistency in Text-to-Video Generation,2025,arXiv:2505.00337v1,arXiv,
+D,arxiv,1,CarlHOI: Counterfactual Predictive Imagination for Generalizable Multi-Humanoid Object Interaction under Constrained Environments,2026,arXiv:2611.29749v1,arXiv,
+D,arxiv,1,Excluding the Target Domain Improves Extrapolation: Deconfounded Hierarchical Physics Constraints,2026,arXiv:2605.07485v1,arXiv,
+D,arxiv,1,QuantiPhy: A Quantitative Benchmark Evaluating Physical Reasoning Abilities of Vision-Language Models,2025,arXiv:2512.19526v1,arXiv,
+D,arxiv,1,TelePhysica: Agentic Reconstruction of Physically Interactive Scenes,2026,arXiv:2611.18078v1,arXiv,
+D,arxiv,1,Testing Frontier Large Language Models' Physics Literacy in Parallel Physical Worlds,2026,arXiv:2607.00276v1,arXiv,
+D,arxiv,1,"Watch, Don't Glance: A Procedurally Generated Video Benchmark for Temporal Geometric and Physical Reasoning",2026,arXiv:2611.38033v1,arXiv,
+D,arxiv,1,SeaCausal-FL: Federated Fuzzy Causal Learning for Maritime IoT Fault Diagnosis and Counterfactual Reasoning,2026,arXiv:2609.06257v1,arXiv,
+D,arxiv,1,A Study of Commonsense Reasoning over Visual Object Properties,2025,arXiv:2508.10956v3,arXiv,
+D,arxiv,1,"Baseline glycemia exhibits non-random, history-dependent variation across repeated meals",2026,arXiv:2604.13141v1,arXiv,
+D,arxiv,1,Online Meal Detection Based on CGM Data Dynamics,2025,arXiv:2507.00080v1,arXiv,
+D,arxiv,1,A unified data format for managing diabetes time-series data: DIAbetes eXchange (DIAX),2026,arXiv:2604.11944v1,arXiv,
+D,arxiv,1,DiaTrend: A dataset from advanced diabetes technology to enable development of novel analytic solutions,2023,arXiv:2304.06506v1,arXiv,
+D,arxiv,1,MetaboNet: The Largest Publicly Available Consolidated Dataset for Type 1 Diabetes Management,2026,arXiv:2601.11505v2,arXiv,
+D,arxiv,1,"An empirical evaluation of the risks of AI model updates using clinical data: stability, arbitrariness, and fairness",2026,arXiv:2604.23954v2,arXiv,
+D,arxiv,1,Dynamic Calibration of Nonlinear Sensors with Time-Drifts and Delays by Bayesian Inference,2022,arXiv:2208.13819v1,arXiv,
+D,arxiv,1,Lightweight Sequential Transformers for Blood Glucose Level Prediction in Type-1 Diabetes,2025,arXiv:2506.07864v2,arXiv,
+D,arxiv,1,Modeling continuous monitoring glucose curves by Beta generalized non-parametric models,2025,arXiv:2511.00501v1,arXiv,
+D,arxiv,1,Glucose-ML: A collection of longitudinal diabetes datasets for development of robust AI solutions,2025,arXiv:2507.14077v2,arXiv,
+D,arxiv,1,"Predicting Postprandial Glycemic Response from Meal Images, Clinical Variables, and Gut Microbiome Information",2026,arXiv:2609.24453v1,arXiv,
+D,arxiv,1,The Diabetic Buddy: A Diet Regulator andTracking System for Diabetics,2021,arXiv:2101.03203v1,arXiv,
+D,arxiv,1,Multimodal Fusion of Glucose Monitoring and Food Imagery for Caloric Content Prediction,2025,arXiv:2505.09018v2,arXiv,
+D,arxiv,1,An Exploratory Study of Blood Glucose Estimation from Photoplethysmography Signals using Machine Learning,2026,arXiv:2606.15927v1,arXiv,
+D,arxiv,1,Multi-modal Predictive Models of Diabetes Progression,2019,arXiv:1907.12175v1,arXiv,
+D,arxiv,1,Machine Learning based prediction of Glucose Levels in Type 1 Diabetes Patients with the use of Continuous Glucose Monitoring Data,2023,arXiv:2302.12856v1,arXiv,
+D,arxiv,1,Toward Affordable and Non-Invasive Detection of Hypoglycemia: A Machine Learning Approach,2025,arXiv:2509.17842v1,arXiv,
+D,arxiv,1,Glycemic-Aware and Architecture-Agnostic Training Framework for Blood Glucose Forecasting in Type 1 Diabetes,2025,arXiv:2502.14183v3,arXiv,
+D,arxiv,1,GUIDE: Reinforcement Learning for Behavioral Action Support in Type 1 Diabetes,2026,arXiv:2604.00385v2,arXiv,
+D,arxiv,1,Fast variable selection for distributional regression with application to continuous glucose monitoring data,2024,arXiv:2403.00922v1,arXiv,
+D,arxiv,1,Adherence to Personal Health Devices: A Case Study in Diabetes Management,2020,arXiv:2006.04947v1,arXiv,
+D,arxiv,1,Optimizing the Design of an Artificial Pancreas to Improve Diabetes Management,2024,arXiv:2402.07949v2,arXiv,
+D,arxiv,1,Blood Glucose Level Prediction in Type 1 Diabetes Using Machine Learning,2025,arXiv:2502.00065v1,arXiv,
+D,arxiv,1,Integrating Bayesian Approaches and Expert Knowledge for Forecasting Continuous Glucose Monitoring Values in Type 2 Diabetes Mellitus,2024,arXiv:2409.07315v1,arXiv,
+D,arxiv,1,GlucoBench: Curated List of Continuous Glucose Monitoring Datasets with Prediction Benchmarks,2024,arXiv:2410.05780v1,arXiv,
+D,arxiv,1,Blood Glucose Level Prediction: A Graph-based Explainable Method with Federated Learning,2023,arXiv:2312.12541v1,arXiv,
+D,arxiv,1,Privacy Preserved Blood Glucose Level Cross-Prediction: An Asynchronous Decentralized Federated Learning Approach,2024,arXiv:2406.15346v1,arXiv,
+D,arxiv,1,MealMeter: Using Multimodal Sensing and Machine Learning for Automatically Estimating Nutrition Intake,2025,arXiv:2503.11683v1,arXiv,
+D,arxiv,1,Generative AI for Glucose Level Prediction Using Wearable Devices,2026,arXiv:2612.08412v1,arXiv,
+D,arxiv,1,"Towards Affordable, Non-Invasive Real-Time Hypoglycemia Detection Using Wearable Sensor Signals",2026,arXiv:2602.10407v1,arXiv,
+D,arxiv,1,Stacked LSTM Based Deep Recurrent Neural Network with Kalman Smoothing for Blood Glucose Prediction,2021,arXiv:2101.06850v1,arXiv,
+D,arxiv,1,GlyRAG: Context-Aware Retrieval-Augmented Framework for Blood Glucose Forecasting,2026,arXiv:2601.05353v3,arXiv,
+D,arxiv,1,TEX-MEX: Similarity-Guided Temporal Contrastive Learning for Time Series,2026,arXiv:2610.19557v1,arXiv,
+D,arxiv,1,A function approximation approach to the prediction of blood glucose levels,2021,arXiv:2105.05893v2,arXiv,
+D,arxiv,1,A Review on Machine Learning Approaches for the Prediction of Glucose Levels and Hypogylcemia,2026,arXiv:2601.11615v1,arXiv,
+D,arxiv,1,DPA-Net: A Dual-Path Attention Neural Network for Inferring Glycemic Control Metrics from Self-Monitored Blood Glucose Data,2025,arXiv:2510.06623v1,arXiv,
+D,arxiv,1,DM-Bench: Benchmarking LLMs for Personalized Decision Making in Diabetes Management,2025,arXiv:2510.00038v2,arXiv,
+A,openalex,1,The ‘Digital Twin’ to enable the vision of precision cardiology,2020,https://doi.org/10.1093/eurheartj/ehaa159,European Heart Journal,1350
+A,openalex,1,Digital Twin Frameworks for Personalized Regenerative Treatment Planning,2025,https://openalex.org/W7219934180,Biotechnology and Regenerative Sciences E: 3117-6445 P: 3117-6453,12
+A,openalex,1,Digital twins for stroke prediction and management,2026,https://doi.org/10.1016/j.hest.2026.04.002,Brain Hemorrhages,4
+A,openalex,1,Digital twins in medicine,2024,https://doi.org/10.1038/s43588-024-00607-6,Nature Computational Science,381
+A,openalex,1,Patient-specific prostate tumour growth simulation: a first step towards the digital twin,2024,https://doi.org/10.3389/fphys.2024.1421591,Frontiers in Physiology,24
+A,openalex,1,Digital twin in healthcare: Recent updates and challenges,2023,https://doi.org/10.1177/20552076221149651,Digital Health,614
+A,openalex,1,Artificial Intelligence-Driven Digital Twin for Disease Progression Prediction: A Comprehensive Review,2026,https://doi.org/10.26437/wtghzb40,African Journal Of Applied Research,0
+A,openalex,1,"From Digital Setup to Digital Twin: A Scoping Review of 3D Modelling, Tooth Movement Prediction and Clinical Validation.",2026,https://doi.org/10.17605/osf.io/8yte6,Open Science Framework,0
+A,openalex,1,"The Digital Patient: A Narrative Review on Artificial Intelligence, Digital Twins, and Personalized Healthcare",2026,https://doi.org/10.68041/jmmhr.v1i3/06,Journal of Medical and Multidisciplinary Healthcare Research,0
+A,openalex,1,An AI based digital-twin for prioritising pneumonia patient treatment,2022,https://doi.org/10.1177/09544119221123431,"Proceedings of the Institution of Mechanical Engineers, Part H: Journal of Engineering in Medicine",47
+A,openalex,1,Digital Twins for Multiple Sclerosis,2021,https://doi.org/10.3389/fimmu.2021.669811,Frontiers in Immunology,336
+A,openalex,1,Next-Generation Cancer Treatment Using Digital Twins,2026,https://doi.org/10.5281/zenodo.23256246,Zenodo (CERN European Organization for Nuclear Research),0
+A,openalex,1,Digital twin technology for HIV patient virtual modeling: a novel approach to treatment optimization,2026,https://doi.org/10.3389/fphar.2026.1836330,Frontiers in Pharmacology,1
+A,openalex,1,An AI-Driven Digital Twin Framework for Personalized Drug Response Prediction and Virtual Treatment Simulation,2026,https://doi.org/10.66261/5cyby265,"Interdisciplinary Journal of AI, Machine Learning & Data Science",0
+A,openalex,1,Digital Twins of Patients with Complex Univentricular Physiology,2023,https://doi.org/10.1055/s-0043-1761860,The Thoracic and Cardiovascular Surgeon,0
+A,openalex,1,"Dynamic Digital Twin: Diagnosis, Treatment, Prediction, and Prevention of Disease During the Life Course",2022,https://doi.org/10.2196/35675,Journal of Medical Internet Research,85
+A,openalex,1,Advancing orthodontic care through digital twin technology,2026,https://doi.org/10.1016/j.tdr.2026.100088,Translational Dental Research,6
+A,openalex,1,From tumor-specific prediction to whole-person shared decisions: the case for patient-facing digital twins in precision oncology,2026,https://doi.org/10.1016/j.esmorw.2026.101198,ESMO Real World Data and Digital Oncology,0
+A,openalex,1,Digital twins for health: a scoping review,2024,https://doi.org/10.1038/s41746-024-01073-0,npj Digital Medicine,1257
+A,openalex,1,Beyond Black-Box Glucose Prediction: Validating Machine-Learning Explanations with a Patient-Specific Digital Twin,2026,https://doi.org/10.2991/978-94-6239-901-3_11,Advances in Biological Sciences Research,0
+A,openalex,1,Leveraging digital twins for improved orthopaedic evaluation and treatment,2024,https://doi.org/10.1002/jeo2.70084,Journal of Experimental Orthopaedics,72
+A,openalex,1,DigiTREAT: Building a digital twin to personalise the treatment of rheumatoid arthritis and improve patient care,2026,https://doi.org/10.33696/immunology.5,HAL,0
+A,openalex,1,Cardiac Digital Twins and Patient-Specific Simulation in Clinical Decision-Making,2026,https://doi.org/10.3390/jcdd13120662,Journal of Cardiovascular Development and Disease,0
+A,openalex,1,The Oncosimulator: The First (Patient-Specific) Virtual Human Twin or Medical Digital Twin,2026,https://doi.org/10.5281/zenodo.23573978,Zenodo (CERN European Organization for Nuclear Research),0
+A,openalex,1,Digital twins in cardiovascular disease: a scoping review,2025,https://doi.org/10.1016/j.ijnurstu.2026.105513,International Journal of Nursing Studies,29
+A,openalex,1,Conceptualizing Digital Twins,2021,https://doi.org/10.1109/ms.2021.3130755,IEEE Software,202
+A,openalex,1,Digital twin paradigm in diabetes prediction and management,2025,https://doi.org/10.1016/j.diabres.2025.113075,Diabetes Research and Clinical Practice,33
+A,openalex,1,Is Human Digital Twin possible?,2021,https://doi.org/10.1016/j.cmpbup.2021.100014,Computer Methods and Programs in Biomedicine Update,306
+A,openalex,1,Web of Digital Twins,2022,https://doi.org/10.1145/3507909,ACM Transactions on Internet Technology,143
+A,openalex,1,From Simulation to Treatment: Advancing Tumor Therapy with Digital Twin Technology,2025,https://doi.org/10.1145/3733006.3733027,International Conference on Health Big Data,0
+A,openalex,1,Digital Twin Models in Atrial Fibrillation: Charting the Future of Precision Therapy?,2025,https://doi.org/10.3390/jpm15060256,Journal of Personalized Medicine,37
+A,openalex,1,A Patient-Specific Digital Twin for Adaptive Radiotherapy of Non-Small Cell Lung Cancer,2026,https://doi.org/10.1016/j.ijrobp.2026.06.1272,International Journal of Radiation Oncology*Biology*Physics,0
+A,openalex,1,Medical World Model,2025,https://doi.org/10.1109/iccv51701.2025.00779,IEEE/CVF International Conference on Computer Vision (ICCV),42
+A,openalex,1,Medical World Models for Disease Dynamics: A Literature Review,2026,https://doi.org/10.2139/ssrn.7452778,SSRN Electronic Journal,0
+A,openalex,1,Medical World Model: From Passive Prediction to Active Simulation in Medicine,2026,https://doi.org/10.20944/preprints202604.2168.v1,Preprints.org,6
+A,openalex,1,PulmoWorld: An Asynchronous Multimodal Medical World Model for Longitudinal Pneumonia Dynamics,2026,https://doi.org/10.48550/arxiv.2610.38289,arXiv,0
+A,openalex,1,The 1st MICCAI Workshop on Medical World Model (MWM4MICCAI 2026),2026,https://doi.org/10.13140/rg.2.2.11296.14084,,0
+A,openalex,1,ChronoMedicalWorld: A Medical World Model for Learning Patient Trajectories from Longitudinal Care Data,2026,https://doi.org/10.48550/arxiv.2605.21963,arXiv,18
+A,openalex,1,Stereotactic grounding for JEPA-type medical world models: an IVT-informed hypothesis for oral oncology,2026,https://doi.org/10.5281/zenodo.23376220,Zenodo (CERN European Organization for Nuclear Research),1
+A,openalex,1,"Patient, Place, Prior (P$^3$): What Counts as Personalization in Medical World Models?",2026,https://doi.org/10.48550/arxiv.2610.09194,arXiv,1
+A,openalex,1,Medical World Models in the Framework of the Hamouda Informational Gravity Model (HIGM): Towards Scale-Invariant Thermodynamic Medicine,2026,https://doi.org/10.13140/rg.2.2.26542.88641,,0
+A,openalex,1,A World Model of Radiologist Reading for Medical Image Representation Learning,2026,https://doi.org/10.48550/arxiv.2605.23992,arXiv,5
+A,openalex,1,A Real-world Dataset and Benchmark For Foundation Model Adaptation in Medical Image Classification,2023,https://doi.org/10.1038/s41597-023-02460-0,Scientific Data,145
+A,openalex,1,DISC-MedLLM: Bridging General Large Language Models and Real-World Medical Consultation,2023,https://doi.org/10.48550/arxiv.2308.14346,arXiv,200
+A,openalex,1,A generalist foundation model and database for open-world medical image segmentation,2025,https://doi.org/10.1038/s41551-025-01497-3,Nature Biomedical Engineering,67
+A,openalex,1,A Model of Medical Care around the World,2022,https://doi.org/10.9734/bpi/mono/978-93-5547-887-0,Book Publisher International (a part of SCIENCEDOMAIN International),0
+A,openalex,1,Medical cannabis regulation: an overview of models around the world with emphasis on the Brazilian scenario,2022,https://doi.org/10.1186/s42238-022-00142-z,Journal of Cannabis Research,97
+A,openalex,1,LeJEPA + I-JEPA: A World-Model-Grounded Multi-Agent Framework for Medical AGI,2026,https://doi.org/10.5281/zenodo.20101619,Zenodo (CERN European Organization for Nuclear Research),0
+A,openalex,1,Moving Away from the “Medical Model”: The Development and Revision of the World Health Organization’s Classification of Disability,2019,https://doi.org/10.1353/bhm.2019.0028,Bulletin of the history of medicine,107
+A,openalex,1,Evaluating A Continuing Medical Education Program: New World Kirkpatrick Model Approach,2019,https://doi.org/10.32327/ijmess/8.4.2019.17,"International Journal of Management, Economics and Social Sciences",56
+A,openalex,1,Building the world’s first truly global medical foundation model,2025,https://doi.org/10.1038/s41591-025-03859-5,Nature Medicine,30
+A,openalex,1,MIRA: Medical Time Series Foundation Model for Real-World Health Data,2025,https://doi.org/10.52202/085713-3296,neural information processing systems,59
+A,openalex,1,"Modeling the Whole Person: Unresolved Questions in Current Medical, Physiological, and Health World Models and a Response from the Human Function World Model",2026,https://doi.org/10.5281/zenodo.23290872,Zenodo (CERN European Organization for Nuclear Research),2
+A,openalex,1,Organization models of providing medical care to elderly patients: world practice,2026,https://doi.org/10.37586/2686-8636-1-2026-80-93,Russian Journal of Geriatric Medicine,1
+A,openalex,1,A Generalist World Model of Human Anatomy from Sparse Medical Observations,2026,https://doi.org/10.48550/arxiv.2612.04833,King Abdullah University of Science and Technology Repository (King Abdullah University of Science and Technology),0
+A,openalex,1,Medical real-world data governance-Construction of common data model,2026,https://doi.org/10.3760/cma.j.cn112338-20260402-00221,PubMed,0
+A,openalex,1,"In silico clinical trials in orthopaedics and musculoskeletal medicine: a scoping review of virtual cohort generation, model credibility and clinical validation",2026,https://doi.org/10.17605/osf.io/8sm45,Open Science Framework,0
+A,openalex,1,Credibility of In Silico Trial Technologies—A Theoretical Framing,2019,https://doi.org/10.1109/jbhi.2019.2949888,IEEE Journal of Biomedical and Health Informatics,90
+A,openalex,1,Credibility assessment of in silico clinical trials for medical devices,2024,https://doi.org/10.1371/journal.pcbi.1012289,PLoS Computational Biology,91
+A,openalex,1,"In Silico Clinical Trials in Drug Development: Virtual Patients, Applications, and Regulatory Convergence",2026,https://doi.org/10.1002/cpt.70492,Clinical Pharmacology & Therapeutics,2
+A,openalex,1,In Silico Trial for Preclinical Evaluation of an Automated Weaning Protocol,2026,https://doi.org/10.18416/automed.2026.2505,Infinite Science GmbH,0
+A,openalex,1,Generation of a Virtual Cohort of Patients for in Silico Trials of Acute Ischemic Stroke Treatments,2023,https://doi.org/10.3390/app131810074,Applied Sciences,16
+A,openalex,1,"SIMCor. Deliverable 10.1: In-silico trial impact assessment framework (ECRIN, M12)",2021,https://doi.org/10.5281/zenodo.6353627,Zenodo (CERN European Organization for Nuclear Research),1
+A,openalex,1,Generation of a virtual cohort of TAVI patients for in silico trials: a statistical shape and machine learning analysis,2024,https://doi.org/10.1007/s11517-024-03215-8,Medical & Biological Engineering & Computing,16
+A,openalex,1,The potential synergies between synthetic data and in silico trials in relation to generating representative virtual population cohorts,2023,https://doi.org/10.1088/2516-1091/acafbf,Progress in Biomedical Engineering,22
+A,openalex,1,In Silico Trials,2026,https://doi.org/10.1007/978-3-032-09180-2_23,Springer eBooks,0
+A,openalex,1,Framework for Patient-Device Model-Based In Silico Clinical Trials in Mechanical Ventilation: A Case Study,2026,https://doi.org/10.21203/rs.3.rs-10840046/v1,Research Square,0
+A,openalex,1,"Developing and Validating a Model of Humeral Stem Primary Stability, Intended for In Silico Clinical Trials",2024,https://doi.org/10.1007/s10439-024-03452-w,Annals of Biomedical Engineering,14
+A,openalex,1,Toward trustworthy medical device in silico clinical trials: a hierarchical framework for establishing credibility and strategies for overcoming key challenges,2024,https://doi.org/10.3389/fmed.2024.1433372,Frontiers in Medicine,44
+A,openalex,1,In-Silico Trials for Treatment of Acute Ischemic Stroke,2020,https://doi.org/10.3389/fneur.2020.558125,Frontiers in Neurology,64
+A,openalex,1,In-silico trial of intracranial flow diverters replicates and expands insights from conventional clinical trials,2021,https://doi.org/10.1038/s41467-021-23998-w,Nature Communications,105
+A,openalex,1,The future of in silico trials and digital twins in medicine,2025,https://doi.org/10.1093/pnasnexus/pgaf123,PNAS Nexus,60
+A,openalex,1,"Digital twins, synthetic patient data, and in-silico trials: can they empower paediatric clinical trials?",2025,https://doi.org/10.1016/j.landig.2025.01.007,The Lancet Digital Health,102
+A,openalex,1,Prospective in silico trials identify combined SK and K 2 P channel block as an effective strategy for atrial fibrillation cardioversion,2024,https://doi.org/10.1113/jp287124,The Journal of Physiology,11
+A,openalex,1,In silico trials for treatment of acute ischemic stroke: Design and implementation,2021,https://doi.org/10.1016/j.compbiomed.2021.104802,Computers in Biology and Medicine,36
+A,openalex,1,Assessing the importance of sex and disease-specific anatomy in electrophysiology and mechanical simulations with a newly developed public virtual cohort of four-chamber heart models,2026,https://doi.org/10.1371/journal.pcbi.1014325,PLoS Computational Biology,3
+A,openalex,1,In Silico Clinical Trials in the Orthopedic Device Industry: From Fantasy to Reality?,2021,https://doi.org/10.1007/s10439-021-02787-y,Annals of Biomedical Engineering,42
+A,openalex,1,An automated computational pipeline for generating large-scale cohorts of patient-specific ventricular models in electromechanical in silico trials,2026,https://doi.org/10.1016/j.cmpb.2026.109290,Computer Methods and Programs in Biomedicine,16
+A,openalex,1,Advancing in Silico Clinical Trials for Regulatory Adoption and Innovation,2024,https://doi.org/10.1109/jbhi.2024.3486538,IEEE Journal of Biomedical and Health Informatics,26
+A,openalex,1,Possible Contexts of Use for In Silico Trials Methodologies: A Consensus-Based Review,2021,https://doi.org/10.1109/jbhi.2021.3090469,IEEE Journal of Biomedical and Health Informatics,93
+A,openalex,1,In silico thrombectomy trials for acute ischemic stroke,2022,https://doi.org/10.1016/j.cmpb.2022.107244,Computer Methods and Programs in Biomedicine,22
+A,openalex,1,des-ist: A Simulation Framework to Streamline Event-Based In Silico Trials,2021,https://doi.org/10.1007/978-3-030-77967-2_53,Lecture notes in computer science,4
+A,openalex,1,In Silico Clinical Trials in Drug Development: A Systematic Review,2025,https://doi.org/10.1007/s43441-025-00893-w,Therapeutic Innovation & Regulatory Science,27
+A,openalex,1,A philosophical introduction to in-silico clinical trials,2026,https://doi.org/10.1007/s13194-026-00758-5,European Journal for Philosophy of Science,0
+A,openalex,1,Synthetic Data Generation for AI-Driven In Silico Models,2026,https://doi.org/10.1007/978-3-032-22648-8_8,"Simulation foundations, methods and applications",0
+A,openalex,1,An open source statistical web application for validation and analysis of virtual cohorts,2025,https://doi.org/10.1038/s41598-025-99720-3,Scientific Reports,1
+A,openalex,1,Artificial Intelligence Based in silico Clinical Trials for Vaccines,2025,https://doi.org/10.26434/chemrxiv-2025-3nh8w,ChemRxiv,5
+A,openalex,1,In Silico Clinical Trial for Osteoporosis Treatments to Prevent Hip Fractures: Simulation of the Placebo Arm,2024,https://doi.org/10.1007/s10439-024-03636-4,Annals of Biomedical Engineering,5
+A,openalex,1,A Credibility Assessment Plan for an In Silico Model that Predicts the Dose–Response Relationship of New Tuberculosis Treatments,2022,https://doi.org/10.1007/s10439-022-03078-w,Annals of Biomedical Engineering,12
+A,openalex,1,Virtual clinical trials in medical imaging: a review,2020,https://doi.org/10.1117/1.jmi.7.4.042805,Journal of medical imaging,302
+A,openalex,1,Advancing treatment of retinal disease through in silico trials,2023,https://doi.org/10.1088/2516-1091/acc8a9,Progress in Biomedical Engineering,13
+A,openalex,1,"A framework for multi-scale intervention modeling: virtual cohorts, virtual clinical trials, and model-to-model comparisons",2024,https://doi.org/10.3389/fsysb.2023.1283341,Frontiers in Systems Biology,19
+A,openalex,1,In Silico Clinical-Trials: Advancing Validation for Regulatory Approval,2025,https://doi.org/10.1515/cdbme-2025-0202,Current Directions in Biomedical Engineering,0
+B,openalex,1,Rebuilding Reality: A Systematic Review of Real-to-Sim Digital Twins for Training and Evaluating Robot Manipulation Policies,2026,https://doi.org/10.70251/hyjr2348.46524541,American Journal of Student Research,0
+B,openalex,1,RoboTwin: Dual-Arm Robot Benchmark with Generative Digital Twins,2025,https://doi.org/10.1109/cvpr52734.2025.02575,IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings,303
+B,openalex,1,Toward Cognitive Digital Twin System of Human-Robot Collaboration Manipulation,2024,https://doi.org/10.1109/tase.2024.3452149,IEEE Transactions on Automation Science and Engineering,31
+B,openalex,1,Framework for Real-Time Robotic Manipulation in the Metaverse Using Digital Twins and Reinforcement Learning,2026,https://doi.org/10.1201/9781003557555-8,Routledge eBooks,0
+B,openalex,1,Twin-DAgger: Synergizing Digital Twins and Human Corrections for Efficient Robot Manipulation,2026,https://doi.org/10.1007/978-3-032-37314-4_7,Lecture notes in computer science,0
+B,openalex,1,RoboMIND: Benchmark on Multi-embodiment Intelligence Normative Data for Robot Manipulation,2025,https://doi.org/10.15607/rss.2025.xxi.152,Robotics: Science and Systems,366
+B,openalex,1,SyncTwin: Fast Digital Twin Construction and Synchronization for Safe Robotic Manipulation,2026,https://doi.org/10.1109/lra.2026.3752338,IEEE Robotics and Automation Letters,7
+B,openalex,1,TwinRL: Digital Twin–Driven Reinforcement Learning for Real-World Robotic Manipulation,2026,https://doi.org/10.1145/3767308.3835436,ACM International Conference on Multimedia (ACM MM),16
+B,openalex,1,A Framework for Digital Twin-based Robotic Cloth Manipulation,2025,https://doi.org/10.1007/s10846-025-02317-1,Journal of Intelligent & Robotic Systems,2
+B,openalex,1,An Intelligent Edge-based Digital Twin for Robotics,2020,https://doi.org/10.1109/gcwkshps50303.2020.9367549,IEEE Globecom Workshops (GC Wkshps),74
+B,openalex,1,RoboDojo: A Unified Sim-and-Real Benchmark for Comprehensive Evaluation of Generalist Robot Manipulation Policies,2026,https://doi.org/10.48550/arxiv.2607.04434,arXiv,329
+B,openalex,1,A high-fidelity digital twin for robotic manipulation based on 3D Gaussian Splatting,2026,https://doi.org/10.55092/rl20260013,Robot Learning,6
+B,openalex,1,A Survey on AI-Driven Digital Twins in Industry 4.0: Smart Manufacturing and Advanced Robotics,2021,https://doi.org/10.3390/s21196340,Sensors,624
+B,openalex,1,"Towards next generation digital twin in robotics: Trends, scopes, challenges, and future",2023,https://doi.org/10.1016/j.heliyon.2023.e13359,Heliyon,210
+B,openalex,1,A digital twin-driven human-robot collaborative assembly approach in the wake of COVID-19,2021,https://doi.org/10.1016/j.jmsy.2021.02.011,Journal of Manufacturing Systems,142
+B,openalex,1,Robo Eval: Where Robotic Manipulation Meets Structured and Scalable Evaluation,2026,https://doi.org/10.1109/icra57385.2026.11697082,Proceedings - IEEE International Conference on Robotics and Automation/Proceedings,73
+B,openalex,1,RoboTwin: Dual-Arm Robot Benchmark with Generative Digital Twins (Early Version),2025,https://doi.org/10.1007/978-3-031-91813-1_17,Lecture notes in computer science,137
+B,openalex,1,Triple Regression for Camera Agnostic Sim2Real Robot Grasping and Manipulation Tasks,2023,https://doi.org/10.48550/arxiv.2309.09017,arXiv,0
+B,openalex,1,ForceTwin: Physics-informed Digital Twins for Robotic Manipulation from Instrumented Human Interaction,2026,https://doi.org/10.48550/arxiv.2609.21751,arXiv,7
+B,openalex,1,RMBench: Memory-Dependent Robotic Manipulation Benchmark with Insights into Policy Design,2026,https://doi.org/10.48550/arxiv.2603.01229,arXiv,142
+B,openalex,1,"Robot digital twin systems in manufacturing: Technologies, applications, trends and challenges",2025,https://doi.org/10.1016/j.rcim.2025.103103,Robotics and Computer-Integrated Manufacturing,87
+B,openalex,1,Digital Twin Technology for Robot Grasping in Complex Environments,2026,https://doi.org/10.4108/eai.24-4-2026.2364998,"International Conference on Mechanics, Electronics Engineering and Automation (ICMEEA)",0
+B,openalex,1,"Digital Twin and 3D Digital Twin: Concepts, Applications, and Challenges in Industry 4.0 for Digital Twin",2024,https://doi.org/10.3390/computers13040100,Computers,148
+B,openalex,1,GaussTwin: Unified Simulation and Correction with Gaussian Splatting for Robotic Digital Twins,2026,https://doi.org/10.1109/icra57385.2026.11696587,Proceedings - IEEE International Conference on Robotics and Automation/Proceedings,8
+B,openalex,1,ManiFlow: A General Robot Manipulation Policy via Consistency Flow Training,2025,https://doi.org/10.48550/arxiv.2509.01819,Conference on Robot Learning,90
+B,openalex,1,Enhancement of Control Performance for Degraded Robot Manipulators Using Digital Twin and Proximal Policy Optimization,2024,https://doi.org/10.1109/access.2024.3359268,IEEE Access,25
+B,openalex,1,A Survey on Deep Reinforcement Learning Algorithms for Robotic Manipulation,2023,https://doi.org/10.3390/s23073762,Sensors,424
+B,openalex,1,Digital Twin: A Comprehensive Survey of Security Threats,2022,https://doi.org/10.1109/comst.2022.3171465,IEEE Communications Surveys & Tutorials,1544
+B,openalex,1,"Exploring the synergies between collaborative robotics, digital twins, augmentation, and industry 5.0 for smart manufacturing: A state-of-the-art review",2024,https://doi.org/10.1016/j.rcim.2024.102769,Robotics and Computer-Integrated Manufacturing,437
+B,openalex,1,A digital twin-driven human–robot collaborative assembly-commissioning method for complex products,2021,https://doi.org/10.1007/s00170-021-08211-y,The International Journal of Advanced Manufacturing Technology,72
+B,openalex,1,Value-Driven Robotic Digital Twins in Cyber–Physical Applications,2020,https://doi.org/10.1109/tii.2020.3011062,IEEE Transactions on Industrial Informatics,60
+B,openalex,1,Digital twin for human-robot collaboration enhancement in manufacturing systems: Literature review and direction for future developments,2023,https://doi.org/10.1016/j.cie.2023.109764,Computers & Industrial Engineering,167
+B,openalex,1,RAMP: A Benchmark for Evaluating Robotic Assembly Manipulation and Planning,2023,https://doi.org/10.1109/lra.2023.3330611,IEEE Robotics and Automation Letters,39
+B,openalex,1,MATTERIX: toward a digital twin for robotics-assisted chemistry laboratory automation,2025,https://doi.org/10.1038/s43588-025-00924-4,Nature Computational Science,26
+B,openalex,1,Toward Visually Realistic Simulation: A Benchmark for Evaluating Robot Manipulation in Simulation,2026,https://doi.org/10.48550/arxiv.2605.06311,arXiv,9
+B,openalex,1,Correlation Is Not Agreement: Rethinking World Models as Robot Policy Evaluators,2026,https://doi.org/10.48550/arxiv.2612.26425,arXiv,0
+B,openalex,1,Hri-Free: Cognitive Robotic Simulation for Evaluating Embodied Social Attention Models,2025,https://doi.org/10.1109/icra55743.2025.11127539,Proceedings - IEEE International Conference on Robotics and Automation/Proceedings,2
+B,openalex,1,Vision-Language-Action Models for Robotics: A Review Towards Real-World Applications,2025,https://doi.org/10.1109/access.2025.3609980,IEEE Access,315
+B,openalex,1,World model for robot learning: A comprehensive survey,2026,https://doi.org/10.1177/02783649261488980,The International Journal of Robotics Research,110
+B,openalex,1,Ctrl-World: A Controllable Generative World Model for Robot Manipulation,2026,https://doi.org/10.48550/arxiv.2510.10125,International Conference on Learning Representations,352
+B,openalex,1,Scalable Policy Evaluation with Video World Models,2025,https://doi.org/10.48550/arxiv.2511.11520,arXiv,47
+B,openalex,1,REALM: A Real-to-Sim Validated Benchmark for Generalization in Robotic Manipulation,2026,https://doi.org/10.1109/lra.2026.3692088,IEEE Robotics and Automation Letters,45
+B,openalex,1,Validating Robotics Simulators on Real-World Impacts,2022,https://doi.org/10.1109/lra.2022.3174367,IEEE Robotics and Automation Letters,86
+B,openalex,1,AutoEval: Autonomous Evaluation of Generalist Robot Manipulation Policies in the Real World,2025,https://doi.org/10.48550/arxiv.2503.24278,Conference on Robot Learning,111
+B,openalex,1,FLARE: Robot Learning with Implicit World Modeling,2025,https://doi.org/10.48550/arxiv.2505.15659,Conference on Robot Learning,238
+B,openalex,1,Sim-to-Real Transfer in Robotics: Addressing the Gap between Simulation and Real-World Performance,2024,https://doi.org/10.54660/.ijfmr.2024.5.1.33-39,Journal of Frontiers in Multidisciplinary Research,36
+B,openalex,1,WORLD MODELS AND EMBODIED AI FOR ROBOTICS: BRIDGING SIMULATION AND REALITY,2026,https://doi.org/10.63665/rh.v7i2.99,Research Hub,0
+B,openalex,1,Uncertainty-Aware Robotic World Model Makes Offline Model-Based Reinforcement Learning Work on Real Robots,2025,https://doi.org/10.48550/arxiv.2504.16680,arXiv,39
+B,openalex,1,On the Evaluation of Generative Robotic Simulations,2024,https://doi.org/10.48550/arxiv.2410.08172,arXiv,5
+B,openalex,1,Evaluating Gemini Robotics Policies in a Veo World Simulator,2025,https://doi.org/10.48550/arxiv.2512.10675,arXiv,112
+B,openalex,1,A Vision-Language-Action-Critic Model for Robotic Real-World Reinforcement Learning,2025,https://doi.org/10.48550/arxiv.2509.15937,arXiv,129
+B,openalex,1,Closing the Sim-to-Real Loop: Adapting Simulation Randomization with Real World Experience,2019,https://doi.org/10.1109/icra.2019.8793789,Proceedings - IEEE International Conference on Robotics and Automation/Proceedings,822
+B,openalex,1,World Value Models for Robotic Manipulation,2026,https://doi.org/10.48550/arxiv.2606.24742,arXiv,19
+B,openalex,1,Robot Learning From Randomized Simulations: A Review,2022,https://doi.org/10.3389/frobt.2022.799893,Frontiers in Robotics and AI,286
+B,openalex,1,DreamGen: Unlocking Generalization in Robot Learning through Video World Models,2025,https://doi.org/10.48550/arxiv.2505.12705,Conference on Robot Learning,392
+B,openalex,1,ManiSkill3: GPU Parallelized Robotics Simulation and Rendering for Generalizable Embodied AI,2024,https://doi.org/10.48550/arxiv.2410.00425,arXiv,479
+B,openalex,1,World Models for Robotic Manipulation: A Survey,2026,https://doi.org/10.1002/smb2.70053,SmartBot,20
+B,openalex,1,SIMPLE: Simulation-Based Policy Learning and Evaluation for Humanoid Loco-manipulation,2026,https://doi.org/10.48550/arxiv.2606.08278,arXiv,54
+B,openalex,1,Digital Twin-Driven Safety Evaluation of Quadruped Robots in Complex Sewer Environments via Real-to-Sim Modeling,2026,https://doi.org/10.1109/icce-taiwan71481.2026.11652389,IEEE International Conference on Consumer Electronics - Taiwan (ICCE-Taiwan),0
+B,openalex,1,PointWorld: Scaling 3D World Models for In-The-Wild Robotic Manipulation,2026,https://doi.org/10.1109/cvpr54509.2026.01939,IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings,186
+B,openalex,1,THE COLOSSEUM: A Benchmark for Evaluating Generalization for Robotic Manipulation,2024,https://doi.org/10.15607/rss.2024.xx.133,Robotics: Science and Systems,312
+B,openalex,1,Isaac Gym: High Performance GPU-Based Physics Simulation For Robot Learning,2021,https://doi.org/10.48550/arxiv.2108.10470,arXiv,2652
+B,openalex,1,A Step Toward World Models: A Survey on Robotic Manipulation,2025,https://doi.org/10.36227/techrxiv.176240565.55307163/v2,TechRxiv,45
+C,openalex,1,Causal Digital Twin Networks for Interpretable Cardiac Abnormality Detection Through Topology-Aware Morphological Inference and Counterfactual Hemodynamic Simulations,2026,https://doi.org/10.1109/icssas68835.2026.11559430,International Conference on Self Sustainable Artificial Intelligence Systems (ICSSAS),0
+C,openalex,1,Innovative Application of Knowledge Graph-Driven Causal Inference in Digital Twin of Chronic Disease Progression,2025,https://doi.org/10.54254/2753-8818/2025.25630,Theoretical and Natural Science,1
+C,openalex,1,Reliable counterparts: efficiently testing causal relationships in digital twins,2022,https://doi.org/10.1145/3550356.3561589,ACM/IEEE International Conference on Model Driven Engineering Languages and Systems Companion (MODELS-C),7
+C,openalex,1,Causal inference and digital twins: a roadmap for the future of clinical trials,2026,https://doi.org/10.1038/s41746-026-02871-4,npj Digital Medicine,14
+C,openalex,1,Causal Digital Twins: Real-Time Counterfactuals for Industrial Process Optimization,2025,https://openalex.org/W7216338552,Journal of Computer Science and Technology Studies,5
+C,openalex,1,Causal Falsification of Digital Twins,2023,https://doi.org/10.48550/arxiv.2301.07210,arXiv,3
+C,openalex,1,Causal Population Health Digital Twin System,2026,https://doi.org/10.62311/nesx/rb-53sep-978-81-17475-47-8,,0
+C,openalex,1,Causal Semantic Communication for Digital Twins: A Generalizable Imitation Learning Approach,2023,https://doi.org/10.1109/jsait.2023.3336538,IEEE Journal on Selected Areas in Information Theory,73
+C,openalex,1,Counterfactual Structural Causal Digital Twins for Personalized Oral Cancer Recurrence Surveillance in Edge-Enabled Healthcare IoT Systems,2026,https://doi.org/10.1109/jiot.2026.3747285,IEEE Internet of Things Journal,0
+C,openalex,1,BAYESIAN DEEP LEARNING FOR DYNAMIC SYSTEMS: CAUSAL DISCOVERY AND DIGITAL TWINS,2026,https://doi.org/10.25394/pgs.33103685,Purdue,0
+C,openalex,1,Causal Inference and Digital-Twin MRV Architectures for Biodiversity Conservation in Andean Coffee Landscapes,2026,https://doi.org/10.55677/ijlsar/v05i03y2026-07,International Journal of Life Science and Agriculture Research,1
+C,openalex,1,Modeling Adaptive Cyber Fraud Patterns Using Causal Inference and Digital Twin Simulations in Critical Infrastructure Protection Systems.,2025,https://doi.org/10.56726/irjmets81350,International Research Journal of Modernization in Engineering Technology and Science,0
+C,openalex,1,A Survey on Causal Inference,2021,https://doi.org/10.1145/3444944,ACM Transactions on Knowledge Discovery from Data,833
+C,openalex,1,Counterfactual Enabled Neuro-Symbolic Digital Twins for Intelligent Industrial Maintenance,2026,https://doi.org/10.32604/cmc.2026.083649,"Computers, Materials & Continua",0
+C,openalex,1,A Quantum Edge Federated Graph Transformer for Generative and Causal Digital Twin Healthcare,2026,https://doi.org/10.48084/etasr.16010,"Engineering, Technology & Applied Science Research",5
+C,openalex,1,Personal Health Twin OS: A Privacy-Preserving Edge-to-Cloud Framework for Causal Whole-Body Digital Twins,2025,https://doi.org/10.22541/au.175856987.78051400/v1,Authorea,0
+C,openalex,1,Concepts and applications of digital twins in healthcare and medicine,2024,https://doi.org/10.1016/j.patter.2024.101028,Patterns,260
+C,openalex,1,Intervention-Conditioned Counterfactual Human Digital Twin Generator,2026,https://doi.org/10.48550/arxiv.2610.40664,arXiv,0
+C,openalex,1,Knowing the Cause: Structural Causal Invariants and Counterfactual Safety in Clinical Decision Support,2026,https://doi.org/10.5281/zenodo.23429639,Zenodo (CERN European Organization for Nuclear Research),5
+C,openalex,1,Counterfactual Cross-Validation: Stable Model Selection Procedure for Causal Inference Models,2020,https://doi.org/10.48550/arxiv.1909.05299,International Conference on Machine Learning,29
+C,openalex,1,A Safety-Aware Digital Twin Framework for Mortality Risk Prediction and Counterfactual Analysis in Intensive Care,2026,https://doi.org/10.1016/j.procs.2026.09.442,Procedia Computer Science,0
+C,openalex,1,A Causal-Inference-Driven AI Framework for Soft-Immersive Collaborative and Generative Learning in Higher Education,2026,https://doi.org/10.1145/3856604.3856631,International Conference on Educational Technology and Artificial Intelligence (ICETAI),0
+C,openalex,1,"Counterfactual Dosing with Causal Digital Twins under Patient Heterogeneity, Disease Evolution, and Time-Varying Treatment Response",2026,https://doi.org/10.51847/xwr5phgaut,Pharmacophore,0
+C,openalex,1,Agentic Clinical Digital Twin Simulation System,2026,https://doi.org/10.62311/nesx/rb-19sep-978-81-17475-81-2,,0
+C,openalex,1,The philosophical foundations of digital twinning,2025,https://doi.org/10.1017/dce.2025.4,Data-Centric Engineering,50
+C,openalex,1,Estimating treatment effects and recommending safe drug policies in prostate cancer inpatients: a causal inference approach towards digital twins,2026,https://doi.org/10.1007/s13721-026-00763-x,Network Modeling Analysis in Health Informatics and Bioinformatics,1
+C,openalex,1,Enhancing randomized clinical trials with digital twins,2025,https://doi.org/10.1038/s41540-025-00592-0,npj Systems Biology and Applications,85
+C,openalex,1,Adversarial Network Imagination: Causal LLMs and Digital Twins for Proactive Telecom Mitigation,2026,https://doi.org/10.48550/arxiv.2602.13203,arXiv,3
+C,openalex,1,"Verification, Validation, and Uncertainty Quantification (VVUQ) of Physiologically Based Pharmacokinetic Models for Theranostic Digital Twins: Toward Reliable Model-Informed Treatment Planning for Radiopharmaceutical Therapies",2025,https://doi.org/10.1016/j.cpet.2025.08.004,PET Clinics,17
+C,openalex,1,Credibility consideration for digital twins in manufacturing,2022,https://doi.org/10.1016/j.mfglet.2022.11.009,Manufacturing Letters,104
+C,openalex,1,Predictive digital twins with quantified uncertainty for patient-specific decision making in oncology,2026,https://doi.org/10.1016/j.jcp.2026.114937,Journal of Computational Physics,20
+C,openalex,1,"The verification, validation, and uncertainty quantification framework of the EAST tokamak diagnostic system",2026,https://doi.org/10.1088/1361-6587/ae904c,Plasma Physics and Controlled Fusion,0
+C,openalex,1,Digital Twin Concepts with Uncertainty for Nuclear Power Applications,2021,https://doi.org/10.3390/en14144235,Energies,178
+C,openalex,1,Enhanced multi-fidelity modeling for digital twin and uncertainty quantification,2023,https://doi.org/10.1016/j.probengmech.2023.103525,Probabilistic Engineering Mechanics,40
+C,openalex,1,Data-driven physics-informed neural networks: A digital twin perspective,2024,https://doi.org/10.1016/j.cma.2024.117075,Computer Methods in Applied Mechanics and Engineering,129
+C,openalex,1,Digital Twin Technology,2024,https://doi.org/10.62311/nesx/rb-978-81-973329-0-6,,1
+C,openalex,1,"Testing, Evaluation, Verification and Validation (TEVV) of Digital Twins: A Comprehensive Framework",2025,https://doi.org/10.48550/arxiv.2507.04555,arXiv,16
+C,openalex,1,Digital Twins: State-of-the-Art and Future Directions for Modeling and Simulation in Engineering Dynamics Applications,2020,https://doi.org/10.1115/1.4046739,"ASCE-ASME Journal of Risk and Uncertainty in Engineering Systems, Part B: Mechanical Engineering",506
+C,openalex,1,Toward an Experimental Digital Twin of Fibrin Networks: Computational Verification and Prospective Hydraulic Validation,2026,https://doi.org/10.5281/zenodo.23548630,Zenodo (CERN European Organization for Nuclear Research),0
+C,openalex,1,Uncertainty Quantification and Runtime Monitoring Using Environment-Aware Digital Twins,2021,https://doi.org/10.1007/978-3-030-83723-5_6,Lecture notes in computer science,21
+C,openalex,1,Digital twin-enabled error and uncertainty mapping for 3D scanning,2024,https://doi.org/10.1016/j.precisioneng.2024.03.007,Precision Engineering,13
+C,openalex,1,Adaptive multi-domain uncertainty quantification for digital twin water forecasting,2025,https://doi.org/10.1016/j.mlwa.2025.100812,Machine Learning with Applications,8
+C,openalex,1,Verification and Validation of Rotating Machinery Using Digital Twin,2024,https://doi.org/10.1115/1.4063892,"ASCE-ASME Journal of Risk and Uncertainty in Engineering Systems, Part B: Mechanical Engineering",16
+C,openalex,1,Digital Twins and Drug Development,2026,https://doi.org/10.4274/nts.galenos.2026.95866,Nuclear Medicine Seminars,0
+C,openalex,1,Earth-System Digital Twins for Verifiable Gigaton-Scale Carbon Removal through Enhanced Weathering,2026,https://doi.org/10.62311/nesx/rp8jy-30072026,International Journal of Academic and Industrial Research Innovations(IJAIRI),73
+C,openalex,1,FROM VIRTUAL LABS TO DIGITAL TWINS BUILDING CONFIDENCE THROUGH VERIFICATION & VALIDATION,2026,https://doi.org/10.5281/zenodo.20711557,Zenodo (CERN European Organization for Nuclear Research),0
+C,openalex,1,Introducing digital twins to agriculture,2021,https://doi.org/10.1016/j.compag.2020.105942,Computers and Electronics in Agriculture,934
+C,openalex,1,Integration of digital twins and physical AI in cyber-physical systems,2026,https://doi.org/10.1016/j.iswa.2026.200649,Intelligent Systems with Applications,30
+C,openalex,1,Uncertainty quantification in real-time parameter updating for digital twins using Bayesian inverse mapping models,2024,https://doi.org/10.1007/s11071-024-10608-9,Nonlinear Dynamics,36
+C,openalex,1,Dual-Regulator Conformal Prediction for Medical Digital Twin Uncertainty,2026,https://doi.org/10.1109/rams50514.2026.11424517,Annual Reliability and Maintainability Symposium (RAMS),0
+C,openalex,1,Bounds and Prediction Intervals for Individual Treatment Effects,2025,https://openalex.org/W7130288423,ResearchWorks at the University of Washington (University of Washington),0
+C,openalex,1,Sharp bounds on the relative treatment effect for ordinal outcomes,2019,https://doi.org/10.1111/biom.13148,Biometrics,31
+C,openalex,1,Classifying Treatment Responders: Bounds and Algorithms,2025,https://doi.org/10.1145/3690624.3709191,ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD),8
+C,openalex,1,Generalization Bounds and Representation Learning for Estimation of Potential Outcomes and Causal Effects,2020,https://doi.org/10.48550/arxiv.2001.07426,arXiv,120
+C,openalex,1,Sharp Bounds for Treatment Effect Generalization under Outcome Distribution Shift,2026,https://doi.org/10.48550/arxiv.2602.09595,Proceedings of Machine Learning Research,6
+C,openalex,1,Bounds on distributional treatment effect parameters using panel data with an application on job displacement,2020,https://doi.org/10.1016/j.jeconom.2020.02.005,Journal of Econometrics,20
+C,openalex,1,Estimation of Bounds on Potential Outcomes For Decision Making,2020,https://doi.org/10.48550/arxiv.1910.04817,International Conference on Machine Learning,2
+C,openalex,1,Estimating Functionals of the Joint Distribution of Potential Outcomes with Optimal Transport,2023,https://doi.org/10.48550/arxiv.2311.09435,RePEc: Research Papers in Economics,4
+C,openalex,1,Bounds on the conditional and average treatment effect with unobserved confounding factors,2022,https://doi.org/10.1214/22-aos2195,The Annals of Statistics,119
+C,openalex,1,The promises of multiple experiments: identifying joint distribution of potential outcomes,2026,https://doi.org/10.1093/jrsssb/qkag118,Journal of the Royal Statistical Society Series B (Statistical Methodology),15
+C,openalex,1,Distributionally Robust Treatment Effect,2025,https://doi.org/10.48550/arxiv.2512.12781,arXiv,1
+C,openalex,1,Bounds on treatment effects in regression discontinuity designs with a manipulated running variable,2020,https://doi.org/10.3982/qe1079,Quantitative Economics,78
+C,openalex,1,Individual Treatment Effect and Response to Treatment: Identification and Prediction,2026,https://doi.org/10.5281/zenodo.22071404,Zenodo (CERN European Organization for Nuclear Research),0
+C,openalex,1,The identification region of the potential outcome distributions under instrument independence,2021,https://doi.org/10.1016/j.jeconom.2021.03.006,Journal of Econometrics,39
+C,openalex,1,Identification and Bounding of Joint Expectation over Potential Outcomes,2026,https://doi.org/10.48550/arxiv.2611.07536,arXiv,0
+C,openalex,1,A distributional perspective on Pearl’s causal hierarchy: From marginal to joint and individualized potential outcomes,2026,https://doi.org/10.1016/j.slads.2026.100031,Statistical Learning and Data Science,1
+C,openalex,1,Partial Identification of Distributional Treatment Effects in Panel Data using Copula Equality Assumptions,2024,https://doi.org/10.2139/ssrn.5005675,SSRN Electronic Journal,0
+C,openalex,1,Bounds on Representation-Induced Confounding Bias for Treatment Effect Estimation,2024,https://doi.org/10.48550/arxiv.2311.11321,International Conference on Learning Representations,33
+C,openalex,1,Partial Identification of Treatment-Effect Distributions with Count-Valued Outcomes,2023,https://doi.org/10.3386/w31005,National Bureau of Economic Research,1
+C,openalex,1,Estimating Potential Outcome Distributions with Collaborating Causal Networks,2022,https://doi.org/10.48550/arxiv.2110.01664,Transactions on machine learning research,14
+C,openalex,1,Bounds and Sensitivity Analysis of the Causal Effect Under Outcome-Independent MNAR Confounding,2025,https://doi.org/10.48550/arxiv.2410.06726,Proceedings of Machine Learning Research,0
+C,openalex,1,Estimation of individual treatment effect via Gaussian mixture model,2020,https://openalex.org/W3107104638,HKBU Institutional Repository (Hong Kong Baptist University),0
+C,openalex,1,Distributional Treatment Effect with Latent Rank Invariance,2024,https://doi.org/10.48550/arxiv.2403.18503,RePEc: Research Papers in Economics,1
+C,openalex,1,A General Framework for Identifying the Joint Potential Outcome Distribution through Support Restrictions,2026,https://doi.org/10.48550/arxiv.2611.31900,arXiv,0
+C,openalex,1,"Bounds on Average and Quantile Treatment Effects on Duration Outcomes Under Censoring, Selection, and Noncompliance",2019,https://doi.org/10.1080/07350015.2019.1609975,Journal of Business and Economic Statistics,30
+C,openalex,1,Sharp Bounds for the Marginal Treatment Effect with Sample Selection,2019,https://doi.org/10.48550/arxiv.1904.08522,RePEc: Research Papers in Economics,0
+C,openalex,1,DiffPO: A causal diffusion model for learning distributions of potential outcomes,2024,https://doi.org/10.52202/079017-1384,neural information processing systems,35
+C,openalex,1,Nonparametric Point Identification of Treatment Effect Distributions via Rank Stickiness,2026,https://doi.org/10.48550/arxiv.2604.21548,arXiv,2
+C,openalex,1,Generalization bounds and algorithms for estimating conditional average treatment effect of dosage,2022,https://doi.org/10.48550/arxiv.2205.14692,arXiv,14
+C,openalex,1,Sharp Bounds and Covariate Adjustment for Ordinal Outcomes in Stratified Randomized Experiments,2027,https://doi.org/10.5705/ss.202025.0495,Statistica Sinica,0
+C,openalex,1,"The Probability of Mediated Shift: Identification, Sharp Bounds, and Their Classification for a Tie-Adjusted Mediation Estimand",2026,https://doi.org/10.48550/arxiv.2612.23807,arXiv,1
+C,openalex,1,SyncTwin: Treatment Effect Estimation with Longitudinal Outcomes,2021,https://openalex.org/W3211818473,neural information processing systems,38
+C,openalex,1,"The benefits, risks and bounds of personalizing the alignment of large language models to individuals",2024,https://doi.org/10.1038/s42256-024-00820-y,Nature Machine Intelligence,367
+C,openalex,1,Beyond conditional averages: Estimating the individual causal effect distribution,2025,https://doi.org/10.1515/jci-2024-0007,Journal of Causal Inference,7
+C,openalex,1,Bounds on treatment effects on transitions,2025,https://doi.org/10.1920/wp.cem.2015.0115,,1
+C,openalex,1,Conformal Inference for Counterfactuals and Individual Treatment Effects with Experiment Attrition,2026,https://doi.org/10.2139/ssrn.6503641,SSRN Electronic Journal,0
+C,openalex,1,Confounding-Valid Conformal Inference for Counterfactual KPIs in Wireless Networks,2026,https://doi.org/10.48550/arxiv.2609.05073,arXiv,2
+C,openalex,1,Application of Dragonnet and Conformal Inference for Estimating Individualized Treatment Effects for Personalized Stroke Prevention: Retrospective Cohort Study,2025,https://doi.org/10.2196/50627,JMIR Cardio,4
+C,openalex,1,Adaptive Conformal Inference Under Distribution Shift,2021,https://doi.org/10.48550/arxiv.2106.00170,neural information processing systems,1172
+C,openalex,1,Counterfactually Fair Conformal Prediction,2026,https://doi.org/10.48550/arxiv.2510.08724,International Conference on Artificial Intelligence and Statistics,5
+C,openalex,1,On counterfactual inference with unobserved confounding,2022,https://doi.org/10.48550/arxiv.2211.08209,arXiv,15
+C,openalex,1,Counterfactual Prediction for Bundle Treatment,2020,https://openalex.org/W3106254775,neural information processing systems,62
+C,openalex,1,Randomisation inference beyond the sharp null: bounded null hypotheses and quantiles of individual treatment effects,2023,https://doi.org/10.1093/jrsssb/qkad080,Journal of the Royal Statistical Society Series B (Statistical Methodology),64
+C,openalex,1,Enhanced Inference for Distributions and Quantiles of Individual Treatment Effects in Various Experiments,2026,https://doi.org/10.1080/01621459.2026.2615997,Journal of the American Statistical Association,12
+C,openalex,1,Distributional conformal prediction,2021,https://doi.org/10.1073/pnas.2107794118,Proceedings of the National Academy of Sciences,271
+C,openalex,1,"Matrix Completion, Counterfactuals, and Factor Analysis of Missing Data",2021,https://doi.org/10.1080/01621459.2021.1967163,Journal of the American Statistical Association,202
+C,openalex,1,A Hierarchy of Graphical Models for Counterfactual Inferences,2025,https://doi.org/10.52202/085713-4362,neural information processing systems,5
+C,openalex,1,CONFIDE: CONformal Free Inference for Distribution-Free Estimation in Causal Competing Risks,2026,https://doi.org/10.3390/math14020383,Mathematics,4
+C,openalex,1,"From allostatic agents to counterfactual cognisers: active inference, biological regulation, and the origins of cognition",2020,https://doi.org/10.1007/s10539-020-09746-2,Biology & Philosophy,186
+C,openalex,1,Individualised Counterfactual Examples Using Conformal Prediction Intervals,2025,https://doi.org/10.48550/arxiv.2505.22326,Proceedings of Machine Learning Research,4
+C,openalex,1,Conformal Prediction for Causal Effects of Continuous Treatments,2025,https://doi.org/10.52202/085713-0057,neural information processing systems,35
+C,openalex,1,Adaptive Conformal Inference by Betting,2024,https://doi.org/10.48550/arxiv.2412.19318,International Conference on Machine Learning,33
+C,openalex,1,CausalGuard: Conformal Inference under Graph Uncertainty,2026,https://doi.org/10.48550/arxiv.2605.21928,arXiv,3
+C,openalex,1,CausalPatch a counterfactual framework for estimating individual treatment effects of enterprise talent in security patch deployment on vulnerability exploitation risk,2026,https://doi.org/10.1007/s44443-026-01404-z,Journal of King Saud University - Computer and Information Sciences,0
+C,openalex,1,Counterfactual Generative Models for Time-Varying Treatments,2024,https://doi.org/10.1145/3637528.3671950,ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD),33
+C,openalex,1,VLUCI: Variational Learning of Unobserved Confounders for Counterfactual Inference,2025,https://doi.org/10.1007/978-981-96-6948-6_3,Communications in computer and information science,0
+D,openalex,1,Understanding Treatment Response Heterogeneity Using Crossover Randomized Controlled Trials: A Primer for Exercise and Nutrition Scientists,2025,https://doi.org/10.1123/ijsnem.2025-0041,International Journal of Sport Nutrition and Exercise Metabolism,26
+D,openalex,1,Are there interindividual differences in the reactive hypoglycaemia response to breakfast? A replicate crossover trial,2024,https://doi.org/10.1007/s00394-024-03467-y,European Journal of Nutrition,11
+D,openalex,1,Directions for Exercise Treatment Response Heterogeneity and Individual Response Research,2021,https://doi.org/10.1055/a-1548-7026,International Journal of Sports Medicine,37
+D,openalex,1,Inter‐ and intra‐individual variability of the acute glucose response to postprandial exercise in healthy adults: A replicate crossover trial,2026,https://doi.org/10.1113/ep093894,Experimental Physiology,0
+D,openalex,1,Albuminuria Responses to Dapagliflozin in Patients With Type 2 Diabetes: A Crossover Trial,2025,https://doi.org/10.1001/jamanetworkopen.2025.1689,JAMA Network Open,11
+D,openalex,1,"Tiotropium treatment for bronchiectasis: a randomised, placebo-controlled, crossover trial",2021,https://doi.org/10.1183/13993003.02184-2021,European Respiratory Journal,44
+D,openalex,1,Heterogeneity in Blood Pressure Response to 4 Antihypertensive Drugs: A Randomized Clinical Trial,2023,https://doi.org/10.1001/jama.2023.3322,JAMA,103
+D,openalex,1,Individual effects of a nutritional supplementation blend on sleep in professional under-17 footballers: a replicate crossover trial,2026,https://doi.org/10.1080/24733938.2026.2741064,Science and Medicine in Football,0
+D,openalex,1,Concerns regarding the standard deviation of individual responses for assessing treatment response heterogeneity,2025,https://doi.org/10.1152/japplphysiol.00485.2025,Journal of Applied Physiology,5
+D,openalex,1,"The Existence of Treatment Response Heterogeneity Should Neither Be Dismissed Nor Presumed: Illustration in Multi‐Period Crossover Design Trials of Metabolic, Nutritional, Glycemic, and Pharmacologic Interventions",2026,https://doi.org/10.1002/pst.70150,Pharmaceutical Statistics,0
+D,openalex,1,Isometric exercise and pain in patellar tendinopathy: A randomized crossover trial,2019,https://doi.org/10.1016/j.jsams.2019.09.015,Journal of science and medicine in sport,113
+D,openalex,1,Treatment effect heterogeneity in cluster randomized trials,2023,https://openalex.org/W7112680854,Digital Access to Scholarship at Harvard (DASH) (Harvard University),0
+D,openalex,1,Misconceptions about variance comparisons for exploring the presence of treatment response heterogeneity in randomized controlled trials,2026,https://doi.org/10.1152/japplphysiol.01002.2025,Journal of Applied Physiology,4
+D,openalex,1,Exercise-Induced Improvements in Postprandial Glucose Response Are Blunted by Pre-Exercise Hyperglycemia: A Randomized Crossover Trial in Healthy Individuals,2020,https://doi.org/10.3389/fendo.2020.566548,Frontiers in Endocrinology,10
+D,openalex,1,Evaluation of Differences in Individual Treatment Response in Schizophrenia Spectrum Disorders: A Meta-analysis,2019,https://doi.org/10.1001/jamapsychiatry.2019.1530,JAMA Psychiatry,88
+D,openalex,1,Sample size and power calculation for testing treatment effect heterogeneity in cluster randomized crossover designs,2024,https://doi.org/10.1177/09622802241247736,Statistical Methods in Medical Research,4
+D,openalex,1,A Series of Personalized Melatonin Supplement Interventions for Poor Sleep: Feasibility Randomized Crossover Trial for Personalized N-of-1 Treatment,2025,https://doi.org/10.2196/58192,JMIR Formative Research,4
+D,openalex,1,"Extending the I-squared statistic to describe treatment effect heterogeneity in cluster, multi-centre randomized trials and individual patient data meta-analysis",2020,https://doi.org/10.1177/0962280220948550,Statistical Methods in Medical Research,29
+D,openalex,1,"Design, analysis, and interpretation of treatment response heterogeneity in personalized nutrition and obesity treatment research",2023,https://doi.org/10.1111/obr.13635,Obesity Reviews,25
+D,openalex,1,Inflammatory Cytokine Responses to 6 Wks of Increased Dairy Intake in Individuals with Overweight and Obesity–A Randomized Crossover Trial,2025,https://doi.org/10.1016/j.tjnut.2025.10.040,Journal of Nutrition,5
+D,openalex,1,Addressing heterogeneity in amyotrophic lateral sclerosis CLINICAL TRIALS,2020,https://doi.org/10.1002/mus.26801,Muscle & Nerve,131
+D,openalex,1,Music for autism: a protocol for an international randomized crossover trial on music therapy for children with autism,2023,https://doi.org/10.3389/fpsyt.2023.1256771,Frontiers in Psychiatry,20
+D,openalex,1,Assessing Heterogeneity of Treatment Effect in Real-World Data,2023,https://doi.org/10.7326/m22-1510,Annals of Internal Medicine,46
+D,openalex,1,Is the Ergogenic Effect of Caffeine on Vertical Jump Height Replicable? A Preregistered Randomized Crossover Replication in Collegiate Athletes,2026,https://doi.org/10.3390/nu18244189,Nutrients,0
+D,openalex,1,"Individual responses: transparency is welcome, but inference needs replication and modeling",2025,https://doi.org/10.1152/japplphysiol.00953.2025,Journal of Applied Physiology,2
+D,openalex,1,A clinical practice model of music therapy to address psychosocial functioning for persons with dementia: model development and randomized clinical crossover trial,2019,https://doi.org/10.17077/etd.59oh-y06y,,5
+D,openalex,1,Efficiency Enhancement in Testing Treatment Efficacy Across Multiple Populations Using Treatment Crossover Data,2026,https://doi.org/10.1002/sim.70651,Statistics in Medicine,0
+D,openalex,1,Designing Robust Physiotherapy Trials: When and How to Use the Randomized Crossover Model,2026,https://doi.org/10.46743/1540-580x.2902,Internet Journal of Allied Health Sciences and Practice,0
+D,openalex,1,Averaged versus individualized: pragmatic N-of-1 design as a method to investigate individual treatment response,2023,https://doi.org/10.1007/s13194-023-00559-0,European Journal for Philosophy of Science,4
+D,openalex,1,Machine learning analysis plans for randomised controlled trials: detecting treatment effect heterogeneity with strict control of type I error,2020,https://doi.org/10.1186/s13063-020-4076-y,Trials,27
+D,openalex,1,"Comparative shotgun metagenomic analysis of the feline fecal microbiome in response to fresh, dry, and wet diets in a randomized crossover trial",2026,https://doi.org/10.3389/fmicb.2026.2000915,Frontiers in Microbiology,1
+D,openalex,1,Towards precision medicine in migraine: Recent therapeutic advances and potential biomarkers to understand heterogeneity and treatment response,2023,https://doi.org/10.1016/j.pharmthera.2023.108523,Pharmacology & Therapeutics,38
+D,openalex,1,Assessing the effect of tACS with cognitive exercise in dementia population: a statistical perspective on crossover trial analysis,2026,https://openalex.org/W7155582176,Mspace (University of Manitoba),0
+D,openalex,1,"Evaluating treatment effect modifiers using data from randomized two-sequence, two-period crossover clinical trials: application to a diabetes study",2025,https://doi.org/10.1093/jrsssc/qlae072,Journal of the Royal Statistical Society Series C (Applied Statistics),2
+D,openalex,1,Detecting Heterogeneity of Intervention Effects Using Analysis and Meta-analysis of Differences in Variance Between Trial Arms,2021,https://doi.org/10.1097/ede.0000000000001401,Epidemiology,69
+D,openalex,1,"Influence of Lumbar Mobilizations During the Nordic Hamstring Exercise on Hamstring Measures of Knee Flexor Strength, Failure Point, and Muscle Activity: A Randomized Crossover Trial",2020,https://doi.org/10.1016/j.jmpt.2020.09.005,Journal of Manipulative and Physiological Therapeutics,10
+D,openalex,1,To Cluster or Not to Cluster? A Comparison of Approaches to Targeting Type 2 Diabetes Glucose-Lowering Therapy in the TriMaster Crossover Trial,2026,https://doi.org/10.2337/dc26-0118,Diabetes Care,2
+D,openalex,1,Modeling the metabolic trajectory of patients with type 1 diabetes using digital twins and markov models,2025,https://openalex.org/W7250529972,Padova Digital University Archive (Ateneo di Padova),0
+D,openalex,1,BEYOND THE ALGORITHM: A SYSTEMATIC REVIEW OF AI-DRIVEN DIGITAL TWINS IN GLYCEMIC CONTROL AND DECISION SUPPORT FOR TYPE 1 DIABETES,2026,https://doi.org/10.31435/ijitss.4(52).2026.6584,International Journal of Innovative Technologies in Social Science,0
+D,openalex,1,The Potential of Digital Twins for Pediatric Rare Diseases,2026,https://doi.org/10.1002/psp4.70234,CPT: Pharmacometrics & Systems Pharmacology,4
+D,openalex,1,Formal Verification and Runtime Monitoring Framework for Digital Twin-Based Predictive Healthcare Using Spiking Neural Networks,2026,https://doi.org/10.5281/zenodo.18319089,Zenodo (CERN European Organization for Nuclear Research),0
+D,openalex,1,Digital twins of the cirrhotic patient: coupling portal hemodynamic modeling with longitudinal clinical data for individualized decompensation risk and in silico trial design,2026,https://doi.org/10.3389/fmed.2026.2006872,Frontiers in Medicine,0
+D,openalex,1,Deployable Online Reinforcement Learning Algorithms for Use-inspired Research in Digital Health,2026,https://openalex.org/W7164254894,Digital Access to Scholarship at Harvard (DASH) (Harvard University),0
+D,openalex,1,An Integrated Framework for AI and Predictive Analytics in Supply Chain Management,2024,https://doi.org/10.32628/ijsrssh243671,International Journal of Scientific Research in Humanities and Social Sciences,55
+D,openalex,1,Artificial intelligence virtual cells as a new paradigm in nephrology: from multiomics integration to clinical translation,2026,https://doi.org/10.23876/j.krcp.25.316,Kidney Research and Clinical Practice,1
+D,openalex,1,Cyber-Medical Systems for AI-Driven Precision and Preventive Healthcare,2026,https://doi.org/10.36227/techrxiv.176948389.97362819/v1,TechRxiv,0
+D,openalex,1,Reinforcement Learning in Practice: Opportunities and Challenges,2022,https://doi.org/10.48550/arxiv.2202.11296,arXiv,76
+D,openalex,1,DTR-Bench: An in silico Environment and Benchmark Platform for Reinforcement Learning Based Dynamic Treatment Regime,2024,https://doi.org/10.48550/arxiv.2405.18610,arXiv,18
+D,openalex,1,Advancements in reinforcement learning for clinical decision-making in healthcare: a systematic review,2026,https://doi.org/10.1007/s44248-026-00112-3,Discover Data,3
+D,openalex,1,Prior-informed optimization of treatment recommendation via bandit algorithms trained on large language model-processed historical records,2025,https://doi.org/10.48550/arxiv.2510.19014,arXiv,1
+D,openalex,1,Reinforcement Learning in the Real World: A Survey of Statistical Challenges and Future Directions,2026,https://doi.org/10.48550/arxiv.2601.15353,arXiv,10
+D,openalex,1,A hybrid reinforcement learning and knowledge graph framework for financial risk optimization in healthcare systems,2025,https://doi.org/10.1038/s41598-025-14355-8,Scientific Reports,28
+D,openalex,1,LLM-Based Multi-Agent Systems for Clinical Workflows: A Survey of AI Hospitals,2026,https://doi.org/10.18653/v1/2026.acl-long.2123,Proceedings of the conference - Association for Computational Linguistics. Meeting,7
+D,openalex,1,"Sovereign Edge Systems in Practice: Dual-Core Architectures, Verification Regimes, and the 2027–2028 Transition (Volume 2)",2026,https://doi.org/10.5281/zenodo.24852226,Zenodo (CERN European Organization for Nuclear Research),1
+D,openalex,1,The causality game: Formalizing causal inference as interactive scientific exploration,2024,https://doi.org/10.82992/intellectum/handle.10818.8566,Intellectum (Universidad de La Sabana),0
+D,openalex,1,BIPV for the Built Heritage in Italy,2026,https://doi.org/10.1109/ssd69655.2026.11559050,"International Multi-Conference on Systems, Signals & Devices (SSD)",0
+A,pubmed,1,Digital Twin-Enabled Personalized Nutrition Improves Metabolic Dysfunction-Associated Fatty Liver Disease in Type 2 Diabetes: Results of a 1-Year Randomized Controlled Study,2023,PMID:37778441,Endocrine practice : official journal of the American College of Endocrinology and the American Association of Clinical Endocrinologists,
+A,pubmed,1,A digital twin of glimepiride for personalized and stratified diabetes treatment,2025,PMID:41132528,Frontiers in pharmacology,
+A,pubmed,1,Digital twin for personalized medicine development,2025,PMID:40851640,Frontiers in digital health,
+A,pubmed,1,Digital Twin of the Female Pelvic Floor,2024,PMID:39544359,Open journal of obstetrics and gynecology,
+A,pubmed,1,The Digital Twin: A Potential Solution for the Personalized Diagnosis and Treatment of Musculoskeletal System Diseases,2023,PMID:37370558,"Bioengineering (Basel, Switzerland)",
+A,pubmed,1,Digital Twin Models for Cancer,2027,PMID:43052674,"Methods in molecular biology (Clifton, N.J.)",
+A,pubmed,1,Human Digital Twin for Personalized Elderly Type 2 Diabetes Management,2023,PMID:36983097,Journal of clinical medicine,
+A,pubmed,1,A digital twin for microwave liver treatment replanning,2026,PMID:42047917,International journal of computer assisted radiology and surgery,
+A,pubmed,1,Digital Twin in Healthcare: A Study for Chronic Wound Management,2023,PMID:37549083,IEEE journal of biomedical and health informatics,
+A,pubmed,1,Challenges and directions for digital twin implementation in otorhinolaryngology,2024,PMID:38703196,European archives of oto-rhino-laryngology : official journal of the European Federation of Oto-Rhino-Laryngological Societies (EUFOS) : affiliated with the German Society for Oto-Rhino-Laryngology - Head and Neck Surgery,
+A,pubmed,1,Digital twin creation of a proton therapy treatment environment with hybrid LiDAR and RGB 3D camera,2025,PMID:40817419,Journal of applied clinical medical physics,
+A,pubmed,1,The Digital Twin in Medicine: A Key to the Future of Healthcare?,2022,PMID:35911407,Frontiers in medicine,
+A,pubmed,1,Digital Twin for Automatic Transportation in Industry 4.0,2021,PMID:34065011,"Sensors (Basel, Switzerland)",
+A,pubmed,1,PerioTwin-DeltaCRED: a validation-aware physiological digital twin for longitudinal periodontal treatment response prediction,2026,PMID:42798377,Frontiers in physiology,
+A,pubmed,1,Developing Lifestyle-Focused Digital Twin Archetypes in Heart Care,2025,PMID:40200489,Studies in health technology and informatics,
+A,pubmed,1,Development and validation of a digital twin of the human lower jaw under impact loading by using non-linear finite element analyses,2023,PMID:37922761,Journal of the mechanical behavior of biomedical materials,
+A,pubmed,1,Digital twin framework for postural tachycardia syndrome and autonomic disorders,2025,PMID:41142154,Frontiers in neurology,
+A,pubmed,1,Developing a Cancer Digital Twin: Supervised Metastases Detection From Consecutive Structured Radiology Reports,2022,PMID:35310959,Frontiers in artificial intelligence,
+A,pubmed,1,Predictive computational framework to provide a digital twin for personalized cardiovascular medicine,2025,PMID:40855240,Communications medicine,
+A,pubmed,1,An agricultural digital twin for mandarins demonstrates the potential for individualized agriculture,2024,PMID:38378798,Nature communications,
+A,pubmed,1,Digital twin learning health systems and multimodal biomarkers transform pain care,2025,PMID:41086340,Pain,
+A,pubmed,1,Digital Twin and Artificial Intelligence Technologies to Assess the Type IA Endoleak,2025,PMID:41595934,"Bioengineering (Basel, Switzerland)",
+A,pubmed,1,Digital Twin Cognition: AI-Biomarker Integration in Biomimetic Neuropsychology,2025,PMID:41149170,"Biomimetics (Basel, Switzerland)",
+A,pubmed,1,CrohnTwin-X: An explainable digital twin framework for predicting postoperative recurrence in Crohn's disease using multi-omics and clinical features,2026,PMID:42030700,Computer methods and programs in biomedicine,
+A,pubmed,1,A Generative Patient Digital Twin for Sequential Treatment of Oropharyngeal Squamous Carcinomas,2025,PMID:41282842,medRxiv : the preprint server for health sciences,
+A,pubmed,1,Lung-DT: An AI-Powered Digital Twin Framework for Thoracic Health Monitoring and Diagnosis,2024,PMID:38339678,"Sensors (Basel, Switzerland)",
+A,pubmed,1,"DYNAMO Framework: Advancing non-invasive, rapid calibration in cardiac digital twin technology",2025,PMID:40945219,Computers in biology and medicine,
+A,pubmed,1,Graph Representation Forecasting of Patient's Medical Conditions: Toward a Digital Twin,2021,PMID:34603366,Frontiers in genetics,
+A,pubmed,1,What Is a Digital Twin? Experimental Design for a Data-Centric Machine Learning Perspective in Health,2022,PMID:36361936,International journal of molecular sciences,
+A,pubmed,1,Resolution-enhanced multi-core fiber imaging learned on a digital twin for cancer diagnosis,2024,PMID:38298866,Neurophotonics,
+A,pubmed,1,An individualized digital twin of a patient for transdermal fentanyl therapy for chronic pain management,2023,PMID:36897525,Drug delivery and translational research,
+A,pubmed,1,Toward Real-World Voice Disorder Classification,2023,PMID:37099463,IEEE transactions on bio-medical engineering,
+A,pubmed,1,Artificial Intelligence in the Management of Heart Failure,2025,PMID:40345521,Journal of cardiac failure,
+A,pubmed,1,EPPIC: an evolving system of early detection and optimal management,1996,PMID:8782288,Schizophrenia bulletin,
+A,pubmed,1,The use of environmental exposure chambers in studies related to ocular surface effects,2023,PMID:37459277,Current opinion in allergy and clinical immunology,
+A,pubmed,1,Altered white matter functional network in nicotine addiction,2023,PMID:36716553,Psychiatry research,
+A,pubmed,1,Essential functions of the human self model are implemented in the prefrontal cortex,1999,PMID:10487788,Consciousness and cognition,
+A,pubmed,1,Simulation and forecasting models of COVID-19 taking into account spatio-temporal dynamic characteristics: A review,2022,PMID:36330112,Frontiers in public health,
+A,pubmed,1,Championing Civility in the Clinical Learning Environment: Evaluation of a Novel Training Program,2024,PMID:39240790,Academic medicine : journal of the Association of American Medical Colleges,
+A,pubmed,1,Globalization of Craniofacial Plastic Surgery: Foreign Mission Programs for Cleft Lip and Palate,2015,PMID:26080114,The Journal of craniofacial surgery,
+A,pubmed,1,Cardiac unloading models for myocardial reverse remodeling,2026,PMID:42420652,Basic research in cardiology,
+A,pubmed,1,Pharmacogenomic genotypes define genetic ancestry in patients and enable population-specific genomic implementation,2020,PMID:31506565,The pharmacogenomics journal,
+A,pubmed,1,Clinical Factors Associated With Long-Term OCT Variability in Glaucoma,2023,PMID:37454784,American journal of ophthalmology,
+A,pubmed,1,DEXTENZA versus Topical Steroid or Antihistamine Therapy for Treatment of Allergic Conjunctivitis,2024,PMID:38375441,"Clinical ophthalmology (Auckland, N.Z.)",
+A,pubmed,1,"Development and validation of a real-world model to predict 1-year Level 3 (severe) hypoglycaemia risk in adults with diabetes (the iNPHORM study, United States)",2023,PMID:37409569,"Diabetes, obesity & metabolism",
+A,pubmed,1,Clustering uncertain overlapping symptoms of multiple diseases in clinical diagnosis,2024,PMID:39650487,PeerJ. Computer science,
+A,pubmed,1,Perspectives of specialists and family physicians in interprofessional teams in caring for patients with multimorbidity: a qualitative study,2020,PMID:32253205,CMAJ open,
+A,pubmed,1,"Medical Scribes, Provider and Patient Experience, and Patient Throughput: a Trial in an Academic General Internal Medicine Practice",2020,PMID:31808131,Journal of general internal medicine,
+A,pubmed,1,Scientific collaboration dynamics in a national scientific system,2015,PMID:27829692,Scientometrics,
+A,pubmed,1,Allergic rhinitis: the eligible candidate to mite immunotherapy in the real world,2017,PMID:28239397,"Allergy, asthma, and clinical immunology : official journal of the Canadian Society of Allergy and Clinical Immunology",
+A,pubmed,1,Short- and Long-Range Connections Differentially Modulate the Dynamics and State of Small-World Networks,2021,PMID:35145389,Frontiers in computational neuroscience,
+A,pubmed,1,Informatics in radiology: an information model of the DICOM standard,2011,PMID:20980665,"Radiographics : a review publication of the Radiological Society of North America, Inc",
+A,pubmed,1,Estimating real-world performance of a predictive model: a case-study in predicting mortality,2020,PMID:32734165,JAMIA open,
+A,pubmed,1,"North End Community Health Centre in Halifax, NS: Relationship-based care goes beyond collaborative care to address patient needs",2019,PMID:31413040,Canadian family physician Medecin de famille canadien,
+A,pubmed,1,Framing obesity a disease: Indirect effects of affect and controllability beliefs on weight bias,2018,PMID:29795457,International journal of obesity (2005),
+A,pubmed,1,Viability of Open Large Language Models for Clinical Documentation in German Health Care: Real-World Model Evaluation Study,2024,PMID:39195570,JMIR medical informatics,
+A,pubmed,1,T-World Virtual Human Cardiomyocyte. II. Organ-Scale Simulations and Applications,2026,PMID:41948815,Circulation research,
+A,pubmed,1,Team-based learning (TBL) in health professions education: A systematic review on its conceptual elements and outcomes,2025,PMID:40435273,Medical teacher,
+A,pubmed,1,Economic Modeling Analysis of an Intensive GDMT Optimization Program in Hospitalized Heart Failure Patients,2023,PMID:37929591,Circulation. Heart failure,
+A,pubmed,1,Application of deep learning-based facial pain recognition model for postoperative pain assessment,2025,PMID:40516197,Journal of clinical anesthesia,
+A,pubmed,1,The Phase 3 INVIGORATE Trial of Reproxalap in Patients with Seasonal Allergic Conjunctivitis,2023,PMID:38105911,"Clinical ophthalmology (Auckland, N.Z.)",
+A,pubmed,1,Multimodal generative AI for interpreting 3D medical images and videos,2025,PMID:40360694,NPJ digital medicine,
+A,pubmed,1,Development and validation of a risk-prediction model for adverse drug reactions in real-world cancer patients treated with anlotinib,2025,PMID:40151494,Therapeutic advances in drug safety,
+A,pubmed,1,Can the ubiquitous power of mobile phones be used to improve health outcomes in developing countries?,2006,PMID:16719925,Globalization and health,
+A,pubmed,1,From theory into practice: insights from a real-world implementation model for tailored exercise prescription in chronic diseases,2025,PMID:41462295,"BMC sports science, medicine & rehabilitation",
+A,pubmed,1,Reproxalap Improves Signs and Symptoms of Allergic Conjunctivitis in an Allergen Chamber: A Real-World Model of Allergen Exposure,2022,PMID:35018093,"Clinical ophthalmology (Auckland, N.Z.)",
+A,pubmed,1,FHIR Standard-Based Oncology Data Model for Cancer Screening: Design and Implementation Study,2025,PMID:41329957,JMIR cancer,
+A,pubmed,1,"SIGNAL: A Scalable, Real-World Model for Rapid Intraoperative Molecular Classification of Gliomas Using Stimulated Raman Histology",2026,PMID:42180331,medRxiv : the preprint server for health sciences,
+A,pubmed,1,"Is phase-specific, community-oriented treatment of early psychosis an economically viable method of improving outcome?",1999,PMID:10442439,Acta psychiatrica Scandinavica,
+A,pubmed,1,Wearable-derived REM sleep as a modifiable risk factor for cardiovascular disease: A multimodal prediction model in the All of Us Research Program,2026,PMID:41791445,Progress in cardiovascular diseases,
+A,pubmed,1,"A joint industry-sponsored data monitoring committee model for observational, retrospective drug safety studies in the real-world setting",2021,PMID:33179845,Pharmacoepidemiology and drug safety,
+C,pubmed,1,Causal inference in genetic trio studies,2020,PMID:32948695,Proceedings of the National Academy of Sciences of the United States of America,
+C,pubmed,1,Towards generative digital twins in biomedical research,2024,PMID:39435342,Computational and structural biotechnology journal,
+C,pubmed,1,Artificial intelligence and computer simulation models in critical illness,2020,PMID:32577412,World journal of critical care medicine,
+C,pubmed,1,Predictive modeling in neurocritical care using causal artificial intelligence,2021,PMID:34316446,World journal of critical care medicine,
+C,pubmed,1,Elucidating multifinal and equifinal pathways to developmental disorders by constructing real-world neurorobotic models,2024,PMID:37857173,Neural networks : the official journal of the International Neural Network Society,
+C,pubmed,1,Importance of Prospective Registries and Clinical Research Networks in the Evolution of Spinal Cord Injury Care,2023,PMID:36576020,Journal of neurotrauma,
+C,pubmed,1,Artificial Intelligence Enabled Lifestyle Medicine in Diabetes Care: A Narrative Review,2025,PMID:40687630,American journal of lifestyle medicine,
+C,pubmed,1,Digital twin-assisted blockchain IoT security model using contrastive and causal learning techniques,2026,PMID:42000899,Scientific reports,
+C,pubmed,1,A digital twin framework for predicting and simulating type 2 diabetes onset using retrospective lifestyle data,2026,PMID:41867483,Frontiers in digital health,
+C,pubmed,1,Model-driven engineering for digital twins: a graph model-based patient simulation application,2024,PMID:39189027,Frontiers in physiology,
+C,pubmed,1,Digital twin simulation modelling shows that mass testing and local lockdowns effectively controlled COVID-19 in Denmark,2024,PMID:39367189,Communications medicine,
+C,pubmed,1,Causal AI-based clinical and radiomic analysis for optimizing patient selection in combined immunotherapy and SABR in early-stage NSCLC: a secondary analysis of the phase II I-SABR trial,2025,PMID:41052882,Journal for immunotherapy of cancer,
+C,pubmed,1,The causal journey: from maps to mechanisms and digital twins,2025,PMID:40928754,"Cerebral cortex (New York, N.Y. : 1991)",
+C,pubmed,1,Detecting Interventional Spatiotemporal Causality in Dynamical Systems,2026,PMID:43052024,"Advanced science (Weinheim, Baden-Wurttemberg, Germany)",
+C,pubmed,1,Causal AI digital twin for bioprocess bottleneck diagnosis via metabolic flexibility and rigidification maps,2026,PMID:42502377,iScience,
+C,pubmed,1,Stage-Dependent Neural Mechanisms in Human Methamphetamine Abstinence: Insights From the Digital Twin Brain Model,2025,PMID:40403824,Biological psychiatry,
+C,pubmed,1,From obstetrics to reproduction: Preliminary Applications and clinical translation of digital twin technology,2026,PMID:43106005,iScience,
+C,pubmed,1,AI digital-twin ecosystem translating gut-microbiome-neuroimmune signals into precision sleep-mood interventions,2026,PMID:42064150,Frontiers in psychiatry,
+C,pubmed,1,"Modeling Diabetes Risk and Progression With Public Health Data: Ontology-Guided, Simulation-Capable Digital Twin Study",2026,PMID:42013028,JMIR medical informatics,
+C,pubmed,1,Digital twin brain reveals state-specific stimulation targets for abnormal brain dynamics in tinnitus,2026,PMID:41664110,BMC medicine,
+C,pubmed,1,American Association for Thoracic Surgery Quality Gateway: A surgeon case study of its application in adult cardiac surgery for quality assurance,2025,PMID:39111691,The Journal of thoracic and cardiovascular surgery,
+C,pubmed,1,HPV-Stratified Causal Digital Twins for Personalized Survival Benefit Estimation in Head and Neck Cancer,2026,PMID:42856410,medRxiv : the preprint server for health sciences,
+C,pubmed,1,Six artificial intelligence innovation strategies applied to autism spectrum disorder research: A narrative review,2026,PMID:42038959,Pediatric investigation,
+C,pubmed,1,Longevitomics as the science of the longevitome: Towards a unified systems science of healthy longevity,2026,PMID:43014623,Mechanisms of ageing and development,
+C,pubmed,1,RCT-Twin-GAN Generates Digital Twins of Randomized Control Trials Adapted to Real-world Patients to Enhance their Inference and Application,2023,PMID:38106089,medRxiv : the preprint server for health sciences,
+C,pubmed,1,Digital Twins for Monitoring Neuromotor Development in Preterm Infants: Conceptual Framework and Proof-of-concept Study,2025,PMID:41128935,Journal of medical systems,
+C,pubmed,1,Toward an evolvable digital twin: a knowledge-driven architecture for optical manufacturing,2026,PMID:42271761,Optics express,
+C,pubmed,1,Material-aware preclinical digital twins for breast cancer: engineered matrices as causal and auditable interfaces,2026,PMID:43094573,Frontiers in bioengineering and biotechnology,
+C,pubmed,1,Causal digital twin modeling of periodontal healing: personalized prediction of low-level laser therapy benefit using a tooth-graph ODE transformer,2026,PMID:41816560,Frontiers in dental medicine,
+C,pubmed,1,The Impact of Nutrition on DNA Methylation: Methodological Challenges in Understanding Cause and Effect,2026,PMID:42588079,Nutrients,
+C,pubmed,1,A data-driven digital twin of emergency department flow to quantify congestion dynamics and test operational resilience,2026,PMID:42802186,Internal and emergency medicine,
+C,pubmed,1,Integrative Computational Approaches to Prostate Cancer with Conditional Reprogramming and AI-Driven Precision Medicine,2026,PMID:42041568,Cells,
+C,pubmed,1,Towards verifiable cancer digital twins: tissue level modeling protocol for precision medicine,2024,PMID:39507514,Frontiers in physiology,
+C,pubmed,1,Digital Twin Technology In Radiology,2026,PMID:40760263,Journal of imaging informatics in medicine,
+C,pubmed,1,Using a Digital Twin of an Electrical Stimulation Device to Monitor and Control the Electrical Stimulation of Cells in vitro,2021,PMID:34957068,Frontiers in bioengineering and biotechnology,
+C,pubmed,1,Creation and application of virtual patient cohorts of heart models,2020,PMID:32448064,"Philosophical transactions. Series A, Mathematical, physical, and engineering sciences",
+C,pubmed,1,Digital twin of brain neural systems: Opportunities for computational mechanics and AI,2026,PMID:43162920,PNAS nexus,
+C,pubmed,1,Construction of Data-Driven Performance Digital Twin for a Real-World Gas Turbine Anomaly Detection Considering Uncertainty,2023,PMID:37571444,"Sensors (Basel, Switzerland)",
+C,pubmed,1,Optimization of Reactive Ink Formulation for Controlled Additive Manufacturing of Copolymer Membrane Functionalization,2024,PMID:39425640,ACS applied materials & interfaces,
+C,pubmed,1,"Intelligent sediment-groundwater digital twin: A systematic review, meta-analysis, and reference architecture for reliable metal pollution risk assessment",2026,PMID:42361392,The Science of the total environment,
+C,pubmed,1,Digital twins and autonomous platforms for nanomaterials synthesis and discovery,2026,PMID:43190921,Discover nano,
+C,pubmed,1,Uncertainty Quantification of Regional Cardiac Tissue Properties in Arrhythmogenic Cardiomyopathy Using Adaptive Multiple Importance Sampling,2021,PMID:34658923,Frontiers in physiology,
+C,pubmed,1,"Digital twins in toxicology: Toward predictive, personalized and real-time risk assessment",2027,PMID:42854864,Toxicology,
+C,pubmed,1,A verification study on the accuracy of virtual thoracic endovascular aneurysm repair procedure,2025,PMID:40706323,Journal of biomechanics,
+C,pubmed,1,"Optical digital twins for disease prevention, diagnosis, therapy, and intervention",2026,PMID:42559365,Journal of biomedical optics,
+C,pubmed,1,Harnessing 12-lead ECG and MRI data to personalise repolarisation profiles in cardiac digital twin models for enhanced virtual drug testing,2025,PMID:39608251,Medical image analysis,
+C,pubmed,1,Digital Twins for Predictive Modelling of Thrombosis and Stroke Risk: Current Approaches and Future Directions,2026,PMID:41663082,Thrombosis and haemostasis,
+C,pubmed,1,Smart technology and multibody simulation for skier safety: a structured narrative review and research roadmap,2026,PMID:42781426,Frontiers in sports and active living,
+C,pubmed,1,"Patient-specific digital twins in aortic disease: integrating computational hemodynamics, immune profiling, and precision endovascular strategy",2026,PMID:42199203,Frontiers in cardiovascular medicine,
+C,pubmed,1,A Probabilistic Digital Twin for Leak Localization in Water Distribution Networks Using Generative Deep Learning,2023,PMID:37448028,"Sensors (Basel, Switzerland)",
+C,pubmed,1,Physiological digital twins require cross-system observation contracts,2026,PMID:43140545,Frontiers in physiology,
+C,pubmed,1,Advances in computational biology approaches for digital modeling of tumor microenvironment,2026,PMID:42949536,Briefings in bioinformatics,
+C,pubmed,1,Uncertainty quantification for patient-specific domain in virtual aortic procedures: application to thoracic endovascular aortic repair,2025,PMID:41391053,Biomechanics and modeling in mechanobiology,
+C,pubmed,1,The Evolution of Digital Twins in Nephrology-Critical Care: A Narrative Review of Emerging Technologies and Clinical Applications,2026,PMID:43193077,Advances in kidney disease and health,
+C,pubmed,1,AI-driven multiscale virtual plant cell modeling: from molecular mechanisms to tissue functions,2026,PMID:41776108,Planta,
+C,pubmed,1,InVAErt networks for amortized inference and identifiability analysis of lumped-parameter haemodynamic models,2025,PMID:40172551,"Philosophical transactions. Series A, Mathematical, physical, and engineering sciences",
+C,pubmed,1,Uncertainty quantification of conduction velocity in models of cardiac spread of activation,2026,PMID:41863714,Medical & biological engineering & computing,
+C,pubmed,1,"Predicting Extreme Environmental Values with Hybrid Models: A Perspective Across Air Quality, Wind Energy, and Sensor Networks",2025,PMID:41228746,"Sensors (Basel, Switzerland)",
+C,pubmed,1,From Detection to Prediction: A Systematic Review of Intelligent Fault Detection in Industrial Conveyor Belt Systems,2026,PMID:43029541,"Sensors (Basel, Switzerland)",
+C,pubmed,1,"A design specification for Critical Illness Digital Twins (CIDTs) to cure sepsis: responding to the National Academies of Sciences, Engineering and Medicine Report ""Foundational Research Gaps and Future Directions for Digital Twins""",2024,PMID:38764598,ArXiv,
+C,pubmed,1,"Review on modelling of thermoset and thermoplastic composites: constitutive equations, processing modelling and multiphysics modelling",2026,PMID:42996442,Discover polymers,
+C,pubmed,1,Data-driven bifurcation handling in physics-based reduced-order vascular hemodynamic models,2026,PMID:41483546,Computer methods and programs in biomedicine,
+C,pubmed,1,Uncertainty-aware temperature field reconstruction from sparse samples and sensing via latent-space enhancement for GIS digital twin applications,2026,PMID:42129435,Scientific reports,
+D,pubmed,1,N of 1: Optimizing Methodology for the Detection of Individual Response Variation in Resistance Training,2024,PMID:38878117,"Sports medicine (Auckland, N.Z.)",
+D,pubmed,1,Personalized (N-of-1) Clinical Trials for Inflammatory Bowel Disease: Opportunities and Challenges,2025,PMID:39303799,Clinical gastroenterology and hepatology : the official clinical practice journal of the American Gastroenterological Association,
+D,pubmed,1,Radiation therapy with phenotypic medicine: towards N-of-1 personalization,2024,PMID:38514762,British journal of cancer,
+D,pubmed,1,Individual responses to topical ibuprofen gel or capsaicin cream for painful knee osteoarthritis: a series of n-of-1 trials,2021,PMID:33197270,"Rheumatology (Oxford, England)",
+D,pubmed,1,Individual Postprandial Glycemic Responses to Diet in n-of-1 Trials: Westlake N-of-1 Trials for Macronutrient Intake (WE-MACNUTR),2021,PMID:34255080,The Journal of nutrition,
+D,pubmed,1,Use of double-blind placebo-controlled N-of-1 trials among stimulant-treated youths in The Netherlands: a descriptive study,2007,PMID:17115147,European journal of clinical pharmacology,
+D,pubmed,1,Predicting response to rhDNase and hypertonic saline in children with cystic fibrosis,2004,PMID:15022126,Pediatric pulmonology,
+D,pubmed,1,Effect of Advanced Footwear Technology Spikes on Sprint Acceleration: A Multiple N-of-1 Trial,2024,PMID:39214886,Sports medicine - open,
+D,pubmed,1,Inter-individual variability in pain perception and sensitivity responses to low-load exercise with an absolute or relative blood flow restriction pressure,2026,PMID:42143607,Journal of sports sciences,
+D,pubmed,1,Do pilocarpine drops help dry mouth in palliative care patients: a protocol for an aggregated series of n-of-1 trials,2013,PMID:24176001,BMC palliative care,
+D,pubmed,1,Dwarfs on the Shoulders of Giants: Bayesian Analysis With Informative Priors in Elite Sports Research and Decision Making,2022,PMID:35368412,Frontiers in sports and active living,
+D,pubmed,1,Digital Twins in Type 1 Diabetes: A Systematic Review,2025,PMID:38887022,Journal of diabetes science and technology,
+D,pubmed,1,ReplayBG: A Digital Twin-Based Methodology to Identify a Personalized Model From Type 1 Diabetes Data and Simulate Glucose Concentrations to Assess Alternative Therapies,2023,PMID:37368794,IEEE transactions on bio-medical engineering,
+D,pubmed,1,Digital-twin based optimization of bolus insulin dosing in pediatric type 1 diabetes: an in silico feasibility study,2025,PMID:41337180,Annual International Conference of the IEEE Engineering in Medicine and Biology Society. IEEE Engineering in Medicine and Biology Society. Annual International Conference,
+D,pubmed,1,Towards a digital twin for precision diabetes care: a phenotypic mapping and virtual representation of a person living with type 1 diabetes in the SFDT1 study,2026,PMID:42951245,Diabetes & metabolism,
+D,pubmed,1,A digital twin-enhanced decision support system improves time-in-range in type 1 diabetes: a randomized clinical trial,2025,PMID:41233385,Scientific reports,
+D,pubmed,1,"Technical, Ethical, Legal, and Societal Challenges With Digital Twin Systems for the Management of Chronic Diseases in Children and Young People",2022,PMID:36315239,Journal of medical Internet research,
+D,pubmed,1,Leveraging artificial intelligence and machine learning to accelerate discovery of disease-modifying therapies in type 1 diabetes,2025,PMID:39694914,Diabetologia,
+D,pubmed,1,Artificial Intelligence in Diabetes Care,2026,PMID:41913548,"Diabetes, obesity & metabolism",
+D,pubmed,1,GluGAN: Generating Personalized Glucose Time Series Using Generative Adversarial Networks,2023,PMID:37134028,IEEE journal of biomedical and health informatics,
+D,pubmed,1,The road ahead for stem cell therapies in type 1 diabetes,2026,PMID:43010164,Diabetic medicine : a journal of the British Diabetic Association,
+D,pubmed,1,Design and In Silico Evaluation of an Exercise Decision Support System Using Digital Twin Models,2024,PMID:38390855,Journal of diabetes science and technology,
+D,pubmed,1,Glucose Predictions Improve Glycemic Control: A Digital Twin Evaluation,2026,PMID:41816915,Diabetes technology & therapeutics,
+D,pubmed,1,Retrieval-Augmented Simulation for Interpreting Probabilistic Digital Twins in Type 1 Diabetes,2026,PMID:42844763,Journal of diabetes science and technology,
+D,pubmed,1,Advances in nanotechnology for the diagnosis and management of autoimmune diseases,2026,PMID:42058731,Asian journal of pharmaceutical sciences,
+D,pubmed,1,Cyber-Physical-Human Systems in Precision Medicine: Advances in Artificial Pancreas for Treatment of Diabetes,2025,PMID:41497252,Annual reviews in control,
+D,pubmed,1,A comprehensive mechanistic multicellular model of the human immune system spanning 11 diseases,2026,PMID:42199427,Frontiers in immunology,
+D,pubmed,1,Artificial intelligence in immunotherapy: revolutionizing diagnostic and therapeutic applications in cancer and autoimmune diseases,2026,PMID:41787197,Clinical and experimental medicine,
+D,pubmed,1,ReplayBG-Web: A Novel Web Interface to Ease the Creation and Use of Digital Twins for Type 1 Diabetes,2026,PMID:42661266,Journal of diabetes science and technology,
+D,pubmed,1,drCORRECT: An Algorithm for the Preventive Administration of Postprandial Corrective Insulin Boluses in Type 1 Diabetes Management,2025,PMID:38158565,Journal of diabetes science and technology,
+D,pubmed,1,Patient-specific deep offline artificial pancreas for blood glucose regulation in type 1 diabetes,2026,PMID:41766716,"Smart health (Amsterdam, Netherlands)",
+D,pubmed,1,Data Augmentation via Digital Twins to Develop Personalized Deep Learning Glucose Prediction Algorithms for Type 1 Diabetes in Poor Data Context,2026,PMID:41269845,IEEE transactions on bio-medical engineering,
+D,pubmed,1,Nonlinear mixed-effects modeling of gastrointestinal glucose absorption for Bayesian digital twin identification,2027,PMID:42976734,Computer methods and programs in biomedicine,

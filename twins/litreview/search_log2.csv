@@ -1,0 +1,21 @@
+source,query,total_hits,retrieved
+arxiv,"abs:""digital twin"" AND abs:""N-of-1""",2,2
+arxiv,"abs:""digital twin"" AND abs:crossover",1,1
+arxiv,"abs:""digital twin"" AND abs:""individual treatment""",3,3
+arxiv,"abs:""digital twin"" AND abs:""noise ceiling""",0,0
+arxiv,"abs:""digital twin"" AND abs:personalization AND abs:""population model""",1,1
+arxiv,"abs:""noise ceiling"" AND abs:""treatment""",0,0
+arxiv,"abs:""world model"" AND abs:repeatability",115,20
+arxiv,"abs:""world model"" AND abs:""paired"" AND abs:""real robot""",22,20
+arxiv,"abs:""individual treatment effect"" AND abs:""replicate""",2,2
+arxiv,"abs:""prediction-powered"" AND abs:robot",22,20
+arxiv,"abs:""prediction-powered"" AND abs:""digital twin""",9,9
+arxiv,"abs:""counterfactual"" AND abs:""second moment""",4,4
+openalex,validating digital twin individual treatment response crossover trial real patients,1142,20
+openalex,repeatability ceiling individual treatment effect prediction replicate crossover,506,20
+openalex,variance components treatment by patient interaction individual response prediction upper bound accuracy,12536,20
+openalex,digital twin personalised prediction versus population average benefit of personalization,1625,20
+openalex,digital twin postprandial glucose repeated meals individual prediction validation,190,20
+openalex,simulated policy evaluation paired real robot trials statistical inference control variates,203,20
+openalex,evaluating counterfactual predictions using repeated measurements same patient different treatments,5167,20
+openalex,reproducibility of postprandial glucose responses duplicate meals continuous glucose monitoring,886,20
