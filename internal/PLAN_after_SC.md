@@ -33,3 +33,7 @@ Fix the numerical threshold and the list of data sets before looking at any resu
 - Both pass: rewrite around the principal result with the real-data study, then choose a journal.
 - Step 1 passes, step 2 fails: a short theory paper, no claim of practical benefit; a venue that accepts this is needed.
 - Step 1 fails: stop.
+
+## Outcome of both steps (2026-12-24)
+- Step 1: partial pass (`novelty/NOVELTY.md`). Theorem 2 and Proposition 1 were not found elsewhere; both are short. The rest has close prior work.
+- Step 2: fail on all three data sets (`../headroom/RESULTS.md`).
