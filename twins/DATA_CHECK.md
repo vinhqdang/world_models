@@ -94,4 +94,5 @@ It has 1878 valid nights for ages 11-14, against 1896 published; the 18-night ga
 replicate. The treatment works on average; a difference between people was not detected.
 
 What this does and does not show: the pooled test had simulated power 0.88 at rho 0.02 per night but only 0.48 at 0.01,
-so a small individual effect is not excluded. It concerns overnight suspension over 42 nights, not other treatments.
+so an individual effect is not excluded. In effect units the limits are wide (SD up to 0.29 against a mean of -0.38;
+see `NOVELTY.md`). It concerns overnight suspension over 42 nights, not other treatments.
