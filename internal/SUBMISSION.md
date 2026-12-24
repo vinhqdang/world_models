@@ -80,7 +80,7 @@ Positive: candid about what is classical and about failed predictions.
 - Prior submissions declared in the cover letter (IJAR and Machine Learning, both desk rejected; this is a re-scoped rewrite).
 - Upload issue fixed during submission: the orcidlink package clashed with the journal's class (\orcidlogo); package removed, ORCIDs kept in the declarations.
 - Internal reviews before submission: paper_sc/REVIEW_r1.md to REVIEW_r12.md (r12: ACCEPT).
-- Status: submitted, awaiting editorial decision.
+- Status: closed, rejected (see Decision below).
 
 ## Known weaknesses to expect from referees
 - Finite-sample accuracy gate failed; claims limited to population identities, solver accuracy, cost and certificate validity under assumptions.
@@ -92,3 +92,13 @@ Positive: candid about what is classical and about failed predictions.
 ## To add at revision (found 2026-12-24, after submission)
 - Cite and contrast WorldKernel (arXiv 2606.10934): also uses positive semidefinite second-moment matrices across interventions to bound counterfactuals. In the parts read, it treats binary outcomes with known marginals, without covariates, finite-sample estimation or dual certificates.
 - Consider citing arXiv 2607.21667, 2610.31706 and 2610.05198 (identification limits and bounds for digital twins and patient world models).
+
+## Decision (reported 2026-12-24)
+- Rejected by Statistics and Computing on an Associate Editor assessment, without referee reports. Editor: Ajay Jasra. Submission ID 149f33d2-9d3e-470c-921a-50a85a11c5d9.
+- Reasons:
+  1. Main contribution hard to identify; no hierarchy among identification, robust prediction, optimisation and certification.
+  2. Increment over covariance completion, minimax estimation, SDP duality and bounded-mean inference not established; explicit comparison with the closest prior work needed.
+  3. No practical benefit on real data: no improvement over calibrated shrinkage (Table 4).
+- Transfer to another Springer Nature journal offered; no journal named in the text received.
+- Recurring across all three rejections: limited contribution or scope, and weak empirical evidence.
+- Plan: internal/PLAN_after_SC.md
