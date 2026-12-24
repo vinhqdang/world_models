@@ -61,7 +61,7 @@ Ngày tìm: 2026-12-24. Bản 2, thay bản đầu cùng ngày. Dạng: narrativ
 
 | Bài | Mức đọc | Đã làm gì | Chưa làm gì (theo phần đã đọc) |
 |---|---|---|---|
-| **Villa-Tamayo et al. 2026** (IFAC J. Syst. Control) | A | Twin T1D trên 72 người, 541 cửa sổ hai tuần. So thay đổi twin dự đoán với thay đổi quan sát được khi áp dụng liệu trình đề xuất; kết luận tương đương trong biên lâm sàng | không đánh giá. Abstract không nhắc tới đối chứng trung bình quần thể hay trần lặp lại. **Phải đọc toàn văn trước khi viết** |
+| **Villa-Tamayo et al. 2026** (IFAC J. Syst. Control) | T | Twin T1D trên 72 người. Twin của hai tuần k dự đoán chỉ số glucose của hai tuần k+1 dưới liệu trình đề xuất; trên 435 lần chuyển, sai lệch trung bình nằm trong biên tương đương (TIR lệch 2,5 điểm, biên 3) | Chỉ kiểm tra sai lệch *trung bình cả nhóm*. Không có đối chứng "không đổi gì" hay bệnh nhân trung bình, không báo cáo độ khớp từng người, không có trần lặp lại. Liệu trình không ngẫu nhiên hoá; bài không nêu cách xử lý việc một người góp nhiều lần chuyển. Tác giả thừa nhận twin có xu hướng đoán lợi ích cao hơn thực tế |
 | Villa-Tamayo et al. 2024 | A | Replay một thử nghiệm crossover, 64 cặp người/chế độ. Bốn chỉ số đạt tương đương, time-below-range không đạt | không đánh giá. Abstract chỉ báo cáo mức nhóm |
 | **Zhao 2026** (rs-11558064) | P | Trần lặp lại trên chính các bữa sáng CGMacros: ρ = 0,799 (0,702-0,867); mô hình đạt 0,54 phần phương sai tin cậy được | Trần cho *mức* đáp ứng. Bài nói rõ không đưa ra kết luận nhân quả. Không có hiệu giữa hai điều trị, không có twin |
 | Mendes-Soares et al. 2019 | S | Dùng tương quan bữa ăn lặp R = 0,66 làm trần cho mô hình cá nhân hoá | không đánh giá |
@@ -173,7 +173,7 @@ AIDE và FLAIR không lặp lại điều trị. Chia một đợt 12 tuần th�
 
 ## 7. Kill test cho G1
 
-1. **Độ mới:** qua một phần. Chưa thấy bài nào làm đủ (a). Còn phải đọc toàn văn Villa-Tamayo 2026; nếu bài đó đã so với bệnh nhân trung bình trên từng người thì G1 gần như hết chỗ.
+1. **Độ mới:** qua, trong phạm vi đã tìm. Đã đọc toàn văn Villa-Tamayo 2026: bài chỉ xét sai lệch trung bình cả nhóm, không so với bệnh nhân trung bình trên từng người.
 2. **Dữ liệu:** **chưa qua.** Cần một bộ ngẫu nhiên hoá, có lặp, đủ biến cho twin; hoặc chấp nhận AIDE/FLAIR với trần lạc quan và nói rõ.
 3. **Độ mạnh:** qua, có điều kiện (`../power/RESULTS.md`). Với rho = 0,19, twin tốt và đúng thang đo thắng được bệnh nhân trung bình (độ mạnh từ 0,80) ở thiết kế kiểu CGMacros và crossover lặp 110 người; AIDE và FLAIR cần rho khoảng 0,3 trở lên. So với bệnh nhân trung bình không cần đo lặp.
 4. **Robot:** tìm theo từ khoá trong 2612.26425 không thấy lời công bố dữ liệu chạy lặp của bài. RoboArena có công bố dữ liệu nhưng chưa kiểm tra có lần chạy lặp từ cùng trạng thái đầu không. Tạm bỏ nhánh robot khỏi G1.
@@ -187,7 +187,7 @@ WorldKernel (2606.10934, tháng 6/2026) chưa được cite trong bài S&C. Trù
 - Một lượt lọc, không có người thứ hai kiểm tra độc lập. Vòng 3 và 4 lọc bằng từ khoá trước khi đọc tiêu đề, nên có thể sót bài dùng thuật ngữ khác.
 - Semantic Scholar bị chặn (HTTP 429). Trích dẫn xuôi bị giới hạn 100 bài mỗi bài gốc, nên thiếu nhiều với SIMPLER (914), Kadian (385), Senn 2015 (231), Sel (213).
 - Đa số bài chính là preprint năm 2026, chưa bình duyệt.
-- Không lấy được toàn văn: cả hai bài Villa-Tamayo, Mendes-Soares 2019, Sundström 2023, Hengist. Các bài này chỉ dựa vào abstract hoặc số liệu dẫn lại.
+- Không lấy được toàn văn: Villa-Tamayo 2024, Mendes-Soares 2019, Sundström 2023, Hengist. Các bài này chỉ dựa vào abstract hoặc số liệu dẫn lại.
 - Query arXiv "n-of-1" trả về 16.166 kết quả không liên quan và bị loại khỏi phần đọc tiêu đề.
 
 ## 10. Tài liệu tham khảo
