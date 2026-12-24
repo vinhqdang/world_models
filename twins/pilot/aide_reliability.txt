@@ -1,0 +1,42 @@
+
+== mean glucose
+A HCL-SAP: n=59 mean effect -8.67; same-period reliability 0.46 [0.07, 0.71]
+A PLGS-SAP: n=56 mean effect 2.04; same-period reliability 0.44 [-0.10, 0.75]
+A HCL-PLGS: n=63 mean effect -10.38; same-period reliability 0.76 [0.39, 0.90]
+B HCL-SAP: n=65 SD of contrast 10.51, SD of HCL repeat difference 8.27, rho 0.38 [-0.02, 0.65]
+B HCL-PLGS: n=65 SD of contrast 11.51, SD of HCL repeat difference 8.27, rho 0.48 [-0.14, 0.76]
+
+== time in range
+A HCL-SAP: n=59 mean effect 9.00; same-period reliability 0.58 [0.29, 0.77]
+A PLGS-SAP: n=56 mean effect 0.54; same-period reliability 0.46 [0.00, 0.71]
+A HCL-PLGS: n=63 mean effect 7.87; same-period reliability 0.69 [0.42, 0.83]
+B HCL-SAP: n=65 SD of contrast 6.76, SD of HCL repeat difference 5.64, rho 0.30 [-0.13, 0.62]
+B HCL-PLGS: n=65 SD of contrast 6.82, SD of HCL repeat difference 5.64, rho 0.32 [-0.24, 0.65]
+
+== time below 70
+A HCL-SAP: n=59 mean effect -1.12; same-period reliability 0.78 [0.50, 0.90]
+A PLGS-SAP: n=56 mean effect -0.93; same-period reliability 0.63 [0.32, 0.81]
+A HCL-PLGS: n=63 mean effect -0.21; same-period reliability 0.40 [-0.38, 0.77]
+B HCL-SAP: n=65 SD of contrast 1.52, SD of HCL repeat difference 0.75, rho 0.76 [0.54, 0.87]
+B HCL-PLGS: n=65 SD of contrast 0.87, SD of HCL repeat difference 0.75, rho 0.26 [-0.40, 0.55]
+
+== log time below 70
+A HCL-SAP: n=59 mean effect -0.38; same-period reliability 0.73 [0.50, 0.86]
+A PLGS-SAP: n=56 mean effect -0.30; same-period reliability 0.36 [-0.12, 0.66]
+A HCL-PLGS: n=63 mean effect -0.09; same-period reliability 0.48 [0.09, 0.71]
+B HCL-SAP: n=65 SD of contrast 0.52, SD of HCL repeat difference 0.34, rho 0.56 [0.31, 0.73]
+B HCL-PLGS: n=65 SD of contrast 0.40, SD of HCL repeat difference 0.34, rho 0.26 [-0.21, 0.52]
+
+== glucose SD
+A HCL-SAP: n=59 mean effect -7.12; same-period reliability 0.48 [-0.03, 0.74]
+A PLGS-SAP: n=56 mean effect -0.93; same-period reliability 0.45 [0.12, 0.67]
+A HCL-PLGS: n=63 mean effect -6.48; same-period reliability 0.64 [0.32, 0.79]
+B HCL-SAP: n=65 SD of contrast 6.60, SD of HCL repeat difference 5.93, rho 0.19 [-0.41, 0.56]
+B HCL-PLGS: n=65 SD of contrast 7.46, SD of HCL repeat difference 5.93, rho 0.37 [-0.28, 0.68]
+
+Within-period spread of 2-week blocks (SD), by mode: unequal values break the equal-noise assumption in B
+  mean glucose: HCL 7.59, PLGS 8.45, SAP 10.69
+  time in range: HCL 4.82, PLGS 5.10, SAP 5.89
+  time below 70: HCL 0.88, PLGS 1.01, SAP 1.41
+  log time below 70: HCL 0.37, PLGS 0.38, SAP 0.38
+  glucose SD: HCL 6.16, PLGS 6.01, SAP 7.07
