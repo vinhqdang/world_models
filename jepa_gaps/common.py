@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-ROOT = Path(os.environ.get("JEPA_ROOT", "/tmp/claude-0/s/009837772511/scratchpad/jepa"))
+ROOT = Path(os.environ.get("JEPA_ROOT", "jepa_data"))
 DATA = ROOT / "data"
 OUT = ROOT / "out"
 SWM = ROOT / "src/stable-worldmodel/stable_worldmodel"

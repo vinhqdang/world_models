@@ -49,4 +49,4 @@ The surprise test flagged all hidden frames and 0.6% of visible ones. P5: the pr
 P3: the epoch checkpoints could not be loaded; dropout disagreement was used instead. An independent review reproduced P1, P4 and the P2 scores on all
 pairs. It did not cover P5, the validity checks, or the P2 tables by offset size and controls, which were added later. For P3 and P4 fixes it read the code only.
 
-Order to reproduce: `checks.py`, `measure.py p1..p5`, `check_p2.py run/score/size/controls`, `check_cheap.py p3/p4`.
+Set JEPA_ROOT to the folder with the weights, sources and data. Order to reproduce: `checks.py`, `measure.py p1..p5`, `check_p2.py run/score/size/controls`, `check_cheap.py p3/p4`.
