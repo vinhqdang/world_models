@@ -1,0 +1,79 @@
+source,query,total_hits,retrieved
+arxiv,"abs:""digital twin"" AND abs:patient",206,200
+arxiv,"abs:""digital twin"" AND abs:counterfactual",38,38
+arxiv,"abs:""world model"" AND abs:counterfactual",213,200
+arxiv,"abs:""world model"" AND abs:""policy evaluation"" AND abs:robot",63,63
+arxiv,"abs:""digital twin"" AND abs:""treatment effect""",15,15
+arxiv,"abs:""individual treatment effect"" AND abs:validation",54,54
+arxiv,"abs:""treatment effect heterogeneity"" AND abs:crossover",1,1
+arxiv,"abs:""noise ceiling""",33,33
+arxiv,"abs:""n-of-1""",16166,200
+arxiv,"abs:""virtual cell"" AND abs:evaluation",37,37
+arxiv,"abs:""action-conditioned"" AND abs:""world model"" AND abs:evaluation",256,200
+arxiv,"abs:""personalized"" AND abs:""population"" AND abs:""digital twin""",22,22
+openalex,treatment-by-patient interaction repeated crossover individual response variance components,15064,60
+openalex,individual response to treatment true variability replicate crossover design reliability,6277,60
+openalex,variance ratio meta-analysis treatment effect heterogeneity individual response,128077,60
+openalex,personalised medicine maximum possible benefit treatment effect heterogeneity upper bound,1272,60
+openalex,aggregated N-of-1 trials heterogeneity of treatment effects shrinkage estimate individual effect,7167,60
+openalex,subject-by-formulation interaction individual bioequivalence replicate design,2110,60
+openalex,interoccasion variability pharmacokinetics individual prediction limit,579,60
+openalex,reliability of individual treatment effect estimates test-retest,117053,60
+openalex,noise ceiling explainable variance model evaluation repeated measurements,18638,60
+openalex,limits of predictability individual treatment response prediction validation repeated treatment episodes,12128,60
+openalex,calibration for benefit discrimination individualized treatment effect prediction C-for-benefit,12009,60
+openalex,response heterogeneity trainability exercise replicate individual differences standard deviation of individual responses,22082,60
+openalex,personalized model versus population model glucose prediction individual improvement,39309,60
+openalex,digital twin validation real patients treatment change prediction prospective,9139,60
+openalex,cardiac digital twin predict individual response therapy validation patients,6688,60
+openalex,tumor digital twin patient-specific treatment response prediction prospective validation,4496,60
+openalex,Bayesian forecasting model-informed precision dosing predictive performance versus population prediction,3778,60
+openalex,digital twin critical care patient-specific ventilation prediction validation,1714,60
+openalex,robot policy evaluation repeated trials statistical reproducibility real world,12397,60
+openalex,sim-to-real gap repeatability real robot experiments replicate variability ground truth,642,60
+europepmc,"TITLE_ABS:(""digital twin"" AND (""within-subject"" OR ""within-patient"" OR crossover OR ""N-of-1""))",6,6
+europepmc,"TITLE_ABS:(""digital twin"" AND (""population model"" OR ""population average"" OR ""one-size-fits-all"") AND (accuracy OR error))",4,4
+europepmc,"TITLE_ABS:((""treatment-by-patient"" OR ""patient-by-treatment"" OR ""treatment by patient"") AND interaction)",449,100
+europepmc,"TITLE_ABS:(""replicate crossover"" OR ""replicated crossover"" OR ""repeated crossover"")",188,100
+europepmc,"TITLE_ABS:(""individual response"" AND ""variance components"" AND treatment)",1,1
+europepmc,"TITLE_ABS:(""digital twin"" AND (counterfactual OR ""what-if"") AND (patients OR participants))",30,30
+backward,10.48550/arxiv.2604.01325,16,16
+forward,10.48550/arxiv.2604.01325,4,4
+backward,10.48550/arxiv.2301.07210,77,77
+forward,10.48550/arxiv.2301.07210,3,3
+backward,10.48550/arxiv.2610.30577,18,17
+forward,10.48550/arxiv.2610.30577,0,0
+backward,10.48550/arxiv.2612.26425,51,50
+forward,10.48550/arxiv.2612.26425,0,0
+backward,10.48550/arxiv.2610.09194,24,23
+forward,10.48550/arxiv.2610.09194,1,1
+backward,10.48550/arxiv.2611.22537,25,25
+forward,10.48550/arxiv.2611.22537,0,0
+backward,10.48550/arxiv.2607.21667,16,16
+forward,10.48550/arxiv.2607.21667,0,0
+backward,10.48550/arxiv.2606.10934,48,48
+forward,10.48550/arxiv.2606.10934,0,0
+backward,10.48550/arxiv.2605.05051,24,24
+forward,10.48550/arxiv.2605.05051,0,0
+backward,10.48550/arxiv.2405.05941,76,76
+forward,10.48550/arxiv.2405.05941,914,100
+backward,10.48550/arxiv.1912.06321,31,31
+forward,10.48550/arxiv.1912.06321,385,100
+backward,10.48550/arxiv.2506.07469,34,34
+forward,10.48550/arxiv.2506.07469,5,5
+backward,10.1038/s41746-025-01447-y,114,114
+forward,10.1038/s41746-025-01447-y,213,100
+backward,10.1001/jama.2023.3322,29,28
+forward,10.1001/jama.2023.3322,103,100
+backward,10.1016/j.ajcnut.2024.10.007,35,35
+forward,10.1016/j.ajcnut.2024.10.007,52,52
+backward,10.1109/tbme.2023.3286856,33,33
+forward,10.1109/tbme.2023.3286856,81,81
+backward,10.1093/jn/nxab227,41,41
+forward,10.1093/jn/nxab227,28,28
+backward,10.1152/japplphysiol.00485.2025,26,26
+forward,10.1152/japplphysiol.00485.2025,5,5
+backward,10.1038/s41746-025-01679-y,35,35
+forward,10.1038/s41746-025-01679-y,69,69
+backward,10.1113/ep093894,36,36
+forward,10.1113/ep093894,0,0

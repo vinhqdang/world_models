@@ -1,0 +1,40 @@
+source,query,total_hits,retrieved
+openalex,noise ceiling individual treatment effect prediction replicate crossover digital twin,64,60
+openalex,maximum achievable accuracy predicting individual treatment effects reliability of observed effect,225592,60
+openalex,attenuation correction individual treatment effect prediction reliability difference scores,27535,60
+openalex,machine learning predict individual response crossover trial validated against observed within-person effect,4693,60
+openalex,simulator predicted versus observed individual treatment difference crossover trial type 1 diabetes virtual subject,315,60
+openalex,personalised prediction person-by-food interaction glucose response mixed model variance test-retest,61,60
+openalex,digital twin individual-level agreement predicted and observed treatment effect intraclass correlation,750,60
+openalex,digital twin beats population average patient-specific parameters shuffled twin control,119,60
+openalex,open data replicate crossover trial individual participant data blood pressure glucose exercise,3012,60
+openalex,repeatability of real robot policy rollouts same initial condition outcome variance,1702,60
+openalex,perturbation response prediction ceiling replicate mean baseline cell,3358,60
+openalex,pharmacokinetic individual prediction residual interoccasion variability upper limit Bayesian forecasting accuracy,22,22
+europepmc,"TITLE_ABS:(""digital twin"" AND (""test-retest"" OR repeatability OR ""noise ceiling"" OR reliability) AND (patient OR individual))",32,32
+europepmc,"TITLE_ABS:((""individual treatment effect"" OR ""individual response"") AND (""replicate"" OR ""replicated"") AND crossover)",6,6
+europepmc,"TITLE_ABS:(""virtual patient"" AND ""crossover"" AND (validation OR predicted))",0,0
+europepmc,"TITLE_ABS:(""continuous glucose"" AND (""duplicate"" OR ""repeated"" OR ""replicate"") AND meal AND (""within-person"" OR ""within-individual"" OR ""intraindividual""))",1,1
+europepmc,"TITLE_ABS:((""person-by-treatment"" OR ""participant-by-treatment"" OR ""subject-by-treatment"" OR ""participant-by-condition"") AND (interaction OR variance))",77,77
+backward,10.48550/arxiv.2612.35243,41,41
+forward,10.48550/arxiv.2612.35243,0,0
+backward,10.1016/j.ajcnut.2026.101363,46,46
+forward,10.1016/j.ajcnut.2026.101363,3,3
+backward,10.21203/rs.3.rs-11558064/v1,13,11
+forward,10.21203/rs.3.rs-11558064/v1,0,0
+backward,10.1177/0962280210379174,13,13
+forward,10.1177/0962280210379174,95,95
+backward,10.1002/sim.6739,49,49
+forward,10.1002/sim.6739,231,100
+backward,10.1089/dia.2023.0595,23,23
+forward,10.1089/dia.2023.0595,11,11
+backward,10.1002/cpt.1372,26,26
+forward,10.1002/cpt.1372,44,44
+backward,10.1002/sim.9665,44,44
+forward,10.1002/sim.9665,53,53
+backward,10.48550/arxiv.2608.06002,26,26
+forward,10.48550/arxiv.2608.06002,0,0
+backward,10.1093/aje/kwae040,35,35
+forward,10.1093/aje/kwae040,2,2
+backward,10.48550/arxiv.2502.09829,51,51
+forward,10.48550/arxiv.2502.09829,19,19

@@ -88,3 +88,7 @@ Positive: candid about what is classical and about failed predictions.
 - Case study negative: superiority over calibrated shrinkage not met; pre-freeze power check found it unwinnable.
 - Fibre-path benchmark is exploratory (not pre-registered); full-rank design post hoc; computational gain narrow.
 - Two self-citations added at submission (Discover AI 2026; Array 2026).
+
+## To add at revision (found 2026-12-24, after submission)
+- Cite and contrast WorldKernel (arXiv 2606.10934): also uses positive semidefinite second-moment matrices across interventions to bound counterfactuals. In the parts read, it treats binary outcomes with known marginals, without covariates, finite-sample estimation or dual certificates.
+- Consider citing arXiv 2607.21667, 2610.31706 and 2610.05198 (identification limits and bounds for digital twins and patient world models).
