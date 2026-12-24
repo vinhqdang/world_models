@@ -50,3 +50,24 @@ ON-minus-OFF differences can be scored in real people without repeating a night:
 randomised arms within groups. Nights differ in bedtime glucose, insulin on board and carbohydrate, so more variation is
 plausible, but this is untested. The comparator would be a simple rule based on bedtime glucose.
 This is a different question from the one stopped in `DATA_CHECK.md`; it needs its own novelty check and fixed plan.
+
+## Step 1 for the night-level question: largely answered already, with a null
+
+Calhoun 2016 (doi:10.1177/1932296816645119, full text) analysed exactly PSO3 + PSO4 (reported as 5028 randomised nights,
+127 patients) and tested treatment-by-factor interactions in a repeated-measures model with random subject effects, for
+the night-level factors a bedtime twin would use: bedtime glucose, bedtime snack, insulin on board at activation, CGM rate
+of change before activation, daytime exercise intensity, daytime hypoglycaemia, day of week and time activated. Result:
+"There was not strong evidence in any subgroup that the PLGS system was more or less effective in preventing
+hypoglycemia (all interaction P values > .01)."
+
+What they did not do, and what is left:
+- Each factor was tested on its own, linearly for continuous ones. They note: "Three-way interactions were not assessed,
+  so it is possible that a combination of 2 factors could influence". A combined predictor is untested.
+- No power statement for the interaction tests, so this is "not detected", not "absent".
+- Their outcome is whether a night had any value below 70; the twin question is about how much.
+
+So the remaining room is narrow: a combined, cross-fitted night-level effect model against a bedtime-glucose rule. That is
+the point of `pilot/PSO_NIGHTS_PLAN.md`, and the prior is unfavourable.
+
+Note: this analysis counts 5298 valid nights against their 5028, because the valid-night flags in the two public files
+differ from the >= 4 h CGM rule used in the paper.
