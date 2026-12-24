@@ -41,7 +41,7 @@ participant blinded (PSO3: 45 people aged 15-45, doi:10.2337/dc13-2159; PSO4: 82
 doi:10.2337/dc14-3053). This repeats both treatments about 21 times in each person, which was the missing design.
 A run-in period exists for calibration, and overnight carbohydrate was recorded.
 
-PSO3 has now been checked (next section). PSO4 has not been opened.
+PSO3 has now been checked (next section). PSO4 is covered at the end.
 
 Power (`power/nightly.py`, 1000 simulated data sets per cell; rho is for a single night and is unknown):
 
@@ -78,3 +78,20 @@ Plan fixed first (`pilot/PSO3_PLAN.md`); code `pilot/pso3_effect.py`; output `pi
 The primary test does not show an individual effect. Mean glucose is a secondary outcome, uncorrected for three tests.
 By the plan's rule, PSO3 alone does not support the project and the case rests on PSO3 + PSO4. At rho 0.01-0.02 and a
 twin correlation of 0.8, simulated power with both trials is 0.62-0.87.
+
+## PSO3 + PSO4 pooled: decision
+
+Plan fixed first (`pilot/PSO_POOLED_PLAN.md`); code `pilot/pso_pooled.py`; output `pilot/pso_pooled.txt`.
+PSO4 also has basal, bolus and carbohydrate records (median 22 pre-randomisation days per person with CGM, basal and bolus).
+It has 1878 valid nights for ages 11-14, against 1896 published; the 18-night gap is unexplained.
+
+| Confirmatory test | people | mean effect (SE) | p, same effect for all | rho per night (95% interval) |
+|---|---|---|---|---|
+| H1: log % below 70, both trials | 126 | -0.38 (0.05) | 0.29 | 0.003 (-0.011 to 0.017) |
+| H2: mean glucose, PSO4 alone | 81 | +6.2 (1.5) mg/dL | 0.62 | -0.003 (-0.019 to 0.014) |
+
+**Both fail, so by the fixed rule no digital twin is built on this problem.** The PSO3 signal in mean glucose did not
+replicate. The treatment works on average; a difference between people was not detected.
+
+What this does and does not show: the pooled test had simulated power 0.88 at rho 0.02 per night but only 0.48 at 0.01,
+so a small individual effect is not excluded. It concerns overnight suspension over 42 nights, not other treatments.
