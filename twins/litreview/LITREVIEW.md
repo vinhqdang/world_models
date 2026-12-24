@@ -175,7 +175,7 @@ AIDE và FLAIR không lặp lại điều trị. Chia một đợt 12 tuần th�
 
 1. **Độ mới:** qua một phần. Chưa thấy bài nào làm đủ (a). Còn phải đọc toàn văn Villa-Tamayo 2026; nếu bài đó đã so với bệnh nhân trung bình trên từng người thì G1 gần như hết chỗ.
 2. **Dữ liệu:** **chưa qua.** Cần một bộ ngẫu nhiên hoá, có lặp, đủ biến cho twin; hoặc chấp nhận AIDE/FLAIR với trần lạc quan và nói rõ.
-3. **Độ mạnh:** chưa làm. Mô phỏng n từ 40 đến 110, xem khoảng tin cậy có phân biệt được twin tốt với bệnh nhân trung bình không.
+3. **Độ mạnh:** qua, có điều kiện (`../power/RESULTS.md`). Với rho = 0,19, twin tốt và đúng thang đo thắng được bệnh nhân trung bình (độ mạnh từ 0,80) ở thiết kế kiểu CGMacros và crossover lặp 110 người; AIDE và FLAIR cần rho khoảng 0,3 trở lên. So với bệnh nhân trung bình không cần đo lặp.
 4. **Robot:** tìm theo từ khoá trong 2612.26425 không thấy lời công bố dữ liệu chạy lặp của bài. RoboArena có công bố dữ liệu nhưng chưa kiểm tra có lần chạy lặp từ cùng trạng thái đầu không. Tạm bỏ nhánh robot khỏi G1.
 
 ## 8. Ảnh hưởng tới bài S&C đã nộp
