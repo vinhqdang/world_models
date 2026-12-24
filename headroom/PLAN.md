@@ -46,3 +46,14 @@ Secondary, reported and not used for the decision: phi = (1, x, x^2) on all data
 ## Order of work
 The code is developed on synthetic data with a planted skew part (both gates must pass) and without one (gate S must fail), reviewed,
 committed, and only then run on real data.
+
+## Clarifications made after format checks and before any real covariance, loss or share
+- D1: grain moisture of 0 or less is physically impossible and is treated as missing. No other value is removed.
+- D2: the public file now holds 51 people; everyone with at least 6 usable trials is kept (51).
+- D3: the files hold the four planned outcomes, so there is no deviation. At least 5 of 6 speeds are required (43 of 44 people).
+- D1: the environment mean is the mean over training hybrids, to avoid leakage.
+- D2: four isolated drops in peak ankle power look like measurement faults. The primary run keeps them. A sensitivity run
+  (`--drop-power`) removes a trial whose peak power is below 0.6 times the smaller of its two neighbouring trials.
+- Power of the gates on synthetic data (independent review): false passes of gate S are at most 1.5% on every shape. At the gait sizes, a true
+  gap of about 1.2 points passes gate S about 10% of the time and one of about 4.5 points about 60%. A failure on D2 or D3 is
+  therefore weak evidence. D1 carries the decision: at zero skew S passed 0 of 40 runs, at a gap of 0.8 points 5 of 20.
