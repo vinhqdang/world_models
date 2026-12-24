@@ -1,0 +1,11 @@
+  PSO3: CGM rows in mmol/L converted 356322 of 1000552, people 16
+  PSO3: pump rows 187939, exact duplicates removed 2286
+  PSO4: CGM rows in mmol/L converted 463701 of 1844904, people 21
+  PSO4: pump rows 478952, exact duplicates removed 10954
+SD of the full model's predicted effect 1.973 pp = between people 1.304 + within person 1.481
+  share of its variance that is within person: 0.563
+  nights 5298, people 126; predicted effect range -13.28 to +1.76
+  SD of the person-only model's predicted effect 2.296 pp
+  FULL vs PERSON-ONLY        gain +0.7069  SE 2.1054  t +0.34  one-sided p 0.3688
+  PERSON-ONLY vs CONSTANT    gain +4.1132  SE 2.7343  t +1.50  one-sided p 0.0675
+  FULL vs BEDTIME (repeat)   gain +4.2878  SE 1.9028  t +2.25  one-sided p 0.0130

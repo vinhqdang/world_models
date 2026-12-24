@@ -96,3 +96,41 @@ replicate. The treatment works on average; a difference between people was not d
 What this does and does not show: the pooled test had simulated power 0.88 at rho 0.02 per night but only 0.48 at 0.01,
 so an individual effect is not excluded. In effect units the limits are wide (SD up to 0.29 against a mean of -0.38;
 see `NOVELTY.md`). It concerns overnight suspension over 42 nights, not other treatments.
+
+## Night-level test (PSO3 + PSO4, plan fixed in `pilot/PSO_NIGHTS_PLAN.md`)
+
+126 people, 5298 randomised nights. Mean effect on time below 70: -4.66 percentage points (SE 0.47).
+
+Pre-specified gate: the full bedtime model beats a bedtime-glucose rule at predicting the night's own effect.
+
+| test | gain | one-sided p |
+|---|---|---|
+| **B (primary gate)**: full vs bedtime glucose | +4.29 (SE 1.90) | **0.013 PASS** |
+| A: full vs constant effect | +4.82 (SE 2.28) | 0.018 |
+| same, by gradient boosting | +7.04 (SE 3.61) | 0.027 |
+| bedtime glucose vs constant | +0.53 (SE 0.76) | 0.243 |
+| mean glucose (secondary), B | -0.49 (SE 1.54) | 0.624 |
+
+The checks that make this readable: on shuffled labels the gate passed 1 time in 40; with an effect planted at an SD
+of 2.5 percentage points it passed 53% of the time, at 4.1 points 99.5%, but at 1.7 points only 12%.
+
+### The gate passed, but not for the reason the question needed
+
+An exploratory follow-up (`pilot/pso_nights_followup.py`, written after seeing the result, not pre-specified) rebuilt the
+effect model from predictors that cannot vary between a person's nights: trial, and the person's hypoglycaemia and
+glucose variability before randomisation.
+
+| test | gain | one-sided p |
+|---|---|---|
+| full vs person-only | +0.71 (SE 2.11) | 0.369 |
+| person-only vs constant | +4.11 (SE 2.73) | 0.068 |
+
+Within-person variation is 56% of the variance of the full model's predicted effect, but the full model does not beat the
+person-only one. So the data show predictable variation in who the system helps, and give no evidence that a twin could
+say which of a person's own nights it helps. The night-level claim is not supported, which is the claim the question
+needed. The strongest single thread is that the people who were hypoglycaemic most often before randomisation benefit
+most, and that is one test at p = 0.068 on 126 people, not a result.
+
+Correction to earlier work here: the raw CGM files record mmol/L for 37 of the 126 people (a `Units` column), which an
+earlier draft of this code read as mg/dL. Outcomes come from `SessionGlucose`, which is mg/dL throughout, so no earlier
+result in this file changes.

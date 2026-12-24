@@ -1,0 +1,31 @@
+  PSO3: CGM rows in mmol/L converted 356322 of 1000552, people 16
+  PSO3: pump rows 187939, exact duplicates removed 2286
+  PSO4: CGM rows in mmol/L converted 463701 of 1844904, people 21
+  PSO4: pump rows 478952, exact duplicates removed 10954
+Loaded: people 126, nights 5298, timestamp checks passed 21318, load 7.4s
+Missingness per predictor: bed 0.000, last 0.000, slope 0.031, mean3 0.011, sd3 0.011, low24 0.008, iob 0.000, carb4 0.000, basal 0.000, hour 0.000, ex 0.000, pre_low 0.000, pre_sd 0.000, snack 0.000, basal_chg 0.000, trial4 0.000
+Main run. TRUE A (--real). Reps 20, folds 10.
+
+== % below 70 (percentage points)  [low]
+  people 126, nights 5298, ON share after the valid-night filter 0.4998 (randomisation was 1:1; validity differs slightly by arm)
+  mean effect (psi) -4.655 (SE over people 0.467)
+  A FULL vs CONSTANT         gain +4.8201  SE 2.2771  t +2.12  one-sided p 0.0181
+  B FULL vs BEDTIME          gain +4.2878  SE 1.9028  t +2.25  one-sided p 0.0130
+  BEDTIME vs CONSTANT        gain +0.5324  SE 0.7617  t +0.70  one-sided p 0.2430
+  GB vs CONSTANT (A sens.)   gain +7.5726  SE 3.9849  t +1.90  one-sided p 0.0298
+  GB vs BEDTIME (B sens.)    gain +7.0403  SE 3.6130  t +1.95  one-sided p 0.0268
+  SD of predicted effect: CONST 0.052, BED 0.835, FULL 1.973, GB 3.110
+  B gate (primary, p<=0.05): PASS
+  runtime 27.2s
+
+== mean glucose (mg/dL)  [mean]
+  people 126, nights 5298, ON share after the valid-night filter 0.4998 (randomisation was 1:1; validity differs slightly by arm)
+  mean effect (psi) +7.037 (SE over people 1.173)
+  A FULL vs CONSTANT         gain -1.9235  SE 1.8352  t -1.05  one-sided p 0.8517
+  B FULL vs BEDTIME          gain -0.4896  SE 1.5410  t -0.32  one-sided p 0.6244
+  BEDTIME vs CONSTANT        gain -1.4338  SE 0.5636  t -2.54  one-sided p 0.9939
+  GB vs CONSTANT (A sens.)   gain -29.4205  SE 15.6785  t -1.88  one-sided p 0.9685
+  GB vs BEDTIME (B sens.)    gain -27.9867  SE 15.4331  t -1.81  one-sided p 0.9639
+  SD of predicted effect: CONST 0.131, BED 0.272, FULL 0.711, GB 5.473
+  runtime 28.0s
+Total runtime 62.6s
