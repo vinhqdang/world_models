@@ -37,7 +37,7 @@ give a second HCL period, so noise between periods can be estimated (n = 65).
 ## Better candidates: PSO3 and PSO4 (JAEB datasets 577 and 578)
 
 Predictive low-glucose suspend was switched on or off **at random each night**, about 42 nights per person, with the
-participant blinded (PSO3: 45 people aged 15-45, doi:10.2337/dc13-2159; PSO4: 81 children aged 4-14,
+participant blinded (PSO3: 45 people aged 15-45, doi:10.2337/dc13-2159; PSO4: 82 children aged 4-14,
 doi:10.2337/dc14-3053). This repeats both treatments about 21 times in each person, which was the missing design.
 A run-in period exists for calibration, and overnight carbohydrate was recorded.
 
@@ -53,6 +53,6 @@ Power (`power/nightly.py`, 1000 simulated data sets per cell; rho is for a singl
 | 126 | 0.02 | 0.8 | 0.87 |
 | 126 | 0.05 | 0.5 | 0.67 |
 
-Both trials together are needed. Limits: suspension only stops basal insulin, so the effect is confined to nights with
+The two trials have 127 people together (126 simulated); both are needed. Limits: suspension only stops basal insulin, so the effect is confined to nights with
 predicted lows; the published subgroup analysis found no effect modifiers (doi:10.1177/1932296816645119), so the
 individual effect may be small.
