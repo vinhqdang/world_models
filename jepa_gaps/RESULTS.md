@@ -6,7 +6,7 @@ model's own training. Validity checks pass: simulator error 0.40 px, one-step pr
 | Problem | Planned measurement: gap [95%] | After follow-up checks (not planned) | Status |
 |---|---|---|---|
 | P1 long rollouts | 0.108 [0.092, 0.127] pooled | none | dropped: small, crowded |
-| P2 small change, different outcome | 0.356 [0.308, 0.416] | grows as the change gets smaller, see below | **kept** |
+| P2 small change, different outcome | 0.356 [0.308, 0.416] | grows as the change gets smaller, see below | dropped after the kill test (RESULTS_kill_p2.md) |
 | P3 knowing when it is wrong | 0.70 (best AUROC 0.651) | supervised error predictor: AUROC 0.835 [0.80, 0.87] | dropped for now: mostly closed cheaply; the attainable maximum is unknown |
 | P4 hidden object, 1-2 frames | invalid, see below | replace the frame by the model's prediction: 8.8 / 9.7 px at h=5, visible 7.4 | dropped: trivial fix suffices |
 | P5 changed look | invalid: the probe itself fails (up to 97 px) | none | undecided here; crowded (CALI, JEPA-Bisim) |
@@ -34,6 +34,8 @@ Controls at the smallest offset (232 starts, 97 episodes, one pair each):
 
 Reading: the context latent holds enough to tell the outcomes apart and the readout can show it, but the rollout blurs the jump. The direction is
 usually right, the size is not. The gap is present under every score except order.
+
+Follow-up: the kill test (RESULTS_kill_p2.md) confirmed the gap on new episodes and then found that fine-tuning with near-contact data recovers most of it.
 
 Limits: the split by offset size was made after seeing the planned result, so it needs confirmation on new episodes. The simulator baseline knows the
 true physics and is not a trivial rule. Not tested: whether more near-contact data, fine-tuning or a small dynamics network closes the gap, and whether
