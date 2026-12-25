@@ -37,3 +37,6 @@ All results are reported, whichever way they go.
 ## Amendments (made before any training result was scored on the test pairs)
 - Fine-tunes (F2, F3, F3q): at most 30 epochs, stopped after 5 epochs without a better validation loss. F1 and D: 60 epochs, no early stop.
 - Step 1 (confirmation) was scored before training, since it does not depend on it: 418 pairs, 210 episodes, S - M = 0.486 [0.419, 0.550]. Passed.
+- Rule 3 uses the mean ordinary 5-step block error, network divided by M, limit 1.10. The median is reported but does not decide.
+- The data hold many near-replays of the same demonstrations (about 185 distinct initial states in 18,685 episodes), so test starts can lie close to training starts although the episodes differ. Secondary check: r of the best network that passes rule 3, split at 5 px distance (agent, block, angle) to the nearest training start. If r falls below the deciding threshold only on the far group, the verdict is reported as memorisation, not as a fix.
+- F1 was still improving slowly at its last epoch, so a low r for F1 is not evidence against small networks.
