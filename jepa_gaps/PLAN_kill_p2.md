@@ -40,3 +40,8 @@ All results are reported, whichever way they go.
 - Rule 3 uses the mean ordinary 5-step block error, network divided by M, limit 1.10. The median is reported but does not decide.
 - The data hold many near-replays of the same demonstrations (about 185 distinct initial states in 18,685 episodes), so test starts can lie close to training starts although the episodes differ. Secondary check: r of the best network that passes rule 3, split at 5 px distance (agent, block, angle) to the nearest training start. If r falls below the deciding threshold only on the far group, the verdict is reported as memorisation, not as a fix.
 - F1 was still improving slowly at its last epoch, so a low r for F1 is not evidence against small networks.
+
+## First scoring and the undecided branch (written before the doubled set was generated)
+- First scoring: r = F1 -0.507, F2 0.059, F3 0.438 [0.314, 0.546], F3q 0.365. Ordinary mean error F3 / M = 0.88. Rule 2 gives "undecided".
+- Doubling of set N: a second near-contact start per training episode (seed [11, episode, 2]), 12 new offsets, 4 branches, same selection. Episodes hold few near-contact starts, so the second start is often close in time to the first; the branches differ. Validation set unchanged. Network F3d = F3 on N + second N + R.
+- `score2` compares F3d with M and S on the same test pairs. r >= 0.55 -> dropped; below -> survives, weakly. No further rounds.

@@ -2,8 +2,10 @@
   split                 episode split (seed 11) and ordinary starts -> OUT/kill/split.json
   verify                render-vs-cache check (5 cached episodes); untouched model on the old controls via this code path
   data SHARD N [MAX]    latents for train/val (sets N and R) and test pairs; resumable chunks in OUT/kill/data
-  train NAME            NAME in F1 F2 F3 F3q D: lr from {5e-5, 2e-4}, epoch by validation loss -> OUT/kill/NAME.pt
+  data2 SHARD N [MAX]   second near-contact start per training episode (set N2) -> OUT/kill/data/n2_*.npz
+  train NAME            NAME in F1 F2 F3 F3q F3d D: lr from {5e-5, 2e-4}, epoch by validation loss -> OUT/kill/NAME.pt
   score                 test pairs and ordinary 5-step errors, once -> OUT/kill/results.json, OUT/kill/test_pairs.npz
+  score2                M, F3, F3d on the stored test pairs -> OUT/kill/results2.json, OUT/kill/test_pairs2.npz
 """
 import argparse
 import glob
@@ -23,7 +25,7 @@ DATA = K / "data"
 G = np.array([(x, y) for x in np.linspace(-10, 10, 9) for y in np.linspace(-10, 10, 9)])  # 81 offsets, px
 CHUNK = 20
 LRS = (5e-5, 2e-4)
-EPOCHS = {"F1": 60, "F2": 30, "F3": 30, "F3q": 30, "D": 60}
+EPOCHS = {"F1": 60, "F2": 30, "F3": 30, "F3q": 30, "F3d": 30, "D": 60}
 PATIENCE = 5  # fine-tunes stop after 5 epochs without a better validation loss (added to the plan before training)
 TV_KEYS = ["split", "set", "ep", "s", "flip", "off", "past", "cand", "ctx", "fut", "disp"]
 
@@ -76,35 +78,26 @@ def make_pair(ctx, env, st, ac, s, offs):
                 act=A, off=np.stack(offs), disp=np.array([norm2(f[2:4] - st[s, 2:4]) for f in fins]))
 
 
-def tv_episode(ctx, env, ep, code):
-    st, ac = C.episode_arrays(ctx.tab, ctx.idx, ep)
-    ac = ac.astype(np.float64)
-    L = len(st)
-    valid = np.arange(10, L - 25)
-    rng = np.random.default_rng([11, ep])
-    starts = []  # (context states (3,7), specs)
-    near = valid[norm2(st[valid, :2] - st[valid, 2:4]) <= 80]
-    if len(near):  # set N: one start, 12 random offsets, keep 4 branches (closest flip pair + random)
-        s = int(rng.choice(near))
-        A = ac[s:s + 25]
-        offs = [int(k) for k in rng.choice(81, 12, replace=False)]
-        fin = {k: C.sim_run(env, st[s], A + G[k] / 100.0) for k in offs}
-        d = {k: norm2(fin[k][25, 2:4] - st[s, 2:4]) for k in offs}
-        flips = [(i, j) for i in offs for j in offs if i != j and d[i] >= 20 and d[j] < 2]
-        if flips:
-            i, j = min(flips, key=lambda p: norm2(G[p[0]] - G[p[1]]))
-            keep = [i, j] + [int(k) for k in rng.choice([k for k in offs if k not in (i, j)], 2, replace=False)]
-        else:
-            i = j = -1
-            keep = [int(k) for k in rng.choice(offs, 4, replace=False)]
-        specs = [dict(set=0, s=s, off=G[k], flip=int(k in (i, j)), past=C.action_blocks(ac, s - 10, 2),
-                      cand=C.action_blocks(A + G[k] / 100.0, 0, 5), fut=fin[k][[5, 10, 15, 20, 25]],
-                      disp=fin[k][25, 2:4] - st[s, 2:4]) for k in keep]
-        starts.append((st[[s - 10, s - 5, s]], specs))
-    for s in (int(x) for x in rng.choice(valid, 4, replace=False)):  # set R: recorded actions and states
-        spec = dict(set=1, s=s, off=np.zeros(2), flip=0, past=C.action_blocks(ac, s - 10, 2),
-                    cand=C.action_blocks(ac, s, 5), fut=st[s + 5 * np.arange(1, 6)], disp=st[s + 25, 2:4] - st[s, 2:4])
-        starts.append((st[[s - 10, s - 5, s]], [spec]))
+def near_specs(ctx, env, st, ac, s, rng):
+    """Set N at start s: 12 random offsets simulated, keep 4 branches (closest flip pair + random). Draws from rng after s."""
+    A = ac[s:s + 25]
+    offs = [int(k) for k in rng.choice(81, 12, replace=False)]
+    fin = {k: C.sim_run(env, st[s], A + G[k] / 100.0) for k in offs}
+    d = {k: norm2(fin[k][25, 2:4] - st[s, 2:4]) for k in offs}
+    flips = [(i, j) for i in offs for j in offs if i != j and d[i] >= 20 and d[j] < 2]
+    if flips:
+        i, j = min(flips, key=lambda p: norm2(G[p[0]] - G[p[1]]))
+        keep = [i, j] + [int(k) for k in rng.choice([k for k in offs if k not in (i, j)], 2, replace=False)]
+    else:
+        i = j = -1
+        keep = [int(k) for k in rng.choice(offs, 4, replace=False)]
+    return [dict(set=0, s=s, off=G[k], flip=int(k in (i, j)), past=C.action_blocks(ac, s - 10, 2),
+                 cand=C.action_blocks(A + G[k] / 100.0, 0, 5), fut=fin[k][[5, 10, 15, 20, 25]],
+                 disp=fin[k][25, 2:4] - st[s, 2:4]) for k in keep]
+
+
+def render_rows(ctx, env, ep, starts, code):
+    """starts: list of (context states (3,7), specs). Renders contexts and futures, returns one row dict per spec."""
     ctx_lat = ctx.render_enc(env, np.concatenate([c for c, _ in starts]))
     fut_lat = ctx.render_enc(env, np.concatenate([sp["fut"] for _, sps in starts for sp in sps])).reshape(-1, 5, 192)
     rows, j = [], 0
@@ -115,6 +108,41 @@ def tv_episode(ctx, env, ep, code):
                              disp=sp["disp"]))
             j += 1
     return rows
+
+
+def tv_episode(ctx, env, ep, code):
+    st, ac = C.episode_arrays(ctx.tab, ctx.idx, ep)
+    ac = ac.astype(np.float64)
+    L = len(st)
+    valid = np.arange(10, L - 25)
+    rng = np.random.default_rng([11, ep])
+    starts = []  # (context states (3,7), specs)
+    near = valid[norm2(st[valid, :2] - st[valid, 2:4]) <= 80]
+    if len(near):  # set N: one start
+        s = int(rng.choice(near))
+        starts.append((st[[s - 10, s - 5, s]], near_specs(ctx, env, st, ac, s, rng)))
+    for s in (int(x) for x in rng.choice(valid, 4, replace=False)):  # set R: recorded actions and states
+        spec = dict(set=1, s=s, off=np.zeros(2), flip=0, past=C.action_blocks(ac, s - 10, 2),
+                    cand=C.action_blocks(ac, s, 5), fut=st[s + 5 * np.arange(1, 6)], disp=st[s + 25, 2:4] - st[s, 2:4])
+        starts.append((st[[s - 10, s - 5, s]], [spec]))
+    return render_rows(ctx, env, ep, starts, code)
+
+
+def n2_episode(ctx, env, ep):
+    """Second set N start of a training episode: a near-contact start other than the first one tv_episode uses."""
+    st, ac = C.episode_arrays(ctx.tab, ctx.idx, ep)
+    ac = ac.astype(np.float64)
+    valid = np.arange(10, len(st) - 25)
+    near = valid[norm2(st[valid, :2] - st[valid, 2:4]) <= 80]
+    if not len(near):
+        return []
+    s1 = int(np.random.default_rng([11, ep]).choice(near))  # the start tv_episode draws first
+    rng = np.random.default_rng([11, ep, 2])
+    candidates = near[near != s1]
+    if not len(candidates):
+        return []
+    s = int(rng.choice(candidates))
+    return render_rows(ctx, env, ep, [(st[[s - 10, s - 5, s]], near_specs(ctx, env, st, ac, s, rng))], 0)
 
 
 def test_episode(ctx, env, ep, ords):
@@ -199,6 +227,29 @@ def cmd_data(args):
         np.savez(path, e_ep=np.array(cnt, int).reshape(-1, 3)[:, 0], e_sampled=np.array(cnt, int).reshape(-1, 3)[:, 1],
                  e_pairs=np.array(cnt, int).reshape(-1, 3)[:, 2], **PP, **O)
         print(path.name, len(pairs), "pairs", f"{time.time() - t0:.1f}s", flush=True)
+        done += 1
+
+
+def cmd_data2(args):
+    shard, n = int(args[0]), int(args[1])
+    maxc = int(args[2]) if len(args) > 2 else 10 ** 9
+    sp = load_split()
+    ctx = load_ctx(1)
+    env = C.make_env()
+    DATA.mkdir(parents=True, exist_ok=True)
+    tr = sp["train"][shard::n]
+    done = 0
+    for kk in range(0, len(tr), CHUNK):
+        path = DATA / f"n2_{shard}_{kk // CHUNK:03d}.npz"
+        if path.exists() or done >= maxc:
+            continue
+        t0 = time.time()
+        rows = [r for e in tr[kk:kk + CHUNK] for r in n2_episode(ctx, env, e)]
+        if not rows:  # not expected; nothing is saved for an empty chunk
+            print(path.name, "no rows", flush=True)
+            continue
+        np.savez(path, **{k: np.asarray([r[k] for r in rows]) for k in TV_KEYS})
+        print(path.name, len(rows), f"{time.time() - t0:.1f}s", flush=True)
         done += 1
 
 
@@ -374,13 +425,31 @@ def fn_of(name, model):
 
 
 # ----------------------------------------------------------------------------- training
-def load_tv():
-    files = sorted(glob.glob(str(DATA / "tv_*.npz")))
+def load_npz(pattern):
     parts = []
-    for f in files:
+    for f in sorted(glob.glob(str(DATA / pattern))):
         with np.load(f) as z:
             if len(z["split"]):
                 parts.append({k: z[k] for k in TV_KEYS})
+    return parts
+
+
+def load_tv(n2=False):
+    parts = load_npz("tv_*.npz")
+    if n2:  # F3d only: second near-contact starts, training episodes, split 0 (validation unchanged)
+        extra = load_npz("n2_*.npz")
+        assert extra, "F3d: no n2 files in DATA"
+        assert all((p["split"] == 0).all() for p in extra), "n2 rows must have split 0"
+        nep = np.concatenate([p["ep"] for p in extra]).tolist()
+        ns = np.concatenate([p["s"] for p in extra]).tolist()
+        assert set(nep) <= set(load_split()["train"]), "n2 episode outside the training split"
+        base_ep = np.concatenate([p["ep"] for p in parts])
+        base_s = np.concatenate([p["s"] for p in parts])
+        base_set = np.concatenate([p["set"] for p in parts])
+        setN = set(zip(base_ep[base_set == 0].tolist(), base_s[base_set == 0].tolist()))
+        assert not (set(zip(nep, ns)) & setN), "n2 (ep, s) overlaps set N"
+        print(f"n2 rows {len(nep)} from {len(set(nep))} episodes", flush=True)
+        parts += extra
     return {k: np.concatenate([p[k] for p in parts]) for k in TV_KEYS}
 
 
@@ -403,7 +472,7 @@ def cmd_train(args):
     name = args[0]
     ctx = load_ctx(4)
     torch.set_grad_enabled(True)  # common.set_threads disables gradients; training needs them
-    D = load_tv()
+    D = load_tv(name == "F3d")
     sp = load_split()
     tr = np.flatnonzero(D["split"] == 0)
     va = np.flatnonzero(D["split"] == 1)
@@ -504,9 +573,8 @@ def cmd_train(args):
 
 
 # ----------------------------------------------------------------------------- score (test, once)
-def cmd_score(_):
-    ctx = load_ctx(4)
-    env = C.make_env()
+def load_test():
+    """Stored test pairs (P), ordinary starts (O) and episode counts (E), from DATA/te_*.npz."""
     sp = load_split()
     test_set, train_set, val_set, old = (set(sp[k]) for k in ("test", "train", "val", "old"))
     assert not (test_set & (train_set | val_set | old))
@@ -520,6 +588,13 @@ def cmd_score(_):
     O = {k: cat(k) for k in keys if k.startswith("o_")}
     E = {k: cat(k) for k in ("e_ep", "e_sampled", "e_pairs")}
     assert set(P["ep"]) <= test_set and set(O["o_ep"]) <= test_set
+    return P, O, E
+
+
+def cmd_score(_):
+    ctx = load_ctx(4)
+    env = C.make_env()
+    P, O, E = load_test()
     sampled, npairs = int(E["e_sampled"].sum()), int(E["e_pairs"].sum())
     names = ["M", "F1", "F2", "F3", "F3q"]
     fns = {n: fn_of(n, load_model(n, ctx)) for n in names}
@@ -558,6 +633,31 @@ def cmd_score(_):
     print(json.dumps(res, indent=1, default=float), flush=True)
 
 
+def cmd_score2(_):
+    if not (K / "F3d.pt").exists():
+        raise SystemExit("F3d.pt is missing: train F3d first")
+    ctx = load_ctx(4)
+    env = C.make_env()
+    P, O, _ = load_test()
+    names = ["M", "F3", "F3d"]
+    fns = {n: fn_of(n, load_model(n, ctx)) for n in names}
+    out = evaluate(ctx, env, P, fns)
+    rows = print_table(P, out, names, with_ceil_sim=True)
+    ep, tm, ts = P["ep"], P["disp"][:, 0], P["disp"][:, 1]
+    half = {n: ((out[n][:, 0] - out[n][:, 1]) >= 0.5 * (tm - ts)).astype(float) for n in names + ["S"]}
+    rr = {n: C.boot_fn(ep, [half[n], half["M"], half["S"]], lambda m: (m[0] - m[1]) / (m[2] - m[1])) for n in ["F3", "F3d"]}
+    diff = C.boot_fn(ep, [half["F3d"], half["F3"], half["M"], half["S"]],
+                     lambda m: (m[0] - m[2]) / (m[3] - m[2]) - (m[1] - m[2]) / (m[3] - m[2]))
+    ordres = {n: norm2(ctx.block(fns[n](O["o_ctx"], O["o_past"], O["o_cand"])[:, 4]) - O["o_truth"]) for n in names}
+    ordtab = {n: {"mean": float(ordres[n].mean()), "median": float(np.median(ordres[n]))} for n in names}
+    res = dict(pairs=int(len(ep)), episodes=int(len(set(ep))), shares={n: rows[n] for n in rows},
+               recovered_r=rr, r_F3d_minus_F3=diff, ordinary_5step_px=ordtab, ordinary_starts=int(len(O["o_ep"])))
+    (K / "results2.json").write_text(json.dumps(res, indent=1, default=float))
+    np.savez(K / "test_pairs2.npz", true=P["disp"], M=out["M"], F3=out["F3"], F3d=out["F3d"], S=out["S"],
+             episode=P["ep"], start=P["s"])
+    print(json.dumps(res, indent=1, default=float), flush=True)
+
+
 if __name__ == "__main__":
     cmd, rest = sys.argv[1], sys.argv[2:]
     if cmd == "split":
@@ -566,9 +666,13 @@ if __name__ == "__main__":
         cmd_verify(rest)
     elif cmd == "data":
         cmd_data(rest)
+    elif cmd == "data2":
+        cmd_data2(rest)
     elif cmd == "train":
         cmd_train(rest)
     elif cmd == "score":
         cmd_score(rest)
+    elif cmd == "score2":
+        cmd_score2(rest)
     else:
         raise SystemExit(__doc__)
