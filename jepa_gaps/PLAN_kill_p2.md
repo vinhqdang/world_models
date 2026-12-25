@@ -33,3 +33,7 @@ on 1500 random starts of the test episodes. Bootstrap intervals clustered by epi
    Anything else -> undecided: double set N once, repeat F3, and decide by r >= 0.55 (dropped) or below (survives, weakly).
 3. A fix that raises the ordinary 5-step error by more than 10% does not count.
 All results are reported, whichever way they go.
+
+## Amendments (made before any training result was scored on the test pairs)
+- Fine-tunes (F2, F3, F3q): at most 30 epochs, stopped after 5 epochs without a better validation loss. F1 and D: 60 epochs, no early stop.
+- Step 1 (confirmation) was scored before training, since it does not depend on it: 418 pairs, 210 episodes, S - M = 0.486 [0.419, 0.550]. Passed.

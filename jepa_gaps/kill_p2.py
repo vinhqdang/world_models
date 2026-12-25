@@ -24,6 +24,7 @@ G = np.array([(x, y) for x in np.linspace(-10, 10, 9) for y in np.linspace(-10, 
 CHUNK = 20
 LRS = (5e-5, 2e-4)
 EPOCHS = {"F1": 60, "F2": 30, "F3": 30, "F3q": 30, "D": 60}
+PATIENCE = 5  # fine-tunes stop after 5 epochs without a better validation loss (added to the plan before training)
 TV_KEYS = ["split", "set", "ep", "s", "flip", "off", "past", "cand", "ctx", "fut", "disp"]
 
 
@@ -458,7 +459,17 @@ def cmd_train(args):
         rng = np.random.default_rng(0)
         hist, best = [], (np.inf, None, -1)
         t0 = time.time()
-        for e in range(EPOCHS[name]):
+        part, first = K / f"{name}_{lr:g}.part", 0
+        if part.exists():  # resume an interrupted run exactly
+            s = torch.load(part, weights_only=False)
+            net.load_state_dict(s["net"]); opt.load_state_dict(s["opt"])
+            rng.bit_generator.state = s["np"]; torch.set_rng_state(s["torch"])
+            hist, best, first = s["hist"], s["best"], s["epoch"] + 1
+            print(f"{name} lr {lr:g} resumed at epoch {first}", flush=True)
+        for e in range(first, EPOCHS[name]):
+            if name.startswith(("F2", "F3")) and e - 1 - best[2] >= PATIENCE:
+                print(f"{name} lr {lr:g} stopped early before epoch {e}", flush=True)
+                break
             net.train()
             bn_eval(net)
             tl = []
@@ -479,6 +490,9 @@ def cmd_train(args):
             if v < best[0]:
                 best = (float(v), {k: q.detach().clone() for k, q in net.state_dict().items()}, e)
             print(f"{name} lr {lr:g} epoch {e:2d} train {np.mean(tl):.5f} val {v:.5f} ({time.time() - t0:.0f}s)", flush=True)
+            torch.save(dict(net=net.state_dict(), opt=opt.state_dict(), np=rng.bit_generator.state,
+                            torch=torch.get_rng_state(), hist=hist, best=best, epoch=e), K / "tmp.part")
+            (K / "tmp.part").replace(part)
         runs[lr] = dict(best_val=best[0], best_epoch=best[2], hist=hist, state=best[1])
     chosen = min(LRS, key=lambda lr: runs[lr]["best_val"])
     torch.save(runs[chosen]["state"], K / f"{name}.pt")
