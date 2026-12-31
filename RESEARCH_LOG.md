@@ -55,3 +55,24 @@ Same three criteria.
 | 2612.01237 ShiftWM-Bench | recovery close to the oracle |
 | 2611.22537 actions never seen | re-measured, see `hidden_driver/` |
 | 2611.31431 CaLA, 2612.12016 observational logs | read as prior work on hidden causes of actions |
+
+## Second reading round, 2026-12-31
+Stricter start: the authors must already have tried more data and larger or longer-trained models, and still fail;
+something with the same information must do much better; a small machine must be enough. Eight searches, 14 papers
+read by relevant pages. None passes all three. Only 2612.43794 was checked a second time against the paper.
+
+| Paper (arXiv) | Why it does not pass |
+|---|---|
+| 2612.43794 interventions in fission and fusion | closest: median error on sustained actions barely moves with size or data (ratios 0.91 and 1.04), small models. But signs are right 98 to 100 percent, the error is 11 and 26 percent for the best models and sits in large, late changes; training on such actions was not tried and is the obvious repair; no better same-information method shown |
+| 2612.03945 CALICO | more data does not help the plain model (1.07 to 0.96 over 64 times the data), but PETS nearly equals the authors' method (0.488 vs 0.468) |
+| 2610.12464 30,000 hours of video | flattens with data and size; far beyond our compute, no better method known |
+| 2611.00612 Roz | larger model does not help; data untested, no better method on the failing cases |
+| 2611.23118 Robotic World Model audit | large failure, but the author reports a normalisation mistake and very short training |
+| 2608.30692 hidden-state tracking | a repair exists (0.95 at 30 swaps vs 0.22 to 0.25 for plain recurrent nets) |
+| 2610.07355 hidden objects | short extra training repairs most of it |
+| 2611.38195 irreversible outcomes | training data and size untested; the remaining failures also occur without the hazard |
+| 2612.07779 distractors | augmentation with action prediction reaches 88.7 percent, the authors' method 90.2 |
+| 2612.29612 action coordinates | gone at 3000 episodes |
+| 2612.16958 PhysDuo | training on many-object scenes repairs the baseline |
+| 2608.23706 limit order book | longer training sequences shrink it; eight A100s |
+| 2606.20545 persistent state, 2611.14955 posterior-prior gap | data untested; heavy or single-seed |
