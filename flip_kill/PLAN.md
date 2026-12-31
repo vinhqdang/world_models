@@ -75,3 +75,14 @@ This only makes a PASS harder: PASS now also requires these to stay at least 20 
 If one of them comes within 10 points of the ceiling in D, that part of the KILL rule is met. F is unchanged; it
 samples one future, so it cannot hedge by averaging.
 N = 1000 and 4000 are run last, since less data is not expected to help and they matter only for the KILL rule.
+
+## Amendment 3 (2026-12-31, after the first F and absolute-error runs turned out broken)
+The first three F runs and two absolute-error runs scored 0 with chance-level outcome choice, for reasons unrelated
+to the question. They are invalid, kept in `results_invalid/`, and not used.
+- Absolute error from scratch stayed at the static scene (about 8 percent of pixels move; its loss equalled the
+  mean absolute residual). It now starts after half of the steps, following squared error.
+- F had to pass 24 noise channels through a 16-channel first layer and saw a signal of standard deviation 0.2.
+  It now predicts the clean residual, scaled to unit size, and is sampled with the matching Euler steps.
+- **Validity check added:** 100 easy pairs per scene with |m| in 0.30 .. 0.45. A run counts only if at least 95 percent
+  of easy videos are closer to the true outcome. D runs made before this check already exceed 95 percent on
+  the hard pairs, so they pass.

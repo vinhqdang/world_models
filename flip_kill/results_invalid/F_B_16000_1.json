@@ -1,0 +1,38 @@
+{
+ "model": "F",
+ "cond": "B",
+ "N": 16000,
+ "seed": 1,
+ "args": {
+  "model": "F",
+  "cond": "B",
+  "N": 16000,
+  "seed": 1,
+  "steps": 6000,
+  "bs": 64,
+  "lr": 0.001,
+  "base": 16,
+  "threads": 1,
+  "out": "results/",
+  "no_eval": false
+ },
+ "final_train_loss": 0.5493794500827789,
+ "train_seconds": 1960.918709039688,
+ "ms_per_step": 326.819784839948,
+ "per_task_pair_acc": {
+  "edge": 0.0,
+  "gap": 0.0,
+  "seesaw": 0.0
+ },
+ "mean_pair_acc": 0.0,
+ "single_strict_acc": 0.0,
+ "lenient_acc": 0.5088889002799988,
+ "same_outcome_frac": 0.6711111068725586,
+ "proj_per_task": {
+  "edge": 0.0,
+  "gap": 0.0,
+  "seesaw": 0.0
+ },
+ "proj_mean_pair_acc": 0.0,
+ "seconds": 2034.0616998672485
+}

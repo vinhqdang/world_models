@@ -201,6 +201,8 @@ def sample_m(task, n, kind, gen):
         m = sign * 0.25 * torch.rand(n, generator=gen)
     elif kind == 'test':        # positive, |m| in [0.05, 0.15]
         m = 0.05 + 0.10 * torch.rand(n, generator=gen)
+    elif kind == 'easy':        # positive, far from the boundary: checks that a model works at all
+        m = 0.30 + 0.15 * torch.rand(n, generator=gen)
     else:
         raise ValueError(kind)
     return torch.where(m.abs() < 1e-3, torch.full_like(m, 1e-3), m)   # never zero
@@ -262,14 +264,14 @@ def make_set(cond, N, seed):
     return b['video'], b['outcome'], b['pair_index']
 
 
-def test_pairs(n, seed=0):
+def test_pairs(n, seed=0, kind='test'):
     """n fresh pairs per task. Rows 2j (+|m|) and 2j+1 (-|m|) share the scene.
     Returns uint8 videos_true, videos_alt (other outcome, same frame 0), outcome, task."""
     gen = torch.Generator().manual_seed(seed + 10_000_000)
     vt, va, oc, tk = [], [], [], []
     for t in range(3):
         nuis = nuisance(t, n, gen)
-        a = sample_m(t, n, 'test', gen)
+        a = sample_m(t, n, kind, gen)
         m = torch.stack([a, -a], 1).flatten()
         p = {k: v.repeat_interleave(2, 0) for k, v in nuis.items()}
         o = m > 0

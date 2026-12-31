@@ -62,10 +62,15 @@ class Epoch:   # sampling without replacement, reshuffled every pass over idx
         return torch.cat(out)
 
 
+SCALE = 10.   # residuals have standard deviation near 0.1; the flow works on unit scale
+
+
 def flow_sample(net, first, steps=20):
+    """Euler steps on v = (x1_hat - x) / (1 - t); the network predicts the clean residual x1."""
     x = torch.randn(first.shape[0], 24, 32, 32)
     for k in range(steps):
-        x = x + net(x, first, torch.full((first.shape[0],), k / steps)) / steps
+        t = k / steps
+        x = x + (net(x, first, torch.full((first.shape[0],), t)) - x) / (steps - k)
     return x
 
 
@@ -103,16 +108,17 @@ def train(kind, cond, vid, outc, pidx, a):
             y = (fr[:, 1:] - first[:, None]).flatten(1, 2)          # residuals, (B,24,32,32)
             if kind == 'D':
                 pred = net(first)
-                loss = Fn.l1_loss(pred, y) if a.loss == 'l1' else Fn.mse_loss(pred, y)
+                # absolute error from scratch stays at the static scene, so it starts after half of the steps
+                loss = Fn.l1_loss(pred, y) if a.loss == 'l1' and s >= a.steps // 2 else Fn.mse_loss(pred, y)
                 if P is not None:
                     loss = loss + Fn.mse_loss(pred[P::2] - pred[P + 1::2], y[P::2] - y[P + 1::2])
             else:
-                x1 = 2 * y
+                x1 = SCALE * y
                 x0, t = torch.randn(x1.shape, generator=g), torch.rand(x1.shape[0], generator=g)
                 if P is not None:                                    # pair members share noise and t
                     x0[P + 1::2], t[P + 1::2] = x0[P::2], t[P::2]
                 xt = (1 - t).view(-1, 1, 1, 1) * x0 + t.view(-1, 1, 1, 1) * x1
-                v, tgt = net(xt, first, t), x1 - x0
+                v, tgt = net(xt, first, t), x1        # clean-residual prediction
                 loss = Fn.mse_loss(v, tgt)
                 if P is not None:
                     loss = loss + Fn.mse_loss(v[P::2] - v[P + 1::2], tgt[P::2] - tgt[P + 1::2])
@@ -128,8 +134,8 @@ def train(kind, cond, vid, outc, pidx, a):
 
 
 @torch.no_grad()
-def evaluate(kind, net, seed):
-    vt, va, outc, task = S.test_pairs(300, seed=0)
+def evaluate(kind, net, seed, band='test', n=300):
+    vt, va, outc, task = S.test_pairs(n, seed=0, kind=band)
     vt, va = vt.float() / 255, va.float() / 255
     first = vt[:, 0]
     net.eval()
@@ -141,7 +147,7 @@ def evaluate(kind, net, seed):
     preds = []
     for s in range(0, len(first), 300):
         f = first[s:s + 300]
-        res = net(f) if kind == 'D' else flow_sample(net, f) / 2
+        res = net(f) if kind == 'D' else flow_sample(net, f) / SCALE
         preds.append(torch.cat([f[:, None], f[:, None] + res.view(-1, 8, 3, 32, 32)], 1))
     summ, ratio = pair_metrics(torch.cat(preds), vt, va, outc, task)
     return summ, dict(ratio=ratio.numpy(), outcome=outc.numpy(), task=task.numpy())
@@ -174,9 +180,13 @@ def main():
     res = dict(model=a.model, cond=a.cond, N=a.N, seed=a.seed, args=vars(a),
                final_train_loss=float(np.mean(losses[-100:])), train_seconds=t_train,
                ms_per_step=1000 * t_train / a.steps)
+    os.makedirs('ckpt', exist_ok=True)
+    torch.save(net.state_dict(), f'ckpt/{tag}.pt')
     if not a.no_eval:
         summ, arrs = evaluate(a.model, net, a.seed)
         res.update(summ)
+        easy, _ = evaluate(a.model, net, a.seed, 'easy', 100)
+        res.update({'easy_' + k: v for k, v in easy.items()})
         np.savez(os.path.join(a.out, tag + '.npz'), **arrs)
     res['seconds'] = time.time() - t0
     with open(os.path.join(a.out, tag + '.json'), 'w') as f:
