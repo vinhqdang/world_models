@@ -1,0 +1,31 @@
+step 1000/6000 loss 0.0115 281s
+step 2000/6000 loss 0.0034 551s
+step 3000/6000 loss 0.0022 791s
+step 4000/6000 loss 0.0017 1024s
+step 5000/6000 loss 0.0013 1278s
+step 6000/6000 loss 0.0012 1559s
+{
+ "model": "D",
+ "cond": "B",
+ "N": 16000,
+ "seed": 0,
+ "final_train_loss": 0.0011965494003379719,
+ "train_seconds": 1559.060617685318,
+ "ms_per_step": 259.84343628088635,
+ "per_task_pair_acc": {
+  "edge": 0.0,
+  "gap": 0.0,
+  "seesaw": 0.8500000238418579
+ },
+ "mean_pair_acc": 0.2833333412806193,
+ "single_strict_acc": 0.476666659116745,
+ "lenient_acc": 0.9683333039283752,
+ "same_outcome_frac": 0.06333333253860474,
+ "proj_per_task": {
+  "edge": 0.6566666960716248,
+  "gap": 0.4933333396911621,
+  "seesaw": 0.9833333492279053
+ },
+ "proj_mean_pair_acc": 0.7111111283302307,
+ "seconds": 1578.337443113327
+}

@@ -86,3 +86,13 @@ to the question. They are invalid, kept in `results_invalid/`, and not used.
 - **Validity check added:** 100 easy pairs per scene with |m| in 0.30 .. 0.45. A run counts only if at least 95 percent
   of easy videos are closer to the true outcome. D runs made before this check already exceed 95 percent on
   the hard pairs, so they pass.
+
+## Amendment 4 (2026-12-31, AFTER seeing the D controls and seed 0 of F)
+Weight scores so far at N = 16000: D with B at 24000 steps 97.6 (6000 steps: 71 and 83), against a ceiling of 98.5, so
+the D half of the KILL rule is met by longer training alone. F at 6000 steps: P 62, B 61, easy scenes 98 to 99
+percent, loss still falling. Only F can still decide, so the rest goes there:
+- F with C, seed 0, 6000 steps, and **F with B and with C, seed 0, 16000 steps**, because D showed that 6000 is too short.
+- If long B comes within 10 points of the ceiling: KILL. If not, and C leads by at least 10 points, the remaining seeds
+  are run before any verdict. This makes a PASS harder, never easier.
+- Absolute error is dropped: one seed fails the easy-scene check, the other is far worse than squared error.
+- N = 1000 and 4000, and condition G, are cancelled; the KILL rule for D is already met without them.
