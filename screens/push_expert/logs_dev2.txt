@@ -1,0 +1,28 @@
+dev B seed 100 lam 0.0: BASE 0.530 EFFECTOR 0.000 REVERSE 0.110 SHIFTED 0.055 MEAN3 0.213
+S4 replay success 1.000 (start mismatch max 0.00e+00)
+time: train 0s, eval 1015s, total 1015s
+dev A seed 100 lam 0.0: BASE 0.520 EFFECTOR 0.020 REVERSE 0.810 SHIFTED 0.415 MEAN3 0.450
+S4 replay success 1.000 (start mismatch max 0.00e+00)
+time: train 0s, eval 1020s, total 1020s
+dev D seed 100 lam 0.0: BASE 0.370 EFFECTOR 0.000 REVERSE 0.030 SHIFTED 0.015 MEAN3 0.133
+S4 replay success 1.000 (start mismatch max 0.00e+00)
+time: train 0s, eval 1026s, total 1026s
+dev C seed 100 lam 0.0: BASE 0.460 EFFECTOR 0.000 REVERSE 0.000 SHIFTED 0.000 MEAN3 0.153
+S4 replay success 1.000 (start mismatch max 0.00e+00)
+time: train 0s, eval 1042s, total 1042s
+sweep E 0.01 {'BASE': 0.59, 'EFFECTOR': 0.0, 'REVERSE': 0.16, 'SHIFTED': 0.08, 'MEAN3': 0.25}
+sweep E 0.003 {'BASE': 0.53, 'EFFECTOR': 0.0, 'REVERSE': 0.15, 'SHIFTED': 0.075, 'MEAN3': 0.227}
+dev Y seed 100 lam 0.0: BASE 0.940 EFFECTOR 0.580 REVERSE 1.000 SHIFTED 0.790 MEAN3 0.840
+S4 replay success 1.000 (start mismatch max 0.00e+00)
+time: train 0s, eval 825s, total 825s
+sweep E 0.03 {'BASE': 0.48, 'EFFECTOR': 0.0, 'REVERSE': 0.16, 'SHIFTED': 0.08, 'MEAN3': 0.213}
+sweep E 0.1 {'BASE': 0.48, 'EFFECTOR': 0.0, 'REVERSE': 0.09, 'SHIFTED': 0.045, 'MEAN3': 0.19}
+sweep E 1.0 {'BASE': 0.21, 'EFFECTOR': 0.0, 'REVERSE': 0.0, 'SHIFTED': 0.0, 'MEAN3': 0.07}
+sweep E 0.3 {'BASE': 0.4, 'EFFECTOR': 0.0, 'REVERSE': 0.05, 'SHIFTED': 0.025, 'MEAN3': 0.15}
+sweep F 0.0 {'BASE': 0.24, 'EFFECTOR': 0.0, 'REVERSE': 0.0, 'SHIFTED': 0.0, 'MEAN3': 0.08}
+sweep F 0.003 {'BASE': 0.15, 'EFFECTOR': 0.0, 'REVERSE': 0.0, 'SHIFTED': 0.0, 'MEAN3': 0.05}
+sweep F 0.01 {'BASE': 0.12, 'EFFECTOR': 0.0, 'REVERSE': 0.0, 'SHIFTED': 0.0, 'MEAN3': 0.04}
+sweep F 0.03 {'BASE': 0.13, 'EFFECTOR': 0.0, 'REVERSE': 0.0, 'SHIFTED': 0.0, 'MEAN3': 0.043}
+sweep F 0.1 {'BASE': 0.12, 'EFFECTOR': 0.0, 'REVERSE': 0.0, 'SHIFTED': 0.0, 'MEAN3': 0.04}
+sweep F 0.3 {'BASE': 0.11, 'EFFECTOR': 0.0, 'REVERSE': 0.0, 'SHIFTED': 0.0, 'MEAN3': 0.037}
+sweep F 1.0 {'BASE': 0.1, 'EFFECTOR': 0.0, 'REVERSE': 0.0, 'SHIFTED': 0.0, 'MEAN3': 0.033}

@@ -1,0 +1,15 @@
+D1 contact 375 / 800 mode-change 0.73 motion mm 12.2
+   contact 375 {'mean': 7.2, 'reuse': 8.9, 'matched': 0.6, 'posterior': 0.6} median {'mean': 2.3, 'reuse': 6.0, 'matched': 0.2, 'posterior': 0.1}
+   mode same 100 {'mean': 9.9, 'reuse': 9.1, 'matched': 0.8, 'posterior': 0.7} median {'mean': 6.5, 'reuse': 6.3, 'matched': 0.4, 'posterior': 0.4}
+   mode change 275 {'mean': 5.9, 'reuse': 8.8, 'matched': 0.6, 'posterior': 0.5} median {'mean': 0.9, 'reuse': 5.8, 'matched': 0.0, 'posterior': 0.0}
+   headroom 0.03 [-0.02, 0.08] | vs mean/reuse only 0.92 | self-check mm 0.54 ESS median 61
+D2 contact 441 / 800 mode-change 0.67 motion mm 32.7
+   contact 441 {'mean': 31.0, 'reuse': 12.3, 'matched': 30.5, 'posterior': 3.0} median {'mean': 23.0, 'reuse': 8.0, 'matched': 20.7, 'posterior': 1.4}
+   mode same 146 {'mean': 29.7, 'reuse': 12.8, 'matched': 27.8, 'posterior': 2.2} median {'mean': 23.7, 'reuse': 9.1, 'matched': 19.9, 'posterior': 1.2}
+   mode change 295 {'mean': 31.7, 'reuse': 12.0, 'matched': 31.8, 'posterior': 3.4} median {'mean': 21.2, 'reuse': 7.7, 'matched': 21.7, 'posterior': 1.6}
+   headroom 0.75 [0.72, 0.79] | vs mean/reuse only 0.75 | self-check mm 1.22 ESS median 32
+D3 contact 398 / 800 mode-change 0.77 motion mm 10.8
+   contact 398 {'mean': 3.0, 'reuse': 4.3, 'matched': 2.7, 'posterior': 2.4} median {'mean': 0.6, 'reuse': 2.6, 'matched': 0.5, 'posterior': 0.2}
+   mode same 92 {'mean': 4.1, 'reuse': 4.7, 'matched': 2.8, 'posterior': 1.2} median {'mean': 2.9, 'reuse': 2.9, 'matched': 1.2, 'posterior': 0.4}
+   mode change 306 {'mean': 2.6, 'reuse': 4.2, 'matched': 2.7, 'posterior': 2.6} median {'mean': 0.0, 'reuse': 2.5, 'matched': 0.1, 'posterior': 0.0}
+   headroom 0.14 [0.08, 0.21] | vs mean/reuse only 0.22 | self-check mm 0.46 ESS median 138

@@ -1,0 +1,44 @@
+pairs[dev2]: BASE: 100/192 tried, EFFECTOR: 100/192 tried, REVERSE: 100/128 tried
+[M3 seed 100] samples 1840 (recombined 0) din 34
+M1 expert 276000 noisy 1840 x 1
+M2 expert 276000 noisy 1840 x 150
+[M1 seed 100] samples 277840 (recombined 0) din 34
+[M2 seed 100] samples 552000 (recombined 0) din 34
+[M1 seed 100] it 2000/20000 loss/member ~0.0048 (132s)
+[M3 seed 100] it 2000/20000 loss/member ~0.0009 (154s)
+[M2 seed 100] it 2000/20000 loss/member ~0.0060 (157s)
+[M1 seed 100] it 4000/20000 loss/member ~0.0032 (262s)
+[M3 seed 100] it 4000/20000 loss/member ~0.0002 (283s)
+[M2 seed 100] it 4000/20000 loss/member ~0.0023 (291s)
+[M1 seed 100] it 6000/20000 loss/member ~0.0023 (417s)
+[M3 seed 100] it 6000/20000 loss/member ~0.0002 (435s)
+[M2 seed 100] it 6000/20000 loss/member ~0.0017 (444s)
+[M1 seed 100] it 8000/20000 loss/member ~0.0018 (575s)
+[M3 seed 100] it 8000/20000 loss/member ~0.0001 (587s)
+[M2 seed 100] it 8000/20000 loss/member ~0.0014 (597s)
+[M1 seed 100] it 10000/20000 loss/member ~0.0014 (717s)
+[M3 seed 100] it 10000/20000 loss/member ~0.0000 (733s)
+[M2 seed 100] it 10000/20000 loss/member ~0.0011 (743s)
+RES K {'BASE': 0.71, 'EFFECTOR': 0.93, 'REVERSE': 0.76, 'SHIFTED': 0.845, 'MEAN3': 0.8}
+[M1 seed 100] it 12000/20000 loss/member ~0.0012 (887s)
+[M2 seed 100] it 12000/20000 loss/member ~0.0009 (903s)
+[M3 seed 100] it 12000/20000 loss/member ~0.0000 (907s)
+[M2 seed 100] it 14000/20000 loss/member ~0.0007 (1049s)
+[M1 seed 100] it 14000/20000 loss/member ~0.0011 (1067s)
+[M3 seed 100] it 14000/20000 loss/member ~0.0000 (1090s)
+[M2 seed 100] it 16000/20000 loss/member ~0.0007 (1239s)
+[M1 seed 100] it 16000/20000 loss/member ~0.0010 (1258s)
+[M3 seed 100] it 16000/20000 loss/member ~0.0000 (1270s)
+[M2 seed 100] it 18000/20000 loss/member ~0.0006 (1431s)
+[M3 seed 100] it 18000/20000 loss/member ~0.0000 (1432s)
+[M1 seed 100] it 18000/20000 loss/member ~0.0009 (1450s)
+[M2 seed 100] it 20000/20000 loss/member ~0.0006 (1572s)
+[M2 seed 100] done in 1572s
+[M3 seed 100] it 20000/20000 loss/member ~0.0000 (1578s)
+[M3 seed 100] done in 1578s
+[M1 seed 100] it 20000/20000 loss/member ~0.0009 (1603s)
+[M1 seed 100] done in 1603s
+RES A {'BASE': 0.4, 'EFFECTOR': 0.03, 'REVERSE': 0.88, 'SHIFTED': 0.455, 'MEAN3': 0.437}
+RES M2 {'BASE': 0.7, 'EFFECTOR': 0.33, 'REVERSE': 0.61, 'SHIFTED': 0.47, 'MEAN3': 0.547}
+RES M1 {'BASE': 0.84, 'EFFECTOR': 0.61, 'REVERSE': 0.93, 'SHIFTED': 0.77, 'MEAN3': 0.793}
+RES M3 {'BASE': 0.64, 'EFFECTOR': 0.33, 'REVERSE': 0.54, 'SHIFTED': 0.435, 'MEAN3': 0.503}
