@@ -109,7 +109,7 @@ def scene_stats(scene, runs):
         warnings.simplefilter("ignore", RuntimeWarning)  # all-NaN near shares for N without neighbours
         for key, lst in acc.items():
             summary[key] = {k: float(np.nanmean([s[k] for s in lst])) for k in lst[0]}
-        summary[key]["seeds"] = len(lst)
+            summary[key]["seeds"] = len(lst)
     return summary
 
 

@@ -1,6 +1,6 @@
 # Phantom outcomes: candidate theory direction (2026-12-31)
 
-**Status: idea plus a one-dimensional check. Nothing proved in full, novelty only partly checked.**
+**Status: DROPPED on 2026-12-31 after the physics test (`RESULTS.md`). Kept as a record; nothing below was proved in full.**
 
 ## Idea
 Real outcomes can jump (an object tips or stays). A network is continuous in the action. So between two actions on
@@ -45,3 +45,10 @@ The scene was built to show the effect. A first version, where the best action s
 1. Statement 1 is elementary; without the vector, multi-step and rate results it is not a journal paper.
 2. The remedy is known practice (distributions, randomised smoothing), so the contribution must be the theory.
 3. It may not matter in real latent planners. This must be tested before writing proofs.
+
+## Added after the physics test
+- A left/right split around a smooth round obstacle does not by itself create a jump; without friction the map stays continuous.
+- arXiv 2611.29662 (Grounded in Contact) already reports that deterministic models average contact outcomes and that multimodal
+  models plan better, including on a real robot. No theorem was seen in the pages read.
+- arXiv 2406.15753: with finite states and actions, low reward error does imply low regret, so the argument here depends on
+  continuous actions with jumps.
