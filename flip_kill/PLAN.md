@@ -65,3 +65,13 @@ The reader has no such penalty, so the comparison was unfair and could produce a
 - Recorded details: edge margins are uniform on -1 .. 1 and then capped at 0.45, so 27 percent sit at 0.45;
   seesaw block areas differ by at most about 4 percent, so that scene is mainly a distance comparison.
 - Networks use 16 base channels (a choice of cost, made before training).
+
+## Amendment 2 (2026-12-31, AFTER seeing seed 0 of D at N = 16000)
+Seen so far: weight score P 61, B 71, C 90, reader 98. But counting only which outcome is closer, the pair accuracy is
+P 90, B 94, C 98: the models mostly pick the right outcome and hedge between the two, and the loss was still
+falling. Hedging is the known effect of squared error, so two more ordinary fixes must also be beaten:
+- **B with absolute error** (same steps), and **P and B with squared error for 24000 steps** (C also, for comparison).
+This only makes a PASS harder: PASS now also requires these to stay at least 20 points below the ceiling.
+If one of them comes within 10 points of the ceiling in D, that part of the KILL rule is met. F is unchanged; it
+samples one future, so it cannot hedge by averaging.
+N = 1000 and 4000 are run last, since less data is not expected to help and they matter only for the KILL rule.

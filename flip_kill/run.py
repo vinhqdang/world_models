@@ -103,7 +103,7 @@ def train(kind, cond, vid, outc, pidx, a):
             y = (fr[:, 1:] - first[:, None]).flatten(1, 2)          # residuals, (B,24,32,32)
             if kind == 'D':
                 pred = net(first)
-                loss = Fn.mse_loss(pred, y)
+                loss = Fn.l1_loss(pred, y) if a.loss == 'l1' else Fn.mse_loss(pred, y)
                 if P is not None:
                     loss = loss + Fn.mse_loss(pred[P::2] - pred[P + 1::2], y[P::2] - y[P + 1::2])
             else:
@@ -157,12 +157,13 @@ def main():
     ap.add_argument('--bs', type=int, default=64)
     ap.add_argument('--lr', type=float, default=1e-3)
     ap.add_argument('--base', type=int, default=16, help='channels at full resolution')
+    ap.add_argument('--loss', choices=['mse', 'l1'], default='mse', help='D only')
     ap.add_argument('--threads', type=int, default=1)
     ap.add_argument('--out', default='results/')
     ap.add_argument('--no_eval', action='store_true', help='timing runs: train only')
     a = ap.parse_args()
     torch.set_num_threads(a.threads)
-    tag = f'{a.model}_{a.cond}_{a.N}_{a.seed}'
+    tag = f'{a.model}_{a.cond}_{a.N}_{a.seed}' + ('_l1' if a.loss == 'l1' else '') + (f'_s{a.steps}' if a.steps != 6000 else '')
     os.makedirs(a.out, exist_ok=True)
     if os.path.exists(os.path.join(a.out, tag + '.json')):
         print('exists, skipping', tag, flush=True)
