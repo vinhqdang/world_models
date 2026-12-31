@@ -1,0 +1,8 @@
+ridge 3.11.0:3b0556ac7962b30f outcome std [0.469 0.153]
+  passed: 0.477 (allowed 0.2 to 0.8)
+  back or on top: 0.523 (allowed 0.2 to 0.8)
+  action moved by up to 0.02 of range: 0.006 of outcomes move > 1 std, median 0.0432
+  action moved by up to 0.001 of range: 0.000 of outcomes move > 1 std, median 0.0067
+  action moved by up to 0.0001 of range: 0.000 of outcomes move > 1 std, median 0.0004
+  random actions near a jump: 0.020
+  harm of the true best action moved slightly: {0.0001: 0.0, 0.001: 0.013, 0.005: 0.04}

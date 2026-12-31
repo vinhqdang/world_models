@@ -45,3 +45,22 @@ Planner: best of N uniform candidates, N = 10, 100, 1000, 10000, the same candid
 ## Limits known in advance
 Low-dimensional state input, one-shot plans without replanning, small networks. A PASS allows writing proofs and a test on a latent
 world model; it is not evidence about large models.
+
+## Amendment 1 (2026-12-31, before any model was trained at the planned setting)
+Checks of the simulator alone, without any trained planner's result, showed that two scenes could not test the question.
+- **edge, replaced.** The box tumbled on the floor and its rest position was close to chaotic: moving the action by 0.1 percent
+  of its range moved 12 percent of outcomes by more than 1 std, and moving the *true* best action by 0.5 percent already gave about
+  48 percent harm. Now the box is launched along the table (u = direction, speed, lateral start; c = friction, start offset),
+  can pitch but not roll or yaw, and the outcome is where it stops or where it **first touches the floor**. No pusher.
+- **post, replaced by ridge.** With exact contact shapes the map from launch to final position of a puck hitting a round post is
+  continuous, so there is no jump; the jumps seen came from the collision routine. New scene **ridge**: a ball is launched up a
+  smooth ridge on a floor with friction; it rolls back, stops on top, or passes. Same u; c = friction, start offset. This is a
+  change of scene and not only of ranges, made because the first one lacks the mechanism under test.
+- **topple** is unchanged. Its context is start offset and friction. The pusher sinks up to about 3 cm into the box, so read
+  the scene as a simulator with a jump and not as an accurate pushing model.
+- Added check (`check_scenes.py`, outputs in `results_phys/check_*.txt`): the true best action moved by 0.5 percent of range must
+  give at most 10 percent harm. Observed: edge 2.7, ridge 4.0, topple 2.0 percent. Share of random actions near a jump: 1.5, 2.0,
+  11.5 percent, which is the base rate for the "near a jump" condition.
+- Results are tied to the MuJoCo version and scene file by a fingerprint. Fewer than two valid scenes means no verdict.
+- 500-step timing runs were made on the old scenes; their harm values were not looked at. Models, goals, measures, thresholds
+  and the decision rule are unchanged.
