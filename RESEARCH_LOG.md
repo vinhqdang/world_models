@@ -5,6 +5,7 @@ All entries are small screens, not paper evidence. "Read" means no experiment wa
 
 | Date | Direction | How screened | Outcome | Files |
 |---|---|---|---|---|
+| 2026-12-31 | World models trained on actions that follow a hidden driver (failure published in arXiv 2611.22537) | re-measured on 30 new worlds, frozen thresholds | dropped: failure confirmed (error 1.85 and 2.09), but the same network trained on 12 randomly pushed carts alone gets 0.05 and 0.20 (limit 0.5) | `hidden_driver/` |
 | 2026-12-31 | Phantom outcomes: continuous models of jumps mislead planners (theory) | one-dimensional check, reading, physics test (3 scenes, 63 runs) | dropped: harm 4.3% and 2.7% in two of three scenes (limit 5%), 32% in the third | `phantom/` |
 | 2026-12-31 | Theory of how much to search on a wrong model | read | dropped: tight bounds already in arXiv 2611.09670 | - |
 | 2026-12-31 | Scenes near a boundary that flip the outcome | toy video models, frozen thresholds | dropped: longer ordinary training reaches 88 to 98 percent of pairs (ceiling 98.5); matched-pair loss is 9 to 15 points worse in the flow model | `flip_kill/` |
@@ -40,3 +41,17 @@ Criteria, each needing numbers in the paper: (1) the authors tried simple fixes 
 | 2611.35226 Counterfactual Debugging | no evidence on fixes, heavy GPU use |
 | Forecast-error model selection for flight | forecast error on suitable flights already selects well |
 | 2601.01075 FloWM, 2612.07622 Flow-SSM, 2610.28771 MELSTM, 2612.31529 StateFlow, 2612.26477 In-JEPA, 2612.36031 GP-JEPA | read as prior work; no unsolved gap with evidence that it can be closed on our budget |
+
+## Reading round, 2026-12-31
+Same three criteria.
+
+| Paper (arXiv) | Outcome |
+|---|---|
+| 2610.26844 AnyGoal | shifted goals already repaired by noisy expert commands plus inverse dynamics (2612.28528) |
+| 2610.37588 limits of latent world models under nonlinear mixing | repaired by the same group (2610.40637) |
+| 2611.35007 content and geometry tradeoff | authors propose the repair |
+| 2611.11869 action coordinates | object-relative coordinates repair it in their toy simulator |
+| 2611.01666 stand-in effects | a testing method, already thorough |
+| 2612.01237 ShiftWM-Bench | recovery close to the oracle |
+| 2611.22537 actions never seen | re-measured, see `hidden_driver/` |
+| 2611.31431 CaLA, 2612.12016 observational logs | read as prior work on hidden causes of actions |
