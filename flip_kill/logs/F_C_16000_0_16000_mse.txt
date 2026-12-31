@@ -1,0 +1,56 @@
+step 1000/16000 loss 0.7687 297s
+step 2000/16000 loss 0.3790 592s
+step 3000/16000 loss 0.3050 876s
+step 4000/16000 loss 0.2685 1179s
+step 5000/16000 loss 0.2500 1470s
+step 6000/16000 loss 0.2297 1756s
+step 7000/16000 loss 0.2175 2033s
+step 8000/16000 loss 0.2061 2320s
+step 9000/16000 loss 0.1966 2640s
+step 10000/16000 loss 0.1885 2967s
+step 11000/16000 loss 0.1822 3260s
+step 12000/16000 loss 0.1766 3561s
+step 13000/16000 loss 0.1734 3839s
+step 14000/16000 loss 0.1694 4138s
+step 15000/16000 loss 0.1676 4423s
+step 16000/16000 loss 0.1668 4728s
+{
+ "model": "F",
+ "cond": "C",
+ "N": 16000,
+ "seed": 0,
+ "final_train_loss": 0.17203830659389496,
+ "train_seconds": 4728.042906522751,
+ "ms_per_step": 295.5026816576719,
+ "per_task_pair_acc": {
+  "edge": 0.0,
+  "gap": 0.0,
+  "seesaw": 0.5166666507720947
+ },
+ "mean_pair_acc": 0.17222221692403158,
+ "single_strict_acc": 0.3700000047683716,
+ "lenient_acc": 0.8683333396911621,
+ "same_outcome_frac": 0.23222222924232483,
+ "proj_per_task": {
+  "edge": 0.7366666793823242,
+  "gap": 0.5166666507720947,
+  "seesaw": 0.9233333468437195
+ },
+ "proj_mean_pair_acc": 0.7255555589993795,
+ "easy_per_task_pair_acc": {
+  "edge": 0.0,
+  "gap": 0.0,
+  "seesaw": 0.7300000190734863
+ },
+ "easy_mean_pair_acc": 0.2433333396911621,
+ "easy_single_strict_acc": 0.46000000834465027,
+ "easy_lenient_acc": 0.9883333444595337,
+ "easy_same_outcome_frac": 0.023333333432674408,
+ "easy_proj_per_task": {
+  "edge": 0.8999999761581421,
+  "gap": 0.9200000166893005,
+  "seesaw": 1.0
+ },
+ "easy_proj_mean_pair_acc": 0.9399999976158142,
+ "seconds": 4823.437027454376
+}

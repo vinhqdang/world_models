@@ -1,0 +1,54 @@
+{
+ "model": "F",
+ "cond": "B",
+ "N": 16000,
+ "seed": 0,
+ "args": {
+  "model": "F",
+  "cond": "B",
+  "N": 16000,
+  "seed": 0,
+  "steps": 16000,
+  "bs": 64,
+  "lr": 0.001,
+  "base": 16,
+  "loss": "mse",
+  "threads": 1,
+  "out": "results/",
+  "no_eval": false
+ },
+ "final_train_loss": 0.0571779715642333,
+ "train_seconds": 4610.2768132686615,
+ "ms_per_step": 288.14230082929134,
+ "per_task_pair_acc": {
+  "edge": 0.0,
+  "gap": 0.08666666597127914,
+  "seesaw": 0.9466666579246521
+ },
+ "mean_pair_acc": 0.34444444129864377,
+ "single_strict_acc": 0.6111111044883728,
+ "lenient_acc": 0.9411110877990723,
+ "same_outcome_frac": 0.11555555462837219,
+ "proj_per_task": {
+  "edge": 0.9066666960716248,
+  "gap": 0.7633333206176758,
+  "seesaw": 0.949999988079071
+ },
+ "proj_mean_pair_acc": 0.8733333349227905,
+ "easy_per_task_pair_acc": {
+  "edge": 0.019999999552965164,
+  "gap": 0.11999999731779099,
+  "seesaw": 1.0
+ },
+ "easy_mean_pair_acc": 0.3799999989569187,
+ "easy_single_strict_acc": 0.6399999856948853,
+ "easy_lenient_acc": 0.9983333349227905,
+ "easy_same_outcome_frac": 0.0033333334140479565,
+ "easy_proj_per_task": {
+  "edge": 0.9900000095367432,
+  "gap": 0.9900000095367432,
+  "seesaw": 1.0
+ },
+ "easy_proj_mean_pair_acc": 0.9933333396911621,
+ "seconds": 4706.902240514755
+}

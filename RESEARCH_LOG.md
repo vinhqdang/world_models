@@ -5,7 +5,7 @@ All entries are small screens, not paper evidence. "Read" means no experiment wa
 
 | Date | Direction | How screened | Outcome | Files |
 |---|---|---|---|---|
-| 2026-12-31 | Scenes near a boundary that flip the outcome | toy video models, frozen thresholds | see `flip_kill/RESULTS.md` once finished | `flip_kill/` |
+| 2026-12-31 | Scenes near a boundary that flip the outcome | toy video models, frozen thresholds | dropped: longer ordinary training reaches 88 to 98 percent of pairs (ceiling 98.5); matched-pair loss is 9 to 15 points worse in the flow model | `flip_kill/` |
 | 2026-12-30 | Reading round with three criteria (below) | 18 papers read, relevant pages and appendices | none passes all three | this file |
 | 2026-12-30 | One-event counterfactuals under contact | MuJoCo headroom test, true simulator given | dropped: headroom over the matched-input baseline 3 / 75 / 14 percent, rule asked for 30 percent in two of three | `screens/contact_counterfactual/` |
 | 2026-12-30 | Detecting unrecorded external forces | read | dropped: an observer built on the nominal robot model already detects all cases (arXiv 2612.38820, Table 14) | - |
