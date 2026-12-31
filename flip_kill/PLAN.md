@@ -54,3 +54,14 @@ Ceiling = mean pair accuracy of R. The test is valid only if the ceiling is at l
 ## Known limits
 Toy scenes and small networks trained on the test scenes themselves. A kill says that ordinary data suffices
 once the scene type is covered; it says nothing about large pretrained video models on unseen scenes.
+
+## Amendment 1 (2026-12-31, runs started, no evaluation result existed yet)
+An independent code review showed that e_true / (e_true + e_alt) < 0.1 also fails videos that show the right
+outcome slightly blurred: 0.5 pixel of jitter lowers a perfect answer to 27 / 35 / 81 percent (edge / gap / seesaw).
+The reader has no such penalty, so the comparison was unfair and could produce a false PASS.
+- **Primary measure is now** the weight on the true outcome, w = <pred - alt, true - alt> / |true - alt|^2, with
+  w >= 0.75 required. It is the quantity the 75 percent rule was meant to capture. All thresholds stay as they are.
+- The original ratio score is still reported next to it. If the two lead to different verdicts, both are stated.
+- Recorded details: edge margins are uniform on -1 .. 1 and then capped at 0.45, so 27 percent sit at 0.45;
+  seesaw block areas differ by at most about 4 percent, so that scene is mainly a distance comparison.
+- Networks use 16 base channels (a choice of cost, made before training).
