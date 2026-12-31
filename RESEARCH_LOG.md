@@ -5,6 +5,7 @@ All entries are small screens, not paper evidence. "Read" means no experiment wa
 
 | Date | Direction | How screened | Outcome | Files |
 |---|---|---|---|---|
+| 2026-12-31 | Joining a confounded log with very few random experiments | 30 new worlds, frozen thresholds | dropped: least squares on two random carts alone gets 0.16 and 0.25 (limit 0.5); prior work 2106.14421 | `hidden_driver/RESULT_FEW.md` |
 | 2026-12-31 | World models trained on actions that follow a hidden driver (failure published in arXiv 2611.22537) | re-measured on 30 new worlds, frozen thresholds | dropped: failure confirmed (error 1.85 and 2.09), but the same network trained on 12 randomly pushed carts alone gets 0.05 and 0.20 (limit 0.5) | `hidden_driver/` |
 | 2026-12-31 | Phantom outcomes: continuous models of jumps mislead planners (theory) | one-dimensional check, reading, physics test (3 scenes, 63 runs) | dropped: harm 4.3% and 2.7% in two of three scenes (limit 5%), 32% in the third | `phantom/` |
 | 2026-12-31 | Theory of how much to search on a wrong model | read | dropped: tight bounds already in arXiv 2611.09670 | - |
