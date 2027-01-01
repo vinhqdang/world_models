@@ -4,6 +4,7 @@ true distance to the goal. In this world a zero command leaves the dot in place,
 is read off the log exactly. Usage: stop.py PART PARTS STARTS SEED_EXAMPLES SEED_STARTS OUT"""
 import two
 from two import *
+KEEP = int(os.environ.get("KEEP", 5))
 ARMS = {"commanded + 4 slow": ("commanded + 4 slow", "pairs"), "commanded": ("commanded", "pairs"), "true picture": ("full latent", "true picture")}
 if __name__ == "__main__":
     part, parts, E, s1, s2 = map(int, sys.argv[1:6]); fn = f"{sys.argv[6]}/stop_{part}.json"; m = lib.load(); mu, F, (am, sd), *_ = coordinates()
@@ -17,8 +18,8 @@ if __name__ == "__main__":
             for arm, (fam, how) in ARMS.items():
                 W, v = F[fam]; cf = cost(how, z0[j], za[pick], zb[pick], z1[j], mu, W, v); gen = torch.Generator().manual_seed(1000*j+7); e.agent_position = torch.tensor(st[j, 0], dtype=torch.float32)
                 z = encode(m, [e.render()]); d, c = [float(np.linalg.norm(st[j, 0]-st[j, 1]))], [float(cf(z))]
-                for _ in range(2):
-                    for x in cem(m, z, cf, gen, 10).reshape(-1, 2).numpy()*sd+am:
+                for _ in range(2*5//KEEP):   # KEEP blocks of each plan are executed: 5 = as before, 1 = a new plan after every block
+                    for x in cem(m, z, cf, gen, 10)[:KEEP].reshape(-1, 2).numpy()*sd+am:
                         e.step(np.clip(x, -1, 1)); z = encode(m, [e.render()]); d.append(float(np.linalg.norm(e.agent_position.numpy()-st[j, 1]))); c.append(float(cf(z)))
                 res.append(dict(task=t, j=j, arm=arm, d=d, c=c))
             json.dump(res, open(fn, "w"))

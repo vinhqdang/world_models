@@ -39,3 +39,14 @@ The run was stopped once by the two-hour limit of the machine and resumed from t
 - Reaching and staying differ again: chosen is at the place at some step in 87.5 percent and at the last step in 65.5.
   The goal image does not show this gap here (70.0 against 69.5).
 - Labelled place is above everything, so the ceiling from knowing the true position is not reached.
+
+## Afterwards: can the fitted cost say "stop"? No (development scenes, 2027-01-01)
+
+Idea: the cost from the pairs is in units of its own leave-one-out error, so a bar on it could end the episode at the place.
+`stop.py` logged cost and true distance at each of the 50 steps (seeds 11, 12; 100 runs per arm); a zero command holds the dot, so any
+stopping bar is read off the log exactly (`stop_read.py`, `stop_dev.txt`).
+- No bar helps. Commanded: 70.0 at the last step, best bar 69.0. Commanded + 4 slow: 66.0, best 69.0.
+- Even stopping at the step of lowest cost, which no rule can know in advance, gives 72.0 and 69.0, against 89.0 and 85.0 "at any step".
+- So "at any step" mostly counts passing through the circle. Where the cost is lowest is not inside the circle in about 30 percent of runs:
+  the loss is in where the fitted target lies and how the model reads the place, not in a missing stop. The earlier reading
+  "it arrives and then leaves, an execution fault" was wrong for this world and is withdrawn.

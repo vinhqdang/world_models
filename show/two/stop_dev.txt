@@ -1,0 +1,11 @@
+commanded + 4 slow   n 100  end  66.0  ever  85.0
+   absolute bar x coordinates: 0.1: 66.0  0.25: 51.0  0.5: 35.0  1: 13.0  2: 3.0
+   share of the start cost:    0.02: 66.0  0.05: 69.0  0.1: 60.0  0.2: 56.0  0.4: 34.0
+   lowest-cost step (oracle on cost): 69.0  corr(cost, distance^2) within run, median 0.74
+commanded            n 100  end  70.0  ever  89.0
+   absolute bar x coordinates: 0.1: 69.0  0.25: 61.0  0.5: 43.0  1: 12.0  2: 1.0
+   share of the start cost:    0.02: 68.0  0.05: 67.0  0.1: 59.0  0.2: 39.0  0.4: 23.0
+   lowest-cost step (oracle on cost): 72.0  corr(cost, distance^2) within run, median 0.92
+true picture         n 100  end  75.0  ever  75.0
+   share of the start cost:    0.02: 75.0  0.05: 75.0  0.1: 75.0  0.2: 75.0  0.4: 58.0
+   lowest-cost step (oracle on cost): 75.0  corr(cost, distance^2) within run, median 0.74
