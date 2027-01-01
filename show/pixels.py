@@ -2,7 +2,7 @@
 the task? Ideal search: pick, among 3000 real end images of the same scene, the one of least cost.
 Scene: three coloured blobs (agent, A, B), a random static background. Actions move the three blobs (6 numbers)."""
 import os, sys, time, numpy as np, torch, torch.nn as nn
-torch.set_num_threads(2)
+torch.set_num_threads(int(os.environ.get('THREADS', 2)))
 seed = int(sys.argv[1]); D = int(sys.argv[2]) if len(sys.argv) > 2 else 32; STEPS = int(sys.argv[3]) if len(sys.argv) > 3 else 3000
 torch.manual_seed(seed); r = np.random.default_rng(seed)
 g = (np.arange(32)+.5)/32*2.4-1.2; X, Y = np.meshgrid(g, g); COL = np.array([[1, .1, .1], [.1, 1, .1], [.2, .3, 1]])
@@ -17,27 +17,27 @@ def render(p, b):
         im = im*(1-m)+COL[o][None, :, None, None]*m
     return torch.tensor(im, dtype=torch.float32)
 enc = nn.Sequential(nn.Conv2d(3, 32, 4, 2, 1), nn.SiLU(), nn.Conv2d(32, 64, 4, 2, 1), nn.SiLU(), nn.Conv2d(64, 128, 4, 2, 1), nn.SiLU(),
-                    nn.Flatten(), nn.Linear(128*16, 256), nn.SiLU(), nn.Linear(256, D))
+                    nn.Flatten(), nn.Linear(128*16, 256), nn.SiLU(), nn.Linear(256, D), nn.BatchNorm1d(D))
 pred = nn.Sequential(nn.Linear(D+6, 256), nn.SiLU(), nn.Linear(256, 256), nn.SiLU(), nn.Linear(256, D))
 T_ = torch.linspace(0, 3, 17); G = torch.exp(-T_**2/2)
 def sig(z):
     v = torch.randn(D, 256); v = v/v.norm(dim=0); h = (z @ v)[..., None]*T_
     return ((((h.cos().mean(0)-G)**2+h.sin().mean(0)**2)*G).sum(-1)).mean()*(3/16)
 opt = torch.optim.Adam([*enc.parameters(), *pred.parameters()], 1e-3); sch = torch.optim.lr_scheduler.CosineAnnealingLR(opt, STEPS)
-t0 = time.time()
+t0 = time.time(); NB = 128
 for it in range(STEPS):                            # windows of 3 frames
-    p = r.uniform(-1, 1, (64, 6)); b = bg(64); ps, acts = [p], []
+    p = r.uniform(-1, 1, (NB, 6)); b = bg(NB); ps, acts = [p], []
     for _ in range(2):
-        a = r.uniform(-1, 1, (64, 6)); acts.append(a); ps.append(np.clip(ps[-1]+.25*a, -1, 1))
-    z = enc(torch.cat([render(q, b) for q in ps])).view(3, 64, D); h = z[0]; L = 0
+        a = r.uniform(-1, 1, (NB, 6)); acts.append(a); ps.append(np.clip(ps[-1]+.25*a, -1, 1))
+    z = enc(torch.cat([render(q, b) for q in ps])).view(3, NB, D); h = z[0]; L = 0
     for k in range(2):
         h = h+pred(torch.cat([h, torch.tensor(acts[k], dtype=torch.float32)], 1)); L = L+((h-z[k+1])**2).mean()
     R = sum(sig(z[k]) for k in range(3))/3; loss = L+1.*R
     opt.zero_grad(); loss.backward(); opt.step(); sch.step()
     if it % 1000 == 999: print(it+1, "pred %.4f reg %.4f %.0fs" % (L.item()/2, R.item(), time.time()-t0), flush=True)
+enc.eval()
 @torch.no_grad()
 def E(p, b): return torch.cat([enc(render(p[i:i+500], b[i:i+500])) for i in range(0, len(p), 500)]).double().numpy()
-np.savez(sys.argv[4], **{})  if len(sys.argv) > 4 else None
 # ---- readout quality
 P = lambda n: r.uniform(-1, 1, (n, 6)); s, e, b = P(4000), P(4000), bg(4000); a, c = E(s, b), E(e, b)
 H = np.c_[a, np.ones(4000)]; w = np.linalg.lstsq(H[:3000], s[:3000], rcond=None)[0]
