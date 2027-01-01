@@ -1,0 +1,19 @@
+frames 6240
+epoch 250 loss 434.538
+epoch 500 loss 417.418
+epoch 750 loss 416.816
+r, first 12 [0.968 0.961 0.96  0.959 0.958 0.956 0.954 0.953 0.947 0.947 0.943 0.943]
+commanded + 4 slow place read, rms cm [0.9 1.5 0.9]
+projection k 2 place read, rms cm [ 5.8 12.9  7.4]
+projection k 4 place read, rms cm [ 5.5 11.2  7.4]
+projection k 8 place read, rms cm [4.3 8.3 7.4]
+projection k 16 place read, rms cm [3.1 6.4 7.4]
+projection k 32 place read, rms cm [2.3 5.1 7.4]
+projection k 64 place read, rms cm [1.6 3.5 7.1]
+commanded + 4 slow        pairs    64    66    91    91    76  mean  77.5
+projection k 2            pairs     1     1     4     1     2  mean   1.8
+projection k 4            pairs     2     1    17     4     2  mean   5.2
+projection k 8            pairs     6     3    26    19     9  mean  12.8
+projection k 16           pairs    12     7    24    31    25  mean  19.9
+projection k 32           pairs    11    12    18    42    39  mean  24.5
+projection k 64           pairs     9     9     9    34    31  mean  18.5
