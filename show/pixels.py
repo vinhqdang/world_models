@@ -6,7 +6,8 @@ torch.set_num_threads(2)
 seed = int(sys.argv[1]); D = int(sys.argv[2]) if len(sys.argv) > 2 else 32; STEPS = int(sys.argv[3]) if len(sys.argv) > 3 else 3000
 torch.manual_seed(seed); r = np.random.default_rng(seed)
 g = (np.arange(32)+.5)/32*2.4-1.2; X, Y = np.meshgrid(g, g); COL = np.array([[1, .1, .1], [.1, 1, .1], [.2, .3, 1]])
-def bg(n): return r.uniform(0, 1, (n, 5))
+BG = os.environ.get("BG", "fixed")                # random backgrounds: the encoder stored only the background (readout R2 near 0)
+def bg(n): return r.uniform(0, 1, (n, 5)) if BG == "random" else np.full((n, 5), .3)
 def render(p, b):
     w = 2*np.pi; ph = w*b[:, :, None, None]
     im = np.stack([.35+.15*np.sin(2*X[None]*(1+b[:, 3, None, None])+ph[:, 0]), .35+.15*np.sin(2*Y[None]*(1+b[:, 4, None, None])+ph[:, 1]),
