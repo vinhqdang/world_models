@@ -1,0 +1,23 @@
+40 starts per task
+labelled place             end  77.0 ever  94.5 | end by task {'down 40': 65, 'halfway to door': 90, 'left 25': 68, 'mirror': 70, 'to middle row': 92}
+slow only                  end  70.5 ever  86.0 | end by task {'down 40': 72, 'halfway to door': 68, 'left 25': 78, 'mirror': 60, 'to middle row': 75}
+true picture               end  69.5 ever  70.0 | end by task {'down 40': 100, 'halfway to door': 50, 'left 25': 100, 'mirror': 40, 'to middle row': 58}
+commanded                  end  69.5 ever  92.0 | end by task {'down 40': 65, 'halfway to door': 65, 'left 25': 70, 'mirror': 62, 'to middle row': 85}
+commanded + 4 slow         end  68.0 ever  85.5 | end by task {'down 40': 65, 'halfway to door': 62, 'left 25': 80, 'mirror': 58, 'to middle row': 75}
+chosen                     end  65.5 ever  87.5 | end by task {'down 40': 70, 'halfway to door': 52, 'left 25': 75, 'mirror': 55, 'to middle row': 75}
+nearest change             end  52.0 ever  68.5 | end by task {'down 40': 75, 'halfway to door': 50, 'left 25': 70, 'mirror': 20, 'to middle row': 45}
+nearest change, slow only  end  49.0 ever  73.0 | end by task {'down 40': 70, 'halfway to door': 45, 'left 25': 60, 'mirror': 28, 'to middle row': 42}
+change                     end  28.5 ever  44.0 | end by task {'down 40': 68, 'halfway to door': 0, 'left 25': 65, 'mirror': 5, 'to middle row': 5}
+full latent                end  28.5 ever  46.5 | end by task {'down 40': 28, 'halfway to door': 28, 'left 25': 38, 'mirror': 12, 'to middle row': 38}
+one goal image             end   5.5 ever  18.5 | end by task {'down 40': 10, 'halfway to door': 2, 'left 25': 8, 'mirror': 0, 'to middle row': 8}
+chosen - true picture               end -4.0 [-12.5, 4.5]  ever 17.5 [10.5, 24.5]
+chosen - commanded                  end -4.0 [-11.0, 3.0]  ever -4.5 [-9.0, 0.0]
+chosen - commanded + 4 slow         end -2.5 [-8.5, 3.5]  ever 2.0 [-3.0, 7.0]
+chosen - slow only                  end -5.0 [-13.0, 3.0]  ever 1.5 [-4.5, 7.5]
+chosen - nearest change             end 13.5 [5.5, 21.5]  ever 19.0 [12.0, 26.0]
+chosen - nearest change, slow only  end 16.5 [8.0, 25.5]  ever 14.5 [8.0, 20.5]
+chosen - change                     end 37.0 [29.5, 44.0]  ever 43.5 [38.0, 48.5]
+chosen - one goal image             end 60.0 [52.5, 67.5]  ever 69.0 [62.0, 75.5]
+chosen - full latent                end 37.0 [27.5, 46.5]  ever 41.0 [33.5, 48.5]
+chosen - labelled place             end -11.5 [-19.5, -3.5]  ever -7.0 [-12.5, -2.0]
+1 valid False | 2 share True | 3 copies True | 4 full latent True
