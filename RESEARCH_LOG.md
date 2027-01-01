@@ -5,6 +5,9 @@ All entries are small screens, not paper evidence. "Read" means no experiment wa
 
 | Date | Direction | How screened | Outcome | Files |
 |---|---|---|---|---|
+| 2027-01-01 | Tasks from before and after pairs on the released cube model | frozen LeWM latent, ideal search, 5 start-dependent tasks, bar written first | bar not met: 41.8 with 10 pairs, needed 46.0 (60 percent of the real rule); 35.6 points above goal image, goal set and mean change. Strong on tasks about the cube alone (91 to 100 with 20 pairs), fails when the task refers to the arm | `show/cube/` |
+| 2027-01-01 | Learning from a failed attempt with a frozen latent model | search only | dropped: crowded (2606.32026, 2610.00722, 2612.08301, 2612.05284) | - |
+| 2027-01-01 | Saying which region of the goal image matters | search, existing numbers | dropped: 2612.01651 plans with masks; a raw goal image already ignores the agent on Push-T (100 percent) | - |
 | 2027-01-01 | Same, Push-T model trained with a small latent | 64 x 64 images, latent 8, 16, 32, one seed | closed: 7.1 with 10 pairs against a bar of 30 written beforehand. The models drop the agent and keep only the still block | `show/pusht/` |
 | 2027-01-01 | Tasks from before and after pairs on the released Push-T model | frozen LeWM latent, ideal search, 5 start-dependent tasks, 10 to 40 pairs | stopped: 28.2 with 10 pairs against a bar of 30 written beforehand. The latent spreads 5 degrees of freedom over about 80 directions; slow linear directions help without labels but not enough | `show/pusht/` |
 | 2027-01-01 | Tasks given by a few before and after image pairs, version 1 (choice among forms of relations) | 3 blobs from images, closed-loop planning, two development seeds, independent review | version 1 dropped: a properly tuned ridge with residual precision is better (94 to 96 against 87 to 90). The capability itself holds and goes on to a released model | `show/` |

@@ -1,0 +1,60 @@
+encoded in 2341 s
+readout R2 (cube x y, arm x y z) [0.996 0.985 0.963 0.767 0.74 ] rms cm [0.5 2.1 1.9 9.8 2.2]
+slowness [0.006  0.0118 0.0155 0.0235 0.0263 0.0291 0.0354 0.0398 0.0448 0.0453
+ 0.0521 0.0575] variance share 5/10/20/40 [0.29, 0.45, 0.67, 0.86]
+4 slowest: R2 [ 0.96  0.93 -0.    0.02  0.  ]
+6 slowest: R2 [0.97 0.96 0.07 0.04 0.  ]
+10 slowest: R2 [0.97 0.97 0.87 0.63 0.01]
+16 slowest: R2 [0.97 0.97 0.92 0.65 0.08]
+
+5 pairs: percent within 4 cm
+                          fixed place     side 20 cm  forward 10 cm         mirror      under arm    half to arm   mean of last 5
+MAIN slow 10 graded               100             19             49             18              2              7        18.9
+slow 4 graded                      91             34             78             56              2             10        36.0
+slow 6 graded                     100             37             78             37              3              9        32.7
+slow 16 graded                    100             11             13             16              7              4        10.2
+main directions 10                100              9             21             11              2              2         9.1
+labelled 5                         88             68             87             19             18             18        41.8
+one goal image                    100              2              9              1              4              6         4.4
+goal set                          100              7              8              7              6              3         6.0
+mean change                        82              0              0              3              0              0         0.7
+real rule, read                   100             83             97             97             30             77        76.7
+
+10 pairs: percent within 4 cm
+                          fixed place     side 20 cm  forward 10 cm         mirror      under arm    half to arm   mean of last 5
+MAIN slow 10 graded               100             63             76             51              3             16        41.8
+slow 4 graded                     100             66             88             88              7             12        52.0
+slow 6 graded                     100             78             86             69              4             11        49.6
+slow 16 graded                    100             34             44             27              3              9        23.6
+main directions 10                100             33             37             18              6              9        20.4
+labelled 5                        100             82             88             79             27             48        64.7
+one goal image                    100              2              9              1              4              6         4.4
+goal set                          100             11              9              3              2              6         6.2
+mean change                        69              0              0              3              0              0         0.7
+real rule, read                   100             83             97             97             30             77        76.7
+
+20 pairs: percent within 4 cm
+                          fixed place     side 20 cm  forward 10 cm         mirror      under arm    half to arm   mean of last 5
+MAIN slow 10 graded               100            100             92             91              8             24        63.1
+slow 4 graded                     100             89             96             96              4             16        60.0
+slow 6 graded                     100             98             93             93              0             12        59.3
+slow 16 graded                    100             84             89             83             10             19        57.1
+main directions 10                100             59             53             28              2              8        30.0
+labelled 5                        100             79             94             87             42             52        70.9
+one goal image                    100              2              9              1              4              6         4.4
+goal set                          100              3              7              6              0             12         5.6
+mean change                        39              0              0              3              0              0         0.7
+real rule, read                   100             83             97             97             30             77        76.7
+
+40 pairs: percent within 4 cm
+                          fixed place     side 20 cm  forward 10 cm         mirror      under arm    half to arm   mean of last 5
+MAIN slow 10 graded               100             97             99             99             11             31        67.3
+slow 4 graded                     100             89             94             97              2             13        59.1
+slow 6 graded                     100             94             94             99              1             14        60.7
+slow 16 graded                    100             93            100            100             14             32        68.0
+main directions 10                100             70             66             19              0              1        31.1
+labelled 5                        100             90             98             91             32             61        74.4
+one goal image                    100              2              9              1              4              6         4.4
+goal set                          100              6             11              6              0             11         6.7
+mean change                        34              0              0              3              0              0         0.7
+real rule, read                   100             83             97             97             30             77        76.7
