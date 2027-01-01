@@ -64,7 +64,7 @@ if __name__ == "__main__":
                 print(f"{n:3d} pairs {nm+(', chosen' if keep else ''):28s}{arm:16s}"+"".join(f"{x:6.0f} |{y:5.0f}" for x, y in av)+f"  mean {np.mean([x for x, _ in av]):5.1f}  used {np.mean(used):.1f}", flush=True)
     if sys.argv[1] in ("closed", "final"):
         # usage: two.py closed|final PART PARTS EPISODES OUTDIR. 20 pairs. Scenes: closed = seeds 11 (examples), 12 (starts); final = 21, 22.
-        mode, part, parts, E, out = sys.argv[1], *map(int, sys.argv[2:5]), sys.argv[5]; m = lib.load(); mu, F, (am, sd), c, Z, EP, A, P = coordinates(); kc = F["commanded"][0].shape[1]; s1, s2 = (11, 12) if mode == "closed" else (21, 22); res = []
+        mode, part, parts, E, out = sys.argv[1], *map(int, sys.argv[2:5]), sys.argv[5]; m = lib.load(); mu, F, (am, sd), c, Z, EP, A, P = coordinates(); kc = F["commanded"][0].shape[1]; s1, s2 = (11, 12) if mode == "closed" else (21, 22); fn = f"{out}/{mode}_{part}.json"; res = json.load(open(fn)) if os.path.exists(fn) else []; res = res[:len(res)//11*11]; have = {(x["task"], x["j"]) for x in res}   # resumes: every run is seeded
         ARMS = {"true picture": ("full latent", "true picture", None), "chosen": ("commanded + 4 slow", "pairs", kc), "commanded": ("commanded", "pairs", None), "commanded + 4 slow": ("commanded + 4 slow", "pairs", None), "slow only": ("slow only", "pairs", None),
                 "nearest change": ("commanded + 4 slow", "nearest change", None), "nearest change, slow only": ("slow only", "nearest change", None), "change": ("commanded", "change", None), "one goal image": ("full latent", "one goal image", None),
                 "full latent": ("full latent", "pairs", None), "labelled place": ("labelled place", "pairs", None)}
@@ -72,10 +72,11 @@ if __name__ == "__main__":
         for t in tasks():
             ex, st = scenes(t, 60, s1), scenes(t, E, s2); za, zb, z0, z1 = enc(ex[:, 0]), enc(ex[:, 1]), enc(st[:, 0]), enc(st[:, 1])
             for j in range(part, E, parts):
+                if (t, j) in have: continue
                 pick = np.random.default_rng([j, 5]).choice(60, 20, replace=False)
                 for arm, (fam, how, keep) in ARMS.items():
                     W, v = F[fam]; cf = cost(how, z0[j], za[pick], zb[pick], z1[j], mu, W, v, keep); gen = torch.Generator().manual_seed(1000*j+7); e.agent_position = torch.tensor(st[j, 0], dtype=torch.float32); d = [np.linalg.norm(st[j, 0]-st[j, 1])]
                     for _ in range(2):
                         for x in cem(m, encode(m, [e.render()]), cf, gen, 10).reshape(-1, 2).numpy()*sd+am: e.step(np.clip(x, -1, 1)); d.append(float(np.linalg.norm(e.agent_position.numpy()-st[j, 1])))
                     res.append(dict(task=t, j=j, arm=arm, ever=min(d), end=d[-1], start=d[0]))
-                json.dump(res, open(f"{out}/{mode}_{part}.json", "w"))
+                json.dump(res, open(fn, "w"))

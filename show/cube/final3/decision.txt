@@ -1,0 +1,14 @@
+true picture     end  61.5 ever  84.0 | end by task {'forward 8 cm': 65, 'left 10 cm': 55, 'mirror': 68, 'to middle line': 52, 'up 8 cm': 68}
+auto             end  39.5 ever  73.5 | end by task {'forward 8 cm': 30, 'left 10 cm': 22, 'mirror': 48, 'to middle line': 45, 'up 8 cm': 52}
+nearest change   end  34.5 ever  60.5 | end by task {'forward 8 cm': 40, 'left 10 cm': 15, 'mirror': 32, 'to middle line': 35, 'up 8 cm': 50}
+labelled place   end  22.0 ever  70.5 | end by task {'forward 8 cm': 28, 'left 10 cm': 18, 'mirror': 25, 'to middle line': 25, 'up 8 cm': 15}
+commanded        end  20.5 ever  62.5 | end by task {'forward 8 cm': 18, 'left 10 cm': 15, 'mirror': 30, 'to middle line': 22, 'up 8 cm': 18}
+slow only        end  17.0 ever  61.0 | end by task {'forward 8 cm': 12, 'left 10 cm': 10, 'mirror': 15, 'to middle line': 18, 'up 8 cm': 30}
+full latent      end  15.5 ever  34.5 | end by task {'forward 8 cm': 10, 'left 10 cm': 5, 'mirror': 18, 'to middle line': 30, 'up 8 cm': 15}
+auto - true picture     end -22.0 [-30.5, -13.0]  ever -10.5 [-18.5, -3.0]
+auto - commanded        end 19.0 [11.0, 27.0]  ever 11.0 [3.5, 18.5]
+auto - slow only        end 22.5 [14.5, 30.5]  ever 12.5 [4.5, 20.5]
+auto - nearest change   end 5.0 [-3.0, 13.0]  ever 13.0 [5.0, 21.0]
+auto - full latent      end 24.0 [16.0, 32.5]  ever 39.0 [30.5, 47.5]
+auto - labelled place   end 17.5 [9.0, 26.5]  ever 3.0 [-4.5, 10.5]
+1 valid True | 2 share False | 3 nearest False | 4 slow only True | 5 commanded True | 6 full latent True
