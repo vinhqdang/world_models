@@ -1,0 +1,56 @@
+held-out squared correlation of the canonical pairs [0.983 0.948 0.815 0.052 0.   ] kept 3
+  5 pairs commanded           pairs                26 |  8.7     46 |  4.8     69 |  0.0     57 |  3.4     27 |  7.3  mean  45.0
+  5 pairs commanded           change               39 |  6.0     46 |  4.4     72 |  0.0      7 | 13.1      9 | 14.0  mean  34.6
+  5 pairs commanded           nearest change       39 |  5.8     36 |  6.6     65 |  2.0     19 | 13.7     14 | 17.7  mean  34.6
+  5 pairs commanded + 4 slow  pairs                41 |  4.7     51 |  3.9     76 |  2.0     37 |  4.9     22 |  7.3  mean  45.4
+  5 pairs commanded + 4 slow  change               47 |  4.3     57 |  3.7     68 |  2.4     14 |  8.0      6 | 10.0  mean  38.6
+  5 pairs commanded + 4 slow  nearest change       46 |  4.2     45 |  4.4     71 |  2.6     29 |  6.4     23 |  9.4  mean  42.9
+  5 pairs slow only           pairs                19 |  6.7     18 |  7.1     22 |  7.6     22 |  6.9     20 |  9.0  mean  20.2
+  5 pairs slow only           change               17 |  8.2     19 |  6.9      3 |  8.0      7 |  9.8      7 | 10.3  mean  10.6
+  5 pairs slow only           nearest change       16 |  7.5     19 |  6.4     14 |  7.9     16 |  8.0     16 |  9.7  mean  16.2
+  5 pairs full latent         pairs                 2 | 22.5      2 | 20.7      1 |  8.0      8 | 12.5      3 | 13.9  mean   3.1
+  5 pairs main directions     pairs                 0 | 20.8      0 | 24.2      6 |  8.0      8 | 12.8      2 | 15.0  mean   3.4
+  5 pairs random directions   pairs                 2 | 22.5      1 | 25.1     11 |  8.0      5 | 14.8      2 | 20.1  mean   4.2
+  5 pairs labelled place      pairs                94 |  0.0     94 |  0.0    100 |  0.0     64 |  2.3     26 |  7.4  mean  75.5
+held-out squared correlation of the canonical pairs [0.983 0.948 0.815 0.052 0.   ] kept 3
+ 10 pairs commanded           pairs                40 |  6.5     50 |  4.0     72 |  0.0     59 |  2.6     46 |  4.5  mean  53.6
+ 10 pairs commanded           change               40 |  5.1     51 |  3.9     73 |  0.0      4 | 12.7      4 | 11.5  mean  34.4
+ 10 pairs commanded           nearest change       41 |  5.4     42 |  5.6     65 |  2.4     24 | 10.1     16 | 15.0  mean  37.6
+ 10 pairs commanded + 4 slow  pairs                56 |  3.9     61 |  3.2     84 |  1.2     74 |  2.8     50 |  4.1  mean  65.0
+ 10 pairs commanded + 4 slow  change               48 |  4.3     64 |  3.2     70 |  2.3     11 |  7.9      2 | 10.2  mean  39.0
+ 10 pairs commanded + 4 slow  nearest change       55 |  3.5     55 |  3.8     81 |  1.2     41 |  4.8     28 |  7.5  mean  51.9
+ 10 pairs slow only           pairs                26 |  6.1     29 |  6.3     49 |  4.0     32 |  5.5     31 |  5.4  mean  33.2
+ 10 pairs slow only           change               23 |  7.1     27 |  6.0      3 |  8.0      9 |  9.8      1 | 10.0  mean  12.6
+ 10 pairs slow only           nearest change       22 |  6.2     21 |  6.0     21 |  6.6     26 |  6.3     25 |  6.8  mean  23.0
+ 10 pairs full latent         pairs                 4 | 19.0      2 | 18.7      4 |  8.0     15 |  9.9     11 | 11.5  mean   7.2
+ 10 pairs main directions     pairs                 1 | 21.5      0 | 22.0     15 |  8.0      5 | 12.3      1 | 15.5  mean   4.4
+ 10 pairs random directions   pairs                 1 | 23.3      1 | 26.7     12 |  8.0      8 | 18.2      4 | 21.6  mean   5.0
+ 10 pairs labelled place      pairs                96 |  0.0     96 |  0.0    100 |  0.0     98 |  0.0     51 |  3.9  mean  88.4
+held-out squared correlation of the canonical pairs [0.983 0.948 0.815 0.052 0.   ] kept 3
+ 20 pairs commanded           pairs                42 |  5.1     56 |  3.4     72 |  0.0     70 |  1.6     57 |  3.0  mean  59.2
+ 20 pairs commanded           change               41 |  5.1     54 |  3.7     72 |  0.0      2 | 12.5      5 | 10.9  mean  34.9
+ 20 pairs commanded           nearest change       41 |  5.3     46 |  4.5     65 |  2.1     31 |  8.2     22 | 13.5  mean  41.0
+ 20 pairs commanded + 4 slow  pairs                64 |  3.3     66 |  3.1     91 |  0.0     91 |  1.5     76 |  2.4  mean  77.5
+ 20 pairs commanded + 4 slow  change               54 |  3.8     67 |  3.1     73 |  1.9     12 |  8.4      2 | 10.2  mean  41.8
+ 20 pairs commanded + 4 slow  nearest change       59 |  3.4     64 |  3.1     84 |  1.2     55 |  3.7     38 |  5.5  mean  59.9
+ 20 pairs slow only           pairs                40 |  4.9     35 |  5.5     71 |  2.4     41 |  4.7     54 |  3.7  mean  48.1
+ 20 pairs slow only           change               20 |  6.9     29 |  6.0      2 |  8.0      6 |  9.8      1 |  9.9  mean  11.6
+ 20 pairs slow only           nearest change       31 |  6.0     31 |  5.3     36 |  5.1     29 |  5.8     36 |  5.6  mean  32.4
+ 20 pairs full latent         pairs                 9 | 16.2      9 | 15.7     11 |  8.0     36 |  5.5     44 |  4.4  mean  21.5
+ 20 pairs main directions     pairs                 1 | 17.8      2 | 20.0     16 |  8.0      8 | 11.8      3 | 15.1  mean   5.9
+ 20 pairs random directions   pairs                 0 | 23.1      1 | 25.9     11 |  8.0      4 | 17.7      7 | 19.4  mean   4.5
+ 20 pairs labelled place      pairs                96 |  0.0     96 |  0.0    100 |  0.0    100 |  0.0     83 |  1.1  mean  95.1
+held-out squared correlation of the canonical pairs [0.983 0.948 0.815 0.052 0.   ] kept 3
+ 40 pairs commanded           pairs                41 |  5.0     59 |  2.9     74 |  0.0     69 |  1.7     62 |  3.0  mean  61.0
+ 40 pairs commanded           change               40 |  5.1     59 |  3.1     76 |  0.0      0 | 11.7      1 | 10.4  mean  35.1
+ 40 pairs commanded           nearest change       48 |  4.6     47 |  4.3     72 |  1.3     34 |  7.3     30 |  8.8  mean  46.0
+ 40 pairs commanded + 4 slow  pairs                72 |  3.1     75 |  2.9     95 |  0.0     95 |  1.1     84 |  2.0  mean  84.2
+ 40 pairs commanded + 4 slow  change               53 |  3.9     70 |  3.1     72 |  1.7     12 |  9.4      0 | 10.2  mean  41.6
+ 40 pairs commanded + 4 slow  nearest change       65 |  3.0     71 |  2.5     89 |  0.0     64 |  2.8     52 |  3.7  mean  68.4
+ 40 pairs slow only           pairs                46 |  4.5     41 |  5.0     78 |  2.0     48 |  4.3     56 |  3.5  mean  53.8
+ 40 pairs slow only           change               21 |  6.9     27 |  5.8      1 |  8.0      7 |  9.5      0 | 10.2  mean  11.2
+ 40 pairs slow only           nearest change       29 |  6.0     40 |  5.0     47 |  4.3     38 |  4.9     45 |  4.4  mean  39.9
+ 40 pairs full latent         pairs                37 |  5.5     35 |  5.7     36 |  8.0     74 |  1.6     78 |  1.2  mean  51.8
+ 40 pairs main directions     pairs                 2 | 19.8      1 | 19.5     21 |  8.0      8 | 12.3      4 | 15.8  mean   6.9
+ 40 pairs random directions   pairs                 1 | 23.7      1 | 24.9     17 |  8.0      6 | 17.8      7 | 19.1  mean   6.2
+ 40 pairs labelled place      pairs                97 |  0.0     96 |  0.0    100 |  0.0    100 |  0.0     98 |  0.0  mean  98.2
