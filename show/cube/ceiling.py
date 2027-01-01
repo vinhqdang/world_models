@@ -13,11 +13,12 @@ def moved(q, d):
     o = q.copy(); o[J] = e._ik.solve(pos=T.translation(), quat=T.rotation().wxyz, curr_qpos=q[J]); a = M.joint("object_joint_0").qposadr[0]; o[a:a+3] += d; return o
 def held(q):
     put(q); return cube()[2] > .05 and np.linalg.norm(cube()-tip()) < .025
-def run(m, q, v, cost, mu, sd, gen, rounds=30, budget=50):
-    """Execute plans of 5 blocks, replanned after each; returns cube path."""
+def run(m, q, v, cost, mu, sd, gen, rounds=30, budget=50, blocks=5):
+    """Plans of 5 blocks of 5 steps; a new plan after every `blocks` blocks, started from the rest of the old one. Returns the cube path."""
     put(q, v); path = [cube()]
-    for _ in range(budget//25):
-        z = P.encode(m, [e.render()]); a = (P.cem(m, z, cost, gen, it=rounds).reshape(-1, 5).numpy()*sd+mu)
+    mean = None
+    for _ in range(budget//(5*blocks)):
+        z = P.encode(m, [e.render()]); pl = P.cem(m, z, cost, gen, it=rounds, mean=mean); mean = torch.cat([pl[blocks:], torch.zeros(blocks, 25)]) if blocks < 5 else None; a = pl[:blocks].reshape(-1, 5).numpy()*sd+mu
         for x in a: e.step(np.clip(x, -1, 1)); path.append(cube())
     return np.array(path)
 if __name__ == "__main__":
