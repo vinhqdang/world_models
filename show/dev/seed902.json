@@ -1,0 +1,894 @@
+{
+ "seed": 902,
+ "config": {
+  "cfg": {
+   "N": 64,
+   "ITERS": 3,
+   "ELITE": 8
+  },
+  "tasks": [
+   "absolute",
+   "shift",
+   "A by B",
+   "keep B",
+   "swap",
+   "mirror",
+   "between"
+  ],
+  "n": [
+   5,
+   10,
+   20
+  ],
+  "scenes": 50,
+  "ceiling_only": false,
+  "D": 16,
+  "remove": 0.01,
+  "steps": 3000
+ },
+ "success": {
+  "proposed": {
+   "5": {
+    "absolute": 96.0,
+    "shift": 82.0,
+    "A by B": 80.0,
+    "keep B": 34.0,
+    "swap": 6.0,
+    "mirror": 14.000000000000002,
+    "between": 92.0
+   },
+   "10": {
+    "absolute": 100.0,
+    "shift": 100.0,
+    "A by B": 100.0,
+    "keep B": 90.0,
+    "swap": 62.0,
+    "mirror": 76.0,
+    "between": 100.0
+   },
+   "20": {
+    "absolute": 100.0,
+    "shift": 100.0,
+    "A by B": 100.0,
+    "keep B": 98.0,
+    "swap": 86.0,
+    "mirror": 98.0,
+    "between": 100.0
+   }
+  },
+  "ceiling": {
+   "5": {
+    "absolute": 96.0,
+    "shift": 84.0,
+    "A by B": 78.0,
+    "keep B": 40.0,
+    "swap": 4.0,
+    "mirror": 18.0,
+    "between": 94.0
+   },
+   "10": {
+    "absolute": 100.0,
+    "shift": 100.0,
+    "A by B": 100.0,
+    "keep B": 92.0,
+    "swap": 56.00000000000001,
+    "mirror": 68.0,
+    "between": 100.0
+   },
+   "20": {
+    "absolute": 100.0,
+    "shift": 100.0,
+    "A by B": 100.0,
+    "keep B": 98.0,
+    "swap": 86.0,
+    "mirror": 100.0,
+    "between": 100.0
+   }
+  },
+  "one goal image": {
+   "5": {
+    "absolute": 100.0,
+    "shift": 4.0,
+    "A by B": 96.0,
+    "keep B": 2.0,
+    "swap": 0.0,
+    "mirror": 6.0,
+    "between": 98.0
+   },
+   "10": {
+    "absolute": 94.0,
+    "shift": 0.0,
+    "A by B": 92.0,
+    "keep B": 2.0,
+    "swap": 0.0,
+    "mirror": 2.0,
+    "between": 100.0
+   },
+   "20": {
+    "absolute": 98.0,
+    "shift": 2.0,
+    "A by B": 90.0,
+    "keep B": 4.0,
+    "swap": 0.0,
+    "mirror": 2.0,
+    "between": 98.0
+   }
+  },
+  "goal set": {
+   "5": {
+    "absolute": 100.0,
+    "shift": 10.0,
+    "A by B": 100.0,
+    "keep B": 10.0,
+    "swap": 0.0,
+    "mirror": 8.0,
+    "between": 100.0
+   },
+   "10": {
+    "absolute": 100.0,
+    "shift": 6.0,
+    "A by B": 100.0,
+    "keep B": 0.0,
+    "swap": 0.0,
+    "mirror": 6.0,
+    "between": 100.0
+   },
+   "20": {
+    "absolute": 100.0,
+    "shift": 8.0,
+    "A by B": 100.0,
+    "keep B": 4.0,
+    "swap": 0.0,
+    "mirror": 4.0,
+    "between": 100.0
+   }
+  },
+  "mean change": {
+   "5": {
+    "absolute": 0.0,
+    "shift": 100.0,
+    "A by B": 2.0,
+    "keep B": 6.0,
+    "swap": 2.0,
+    "mirror": 0.0,
+    "between": 10.0
+   },
+   "10": {
+    "absolute": 2.0,
+    "shift": 100.0,
+    "A by B": 2.0,
+    "keep B": 2.0,
+    "swap": 4.0,
+    "mirror": 4.0,
+    "between": 6.0
+   },
+   "20": {
+    "absolute": 4.0,
+    "shift": 100.0,
+    "A by B": 0.0,
+    "keep B": 6.0,
+    "swap": 0.0,
+    "mirror": 0.0,
+    "between": 4.0
+   }
+  },
+  "change set": {
+   "5": {
+    "absolute": 0.0,
+    "shift": 100.0,
+    "A by B": 8.0,
+    "keep B": 6.0,
+    "swap": 2.0,
+    "mirror": 2.0,
+    "between": 8.0
+   },
+   "10": {
+    "absolute": 6.0,
+    "shift": 100.0,
+    "A by B": 0.0,
+    "keep B": 2.0,
+    "swap": 4.0,
+    "mirror": 4.0,
+    "between": 8.0
+   },
+   "20": {
+    "absolute": 4.0,
+    "shift": 100.0,
+    "A by B": 2.0,
+    "keep B": 6.0,
+    "swap": 2.0,
+    "mirror": 0.0,
+    "between": 6.0
+   }
+  },
+  "ridge": {
+   "5": {
+    "absolute": 94.0,
+    "shift": 22.0,
+    "A by B": 100.0,
+    "keep B": 12.0,
+    "swap": 2.0,
+    "mirror": 10.0,
+    "between": 96.0
+   },
+   "10": {
+    "absolute": 96.0,
+    "shift": 34.0,
+    "A by B": 96.0,
+    "keep B": 18.0,
+    "swap": 30.0,
+    "mirror": 18.0,
+    "between": 98.0
+   },
+   "20": {
+    "absolute": 100.0,
+    "shift": 20.0,
+    "A by B": 100.0,
+    "keep B": 52.0,
+    "swap": 40.0,
+    "mirror": 22.0,
+    "between": 100.0
+   }
+  },
+  "ridge+prec": {
+   "5": {
+    "absolute": 100.0,
+    "shift": 22.0,
+    "A by B": 100.0,
+    "keep B": 10.0,
+    "swap": 4.0,
+    "mirror": 6.0,
+    "between": 98.0
+   },
+   "10": {
+    "absolute": 98.0,
+    "shift": 32.0,
+    "A by B": 100.0,
+    "keep B": 30.0,
+    "swap": 24.0,
+    "mirror": 16.0,
+    "between": 100.0
+   },
+   "20": {
+    "absolute": 100.0,
+    "shift": 16.0,
+    "A by B": 100.0,
+    "keep B": 60.0,
+    "swap": 56.00000000000001,
+    "mirror": 18.0,
+    "between": 100.0
+   }
+  },
+  "nearest: its change": {
+   "5": {
+    "absolute": 6.0,
+    "shift": 100.0,
+    "A by B": 4.0,
+    "keep B": 6.0,
+    "swap": 4.0,
+    "mirror": 4.0,
+    "between": 10.0
+   },
+   "10": {
+    "absolute": 8.0,
+    "shift": 100.0,
+    "A by B": 12.0,
+    "keep B": 6.0,
+    "swap": 6.0,
+    "mirror": 4.0,
+    "between": 4.0
+   },
+   "20": {
+    "absolute": 24.0,
+    "shift": 96.0,
+    "A by B": 12.0,
+    "keep B": 16.0,
+    "swap": 2.0,
+    "mirror": 4.0,
+    "between": 10.0
+   }
+  },
+  "nearest: its end": {
+   "5": {
+    "absolute": 96.0,
+    "shift": 8.0,
+    "A by B": 98.0,
+    "keep B": 10.0,
+    "swap": 0.0,
+    "mirror": 8.0,
+    "between": 98.0
+   },
+   "10": {
+    "absolute": 96.0,
+    "shift": 8.0,
+    "A by B": 92.0,
+    "keep B": 8.0,
+    "swap": 0.0,
+    "mirror": 4.0,
+    "between": 100.0
+   },
+   "20": {
+    "absolute": 90.0,
+    "shift": 8.0,
+    "A by B": 96.0,
+    "keep B": 8.0,
+    "swap": 0.0,
+    "mirror": 8.0,
+    "between": 100.0
+   }
+  },
+  "small network": {
+   "5": {
+    "absolute": 96.0,
+    "shift": 8.0,
+    "A by B": 90.0,
+    "keep B": 2.0,
+    "swap": 2.0,
+    "mirror": 4.0,
+    "between": 96.0
+   },
+   "10": {
+    "absolute": 96.0,
+    "shift": 8.0,
+    "A by B": 90.0,
+    "keep B": 18.0,
+    "swap": 2.0,
+    "mirror": 10.0,
+    "between": 98.0
+   },
+   "20": {
+    "absolute": 96.0,
+    "shift": 6.0,
+    "A by B": 100.0,
+    "keep B": 60.0,
+    "swap": 16.0,
+    "mirror": 4.0,
+    "between": 98.0
+   }
+  }
+ },
+ "picked": {
+  "5": {
+   "absolute": {
+    "goal set": 36,
+    "change set": 1,
+    "sum": 5,
+    "relations": 8
+   },
+   "shift": {
+    "goal set": 1,
+    "change set": 36,
+    "sum": 4,
+    "relations": 9
+   },
+   "A by B": {
+    "goal set": 25,
+    "change set": 6,
+    "sum": 8,
+    "relations": 11
+   },
+   "keep B": {
+    "goal set": 4,
+    "change set": 18,
+    "sum": 23,
+    "relations": 5
+   },
+   "swap": {
+    "goal set": 1,
+    "change set": 34,
+    "sum": 2,
+    "relations": 13
+   },
+   "mirror": {
+    "goal set": 9,
+    "change set": 9,
+    "sum": 2,
+    "relations": 30
+   },
+   "between": {
+    "goal set": 30,
+    "change set": 4,
+    "sum": 5,
+    "relations": 11
+   }
+  },
+  "10": {
+   "absolute": {
+    "goal set": 49,
+    "change set": 0,
+    "sum": 1,
+    "relations": 0
+   },
+   "shift": {
+    "goal set": 0,
+    "change set": 50,
+    "sum": 0,
+    "relations": 0
+   },
+   "A by B": {
+    "goal set": 48,
+    "change set": 0,
+    "sum": 1,
+    "relations": 1
+   },
+   "keep B": {
+    "goal set": 0,
+    "change set": 0,
+    "sum": 48,
+    "relations": 2
+   },
+   "swap": {
+    "goal set": 0,
+    "change set": 9,
+    "sum": 0,
+    "relations": 41
+   },
+   "mirror": {
+    "goal set": 1,
+    "change set": 1,
+    "sum": 0,
+    "relations": 48
+   },
+   "between": {
+    "goal set": 47,
+    "change set": 0,
+    "sum": 3,
+    "relations": 0
+   }
+  },
+  "20": {
+   "absolute": {
+    "goal set": 48,
+    "change set": 0,
+    "sum": 1,
+    "relations": 1
+   },
+   "shift": {
+    "goal set": 0,
+    "change set": 48,
+    "sum": 1,
+    "relations": 1
+   },
+   "A by B": {
+    "goal set": 50,
+    "change set": 0,
+    "sum": 0,
+    "relations": 0
+   },
+   "keep B": {
+    "goal set": 0,
+    "change set": 0,
+    "sum": 34,
+    "relations": 16
+   },
+   "swap": {
+    "goal set": 0,
+    "change set": 0,
+    "sum": 0,
+    "relations": 50
+   },
+   "mirror": {
+    "goal set": 0,
+    "change set": 0,
+    "sum": 0,
+    "relations": 50
+   },
+   "between": {
+    "goal set": 50,
+    "change set": 0,
+    "sum": 0,
+    "relations": 0
+   }
+  }
+ },
+ "picked_ceiling": {},
+ "nets": {
+  "5": {
+   "absolute": {
+    "decay": 0.1,
+    "steps": 40
+   },
+   "shift": {
+    "decay": 0.1,
+    "steps": 20
+   },
+   "A by B": {
+    "decay": 0.1,
+    "steps": 20
+   },
+   "keep B": {
+    "decay": 0.1,
+    "steps": 20
+   },
+   "swap": {
+    "decay": 0.01,
+    "steps": 20
+   },
+   "mirror": {
+    "decay": 0.1,
+    "steps": 20
+   },
+   "between": {
+    "decay": 0.1,
+    "steps": 20
+   }
+  },
+  "10": {
+   "absolute": {
+    "decay": 0.1,
+    "steps": 80
+   },
+   "shift": {
+    "decay": 0.1,
+    "steps": 20
+   },
+   "A by B": {
+    "decay": 0.1,
+    "steps": 20
+   },
+   "keep B": {
+    "decay": 0.01,
+    "steps": 40
+   },
+   "swap": {
+    "decay": 0.01,
+    "steps": 20
+   },
+   "mirror": {
+    "decay": 0.1,
+    "steps": 20
+   },
+   "between": {
+    "decay": 0.1,
+    "steps": 20
+   }
+  },
+  "20": {
+   "absolute": {
+    "decay": 0.1,
+    "steps": 60
+   },
+   "shift": {
+    "decay": 0.1,
+    "steps": 20
+   },
+   "A by B": {
+    "decay": 0.1,
+    "steps": 40
+   },
+   "keep B": {
+    "decay": 0.01,
+    "steps": 40
+   },
+   "swap": {
+    "decay": 0.01,
+    "steps": 20
+   },
+   "mirror": {
+    "decay": 0.1,
+    "steps": 20
+   },
+   "between": {
+    "decay": 0.1,
+    "steps": 60
+   }
+  }
+ },
+ "readout_r2": [
+  0.9992966274935993,
+  0.9994191785912336,
+  0.9992078782663586,
+  0.9993458081800104,
+  0.9996664063662856,
+  0.9993780659059278
+ ],
+ "removal": {
+  "k_kept": 6,
+  "spectrum": [
+   1.0,
+   0.9456820057988882,
+   0.9068493054104333,
+   0.897906662943703,
+   0.8683495168160206,
+   0.857805102184848,
+   0.00044638737866043647,
+   0.0003279964208061874,
+   0.00021715194817367562,
+   0.00011603796487340204,
+   6.877452244740334e-05,
+   4.1950383275145125e-05,
+   9.31037829254001e-06,
+   5.127863559611888e-06,
+   4.2247147634690435e-06,
+   2.554928913028938e-06
+  ]
+ },
+ "picked_lam": {
+  "5": {
+   "absolute": {
+    "0.03": 50
+   },
+   "shift": {
+    "0.03": 50
+   },
+   "A by B": {
+    "0.03": 50
+   },
+   "keep B": {
+    "0.03": 50
+   },
+   "swap": {
+    "0.03": 50
+   },
+   "mirror": {
+    "0.03": 50
+   },
+   "between": {
+    "0.03": 50
+   }
+  },
+  "10": {
+   "absolute": {
+    "0.03": 50
+   },
+   "shift": {
+    "0.03": 50
+   },
+   "A by B": {
+    "0.03": 50
+   },
+   "keep B": {
+    "0.03": 50
+   },
+   "swap": {
+    "0.03": 50
+   },
+   "mirror": {
+    "0.03": 50
+   },
+   "between": {
+    "0.03": 50
+   }
+  },
+  "20": {
+   "absolute": {
+    "0.03": 50
+   },
+   "shift": {
+    "0.03": 50
+   },
+   "A by B": {
+    "0.03": 50
+   },
+   "keep B": {
+    "0.03": 50
+   },
+   "swap": {
+    "0.03": 50
+   },
+   "mirror": {
+    "0.03": 50
+   },
+   "between": {
+    "0.03": 50
+   }
+  }
+ },
+ "ideal": {
+  "absolute": {
+   "learned": {
+    "goal set": 98.0,
+    "change set": 4.0,
+    "sum": 88.0,
+    "relations": 84.0,
+    "picked": 98.0,
+    "picked_counts": [
+     46,
+     0,
+     4,
+     0
+    ]
+   },
+   "control": {
+    "goal set": 32.0,
+    "change set": 10.0,
+    "sum": 24.0,
+    "relations": 16.0,
+    "picked": 28.000000000000004,
+    "picked_counts": [
+     25,
+     2,
+     12,
+     11
+    ]
+   }
+  },
+  "shift": {
+   "learned": {
+    "goal set": 4.0,
+    "change set": 100.0,
+    "sum": 80.0,
+    "relations": 66.0,
+    "picked": 98.0,
+    "picked_counts": [
+     0,
+     49,
+     0,
+     1
+    ]
+   },
+   "control": {
+    "goal set": 8.0,
+    "change set": 16.0,
+    "sum": 12.0,
+    "relations": 10.0,
+    "picked": 12.0,
+    "picked_counts": [
+     2,
+     29,
+     2,
+     17
+    ]
+   }
+  },
+  "A by B": {
+   "learned": {
+    "goal set": 100.0,
+    "change set": 8.0,
+    "sum": 92.0,
+    "relations": 70.0,
+    "picked": 100.0,
+    "picked_counts": [
+     47,
+     0,
+     3,
+     0
+    ]
+   },
+   "control": {
+    "goal set": 18.0,
+    "change set": 4.0,
+    "sum": 20.0,
+    "relations": 16.0,
+    "picked": 14.000000000000002,
+    "picked_counts": [
+     32,
+     0,
+     8,
+     10
+    ]
+   }
+  },
+  "keep B": {
+   "learned": {
+    "goal set": 26.0,
+    "change set": 20.0,
+    "sum": 88.0,
+    "relations": 68.0,
+    "picked": 86.0,
+    "picked_counts": [
+     0,
+     0,
+     47,
+     3
+    ]
+   },
+   "control": {
+    "goal set": 10.0,
+    "change set": 14.000000000000002,
+    "sum": 8.0,
+    "relations": 6.0,
+    "picked": 10.0,
+    "picked_counts": [
+     5,
+     13,
+     28,
+     4
+    ]
+   }
+  },
+  "swap": {
+   "learned": {
+    "goal set": 2.0,
+    "change set": 10.0,
+    "sum": 6.0,
+    "relations": 56.00000000000001,
+    "picked": 44.0,
+    "picked_counts": [
+     0,
+     11,
+     1,
+     38
+    ]
+   },
+   "control": {
+    "goal set": 2.0,
+    "change set": 2.0,
+    "sum": 0.0,
+    "relations": 4.0,
+    "picked": 4.0,
+    "picked_counts": [
+     3,
+     14,
+     3,
+     30
+    ]
+   }
+  },
+  "mirror": {
+   "learned": {
+    "goal set": 4.0,
+    "change set": 4.0,
+    "sum": 6.0,
+    "relations": 60.0,
+    "picked": 57.99999999999999,
+    "picked_counts": [
+     1,
+     0,
+     0,
+     49
+    ]
+   },
+   "control": {
+    "goal set": 10.0,
+    "change set": 2.0,
+    "sum": 6.0,
+    "relations": 10.0,
+    "picked": 0.0,
+    "picked_counts": [
+     12,
+     14,
+     6,
+     18
+    ]
+   }
+  },
+  "between": {
+   "learned": {
+    "goal set": 100.0,
+    "change set": 0.0,
+    "sum": 94.0,
+    "relations": 80.0,
+    "picked": 100.0,
+    "picked_counts": [
+     49,
+     0,
+     1,
+     0
+    ]
+   },
+   "control": {
+    "goal set": 28.000000000000004,
+    "change set": 2.0,
+    "sum": 20.0,
+    "relations": 8.0,
+    "picked": 18.0,
+    "picked_counts": [
+     34,
+     2,
+     4,
+     10
+    ]
+   }
+  }
+ },
+ "timings": {
+  "train": 637.1516740322113,
+  "context": 6.444190502166748,
+  "arms": {
+   "proposed": 34.631057262420654,
+   "ceiling": 34.63601112365723,
+   "one goal image": 33.23107552528381,
+   "goal set": 33.339914083480835,
+   "mean change": 32.9404501914978,
+   "change set": 33.06621026992798,
+   "ridge": 33.278947591781616,
+   "ridge+prec": 33.23233938217163,
+   "nearest: its change": 33.08586072921753,
+   "nearest: its end": 33.101399660110474,
+   "small network": 33.32903075218201
+  },
+  "ideal": 64.88004040718079,
+  "total": 1155.0458319187164
+ }
+}

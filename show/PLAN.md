@@ -35,3 +35,10 @@ Control: same method with PCA of the images instead of the learned latent (ideal
 1 fails: invalid, repair on development seeds 901 and above. Any other fails: dropped. All hold: standard benchmark
 (Push-T, cube) with released checkpoints, full reading of the nearest work (2612.01869, K-VIL 2209.03277, 2610.19295,
 2605.22123), and theory: number of pairs needed, and error when the latent is only nearly linear.
+
+## Amendment before any test seed (2027-01-01)
+The ceiling of rule 1 was coded as the proposed method itself applied to true positions, so it failed wherever the method
+fails (development seeds 901 / 902: swap and mirror near 60) and said nothing about the planner. Rule 1 now uses the real
+rule of each task, with positions read from the latent. The first version stays in the tables as "ceiling". The method,
+the rivals, the planner and rules 2 to 4 are unchanged. Development result before the change, n = 10, mean of two seeds:
+proposed 88.1, best rival (ridge) 55.6, control gap 66.0.
