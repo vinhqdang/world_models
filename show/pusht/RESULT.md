@@ -30,5 +30,20 @@ Would reopen it: a world model trained with a small latent, where version 1 in `
 ## Later the same day
 - Linear independent components inside the slow directions (`independent.py`), no labels: mean readout R2 0.26 to 0.59, below the
   slow directions themselves. Many flat directions are waves of the place, flatter than the place itself, and get picked first.
-- The reopening condition is being tested: 64 x 64 images, latent 8, 16 or 32 from the start (`small_data.py`, `small_model.py`).
+- The reopening condition was tested: 64 x 64 images, latent 8, 16 or 32 from the start (`small_data.py`, `small_model.py`).
   Bar written in the code before any result: main setting latent 16, gauss 1, mean of at least 30 with 10 pairs.
+
+| latent, gauss | readout R2 agent / block place / angle | live directions | 10 pairs | 40 pairs | real rule |
+|---|---|---|---|---|---|
+| 16, 1 (main) | 0.00 / 0.90 / 0.04 | 8 | 7.1 | 6.0 | 9.3 |
+| 16, 0.1 | 0.00 / 0.89 / 0.04 | 2 | 6.7 | 8.2 | 11.3 |
+| 8, 1 | 0.00 / 0.88 / 0.02 | 8 | 4.0 | 8.7 | 7.3 |
+| 32, 1 | 0.02 / 0.90 / 0.05 | 8 | 6.0 | 7.6 | 11.3 |
+
+7.1 against a bar of 30: closed. The models lose the agent, the one thing the action moves, and spend every live direction on the
+place of the block, which stands still in 86 percent of the steps and is therefore the easiest thing to predict. The images were
+checked: the agent is found within half a pixel of its place, and actions match its moves exactly. Limits: one seed, small
+convolutional network, 4000 steps, 15,000 play sequences of 3 frames; even the real rule reaches only 7 to 11 here, so this
+shows that small models trained this way are too poor, not that no small latent could work.
+
+Overall: tasks from pairs work in the toy world, where every object moves at every step, and not on Push-T.

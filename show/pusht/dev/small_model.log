@@ -1,0 +1,76 @@
+ 0.   0.  ]
+ 0.    0.    0.    0.   ]
+ 0.    0.    0.    0.    0.    0.    0.    0.    0.    0.    0.    0.
+ 0.    0.    0.    0.    0.    0.    0.    0.   ]
+[k 8 gauss 1 seed 0] 500 pred 0.0073 reg 0.0209 243s
+[k 8 gauss 1 seed 0] 1000 pred 0.0084 reg 0.0186 485s
+[k 8 gauss 1 seed 0] 1500 pred 0.0071 reg 0.0160 729s
+[k 8 gauss 1 seed 0] 2000 pred 0.0060 reg 0.0124 976s
+[k 8 gauss 1 seed 0] 2500 pred 0.0060 reg 0.0116 1224s
+[k 8 gauss 1 seed 0] 3000 pred 0.0100 reg 0.0101 1472s
+[k 8 gauss 1 seed 0] 3500 pred 0.0041 reg 0.0087 1718s
+[k 8 gauss 1 seed 0] 4000 pred 0.0034 reg 0.0101 1960s
+[k 8 gauss 1 seed 0] readout R2 [ 0.002 -0.002  0.861  0.893  0.024  0.016] rms [119.7 117.5  36.   31.8  68.7  71.2] alive 8 spectrum [1.    0.961 0.932 0.863 0.852 0.8   0.763 0.488]
+[k 8 gauss 1 seed 0] 10 pairs, pairs: mean of 5 = 4.0 | fixed pose 100/100, shift 3/14, turn 1/4, mirror 3/10, to agent 0/3, shift, any angle 12/23
+[k 8 gauss 1 seed 0] 10 pairs, one goal image: mean of 5 = 1.8 | fixed pose 100/100, shift 1/2, turn 0/1, mirror 3/7, to agent 1/6, shift, any angle 3/7
+[k 8 gauss 1 seed 0] 10 pairs, real rule, read: mean of 5 = 7.3 | fixed pose 100/100, shift 10/17, turn 0/0, mirror 17/43, to agent 0/3, shift, any angle 10/37
+[k 8 gauss 1 seed 0] 20 pairs, pairs: mean of 5 = 6.7 | fixed pose 100/100, shift 10/22, turn 0/1, mirror 14/27, to agent 1/6, shift, any angle 8/24
+[k 8 gauss 1 seed 0] 20 pairs, one goal image: mean of 5 = 1.8 | fixed pose 100/100, shift 1/2, turn 0/1, mirror 3/7, to agent 1/6, shift, any angle 3/7
+[k 8 gauss 1 seed 0] 20 pairs, real rule, read: mean of 5 = 7.3 | fixed pose 100/100, shift 10/17, turn 0/0, mirror 17/43, to agent 0/3, shift, any angle 10/37
+[k 8 gauss 1 seed 0] 40 pairs, pairs: mean of 5 = 8.7 | fixed pose 100/100, shift 13/27, turn 0/1, mirror 16/37, to agent 2/4, shift, any angle 12/29
+[k 8 gauss 1 seed 0] 40 pairs, one goal image: mean of 5 = 1.8 | fixed pose 100/100, shift 1/2, turn 0/1, mirror 3/7, to agent 1/6, shift, any angle 3/7
+[k 8 gauss 1 seed 0] 40 pairs, real rule, read: mean of 5 = 7.3 | fixed pose 100/100, shift 10/17, turn 0/0, mirror 17/43, to agent 0/3, shift, any angle 10/37
+[k 16 gauss 0.1 seed 0] 500 pred 0.0014 reg 0.0783 243s
+[k 16 gauss 0.1 seed 0] 1000 pred 0.0018 reg 0.0741 484s
+[k 16 gauss 0.1 seed 0] 1500 pred 0.0017 reg 0.0672 726s
+[k 16 gauss 0.1 seed 0] 2000 pred 0.0011 reg 0.0633 966s
+[k 16 gauss 0.1 seed 0] 2500 pred 0.0012 reg 0.0602 1212s
+[k 16 gauss 0.1 seed 0] 3000 pred 0.0023 reg 0.0594 1463s
+[k 16 gauss 0.1 seed 0] 3500 pred 0.0010 reg 0.0551 1707s
+[k 16 gauss 0.1 seed 0] 4000 pred 0.0008 reg 0.0610 1947s
+[k 16 gauss 0.1 seed 0] readout R2 [ 0.    -0.009  0.889  0.897  0.041  0.03 ] rms [119.9 117.9  32.1  31.2  68.1  70.7] alive 2 spectrum [1.   0.92 0.   0.   0.   0.   0.   0.   0.   0.   0.   0.   0.   0.
+[k 16 gauss 0.1 seed 0] 10 pairs, pairs: mean of 5 = 6.7 | fixed pose 63/63, shift 8/21, turn 0/6, mirror 8/22, to agent 1/1, shift, any angle 17/31
+[k 16 gauss 0.1 seed 0] 10 pairs, one goal image: mean of 5 = 1.8 | fixed pose 89/89, shift 0/4, turn 1/1, mirror 2/8, to agent 1/4, shift, any angle 4/7
+[k 16 gauss 0.1 seed 0] 10 pairs, real rule, read: mean of 5 = 11.3 | fixed pose 3/3, shift 7/13, turn 0/0, mirror 20/47, to agent 3/7, shift, any angle 27/40
+[k 16 gauss 0.1 seed 0] 20 pairs, pairs: mean of 5 = 6.9 | fixed pose 81/81, shift 7/24, turn 0/1, mirror 14/27, to agent 2/4, shift, any angle 11/30
+[k 16 gauss 0.1 seed 0] 20 pairs, one goal image: mean of 5 = 1.8 | fixed pose 89/89, shift 0/4, turn 1/1, mirror 2/8, to agent 1/4, shift, any angle 4/7
+[k 16 gauss 0.1 seed 0] 20 pairs, real rule, read: mean of 5 = 11.3 | fixed pose 3/3, shift 7/13, turn 0/0, mirror 20/47, to agent 3/7, shift, any angle 27/40
+[k 16 gauss 0.1 seed 0] 40 pairs, pairs: mean of 5 = 8.2 | fixed pose 89/89, shift 10/29, turn 2/6, mirror 13/43, to agent 0/2, shift, any angle 16/29
+[k 16 gauss 0.1 seed 0] 40 pairs, one goal image: mean of 5 = 1.8 | fixed pose 89/89, shift 0/4, turn 1/1, mirror 2/8, to agent 1/4, shift, any angle 4/7
+[k 16 gauss 0.1 seed 0] 40 pairs, real rule, read: mean of 5 = 11.3 | fixed pose 3/3, shift 7/13, turn 0/0, mirror 20/47, to agent 3/7, shift, any angle 27/40
+[k 16 gauss 1 seed 0] 500 pred 0.0074 reg 0.0282 242s
+[k 16 gauss 1 seed 0] 1000 pred 0.0073 reg 0.0275 484s
+[k 16 gauss 1 seed 0] 1500 pred 0.0072 reg 0.0232 728s
+[k 16 gauss 1 seed 0] 2000 pred 0.0059 reg 0.0212 967s
+[k 16 gauss 1 seed 0] 2500 pred 0.0064 reg 0.0179 1217s
+[k 16 gauss 1 seed 0] 3000 pred 0.0105 reg 0.0175 1464s
+[k 16 gauss 1 seed 0] 3500 pred 0.0042 reg 0.0178 1709s
+[k 16 gauss 1 seed 0] 4000 pred 0.0034 reg 0.0173 1947s
+[k 16 gauss 1 seed 0] readout R2 [-0.    -0.006  0.893  0.903  0.041  0.037] rms [119.9 117.8  31.5  30.3  68.1  70.5] alive 8 spectrum [1.    0.923 0.909 0.871 0.803 0.72  0.611 0.465 0.01  0.    0.    0.
+[k 16 gauss 1 seed 0] 10 pairs, pairs: mean of 5 = 7.1 | fixed pose 100/100, shift 11/16, turn 2/6, mirror 8/23, to agent 1/4, shift, any angle 13/27
+[k 16 gauss 1 seed 0] 10 pairs, one goal image: mean of 5 = 1.8 | fixed pose 100/100, shift 0/1, turn 0/1, mirror 2/7, to agent 3/4, shift, any angle 3/4
+[k 16 gauss 1 seed 0] 10 pairs, real rule, read: mean of 5 = 9.3 | fixed pose 0/0, shift 0/17, turn 3/7, mirror 23/43, to agent 3/3, shift, any angle 17/37
+[k 16 gauss 1 seed 0] 20 pairs, pairs: mean of 5 = 6.2 | fixed pose 100/100, shift 9/20, turn 0/3, mirror 10/31, to agent 3/8, shift, any angle 9/20
+[k 16 gauss 1 seed 0] 20 pairs, one goal image: mean of 5 = 1.8 | fixed pose 100/100, shift 0/1, turn 0/1, mirror 2/7, to agent 3/4, shift, any angle 3/4
+[k 16 gauss 1 seed 0] 20 pairs, real rule, read: mean of 5 = 9.3 | fixed pose 0/0, shift 0/17, turn 3/7, mirror 23/43, to agent 3/3, shift, any angle 17/37
+[k 16 gauss 1 seed 0] 40 pairs, pairs: mean of 5 = 6.0 | fixed pose 100/100, shift 13/31, turn 0/3, mirror 7/27, to agent 1/3, shift, any angle 9/27
+[k 16 gauss 1 seed 0] 40 pairs, one goal image: mean of 5 = 1.8 | fixed pose 100/100, shift 0/1, turn 0/1, mirror 2/7, to agent 3/4, shift, any angle 3/4
+[k 16 gauss 1 seed 0] 40 pairs, real rule, read: mean of 5 = 9.3 | fixed pose 0/0, shift 0/17, turn 3/7, mirror 23/43, to agent 3/3, shift, any angle 17/37
+[k 32 gauss 1 seed 0] 500 pred 0.0073 reg 0.0329 249s
+[k 32 gauss 1 seed 0] 1000 pred 0.0075 reg 0.0319 504s
+[k 32 gauss 1 seed 0] 1500 pred 0.0071 reg 0.0271 753s
+[k 32 gauss 1 seed 0] 2000 pred 0.0061 reg 0.0229 992s
+[k 32 gauss 1 seed 0] 2500 pred 0.0059 reg 0.0217 1251s
+[k 32 gauss 1 seed 0] 3000 pred 0.0102 reg 0.0216 1497s
+[k 32 gauss 1 seed 0] 3500 pred 0.0043 reg 0.0208 1743s
+[k 32 gauss 1 seed 0] 4000 pred 0.0036 reg 0.0204 1986s
+[k 32 gauss 1 seed 0] readout R2 [0.016 0.018 0.899 0.907 0.052 0.047] rms [118.9 116.3  30.6  29.7  67.7  70.1] alive 8 spectrum [1.    0.948 0.928 0.861 0.799 0.671 0.544 0.446 0.01  0.    0.    0.
+[k 32 gauss 1 seed 0] 10 pairs, pairs: mean of 5 = 6.0 | fixed pose 100/100, shift 9/19, turn 0/4, mirror 8/16, to agent 1/3, shift, any angle 12/20
+[k 32 gauss 1 seed 0] 10 pairs, one goal image: mean of 5 = 1.3 | fixed pose 100/100, shift 0/1, turn 0/1, mirror 2/4, to agent 2/7, shift, any angle 2/4
+[k 32 gauss 1 seed 0] 10 pairs, real rule, read: mean of 5 = 11.3 | fixed pose 0/100, shift 3/17, turn 3/20, mirror 27/43, to agent 0/7, shift, any angle 23/47
+[k 32 gauss 1 seed 0] 20 pairs, pairs: mean of 5 = 6.7 | fixed pose 100/100, shift 9/26, turn 0/2, mirror 9/32, to agent 2/3, shift, any angle 13/22
+[k 32 gauss 1 seed 0] 20 pairs, one goal image: mean of 5 = 1.3 | fixed pose 100/100, shift 0/1, turn 0/1, mirror 2/4, to agent 2/7, shift, any angle 2/4
+[k 32 gauss 1 seed 0] 20 pairs, real rule, read: mean of 5 = 11.3 | fixed pose 0/100, shift 3/17, turn 3/20, mirror 27/43, to agent 0/7, shift, any angle 23/47
+[k 32 gauss 1 seed 0] 40 pairs, pairs: mean of 5 = 7.6 | fixed pose 100/100, shift 13/24, turn 0/4, mirror 19/36, to agent 0/1, shift, any angle 6/22
+[k 32 gauss 1 seed 0] 40 pairs, one goal image: mean of 5 = 1.3 | fixed pose 100/100, shift 0/1, turn 0/1, mirror 2/4, to agent 2/7, shift, any angle 2/4
+[k 32 gauss 1 seed 0] 40 pairs, real rule, read: mean of 5 = 11.3 | fixed pose 0/100, shift 3/17, turn 3/20, mirror 27/43, to agent 0/7, shift, any angle 23/47
