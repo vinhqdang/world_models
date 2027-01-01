@@ -50,3 +50,10 @@ stopping bar is read off the log exactly (`stop_read.py`, `stop_dev.txt`).
 - So "at any step" mostly counts passing through the circle. Where the cost is lowest is not inside the circle in about 30 percent of runs:
   the loss is in where the fitted target lies and how the model reads the place, not in a missing stop. The earlier reading
   "it arrives and then leaves, an execution fault" was wrong for this world and is withdrawn.
+
+## A new plan after every block makes it worse (development scenes, 2027-01-01)
+
+Same scenes, `KEEP=1 stop.py`: plan 5 blocks, execute 1, plan again (10 plans instead of 2). The machine stopped the run at its two-hour limit with
+87 of 100 starts per arm done; the difference is large enough that it was not resumed (`replan_dev.txt`).
+At the last step: commanded 36.8 (was 70.0), commanded + 4 slow 32.2 (was 66.0), true picture 34.5 (was 75.0).
+The cost looks only at the end of the 25-step plan, so the first block of each new plan is free to wander. Executing plans in full, as the authors do, stays.
