@@ -22,3 +22,10 @@ Rules (means over the five tasks): (1) valid: true picture end >= 45 and ever >=
 (3) pairs end >= 10 points above the best rival, 95 percent paired bootstrap interval above 0; (4) ideal search, 20 pairs: pairs >= 15 points
 above the best rival. 1 fails: invalid. Another fails: dropped. All hold: nearest work read in full, second world, theory of the
 number of pairs.
+
+## Amendment before any fresh scene is used (videos recorded, nothing computed on them)
+An independent review found no leak and no error that stops the run. It found that plain ridge in our coordinates, fixed penalty 0.1 and equal
+weights, is as good on development scenes (76.5 against 78.5); kernel ridge 70.6, local linear 69.4, a per-coordinate sign choice 64.5. So no
+claim is made for the choice by log determinant. The claim under test is: these coordinates plus a regression from start to end.
+Fixed ridge is added to the run as the simpler form of the same method. It is always reported and does not enter rules 3 and 4, which compare
+against ways that do not regress, or regress in ordinary coordinates. If it is as good, the paper uses it. Rules unchanged.

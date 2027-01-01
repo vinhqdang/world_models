@@ -2,7 +2,7 @@
 final: fresh scenes of closed.py, 40 starts per task, own examples for each."""
 from closed import *
 mu, W, v, _ = coordinates(); Z = np.load(OUT+"/video_z.npy"); L = [np.load(f"{G.V}/plan{k}.npz") for k in range(6)]; a = G.M.joint("object_joint_0").qposadr[0]; cp = np.concatenate([x["q"] for x in L])[:, a:a+3]; B = np.load(OUT+"/infer.npy", allow_pickle=True).item()
-final = len(sys.argv) > 1; RIV = ("pairs", "pairs, main directions", "change", "nearest change", "goal set", "one goal image")
+final = len(sys.argv) > 1; RIV = ("pairs", "pairs, main directions", "fixed ridge", "change", "nearest change", "goal set", "one goal image")
 if final: m = lib.load(); B = {t: (bank(m, (10, 11), t, 60, 1), bank(m, (12, 13), t, 40, 2)) for t in tasks()}
 for n in (5, 10, 20, 40):
     for arm in RIV:

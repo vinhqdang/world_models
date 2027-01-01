@@ -3,7 +3,7 @@ usage: closed.py dev|final PART PARTS EPISODES N_PAIRS OUT [FIRST]. Episodes FIR
 Coordinates come from videos 0 to 5 in both cases, without labels."""
 import sys, json, zlib
 from infer import *
-ARMS = ("true picture", "pairs", "pairs, main directions", "change", "nearest change", "one goal image")      # goal set: ideal search only
+ARMS = ("true picture", "pairs", "pairs, main directions", "fixed ridge", "change", "nearest change", "one goal image")      # goal set: ideal search only
 def coordinates():
     fs = [f"{G.V}/plan{k}.npz" for k in range(6)]; L = [np.load(f) for f in fs]; EP, A = (np.concatenate([x[k] for x in L]) for k in "ea"); Z = np.load(OUT+"/video_z.npy"); mu = Z.mean(0); V = slow(Z, EP)[1]
     i = np.array([j for j in range(len(Z)-5) if EP[j] == EP[j+5]]); D = Z[i+5]-Z[i]; u = sum(A[i+q].reshape(len(i), 5, 5).sum(1) for q in range(5)); u = (u-u.mean(0))/u.std(0)
@@ -24,6 +24,7 @@ def cost(arm, z0, za, zb, z1, mu, W, v):
     if arm == "one goal image": return raw(zb[0])
     f = lambda z: (z-mu)@W; a, b, x = f(za), f(zb), f(z0)
     if arm == "pairs": t, w, Pm = density(a, b, v, v/v.min()); g = t*x+np.r_[x, 1]@w
+    elif arm == "fixed ridge": n, k = a.shape; H = np.c_[a, np.ones(n)]; g, Pm = x+np.r_[x, 1]@np.linalg.solve(H.T@H+np.diag(np.r_[.1*np.ones(k), 1e-6]), H.T@(b-a)), np.eye(k)
     elif arm == "change": g, Pm = x+(b-a).mean(0), np.linalg.inv(np.cov((b-a).T)+np.diag(v))
     elif arm == "nearest change": j = ((a-x)**2).sum(1).argmin(); g, Pm = x+b[j]-a[j], np.linalg.inv(np.cov((b-a).T)+np.diag(v))
     elif arm == "goal set": g, Pm = b.mean(0), np.linalg.inv(np.cov(b.T)+np.diag(v))
