@@ -1,0 +1,12 @@
+true picture             end  57.0 ever  79.5 | end by task {'forward 8 cm': 68, 'left 10 cm': 52, 'mirror': 52, 'to middle line': 48, 'up 8 cm': 65}
+pairs                    end  51.0 ever  76.0 | end by task {'forward 8 cm': 48, 'left 10 cm': 40, 'mirror': 55, 'to middle line': 50, 'up 8 cm': 62}
+fixed ridge              end  43.0 ever  73.0 | end by task {'forward 8 cm': 22, 'left 10 cm': 40, 'mirror': 40, 'to middle line': 45, 'up 8 cm': 68}
+nearest change           end  32.0 ever  59.5 | end by task {'forward 8 cm': 30, 'left 10 cm': 28, 'mirror': 22, 'to middle line': 28, 'up 8 cm': 52}
+change                   end  23.0 ever  43.0 | end by task {'forward 8 cm': 30, 'left 10 cm': 20, 'mirror': 0, 'to middle line': 10, 'up 8 cm': 55}
+pairs, main directions   end   3.5 ever  16.5 | end by task {'forward 8 cm': 2, 'left 10 cm': 2, 'mirror': 0, 'to middle line': 8, 'up 8 cm': 5}
+one goal image           end   2.5 ever  15.5 | end by task {'forward 8 cm': 0, 'left 10 cm': 2, 'mirror': 2, 'to middle line': 8, 'up 8 cm': 0}
+PASS 1 valid: true picture end >= 45 and ever >= 75
+PASS 2 pairs >= 70 percent of true picture, end
+PASS 3 pairs - nearest change >= 10, interval above 0: 19.0 [11.0, 27.0]
+PASS 4 ideal search: pairs 75.0 - nearest change 51.0 >= 15
+VERDICT: all hold
