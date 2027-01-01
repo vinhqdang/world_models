@@ -41,3 +41,11 @@ is the method run on Gaussian data with these parameters. Success rates on these
 On development scenes: median |log ratio| 0.05, 86 percent within 25 percent, nearest change predicted up to 2.3 times too large at n = 40.
 Holds if: (a) median |log ratio| <= log 1.25; (b) at least 80 percent within a factor 1.5; (c) where the predicted errors of pairs and mean change
 differ by more than 25 percent, the better one is called right in at least 90 percent of the cases.
+
+# Result, fresh scenes, run once: all three hold (`final.txt`)
+(a) median |log ratio| 0.136 (bar 0.223). (b) 95.7 percent within a factor 1.5 (bar 80); 72 percent within 25 percent. (c) 26 of 26.
+By arm, median |log ratio|: pairs 0.17, mean change 0.14, nearest change 0.10, goal set 0.05. The errors are mostly a little larger than
+predicted for pairs: the fresh scenes are a slightly different draw. Largest miss: nearest change, middle line, n = 40, 47.4 against 17.8.
+For the three shifts the mean change has the smaller or equal error at almost every n, as item 3 says it should; the gain of pairs is in the two tasks that depend on
+the start: at 20 pairs 2.4 against 113.9 (middle line) and 7.8 against 128.4 (mirror).
+Not tested: the role of k itself. Only k = 7 was measured; the claim about 192 numbers rests on item 4.
