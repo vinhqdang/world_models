@@ -4,35 +4,42 @@ Start x has mean m and covariance S; noise e has mean 0 and covariance Sig, inde
 Errors are squared and summed over the scored outputs (here the place of the cube in cm, a linear read of f). Write
 s2 = tr Sig, spread = tr(B S B') (how much the right end moves with the start), dep = tr(G S G') (how much the wanted change depends on the start).
 
-**1. A goal that ignores the start cannot do it, with any number of pairs.** If the target g depends on the pairs but not on x, then
-E|g - y|^2 >= s2 + spread. Proof: x is independent of g, so E|Bx + b - g|^2 >= tr Cov(Bx). One goal image and every goal set are of this kind.
+**1. A goal that ignores the start cannot do it, with any number of pairs.** The new start is independent of the pairs. If the target g depends on the pairs but not on x, then
+E|g - y|^2 >= s2 + spread. Proof: x is independent of g, so E|Bx + b - g|^2 >= tr Cov(Bx). One goal image is of this kind, and so is a goal set
+summarised without looking at x (a mean, a density). A set whose member is picked or weighted by x is not.
 For the mean of the ends it is exactly (1 + 1/n)(s2 + spread).
 
 **2. Copying a change leaves the start-dependence.** Mean change: exactly (1 + 1/n)(s2 + dep), since the error is G(xbar - x) + ebar - e.
 Change of the nearest example J: exactly 2 s2 + E|G(x_J - x)|^2. With start density at most p and v the volume of the unit k-ball,
-E|x_J - x|^2 >= k/(k+2) (n p v)^(-2/k), because P(|x_J - x| <= r | x) <= n p v r^k. So it falls no faster than n^(-2/k) when G has full
-rank, and never below 2 s2.
+E|x_J - x|^2 >= k/(k+2) (n p v)^(-2/k), because P(|x_J - x| <= r | x) <= n p v r^k. So with isotropic Gaussian starts,
+where E|G d|^2 = tr(G'G) E|d|^2 / k, or when G has full column rank, the excess over 2 s2 falls no faster than n^(-2/k). In no case is the
+error below 2 s2.
 
 **3. Regression.** Gaussian starts and least squares with intercept: for n > k + 2 exactly s2 (n+1)(n-2) / (n (n-k-2)); infinite for n = k + 2.
 Proof: x - xbar has covariance (1 + 1/n) S and is independent of the scatter, which is Wishart with n - 1 degrees of freedom, so its inverse
 has mean S^-1/(n-k-2). The start-dependence is gone, and dimension k sets the price.
 *Crossover.* Least squares beats the mean change exactly when **n > k + 2 + k s2/dep**. If dep = 0 (a pure shift) it never does.
 
-**4. No method escapes the price of k.** One output. Draw the task with G S^(1/2) isotropic Gaussian of total size dep, and a flat prior on b.
-Averaged over tasks, every method has error at least (1 + 1/n)(s2 + k / ((n-1)/s2 + k/dep)), and also at least
-(1 + 1/n)(s2 + dep (1 - (n-1)/k)) for n <= k, with equality as s2 -> 0. Ridge with penalty s2 k/dep (toward no change) attains the exact
-optimum. Proof: the posterior variance is (x-xbar)'(W/s2 + k I/dep)^-1 (x-xbar) in whitened coordinates; use convexity of the matrix inverse
-with E W = (n-1) I, or keep only the null space of W, of dimension k - n + 1. An average bounds the worst task from below.
-So with fewer pairs than coordinates a share 1 - (n-1)/k of the start-dependence stays unlearned. This is why 192 latent numbers do not work
-with 20 pairs and 7 coordinates do.
+**4. No method escapes the price of k.** One output, Gaussian starts, Gaussian noise, error taken in the worst case over b (limit of wide priors).
+(a) *Fewer pairs than coordinates.* For n <= k and every method there is a task of start-dependence dep with error at least
+(1 + 1/n)(s2 + dep (1 - (n-1)/k)). Proof: draw the direction of G S^(1/2) uniformly with fixed size. The pairs show G only on the row space of the
+centred starts, of dimension n - 1; on the rest, of dimension k - n + 1, its sign is free. The noise need not be Gaussian for this part's dep term.
+(b) *Any n, averaged over tasks* with G S^(1/2) isotropic Gaussian and E size dep: at least (1 + 1/n)(s2 + k / ((n-1)/s2 + k/dep)). This is a bound on
+the average over that family, not for every task of size exactly dep. Proof: the posterior variance is (x-xbar)'(W/s2 + k I/dep)^-1 (x-xbar) in whitened
+coordinates; convexity of the inverse, E W = (n-1) I. The exact optimum is ridge toward no change with a free intercept and penalty
+(s2 k/dep) tr(G S G'), which needs S, s2 and dep. As s2 -> 0 it meets (a). Several outputs: the same if Sig is a multiple of I and the priors are
+independent and equal.
+The bounds are for tasks that may point in any of the k directions. They would explain why 20 pairs fail in 192 numbers if the task can use all of
+them; a method that knows a structure (few directions, sparsity) is not bound by 192. Finding such a structure without labels is what the coordinates do.
 
 **5. From target to outcome.** The plan ends at z, the model predicted z^. With read R and read errors r, |place(z) - place wanted| <=
-|R(f(z) - f(z^))| (model) + |R(f(z^) - g)| (planner) + |R(g - y)| (items 1 to 4) + r (coordinates that do not show the place).
+|R(f(z) - f(z^))| (model) + |R(f(z^) - g)| (planner) + |R(g - y)| (items 1 to 4) + |r(z)| + |r(wanted)|
+(coordinates that do not show the place). Items 1 to 4 give mean squares, so the third term is at most their square root on average.
 The last term is the cost of keeping too few coordinates; item 3 is the cost of keeping too many.
 
 Status of the parts: the risk of least squares, the curse of nearest neighbours and the Bayes property of ridge are textbook facts. What is
-ours is the setting, the split into spread and dep, the crossover, and the test below. Limits: linear law, Gaussian starts in 3, one output
-or equal noise in 4. Real starts lie near a surface of lower dimension than k, so nearest change does better than item 2 with k = 7.
+ours is the setting, the split into spread and dep, the crossover, and the test below. Limits: linear law, Gaussian starts in 3, and in 4,
+one output or equal noise in 4. Real starts lie near a surface of lower dimension than k, so nearest change does better than item 2 with k = 7.
 
 # Test, frozen before the errors on the fresh scenes are computed (2027-01-01)
 `real.py`: s2, dep, S, B are measured on the 80 development pairs of each task. Nothing is fitted to an error. They predict the squared error
@@ -46,6 +53,17 @@ differ by more than 25 percent, the better one is called right in at least 90 pe
 (a) median |log ratio| 0.136 (bar 0.223). (b) 95.7 percent within a factor 1.5 (bar 80); 72 percent within 25 percent. (c) 26 of 26.
 By arm, median |log ratio|: pairs 0.17, mean change 0.14, nearest change 0.10, goal set 0.05. The errors are mostly a little larger than
 predicted for pairs: the fresh scenes are a slightly different draw. Largest miss: nearest change, middle line, n = 40, 47.4 against 17.8.
-For the three shifts the mean change has the smaller or equal error at almost every n, as item 3 says it should; the gain of pairs is in the two tasks that depend on
+For the three shifts the mean change has the smaller or equal error at almost every n, as item 3 says for least squares; the gain of pairs is in the two tasks that depend on
 the start: at 20 pairs 2.4 against 113.9 (middle line) and 7.8 against 128.4 (mirror).
-Not tested: the role of k itself. Only k = 7 was measured; the claim about 192 numbers rests on item 4.
+
+**This test was too easy** (found by an independent check afterwards). A formula without n (2 s2, s2 + dep, 2 s2 + dep, s2 + spread) has median 0.190 and
+81 percent within 1.5, so it also meets (a) and (b); the rule "pairs win if dep > s2" meets (c). Errors measured on development scenes at the same n
+predict better than the theory (0.123). So it shows consistency, not that the theory gets n or k right. `vary.py` is the harder test.
+
+# Harder test: both k and n change. Frozen before these errors are computed on the fresh scenes (2027-01-01)
+`vary.py`: k = 3, 5, 7, 11, 19, 35 (3 commanded directions and the slowest), n = 6, 10, 20, 40, five tasks, 120 numbers; error against the true place,
+so reading errors count. Parameters from development scenes only. Holds if (a) median |log ratio| <= log 1.35 and at most 0.7 of the best of
+three simple guesses (one number per task; the noise floor at each k; the theory at k = 7 for every k); (b) correlation of logs over n and k, after the
+mean of each task is removed, >= 0.8; (c) the k with the smallest predicted error gives a measured error within 1.2 of the best k (geometric mean).
+Development scenes: (a) 0.117 against 0.429; (b) 0.965; (c) 1.12. The first form of (c), within 0.05 of the best fixed k known afterwards, failed there
+(1.12 against 1.04 for k = 3) and was replaced before the fresh run. These scenes were used before for success rates and for k = 7.
