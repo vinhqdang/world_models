@@ -67,3 +67,9 @@ three simple guesses (one number per task; the noise floor at each k; the theory
 mean of each task is removed, >= 0.8; (c) the k with the smallest predicted error gives a measured error within 1.2 of the best k (geometric mean).
 Development scenes: (a) 0.117 against 0.429; (b) 0.965; (c) 1.12. The first form of (c), within 0.05 of the best fixed k known afterwards, failed there
 (1.12 against 1.04 for k = 3) and was replaced before the fresh run. These scenes were used before for success rates and for k = 7.
+
+Result, run once: all three hold (`vary_final.txt`). (a) 0.226 (bar 0.300), best simple guess 0.454, ratio 0.50. (b) 0.970. (c) 1.13.
+Measured errors run from 1.4 to 155. Misses: for more than 11 coordinates the error is mostly larger than predicted, up to 4 times (up 8 cm, k = 35, n = 10).
+Seen here, not a claim: keeping only the 3 commanded directions is best or near best at every n (1.06 of the best, k = 7: 1.58), yet in ideal
+search on development scenes 3 directions did worse than 7 (56.9 against 74.1 percent at 20 pairs). This measure counts one reading error, a chosen picture two (item 5).
+Which is better in closed loop is open. Also open: that the first three commands are the useful ones was chosen by hand.
