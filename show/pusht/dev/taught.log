@@ -1,0 +1,19 @@
+readout R2 (ax ay bx by cos sin) [0.934 0.935 0.985 0.984 0.907 0.876] rms px [31.2 30.3 11.6 12.2 21.7 24.7]
+share of variance, first 6/10/20/40/80: [np.float64(0.374), np.float64(0.491), np.float64(0.671), np.float64(0.864), np.float64(0.988)]
+                                      fixed pose             shift              turn            mirror          to agent  shift, any angle   mean of last 5
+k 8, 150 old tasks,  5 pairs            80 /  83          12 /  22          11 /  20          36 /  67          11 /  16          29 /  52        19.8
+k 8, 150 old tasks, 10 pairs           100 / 100          17 /  31          13 /  22          39 /  82          11 /  29          49 /  81        25.8
+k 8, 150 old tasks, 20 pairs           100 / 100          23 /  34          12 /  22          57 /  91          14 /  37          60 /  83        33.3
+k 8, 150 old tasks, 40 pairs           100 / 100          29 /  43          21 /  29          56 /  91          24 /  47          63 /  92        38.7
+k 12, 150 old tasks,  5 pairs            94 /  94          10 /  20          16 /  22          13 /  41           2 /   4          29 /  50        14.0
+k 12, 150 old tasks, 10 pairs            99 /  99          28 /  47          33 /  56          32 /  61           4 /   9          43 /  69        28.2
+k 12, 150 old tasks, 20 pairs           100 / 100          44 /  66          44 /  68          42 /  82           7 /  13          47 /  76        36.9
+k 12, 150 old tasks, 40 pairs           100 / 100          47 /  69          39 /  70          48 /  86           8 /  16          57 /  81        39.6
+k 8, 50 old tasks,  5 pairs            84 /  84           6 /   8           2 /  10          27 /  51           3 /  13          21 /  39        11.8
+k 8, 50 old tasks, 10 pairs           100 / 100          13 /  20           8 /  20          38 /  70          11 /  23          34 /  66        20.9
+k 8, 50 old tasks, 20 pairs           100 / 100          17 /  26          10 /  23          51 /  81          16 /  33          48 /  71        28.2
+k 8, 50 old tasks, 40 pairs           100 / 100          26 /  29          12 /  34          51 /  88          20 /  39          51 /  77        32.0
+k 8, 20 old tasks,  5 pairs            68 /  70           0 /   1           2 /   6           4 /   9           3 /   6           4 /   6         2.9
+k 8, 20 old tasks, 10 pairs            90 /  90           1 /   3           2 /   7           7 /  17           1 /   7           7 /   7         3.6
+k 8, 20 old tasks, 20 pairs            99 / 100           0 /   4           7 /   8           7 /  14           1 /   2          10 /  17         4.9
+k 8, 20 old tasks, 40 pairs           100 / 100           4 /   9           6 /   7          10 /  20           4 /   8          12 /  24         7.3

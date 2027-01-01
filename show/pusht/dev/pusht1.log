@@ -1,0 +1,18 @@
+readout R2 (ax ay bx by cos sin) [0.934 0.935 0.985 0.984 0.907 0.876] rms px [31.2 30.3 11.6 12.2 21.7 24.7]
+share of variance, first 6/10/20/40/80: [np.float64(0.374), np.float64(0.491), np.float64(0.671), np.float64(0.864), np.float64(0.988)]
+
+10 pairs: success percent of an ideal search (40 new scenes)
+                      fixed pose       shift        turn      mirror    to agent
+density, 6 dims              100           8           0           5           0
+density, 12 dims             100           2           0          20           2
+density, 24 dims             100           2           0          10          15
+density, 48 dims             100           0           0           5           8
+density, 96 dims             100           0           0           8           5
+density, 192 dims            100           0           0           8           8
+one goal image               100           2           0           0           5
+mean goal                    100           2           0           5           0
+mean change                   22           0           0          10           0
+true rule, read                0          72          75          78          57
+true end image               100         100         100          85          90
+
+20 pairs: success percent of an ideal search (40 new scenes)
