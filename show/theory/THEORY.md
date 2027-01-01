@@ -73,3 +73,17 @@ Measured errors run from 1.4 to 155. Misses: for more than 11 coordinates the er
 Seen here, not a claim: keeping only the 3 commanded directions is best or near best at every n (1.06 of the best, k = 7: 1.58), yet in ideal
 search on development scenes 3 directions did worse than 7 (56.9 against 74.1 percent at 20 pairs). This measure counts one reading error, a chosen picture two (item 5).
 Which is better in closed loop is open. Also open: that the first three commands are the useful ones was chosen by hand.
+
+# Sources for the known parts (checked 2027-01-01; "seen" = statement confirmed at the source)
+- Least squares under Gaussian random design (item 3): Stein 1960, "Multiple regression", in Olkin (ed.), Contributions to Probability and Statistics, 424-443;
+  Breiman and Freedman 1983, JASA 78:131-136; Rosset and Tibshirani, arXiv 1704.08160, Theorem 2 and Corollary 2 (seen). Our expression with an intercept is the total
+  risk; it was not found written in this form, and follows from the mean of the inverse Wishart.
+- Nearest neighbour (item 2): Cover 1968, IEEE Trans. Inf. Theory 14:50-55 (risk at most twice the Bayes risk in the limit); the identity 2 s2 + E|G d|^2 is direct and holds
+  for one neighbour only. Distance rate: Biau and Devroye 2015, Lectures on the Nearest Neighbor Method, Theorems 2.1 and 2.3 (seen). These are upper bounds for bounded
+  starts; our lower bound is the small-ball argument in item 2.
+- Fewer pairs than coordinates (item 4): Mourtada 2022, Annals of Statistics, arXiv 1912.10754, Proposition 1 (minimax excess risk infinite for n < d) and the Bayes ridge
+  risk in its proof (seen); Hastie, Montanari, Rosset, Tibshirani 2022, arXiv 1903.08560, Lemma 1. Item 4 is these facts with a prior of fixed size, an intercept and a new start.
+- Slow features: Wiskott and Sejnowski 2002, Neural Computation 14:715-770. Canonical correlation: Hotelling 1936, Biometrika 28:321-377.
+- To cite against us: arXiv 2612.39633 finds that the response of the LeWM latent to actions needs 4.5 to 18 directions at one state and 66 to 93 pooled. So a few
+  global commanded directions do not span what the actions can change; we claim only that they are predictable from the command and enough for these tasks.
+- Nearest published methods to compare with: slow directions as planning cost (2611.40497) and a predictable linear subspace as cost (2610.26979), both on frozen LeWM.
