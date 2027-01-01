@@ -5,6 +5,7 @@ All entries are small screens, not paper evidence. "Read" means no experiment wa
 
 | Date | Direction | How screened | Outcome | Files |
 |---|---|---|---|---|
+| 2027-01-01 | Tasks from before and after pairs on the released Push-T model | frozen LeWM latent, ideal search, 5 start-dependent tasks, 10 to 40 pairs | stopped: 28.2 with 10 pairs against a bar of 30 written beforehand. The latent spreads 5 degrees of freedom over about 80 directions; slow linear directions help without labels but not enough | `show/pusht/` |
 | 2027-01-01 | Tasks given by a few before and after image pairs, version 1 (choice among forms of relations) | 3 blobs from images, closed-loop planning, two development seeds, independent review | version 1 dropped: a properly tuned ridge with residual precision is better (94 to 96 against 87 to 90). The capability itself holds and goes on to a released model | `show/` |
 | 2027-01-01 | Combining two separately learned physics changes by chaining them through an equivalent command | 2D puck, two development seeds, exact-function scan | dropped: simply adding the two predictions is off by only 3 to 10 percent even in the ideal case | `chain/` |
 | 2027-01-01 | Joining two finished latent world models through a map between latent spaces | image toy world, two development seeds | dropped: handing over at a shared frame, without any map, reaches 70 to 80 percent, pooled data 66 to 80 | `merge_wm/` |
