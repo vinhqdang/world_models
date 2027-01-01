@@ -26,3 +26,9 @@ Decision. The bar written in `taught.py` before its first run was a mean of 30 w
 the better of two sizes scored on the same test bank. Not met, so stopped; the bar is not moved. The neighbouring frames were made
 by small random moves of the state, not taken from video, which favours the slow directions.
 Would reopen it: a world model trained with a small latent, where version 1 in `show/` worked (94 to 96).
+
+## Later the same day
+- Linear independent components inside the slow directions (`independent.py`), no labels: mean readout R2 0.26 to 0.59, below the
+  slow directions themselves. Many flat directions are waves of the place, flatter than the place itself, and get picked first.
+- The reopening condition is being tested: 64 x 64 images, latent 8, 16 or 32 from the start (`small_data.py`, `small_model.py`).
+  Bar written in the code before any result: main setting latent 16, gauss 1, mean of at least 30 with 10 pairs.
