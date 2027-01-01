@@ -5,6 +5,7 @@ All entries are small screens, not paper evidence. "Read" means no experiment wa
 
 | Date | Direction | How screened | Outcome | Files |
 |---|---|---|---|---|
+| 2027-01-01 | Combining two separately learned physics changes by chaining them through an equivalent command | 2D puck, two development seeds, exact-function scan | dropped: simply adding the two predictions is off by only 3 to 10 percent even in the ideal case | `chain/` |
 | 2027-01-01 | Joining two finished latent world models through a map between latent spaces | image toy world, two development seeds | dropped: handing over at a shared frame, without any map, reaches 70 to 80 percent, pooled data 66 to 80 | `merge_wm/` |
 | 2026-12-31 | Joining a confounded log with very few random experiments | 30 new worlds, frozen thresholds | dropped: least squares on two random carts alone gets 0.16 and 0.25 (limit 0.5); prior work 2106.14421 | `hidden_driver/RESULT_FEW.md` |
 | 2026-12-31 | World models trained on actions that follow a hidden driver (failure published in arXiv 2611.22537) | re-measured on 30 new worlds, frozen thresholds | dropped: failure confirmed (error 1.85 and 2.09), but the same network trained on 12 randomly pushed carts alone gets 0.05 and 0.20 (limit 0.5) | `hidden_driver/` |
