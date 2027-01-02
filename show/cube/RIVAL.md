@@ -46,3 +46,7 @@ frame skip 5; `authors.py`, `authors_dev.py`, `authors_dev.txt`). Same developme
 - k is picked for the rival on the scenes it is scored on, which favours the rival. One seed for its fit; loss printed only at the end (12,000 steps;
   the smaller fit was flat after about 3,500).
 - Still development scenes and ideal search. No closed loop, no frozen rule.
+
+## In closed loop on fresh scenes (2027-01-02)
+Done with rules frozen first, see `RESULT4.md`: ours 52.7 against 16.3 at the last step. Without commands the slow directions are level with theirs (14.3), so the
+"fair action-free comparison" above (61.6 against 34.9, ideal search) did not hold in closed loop.

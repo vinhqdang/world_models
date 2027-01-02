@@ -1,0 +1,9 @@
+true picture     end  58.0 ever  87.0 | end by task {'left 10 cm': 62, 'forward 8 cm': 72, 'up 8 cm': 52, 'to middle line': 48, 'mirror': 57}
+ours             end  52.7 ever  84.7 | end by task {'left 10 cm': 43, 'forward 8 cm': 50, 'up 8 cm': 65, 'to middle line': 47, 'mirror': 58}
+nearest change   end  36.7 ever  71.7 | end by task {'left 10 cm': 33, 'forward 8 cm': 45, 'up 8 cm': 47, 'to middle line': 27, 'mirror': 32}
+slow only        end  14.3 ever  63.3 | end by task {'left 10 cm': 5, 'forward 8 cm': 8, 'up 8 cm': 18, 'to middle line': 25, 'mirror': 15}
+predictable 16   end  16.3 ever  51.3 | end by task {'left 10 cm': 7, 'forward 8 cm': 17, 'up 8 cm': 23, 'to middle line': 12, 'mirror': 23}
+rule 1 valid True
+rule 2: ours - predictable 16 end 36.3 [29.7, 43.3] ever 33.3 [27.0, 40.0] pass True
+rule 3: slow only - predictable 16 end -2.0 [-7.3, 3.3] ever 12.0 [5.0, 19.3] pass False
+rule 4: ours - nearest change end 16.0 [9.3, 22.7] ever 13.0 [7.3, 19.0] pass True
