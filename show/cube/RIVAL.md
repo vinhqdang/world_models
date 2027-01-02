@@ -26,3 +26,23 @@ Limits, which decide how far this can be claimed:
 
 Reading: on the same small video, the choice of coordinates matters a great deal on the cube (77.5 against 24.5), and the command is what finds
 the directions that carry the place. This agrees with the closed-loop ablations in `RESULT3.md` and does not close the direction.
+
+## Repeated with the authors' own training data (2027-01-02)
+
+The first limit above is removed in part: both kinds of coordinates are now fitted on 1,960 of the 10,000 training episodes (80,360 frames at
+frame skip 5; `authors.py`, `authors_dev.py`, `authors_dev.txt`). Same development scenes, same ideal search, 20 pairs.
+
+| coordinates, fitted on the authors' data | mean | place read, rms cm (x, y, z) |
+|---|---|---|
+| commanded + 4 slow (ours, 7) | 81.5 | 0.9, 1.4, 0.9 |
+| slow only (7), no commands used | 61.6 | 1.5, 1.8, 7.4 |
+| commanded (3) | 60.2 | 0.9, 1.6, 0.9 |
+| predictable subspace, best k of 2..64 (k = 16) | 34.9 | 1.7, 3.2, 7.4 |
+| predictable subspace, k = 8 | 20.1 | 2.1, 3.5, 7.4 |
+
+- More data helps the rival (24.5 to 34.9) and helps ours a little (77.5 to 81.5). The gap stays: 47 points.
+- The command rule keeps the same 3 directions on other data (held-out squared correlations 0.985, 0.953, 0.815, then 0.095).
+- Not an equal fight on information: ours reads the commands, theirs does not. The fair action-free comparison is slow only against theirs, 61.6 against 34.9.
+- k is picked for the rival on the scenes it is scored on, which favours the rival. One seed for its fit; loss printed only at the end (12,000 steps;
+  the smaller fit was flat after about 3,500).
+- Still development scenes and ideal search. No closed loop, no frozen rule.
