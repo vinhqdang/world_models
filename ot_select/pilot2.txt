@@ -1,0 +1,42 @@
+Nexar 667 clips, 288 events, largest group 3; Vietnam 182 clips, 170 groups, largest 4
+night: Vietnam 13 of 170 | Nexar 94 of 288 | rain 13 highway 76
+
+1. linear probe, AUC: source (all), source (day clips only), and inside Nexar: night, rain, highway
+   z     0.965  0.988 |  0.990  0.702  0.839
+   flow  0.930  0.927 |  0.728  0.667  0.629
+   both  0.979  0.982 |  0.987  0.719  0.817
+
+2. nearest neighbour over both sources: share from the same source (chance 0.53); share with the same night/day among other-source neighbours
+   z     raw     same source 0.99   night clips matched to night across 0.85, day to day 0.97
+   z     centred same source 0.96   night clips matched to night across 0.52, day to day 0.97
+   flow  raw     same source 0.89   night clips matched to night across 0.10, day to day 0.87
+   flow  centred same source 0.70   night clips matched to night across 0.13, day to day 0.83
+   both  raw     same source 0.97   night clips matched to night across 0.69, day to day 0.94
+   both  centred same source 0.87   night clips matched to night across 0.38, day to day 0.91
+
+3. inside Nexar (no change of source): target 15 clips of a kind, pool the rest, choose 20; percent of the kind, mean (sd) of 20 splits
+   night   z     pool  29 | random  26 (11)  nearest  95 ( 4)  nearest + far  74 ( 8)  facility  69 ( 7)  transport  94 ( 4)
+   night   flow  pool  29 | random  32 (10)  nearest  32 ( 9)  nearest + far  34 (10)  facility  42 ( 9)  transport  54 (11)
+   night   both  pool  29 | random  32 ( 9)  nearest  80 ( 9)  nearest + far  69 ( 8)  facility  63 ( 7)  transport  86 ( 8)
+   rain    z     pool   2 | random   4 ( 4)  nearest   4 ( 2)  nearest + far   6 ( 4)  facility   4 ( 2)  transport   4 ( 3)
+   rain    flow  pool   2 | random   3 ( 3)  nearest   0 ( 0)  nearest + far   0 ( 2)  facility   0 ( 0)  transport   1 ( 2)
+   rain    both  pool   2 | random   2 ( 3)  nearest   0 ( 0)  nearest + far   1 ( 2)  facility   2 ( 2)  transport   3 ( 3)
+   highway z     pool  22 | random  22 ( 8)  nearest  37 (11)  nearest + far  44 ( 6)  facility  34 (11)  transport  40 ( 9)
+   highway flow  pool  22 | random  23 ( 6)  nearest  18 (10)  nearest + far  27 (10)  facility  22 (12)  transport  25 (11)
+   highway both  pool  22 | random  23 (10)  nearest  30 ( 9)  nearest + far  26 (10)  facility  24 ( 5)  transport  29 ( 6)
+
+4. across sources, choose 20: target half the Vietnamese night clips (want 100), and half the night clips plus as many day clips (want 50); percent night, mean (sd) of 20 draws
+   raw     z    night | random  29 ( 7)  nearest  96 ( 2)  nearest + far  61 ( 5)  facility  45 ( 4)  transport  88 ( 5)
+   raw     z    mixed | random  31 (10)  nearest  44 (21)  nearest + far  40 ( 9)  facility  35 ( 3)  transport  45 ( 2)
+   raw     flow night | random  32 (11)  nearest  17 ( 7)  nearest + far  26 ( 4)  facility  22 ( 4)  transport  21 ( 9)
+   raw     flow mixed | random  28 (10)  nearest  15 ( 5)  nearest + far  24 ( 7)  facility  16 ( 5)  transport  16 ( 6)
+   raw     both night | random  33 (11)  nearest  59 ( 6)  nearest + far  58 ( 6)  facility  42 ( 3)  transport  60 ( 8)
+   raw     both mixed | random  32 (12)  nearest  30 (11)  nearest + far  40 ( 6)  facility  28 ( 4)  transport  32 ( 5)
+   centred z    night | random  29 (11)  nearest 100 ( 0)  nearest + far  80 ( 9)  facility  49 ( 4)  transport 100 ( 2)
+   centred z    mixed | random  33 ( 8)  nearest  24 (19)  nearest + far  33 ( 9)  facility  42 ( 6)  transport  55 ( 4)
+   centred flow night | random  32 (11)  nearest  26 (11)  nearest + far  26 ( 8)  facility  27 ( 5)  transport  33 ( 7)
+   centred flow mixed | random  29 (10)  nearest  22 (11)  nearest + far  30 ( 8)  facility  23 ( 7)  transport  34 ( 7)
+   centred both night | random  36 (10)  nearest  92 ( 3)  nearest + far  77 ( 6)  facility  46 ( 4)  transport  93 ( 3)
+   centred both mixed | random  33 ( 7)  nearest  22 (11)  nearest + far  31 ( 7)  facility  44 ( 7)  transport  56 ( 6)
+
+5. copies left in the pool: distinct events among 20 chosen clips: {'random': 20, 'nearest': 11, 'nearest + far': 20, 'facility': 20, 'transport': 15}

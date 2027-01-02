@@ -1,0 +1,12 @@
+raw     z     want  25 | nearest  26, off by 15, cost 0.656  nearest + far  24, off by  8, cost 0.657  in turn  24, off by  3, cost 0.536  transport  22, off by  4, cost 0.525
+raw     z     want  50 | nearest  54, off by 17, cost 0.626  nearest + far  40, off by 11, cost 0.625  in turn  48, off by  3, cost 0.523  transport  45, off by  5, cost 0.513
+raw     z     want  75 | nearest  65, off by 20, cost 0.616  nearest + far  49, off by 26, cost 0.623  in turn  70, off by  6, cost 0.502  transport  68, off by  8, cost 0.495
+raw     both  want  25 | nearest  15, off by 11, cost 0.555  nearest + far  31, off by  9, cost 0.607  in turn  16, off by 10, cost 0.521  transport  18, off by  7, cost 0.514
+raw     both  want  50 | nearest  25, off by 25, cost 0.561  nearest + far  37, off by 14, cost 0.589  in turn  30, off by 20, cost 0.513  transport  31, off by 19, cost 0.507
+raw     both  want  75 | nearest  44, off by 31, cost 0.566  nearest + far  48, off by 26, cost 0.590  in turn  46, off by 29, cost 0.517  transport  46, off by 28, cost 0.511
+centred z     want  25 | nearest  18, off by 12, cost 0.621  nearest + far  27, off by  5, cost 0.574  in turn  32, off by  7, cost 0.462  transport  37, off by 12, cost 0.451
+centred z     want  50 | nearest  25, off by 26, cost 0.695  nearest + far  29, off by 21, cost 0.665  in turn  52, off by  5, cost 0.469  transport  56, off by  6, cost 0.457
+centred z     want  75 | nearest  48, off by 32, cost 0.702  nearest + far  41, off by 34, cost 0.706  in turn  76, off by  3, cost 0.475  transport  78, off by  3, cost 0.462
+centred both  want  25 | nearest  16, off by 10, cost 0.585  nearest + far  26, off by  5, cost 0.576  in turn  35, off by 11, cost 0.479  transport  38, off by 13, cost 0.472
+centred both  want  50 | nearest  19, off by 31, cost 0.637  nearest + far  32, off by 18, cost 0.625  in turn  54, off by  5, cost 0.489  transport  54, off by  6, cost 0.482
+centred both  want  75 | nearest  40, off by 36, cost 0.640  nearest + far  42, off by 34, cost 0.649  in turn  72, off by  5, cost 0.497  transport  73, off by  4, cost 0.488
