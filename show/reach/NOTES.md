@@ -10,3 +10,7 @@ true picture 70.0 / 95.0; slow 4: 51.7 / 85.0; slow 6: 55.0 / 93.3; slow 8: 63.3
 full latent 15.0 / 46.7; main 8 directions 10.0 / 28.3.
 Reading, 60 scenes only: a usable second world; few slow directions are needed for it to work at all; fitting a map is not shown better than copying
 the nearest change here (3 points). The command finds at most one direction (0.56, then 0.001), as the same push moves the picture differently at each angle.
+
+Error of the predicted end, no planning (`when.py`, `when.txt`, 100 other development scenes per task): with 20 pairs in slow 8 the squared error of the fitted map is
+0.26 times that of the nearest change (geometric mean over tasks), lower in all five tasks. So the near tie in closed loop (60 scenes, 3 points) is either
+chance or the error of execution hiding the better target; a larger closed-loop run must tell. In slow 4 the gain is smaller (0.67) and gone at 40 pairs.

@@ -1,0 +1,15 @@
+slow 4 place read, rms cm [1.23 0.93 4.68 7.02]
+slow 4   n  5 error pairs / nearest / mean change per task (cm^2): 100/144/214  15/15/16  41/45/31  31/16/18  78/90/116 | pairs over nearest, geometric mean 1.02
+slow 4   n 10 error pairs / nearest / mean change per task (cm^2): 36/82/195  10/11/14  10/29/29  9/10/15  26/51/113 | pairs over nearest, geometric mean 0.59
+slow 4   n 20 error pairs / nearest / mean change per task (cm^2): 21/44/188  7/7/14  5/11/28  5/6/15  18/25/106 | pairs over nearest, geometric mean 0.67
+slow 4   n 40 error pairs / nearest / mean change per task (cm^2): 17/22/179  6/5/13  4/4/28  4/3/15  15/11/105 | pairs over nearest, geometric mean 1.05
+slow 8 place read, rms cm [0.48 0.42 1.67 1.72]
+slow 8   n  5 error pairs / nearest / mean change per task (cm^2): 114/225/255  61/74/72  94/132/88  82/101/129  123/161/158 | pairs over nearest, geometric mean 0.71
+slow 8   n 10 error pairs / nearest / mean change per task (cm^2): 62/145/236  38/50/65  12/96/81  29/61/110  102/99/152 | pairs over nearest, geometric mean 0.46
+slow 8   n 20 error pairs / nearest / mean change per task (cm^2): 12/80/224  13/29/62  5/51/77  9/33/106  29/52/145 | pairs over nearest, geometric mean 0.26
+slow 8   n 40 error pairs / nearest / mean change per task (cm^2): 7/42/214  9/17/61  3/18/76  5/16/104  18/25/144 | pairs over nearest, geometric mean 0.32
+slow 12 place read, rms cm [0.39 0.38 1.47 1.35]
+slow 12  n  5 error pairs / nearest / mean change per task (cm^2): 131/264/255  65/87/76  176/154/95  85/118/130  99/147/154 | pairs over nearest, geometric mean 0.73
+slow 12  n 10 error pairs / nearest / mean change per task (cm^2): 66/163/235  45/58/69  40/115/88  43/69/111  45/92/149 | pairs over nearest, geometric mean 0.51
+slow 12  n 20 error pairs / nearest / mean change per task (cm^2): 13/73/224  15/32/66  9/59/84  11/35/107  15/45/141 | pairs over nearest, geometric mean 0.26
+slow 12  n 40 error pairs / nearest / mean change per task (cm^2): 5/35/214  8/20/64  3/21/83  4/16/105  6/23/140 | pairs over nearest, geometric mean 0.23
