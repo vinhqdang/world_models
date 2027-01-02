@@ -11,7 +11,7 @@ def run(m, q, v, g, cf, gen):
     for _ in range(2):
         for a in cem(m, encode(m, [look()]), cf, gen, 10).reshape(-1, 2).numpy()*SD: d.append(far(step(a), g))
     return d
-if __name__ == "__main__":
+def main(families, ARMS):
     mode, part, parts, n, out = sys.argv[1], *map(int, sys.argv[2:5]), sys.argv[5]; torch.set_num_threads(1); m = lib.load(); mu, F, c = families(); print("held-out squared correlation of the commands", c.round(3), flush=True); s1, s2 = (1, 2) if mode == "dev" else (11, 12); K = len(ARMS)
     fn = f"{out}/{mode}_{part}.json"; res = json.load(open(fn)) if os.path.exists(fn) else []; have = {(x["task"], x["j"]) for x in res}; assert len(res) == K*len(have); enc = lambda L: encode(m, [image(q) for q in L]).double().numpy()
     for t in tasks():
@@ -22,3 +22,4 @@ if __name__ == "__main__":
             q, v, g = st[j]; z0, z1 = enc([q, g]); pick = np.random.default_rng([j, 5]).choice(60, 20, replace=False)
             for arm, (fam, how) in ARMS.items(): W, vv = F[fam]; d = run(m, q, v, g, cost(how, z0, za[pick], zb[pick], z1, mu, W, vv), torch.Generator().manual_seed(1000*j+7)); res.append(dict(task=t, j=j, arm=arm, d=np.round(d, 4).tolist()))
             json.dump(res, open(fn+".tmp", "w")); os.replace(fn+".tmp", fn)
+if __name__ == "__main__": main(families, ARMS)
