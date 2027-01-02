@@ -1,0 +1,3 @@
+import glob, json, sys, numpy as np
+R = [x for f in glob.glob(sys.argv[1]+"/*_*.json") for x in json.load(open(f))]; T = list(dict.fromkeys(x["task"] for x in R))
+for a in dict.fromkeys(x["arm"] for x in R): L = [[x["d"] for x in R if x["arm"] == a and x["task"] == t] for t in T]; e, v = ([100*np.mean([f(d) < .03 for d in l]) for l in L] for f in (lambda d: d[-1], min)); print(f"{a:24s} end {np.mean(e):5.1f} ever {np.mean(v):5.1f} | end by task", np.round(e).astype(int), "ever", np.round(v).astype(int), "median end cm", np.round([100*np.median([d[-1] for d in l]) for l in L], 1), "n", [len(l) for l in L])
