@@ -1,0 +1,9 @@
+true picture               end  59.3 ever  88.7 | end by task {'left 10 cm': 70, 'forward 8 cm': 60, 'up 8 cm': 58, 'to middle line': 55, 'mirror': 53}
+commanded + 4 slow         end  52.3 ever  79.0 | end by task {'left 10 cm': 48, 'forward 8 cm': 45, 'up 8 cm': 57, 'to middle line': 60, 'mirror': 52}
+commanded only             end  17.3 ever  65.3 | end by task {'left 10 cm': 18, 'forward 8 cm': 10, 'up 8 cm': 3, 'to middle line': 32, 'mirror': 23}
+commanded + 2 predictable  end  27.7 ever  65.3 | end by task {'left 10 cm': 32, 'forward 8 cm': 23, 'up 8 cm': 30, 'to middle line': 25, 'mirror': 28}
+commanded + 4 predictable  end  27.3 ever  65.7 | end by task {'left 10 cm': 22, 'forward 8 cm': 22, 'up 8 cm': 33, 'to middle line': 33, 'mirror': 27}
+rule 1 valid True
+ours - commanded + 2 predictable: end 24.7 [17.7, 31.7] ever 13.7 [7.0, 20.3]
+ours - commanded + 4 predictable: end 25.0 [18.3, 32.0] ever 13.3 [6.7, 20.0]
+better rival: commanded + 2 predictable | rule 2 pass True

@@ -5,6 +5,7 @@ All entries are small screens, not paper evidence. "Read" means no experiment wa
 
 | Date | Direction | How screened | Outcome | Files |
 |---|---|---|---|---|
+| 2027-01-02 | Same comparison, the rival given the commands too | 300 more fresh cube scenes, 5 arms, rules frozen first | commanded + 4 slow 52.3 at the last step, commanded + 2 or 4 predictable 27.7 and 27.3, commanded only 17.3; margin 24.7 [17.7, 31.7] passes, so the gain is not only the use of commands; cube only | `show/cube/RESULT5.md` |
 | 2027-01-02 | Tasks from pairs, closed loop against the predictable subspace (2610.26979) | 300 fresh cube scenes, 5 arms, rules frozen first | ours 52.7 at the last step, rival 16.3, nearest change 36.7; both margins pass; without commands no better than the rival (14.3, rule failed), so the gain may come from reading the commands | `show/cube/RESULT4.md` |
 | 2027-01-02 | Novelty of "what does the foreign pool lack?" | 5 searches, 9 papers read by targeted questions; small test of centring on matched day clips | not new as problem or method (2612.46109, 2605.05567, 2512.01152, 2611.16257); only the driving-video application is left; matched centring lowers wrong refusals 43 to 29, misses the bar of 20 | `ot_select/NOVELTY.md` |
 | 2027-01-02 | Partial transport when the foreign pool lacks the situation | rules written first, 200 draws, 12 settings | refusal works only after removing each source mean (night refused 78, day 10); partial transport equals "in turn, refuse beyond a distance" everywhere (-0.6 to 0.8 points) | `ot_select/RESULT.md` |

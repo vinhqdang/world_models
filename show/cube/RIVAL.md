@@ -50,3 +50,6 @@ frame skip 5; `authors.py`, `authors_dev.py`, `authors_dev.txt`). Same developme
 ## In closed loop on fresh scenes (2027-01-02)
 Done with rules frozen first, see `RESULT4.md`: ours 52.7 against 16.3 at the last step. Without commands the slow directions are level with theirs (14.3), so the
 "fair action-free comparison" above (61.6 against 34.9, ideal search) did not hold in closed loop.
+
+## The rival given the commands (2027-01-02)
+See `RESULT5.md`: same 3 commanded directions on both sides, ours 52.3 against 27.7 at the last step on 300 fresh scenes.

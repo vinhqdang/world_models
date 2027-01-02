@@ -1,0 +1,9 @@
+episodes used, per task [46, 46, 49, 46, 45] in all 96
+commanded + 4 slow - commanded + 2 predictable end 24.7 [17.4, 32.3]
+commanded + 4 slow - commanded + 2 predictable ever 13.7 [7.3, 19.8]
+commanded + 4 slow - commanded + 4 predictable end 25.0 [18.4, 31.7]
+commanded + 4 slow - commanded + 4 predictable ever 13.3 [6.4, 20.3]
+commanded + 4 slow - commanded only end 35.0 [29.1, 40.9]
+commanded + 4 slow - commanded only ever 13.7 [7.4, 19.9]
+commanded + 4 slow - true picture end -7.0 [-14.6, 0.9]
+commanded + 4 slow - true picture ever -9.7 [-15.7, -3.7]
