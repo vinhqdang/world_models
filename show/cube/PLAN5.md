@@ -11,3 +11,6 @@ Rules, last step, 95 percent paired bootstrap over scenes within task:
 2. ours - better rival >= 10 with the interval above 0. Passes: slow directions add something that predictable ones do not, on the cube. Fails: the paper cannot
    claim that its choice of coordinates is better than the published one; only the use of commands is left.
 "Ever" and intervals by whole episode are reported and decide nothing. One environment, one seed for the rival's fit.
+
+## Amendment, 2027-01-02, about 14:50 UTC, before any result was read
+`fair.py final` also runs "commanded only", which the plan does not list, so there are 1,500 runs and not 1,200. `decide5.py` stopped on anything but four arms; it now expects these five by name. The extra arm is reported and decides nothing: both rules are unchanged. The run was stopped by a two-hour limit after 760 runs and resumed from there with the same commands.
